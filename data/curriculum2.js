@@ -28,7 +28,7 @@ window.CURRICULUM.push(
 <p>Custom commands and skills are now the same concept — a file at <code>.claude/commands/deploy.md</code> and a skill at <code>.claude/skills/deploy/SKILL.md</code> both create <code>/deploy</code> and work the same way. Existing <code>.claude/commands/</code> files keep working; skills simply add optional features (a directory for supporting files, frontmatter for invocation control, and automatic loading when relevant).</p>`,
       },
       {
-        id: 'ch08-l02', title: 'Progressive Disclosure: Why Skills Beat Static Config', xpReward: 95, videos: [],
+        id: 'ch08-l02', title: 'Progressive Disclosure: Why Skills Beat Static Config', xpReward: 95, videos: [{"title": "What are skills?", "channel": "Claude", "url": "https://www.youtube.com/watch?v=bjdBVZa66oU"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: `<h2>Only Pay for What You Use</h2>
@@ -544,7 +544,7 @@ Your answer becomes the next learnings.md entry."</code></pre>
     xpReward: 460,
     lessons: [
       {
-        id: 'ch10-l01', title: 'Meet the Engines', xpReward: 110, videos: [],
+        id: 'ch10-l01', title: 'Meet the Engines', xpReward: 110, videos: [{"title": "Fable 5.2 or Opus? When to use each model in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=C33hJGt-ySg"}],
         lastVerified: '2026-12-01',
         verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Dr. Priya Engelhardt — AI Operations</h2>
@@ -651,7 +651,7 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
 <p>If cached input isn't a large chunk of your bill, you have idle time eating cache windows — or you're rotating projects faster than the TTL.</p>`,
       },
       {
-        id: 'ch10-l04', title: 'Matching Model to Task', xpReward: 130, videos: [],
+        id: 'ch10-l04', title: 'Matching Model to Task', xpReward: 130, videos: [{"title": "Fable 5.2 or Opus? When to use each model in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=C33hJGt-ySg"}],
         lastVerified: '2026-11-25',
         verifiedAgainstVersion: 'v2.1.332',
         content: `<h2>The Decision Heuristic</h2>
@@ -870,7 +870,7 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
         content: '<h2>Model Context Protocol</h2><p>MCP is an open standard that lets Claude Code connect to external services, databases, and tools. The community has built hundreds of MCP servers for common tools: GitHub, Postgres, Slack, Notion, Linear, Figma, and more — and Anthropic maintains a <strong>directory</strong> of hosted MCP servers you can browse. There is no bare-name install, though — you add a server by pointing the CLI at its URL or launch command: <code>claude mcp add --transport http &lt;name&gt; &lt;url&gt;</code> for a hosted (HTTP) server, or <code>claude mcp add &lt;name&gt; -- &lt;command&gt;</code> for a local one.</p><h3>How it works</h3><ol><li>An MCP server exposes tools over a standardised protocol</li><li>Claude Code connects to the server (local or remote)</li><li>Claude Code uses those tools as naturally as built-in ones</li></ol>',
       },
       {
-        id: 'ch13-l02', title: 'Connecting MCP Servers', xpReward: 110, videos: [],
+        id: 'ch13-l02', title: 'Connecting MCP Servers', xpReward: 110, videos: [{"title": "MCP in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=kkBFmwkDzdo"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: '<h2>Configuration</h2><p>MCP servers are configured in <code>~/.claude.json</code> (user-level, all projects) or <code>.mcp.json</code> at the repo root (project-level, commit to share with the team). Not in <code>settings.json</code>.</p><pre><code>// .mcp.json\n{\n  "mcpServers": {\n    "postgres": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-postgres"],\n      "env": { "DATABASE_URL": "postgres://localhost:5432/mydb" }\n    }\n  }\n}</code></pre><p>Alternatively, use the CLI: <code>claude mcp add postgres -- npx -y @modelcontextprotocol/server-postgres</code>. After adding, run <code>/mcp</code> to verify the server connected. Use read-only credentials for production databases.</p>',
@@ -1453,7 +1453,7 @@ claude stop &lt;id&gt;                            # stop it
 <p>MCP server configs go in <code>.mcp.json</code>, not <code>settings.json</code>. Skills go in <code>.claude/skills/</code>. Subagents go in <code>.claude/agents/</code>. Don't try to stuff them into settings — they're separate files for a reason.</p>`,
       },
       {
-        id: 'ch15-l02', title: 'Permissions: Allow, Ask, Deny', xpReward: 130, videos: [],
+        id: 'ch15-l02', title: 'Permissions: Allow, Ask, Deny', xpReward: 130, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc", "start": 213}],
         lastVerified: '2026-08-26',
         verifiedAgainstVersion: 'v2.1.246',
         content: `<h2>The Three Permission Verbs</h2>
@@ -1923,7 +1923,7 @@ crontab -e
 <p><strong>Congratulations.</strong> You've completed the Remote & Headless side quest. From first session to unattended scheduled automation on whatever box you have — you have the full toolkit: Business Brain, lean CLAUDE.md, the Memory Framework, refined skills, token efficiency, Plan Mode, model selection, subagent dispatch, MCP integration, hardened settings, and unattended scheduled automation.</p>`,
       },
       {
-        id: 'ch16-l07', title: 'Remote Control: Your Machine, Your Phone', xpReward: 130, videos: [],
+        id: 'ch16-l07', title: 'Remote Control: Your Machine, Your Phone', xpReward: 130, videos: [{"title": "Using Claude Code Remote Control", "channel": "Claude", "url": "https://www.youtube.com/watch?v=Ko7_tC1fMMM"}],
         lastVerified: '2026-08-26',
         verifiedAgainstVersion: 'v2.1.246',
         content: `<h2>You May Not Need the Remote Box</h2>
@@ -1948,7 +1948,7 @@ claude remote-control          # server mode: no local prompt, waits for remote 
 <p>These are not competitors so much as three different answers to "where should the work happen". The chapter's remote box is worth building; just build it because you want that box, not because you think it is the only way to reach Claude Code from your phone.</p>`,
       },
       {
-        id: 'ch16-l08', title: 'Recurring Work: /loop, /goal and /schedule', xpReward: 130, videos: [],
+        id: 'ch16-l08', title: 'Recurring Work: /loop, /goal and /schedule', xpReward: 130, videos: [{"title": "How the Claude Code team uses Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=S-sYlFiGFv8", "start": 401}],
         lastVerified: '2026-11-25',
         verifiedAgainstVersion: 'v2.1.332',
         content: `<h2>Let It Keep Going — Deliberately</h2>
