@@ -1,16 +1,20 @@
 // Lesson videos are links, not embeds (owner decision 2026-11-25): each
-// entry is { title, channel, url }, checked to exist when it was added.
+// entry is { title, channel, url, start? }, checked to exist when it was added.
+// `start` (seconds, optional) deep-links into a section of a longer video:
+// the url stays a plain watch?v= link and the time is appended here.
 // Lessons without a relevant, current video show nothing.
 function renderVideoLinks(videos) {
   const list = (videos || []).filter(v => v && typeof v === 'object' && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(v.url || ''));
   if (!list.length) return '';
   const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const start = (v) => (Number.isInteger(v.start) && v.start > 0 ? v.start : 0);
+  const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
   return `
     <div class="video-links">
       <div class="video-links-label">▶ Watch</div>
       ${list.map(v => `
-        <a class="video-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">
-          <span class="video-link-title">${esc(v.title)}</span>
+        <a class="video-link" href="${esc(v.url + (start(v) ? '&t=' + start(v) + 's' : ''))}" target="_blank" rel="noopener noreferrer">
+          <span class="video-link-title">${esc(v.title)}${start(v) ? ` <span class="video-link-start">(from ${mmss(start(v))})</span>` : ''}</span>
           <span class="video-link-channel">${esc(v.channel)} · YouTube</span>
         </a>`).join('')}
       <div class="video-links-note">Third-party videos can lag the product. Where a video and this lesson disagree, the lesson was checked more recently.</div>

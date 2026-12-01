@@ -376,7 +376,7 @@ claude --resume auth-fix   # resume a named session directly
     xpReward: 220,
     lessons: [
       {
-        id: 'ch05-l01', title: 'Why Specificity Matters', xpReward: 55, videos: [],
+        id: 'ch05-l01', title: 'Why Specificity Matters', xpReward: 55, videos: [{"title": "Your first Claude Code prompt", "channel": "Claude", "url": "https://www.youtube.com/watch?v=gbetp6D7J_Q"}],
         lastVerified: '2026-06-14',
         verifiedAgainstVersion: 'v2.1.130',
         content: `<h2>Garbage In, Garbage Out</h2>
@@ -436,7 +436,7 @@ propose a plan before touching any files.</div><div class="term-shot-cap">Simula
 <p>If a session has gone badly wrong — Claude Code is confused, making circular edits, or the context has bloated — use <code>/clear</code> to reset and start a new, focused conversation with a better-crafted first prompt. Don't double down on a bad session. For large operations spanning many files, switch to Plan Mode first (Chapter 4).</p>`,
       },
       {
-        id: 'ch05-l04', title: 'Anatomy of a Good Prompt', xpReward: 55, videos: [],
+        id: 'ch05-l04', title: 'Anatomy of a Good Prompt', xpReward: 55, videos: [{"title": "Prompting 101 | Code w/ Claude", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=ysPbXH0LpIE", "start": 237}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: `<h2>The Prompt Formula</h2>
@@ -625,7 +625,7 @@ Do not change the function signature or any callers.</code></pre>
     xpReward: 240,
     lessons: [
       {
-        id: 'ch06-l01', title: 'Reading Files with Claude Code', xpReward: 60, videos: [],
+        id: 'ch06-l01', title: 'Reading Files with Claude Code', xpReward: 60, videos: [{"title": "How Claude Code Works", "channel": "Claude", "url": "https://www.youtube.com/watch?v=6bs5b4FltCU"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: `<h2>Claude Code as a Code Reader</h2>
@@ -700,7 +700,7 @@ Do not change the function signature or any callers.</code></pre>
 <p>A good workflow: commit before every significant Claude Code operation. Then the worst case is always a simple <code>git reset</code>.</p>`,
       },
       {
-        id: 'ch06-l05', title: 'Test-driven Prompting', xpReward: 60, videos: [],
+        id: 'ch06-l05', title: 'Test-driven Prompting', xpReward: 60, videos: [{"title": "Building verification loops in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=mQZB0l-rhxE"}],
         lastVerified: '2026-05-30',
         verifiedAgainstVersion: 'v2.1.130',
         content: `<h2>Tests as Specification</h2>
@@ -893,24 +893,26 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
     lessons: [
       {
         id: 'ch12-l01', title: 'What is Plan Mode?', xpReward: 65, videos: [{"title": "Claude Code's Hidden Superpower: Plan Mode for Smart Developers", "channel": "Dan Vega", "url": "https://www.youtube.com/watch?v=QlWyrYuEC84"}],
-        lastVerified: '2026-05-30',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Think Before You Act</h2>
-<p><strong>Plan Mode</strong> separates thinking from acting. Claude Code reasons about the task and produces a detailed plan — but makes no file changes, runs no commands, takes no actions until you explicitly switch back to Default mode.</p>
-<h3>The four permission modes</h3>
+<p><strong>Plan Mode</strong> separates thinking from acting. Claude Code reads, reasons about the task and produces a detailed plan — but edits nothing until you approve the plan.</p>
+<h3>The six permission modes</h3>
 <ul>
-  <li><strong>default</strong> — Asks before file edits and shell commands. Recommended for most work.</li>
+  <li><strong>default</strong> (shown as "manual mode") — Asks before most file edits, shell commands and network calls. Best for sensitive work and unfamiliar code.</li>
   <li><strong>acceptEdits</strong> — Auto-accepts file edits and common filesystem commands; still prompts for other actions.</li>
-  <li><strong>plan</strong> — Read-only tools only. Claude Code thinks and plans, zero execution. Toggle with Shift+Tab.</li>
-  <li><strong>bypassPermissions</strong> — Disables all permission gating. Only safe inside an isolated container / VM.</li>
+  <li><strong>plan</strong> — Reads, plus shell commands the auto-mode classifier approves when auto mode is available. No edits to your source. Toggle with Shift+Tab.</li>
+  <li><strong>auto</strong> — A classifier reviews each action instead of you. The built-in starting mode for interactive terminal and VS Code sessions.</li>
+  <li><strong>dontAsk</strong> — Only pre-approved tools run; anything that would prompt is denied. For locked-down CI and scripts.</li>
+  <li><strong>bypassPermissions</strong> — Disables permission gating (deny rules still apply). Only safe inside an isolated container / VM.</li>
 </ul>
-<p>Pass any of these on the CLI with <code>--permission-mode &lt;name&gt;</code> — particularly useful for headless / CI runs where <code>--permission-mode plan</code> guarantees a review-only execution.</p>
+<p>Pass any of these on the CLI with <code>--permission-mode &lt;name&gt;</code> — for example <code>--permission-mode plan</code> to explore a codebase before changing it.</p>
 <p>Plan Mode is the answer to "how do I review what Claude Code intends to do before it does it?" — the question every developer asks after their first multi-file surprise.</p>`,
       },
       {
-        id: 'ch12-l02', title: 'Shift+Tab: Switching Modes', xpReward: 65, videos: [],
-        lastVerified: '2026-08-26',
-        verifiedAgainstVersion: 'v2.1.246',
+        id: 'ch12-l02', title: 'Shift+Tab: Switching Modes', xpReward: 65, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc"}],
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Switching Modes</h2>
 <div class="term-shot" data-shot="ch12-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /permissions
 
@@ -931,7 +933,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
   <li><code>⏸ plan mode on</code> — <code>plan</code>. Explores without touching your source.</li>
   <li><code>⏵⏵ auto mode on</code> — <code>auto</code>. A classifier reviews each action instead of you.</li>
 </ul>
-<div class="callout"><strong>You are probably starting in auto mode.</strong> On Pro, Max and Team plans <code>auto</code> is the built-in starting mode, so your first <kbd>Shift+Tab</kbd> takes you <em>down</em> into manual rather than up into something looser. If you learned that Claude Code always asks first, that was an earlier default.</div>
+<div class="callout"><strong>You are probably starting in auto mode.</strong> Since v2.1.283 <code>auto</code> is the built-in starting mode for interactive terminal and VS Code sessions (earlier versions: Pro, Max, Ultra and Team plans only), so your first <kbd>Shift+Tab</kbd> takes you <em>down</em> into manual rather than up into something looser. If you learned that Claude Code always asks first, that was an earlier default.</div>
 <h3>Workflow</h3>
 <ol>
   <li>Press Shift+Tab until you reach <strong>plan</strong></li>
@@ -942,7 +944,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 </ol>
 <p>You can iterate on the plan multiple times. The plan is part of the conversation — Claude Code remembers decisions made during planning when it executes.</p>
 <h3>Headless plan mode</h3>
-<p>For CI / automation: <code>claude -p "review this branch" --permission-mode plan</code> runs the whole invocation in read-only mode. Nothing can be mutated even by accident. Covered in depth in Chapter 15.</p>
+<p>For CI / automation: <code>claude -p "review this branch" --permission-mode plan</code> runs the whole invocation in plan mode: file edits are blocked, and shell commands outside the built-in read-only set run only if the auto-mode classifier approves them. Covered in depth in Chapter 15.</p>
 <h3>The undo you didn't know you had</h3>
 <p>Permission modes decide what Claude may do. <strong>Checkpoints</strong> decide what you can take back — and they are why running in a looser mode is reasonable rather than reckless. Claude Code snapshots your code before every prompt you send, automatically, keeping the 100 most recent per session.</p>
 <p>Run <code>/rewind</code>, or press <kbd>Esc</kbd> twice on an empty prompt, and pick a point to act on:</p>
@@ -952,7 +954,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
   <li><strong>Restore code</strong> — revert the files, keep everything you have discussed.</li>
   <li><strong>Summarize from / up to here</strong> — compress part of the conversation to free context, without touching files.</li>
 </ul>
-<div class="callout"><strong>Know its edges.</strong> Checkpoints track edits made by Claude's <em>file-editing tools</em> only. Files changed by a bash command (<code>rm</code>, <code>mv</code>, <code>cp</code>) are <strong>not</strong> tracked and cannot be rewound, and neither are most subagent edits. It is session-level undo, not version control — it complements git, it does not replace it.</div>
+<div class="callout"><strong>Know its edges.</strong> Checkpoints track files Claude has edited with its <em>file-editing tools</em>. A file changed <strong>only</strong> by a bash command (<code>rm</code>, <code>mv</code>, <code>cp</code>) is <strong>not</strong> tracked and cannot be rewound, and neither are most subagent edits. It is session-level undo, not version control — it complements git, it does not replace it.</div>
 <h3>What plan mode lets through now</h3>
 <p>Plan mode never edits your source. But it no longer prompts you for every shell command: when auto mode is available and <code>useAutoModeDuringPlan</code> is on — the default — the classifier reviews commands during planning instead of stopping to ask. Approved commands run, rejected ones are blocked. Turn the setting off if you want planning strictly hands-off.</p>`,
       },
@@ -963,15 +965,15 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
         content: '<h2>Choosing the Right Mode</h2><h3>Use Plan Mode for</h3><ul><li>Operations affecting more than 3–5 files</li><li>Renames or restructures of shared interfaces</li><li>Database migrations, security-sensitive changes</li><li>Anything you\'d want code-reviewed before it exists</li></ul><h3>Auto mode is fine for</h3><ul><li>Single-file edits with a clear, bounded scope</li><li>Adding a function or fixing a small bug</li><li>Generating tests for an existing function</li></ul><h3>Heuristic</h3><p>Ask: "If this goes wrong, how long does it take to recover?" More than 5 minutes → use Plan Mode.</p>',
       },
       {
-        id: 'ch12-l04', title: 'Reviewing Plans Before Execution', xpReward: 65, videos: [],
+        id: 'ch12-l04', title: 'Reviewing Plans Before Execution', xpReward: 65, videos: [{"title": "The Explore → Plan → Code → Commit workflow in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=xJQuF02NAK8"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: '<h2>Reading a Plan Critically</h2><ol><li>Scope check — files affected as expected?</li><li>Approach check — is this the right solution?</li><li>Constraint check — respects your constraints?</li><li>Side-effect check — could this break something else?</li><li>Completeness check — anything missed?</li></ol><p>Correct conversationally before executing: "Remove step 3", "Add a step for TypeScript types", "Step 2 should use a transaction". The execution won\'t start until you switch back to Auto — take your time.</p>',
       },
       {
         id: 'ch12-l05', title: 'Course-Correcting: Esc, Checkpoints and /rewind', xpReward: 120, videos: [],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>When the Plan Meets Reality</h2>
 <p>Plan Mode stops bad changes <em>before</em> they happen. This lesson is about the other half of the safety net: stopping and undoing work that's already under way.</p>
 <h3>1. Esc — interrupt, don't watch</h3>
@@ -1061,12 +1063,12 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
           prompt: 'What does Plan Mode do in one sentence?',
           options: [
             'It speeds up Claude\'s thinking by skipping reads',
-            'It separates thinking from acting — Claude reasons and produces a plan, but takes no actions until you switch back',
+            'It separates thinking from acting — Claude reasons and produces a plan, but edits nothing until you approve it',
             'It runs Claude in offline mode',
             'It pins Claude to a specific model tier',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "What is Plan Mode?" — Plan Mode\'s whole point is separating thinking from acting: zero execution until you flip out.',
+          explanation: 'Lesson "What is Plan Mode?" — Plan Mode\'s whole point is separating thinking from acting: no edits to your source until you approve the plan.',
         },
         {
           id: 'ch12-q02', type: 'multi',
@@ -1079,7 +1081,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
             '<code>readonly</code>',
           ],
           correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "What is Plan Mode?" — the four modes are exactly default, acceptEdits, plan, and bypassPermissions; "readonly" is not a real mode name.',
+          explanation: 'Lesson "What is Plan Mode?" — default, acceptEdits, plan and bypassPermissions are all real modes (so are auto and dontAsk); "readonly" is not a real mode name.',
         },
         {
           id: 'ch12-q03', type: 'single',
@@ -1091,11 +1093,11 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
             '<kbd>Alt</kbd>+<kbd>M</kbd>',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "Shift+Tab: Switching Modes" — Shift+Tab cycles default → acceptEdits → plan → default.',
+          explanation: 'Lesson "Shift+Tab: Switching Modes" — Shift+Tab cycles default → acceptEdits → plan → default (from auto, the first press drops to default).',
         },
         {
           id: 'ch12-q04', type: 'single',
-          prompt: 'For a CI / headless run where you want a guaranteed review-only execution, what flag do you pass?',
+          prompt: 'For a CI / headless run where Claude must plan but never edit files, what flag do you pass?',
           options: [
             '<code>--readonly</code>',
             '<code>--no-execute</code>',
@@ -1103,7 +1105,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
             '<code>--mode safe</code>',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "What is Plan Mode?" and "Shift+Tab: Switching Modes" — <code>--permission-mode plan</code> is the documented way to lock a headless invocation to read-only.',
+          explanation: 'Lesson "What is Plan Mode?" and "Shift+Tab: Switching Modes" — <code>--permission-mode plan</code> blocks file edits for the whole headless invocation.',
         },
         {
           id: 'ch12-q05', type: 'multi',
@@ -1169,7 +1171,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
         },
         {
           id: 'ch12-q10', type: 'single',
-          prompt: 'Which mode is described as "Disables all permission gating — only safe inside an isolated container / VM"?',
+          prompt: 'Which mode is described as "Disables permission gating (deny rules still apply) — only safe inside an isolated container / VM"?',
           options: [
             '<code>default</code>',
             '<code>acceptEdits</code>',
@@ -1217,8 +1219,8 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
     lessons: [
       {
         id: 'ch11-l01', title: 'Essential Slash Commands', xpReward: 70, videos: [],
-        lastVerified: '2026-08-26',
-        verifiedAgainstVersion: 'v2.1.246',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>The Command Vocabulary</h2>
 <div class="term-shot" data-shot="ch11-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /help
 
@@ -1232,7 +1234,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
  /memory       Edit memory files
  /model        Switch the active model
  /permissions  View or update tool permissions
- /review       Review a pull request
+ /review       Alias of /code-review: review your changes for bugs
  /status       Show version, model, and account status
 
 <span class="ts-dim">…plus your custom commands from .claude/commands/</span></div><div class="term-shot-cap">Simulated terminal — run it yourself and you'll see the live version.</div></div>
@@ -1244,7 +1246,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
     <tr><td><code>/clear</code></td><td>Reset conversation context</td></tr>
     <tr><td><code>/compact</code></td><td>Summarise and compress the session (optional focus hint)</td></tr>
     <tr><td><code>/model</code></td><td>Pick the model tier (opus / sonnet / haiku) for this session</td></tr>
-    <tr><td><code>/fast</code></td><td>Toggle Fast Mode while on Opus (faster output, same model)</td></tr>
+    <tr><td><code>/fast</code></td><td>Toggle Fast Mode on ${FACTS.fastModeModels} (faster output, same model)</td></tr>
     <tr><td><code>/agents</code></td><td>Explains how to create or manage subagents — ask Claude, or edit <code>.claude/agents/</code> directly (it no longer opens a picker)</td></tr>
     <tr><td><code>/skills</code></td><td>List available skills (the progressive-disclosure index)</td></tr>
     <tr><td><code>/mcp</code></td><td>List connected MCP servers and their tools</td></tr>
@@ -1260,14 +1262,14 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
     <tr><td><code>/status</code></td><td>Open Settings UI — version, model, account, connectivity</td></tr>
     <tr><td><code>/code-review</code></td><td>Review your branch and uncommitted changes for bugs (<code>/review</code> is an alias; <code>--fix</code> applies findings)</td></tr>
     <tr><td><code>/simplify</code></td><td>Run a cleanup-only review and apply the fixes</td></tr>
-    <tr><td><code>/cd</code></td><td>Move the session to a new directory without breaking the prompt cache</td></tr>
+    <tr><td><code>/cd</code></td><td>Move the session to a new working directory, keeping the conversation</td></tr>
     <tr><td><code>/reload-plugins</code></td><td>Reload active plugins. Plain <code>SKILL.md</code> edits are picked up live and need no reload</td></tr>
     <tr><td><code>/exit</code></td><td>End the session</td></tr>
   </tbody>
 </table>
-<p>Arguments follow the command name. <code>/compact Focus on auth decisions</code> passes a focus hint. <code>/model opus</code> switches to Opus immediately. <code>/agents</code> with no args opens the picker.</p>
+<p>Arguments follow the command name. <code>/compact Focus on auth decisions</code> passes a focus hint. <code>/model opus</code> switches to Opus and saves it as your default for new sessions. <code>/agents</code> takes no arguments and just prints where subagents live.</p>
 <h3>Switching into Plan Mode</h3>
-<p>Press <kbd>Shift+Tab</kbd> to cycle permission modes (Default → Auto-accept edits → Plan → back). Plan Mode is read-only — Claude reasons and proposes but cannot execute. Chapter 4 covers this in depth.</p>`,
+<p>Press <kbd>Shift+Tab</kbd> to cycle permission modes (Default → Auto-accept edits → Plan → back; optional modes such as auto slot in after Plan). Plan Mode never edits your source — Claude reasons and proposes a plan for you to approve. Chapter 4 covers this in depth.</p>`,
       },
       {
         id: 'ch11-l02', title: '/init and Project Setup', xpReward: 70, videos: [{"title": "Claude Code Tutorial #2 - CLAUDE.md Files & /init", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=i_OHQH4-M2Y"}],
@@ -1277,20 +1279,20 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
       },
       {
         id: 'ch11-l03', title: '/help, /skills and /agents — Discoverability', xpReward: 70, videos: [],
-        lastVerified: '2026-05-30',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Always Know What's Available</h2>
 <p>Three commands form the discovery layer for any new project:</p>
 <ul>
   <li><code>/help</code> — every built-in slash command, with descriptions.</li>
-  <li><code>/skills</code> — every available skill (built-in + user + project), with their one-line descriptions. This is the progressive-disclosure index from Chapter 10. Run it on any new project to discover team workflows like <code>/deploy-staging</code> or <code>/security-review</code>.</li>
+  <li><code>/skills</code> — every available skill (built-in + user + project), with their one-line descriptions. This is the progressive-disclosure index from Chapter 10. Run it on any new project to discover team workflows like <code>/deploy-staging</code> or <code>/pr-description</code>.</li>
   <li><code>/agents</code> — a reminder of where subagents live (<code>.claude/agents/</code> and <code>~/.claude/agents/</code>). You dispatch them by asking Claude, not from a menu (see Chapter 14).</li>
 </ul>
 <h3>Make discovery a habit</h3>
 <p>The first 30 seconds in any unfamiliar project: run <code>/skills</code> and <code>/agents</code>. You'll find existing tools the team has already built rather than reinventing them. The cost is two keypresses; the savings can be hours.</p>`,
       },
       {
-        id: 'ch11-l04', title: 'Session Hygiene', xpReward: 70, videos: [],
+        id: 'ch11-l04', title: 'Session Hygiene', xpReward: 70, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: '<h2>Keeping Sessions Healthy</h2><ul><li>One task per session</li><li>Start with a clear, specific first message</li><li>/clear when switching tasks</li><li>/compact on long sessions before context degrades</li><li>Read every diff before accepting</li></ul><h3>Opening message pattern</h3><pre><code>I\'m adding rate limiting to `/api/auth/login` in `src/routes/auth.js`.\nProject uses express-rate-limit. Don\'t modify any other routes.</code></pre><p>This front-loaded context saves multiple clarification turns and reduces wasted tokens.</p>',
@@ -1327,8 +1329,8 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
       },
       {
         id: 'ch11-l06', title: 'Review Before You Ship: /diff and /code-review', xpReward: 90, videos: [],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Delegate, Then Verify</h2>
 <p>The habit that separates people who ship with Claude Code from people who get burned by it: <strong>never commit work you haven't looked at</strong>. Two commands make looking cheap.</p>
 <h3>/diff — see exactly what changed</h3>
@@ -1343,7 +1345,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 <ul>
   <li><strong>Effort</strong>: at <code>low</code> it reports only the findings it's most confident in; <code>medium</code> through <code>max</code> broaden coverage at more cost. If you don't type a level, it reuses the last one you typed.</li>
   <li><strong><code>--fix</code></strong> applies findings through your normal permission mode — you still approve edits.</li>
-  <li><strong><code>ultra</code></strong> needs a claude.ai login and isn't available on Bedrock, Vertex or Foundry (it falls back to a local review there).</li>
+  <li><strong><code>ultra</code></strong> needs a claude.ai login and isn't available on Bedrock, Google Cloud's Agent Platform or Foundry (it falls back to a local review there).</li>
 </ul>
 <h3>The ship loop</h3>
 <ol>
@@ -1598,7 +1600,7 @@ drwxr-xr-x   6 you  staff   192 Jun 11 15:33 tests</div><div class="term-shot-ca
 <p>This keeps the top-level CLAUDE.md short and lets the imported files live with the content they describe — owned by whoever maintains that area, not by whoever owns CLAUDE.md. You can chain imports (an imported file can itself <code>@import</code> others), but watch the total — every imported file is loaded on every session, just like the CLAUDE.md itself.</p>`,
       },
       {
-        id: 'ch03-l02', title: 'The Context Window and Context Rot', xpReward: 75, videos: [],
+        id: 'ch03-l02', title: 'The Context Window and Context Rot', xpReward: 75, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: `<h2>Your Context Window is Finite</h2>
@@ -1611,7 +1613,7 @@ drwxr-xr-x   6 you  staff   192 Jun 11 15:33 tests</div><div class="term-shot-ca
 <p><strong>Load only what's needed for the current session.</strong> This is the single most important rule for maintaining output quality over time. A 300-token CLAUDE.md that's always relevant beats a 3,000-token CLAUDE.md that's usually irrelevant.</p>`,
       },
       {
-        id: 'ch03-l03', title: 'Writing a Lean CLAUDE.md', xpReward: 75, videos: [],
+        id: 'ch03-l03', title: 'Writing a Lean CLAUDE.md', xpReward: 75, videos: [{"title": "The CLAUDE.md file", "channel": "Claude", "url": "https://www.youtube.com/watch?v=O0FGCxkHM-U"}],
         lastVerified: '2026-08-26',
         verifiedAgainstVersion: 'v2.1.246',
         content: `<h2>Less is More</h2>
@@ -2333,7 +2335,7 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
     xpReward: 360,
     lessons: [
       {
-        id: 'ch07-l01', title: 'Understanding the Context Window Budget', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
+        id: 'ch07-l01', title: 'Understanding the Context Window Budget', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
         lastVerified: '2026-08-26',
         verifiedAgainstVersion: 'v2.1.246',
         content: `<h2>Every Word Costs</h2>
@@ -2371,7 +2373,7 @@ Usage by model:
 <p>Leaner context = better results AND cheaper bills. Not because Claude Code gets smarter when lean, but because more of its attention is focused on what matters right now rather than diluted across thousands of tokens of noise.</p>`,
       },
       {
-        id: 'ch07-l02', title: 'When to Use /clear', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
+        id: 'ch07-l02', title: 'When to Use /clear', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: `<h2>The Fresh Start</h2>
@@ -2391,7 +2393,7 @@ Usage by model:
 <p>If there's important context you want to carry forward, summarise it yourself and paste it as your first message after <code>/clear</code>. Or use <code>/compact</code> to let Claude Code create the summary automatically.</p>`,
       },
       {
-        id: 'ch07-l03', title: '/compact and Summaries', xpReward: 90, videos: [],
+        id: 'ch07-l03', title: '/compact and Summaries', xpReward: 90, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
         lastVerified: '2026-04-22',
         verifiedAgainstVersion: 'v2.1.114',
         content: `<h2>Compression Without Loss</h2>
