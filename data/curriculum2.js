@@ -45,7 +45,7 @@ window.CURRICULUM.push(
 <p>If an instruction is "always active", it belongs in CLAUDE.md. If it's "sometimes needed", it belongs in a skill. This distinction alone can halve your average session context cost.</p>`,
       },
       {
-        id: 'ch08-l03', title: 'Writing Your First Skill', xpReward: 95, videos: [{"title": "Claude Skills Explained: SKILL.md Tutorial for Beginners", "channel": "S3CloudHub", "url": "https://www.youtube.com/watch?v=YKQEe3RR7r4"}],
+        id: 'ch08-l03', title: 'Writing Your First Skill', xpReward: 95, videos: [{"title": "Claude Skills Explained: SKILL.md Tutorial for Beginners (Claude Code 2026)", "channel": "S3CloudHub", "url": "https://www.youtube.com/watch?v=YKQEe3RR7r4"}],
         lastVerified: '2026-12-01',
         verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>A Skill is Just a Markdown File</h2>
@@ -1069,7 +1069,7 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
 </ul>`,
       },
       {
-        id: 'ch14-l02', title: 'Custom Subagent Types in .claude/agents/', xpReward: 115, videos: [{"title": "How to Create Sub Agents in Claude Code", "channel": "The Code City", "url": "https://www.youtube.com/watch?v=ICgTn1JMU9Y"}],
+        id: 'ch14-l02', title: 'Custom Subagent Types in .claude/agents/', xpReward: 115, videos: [{"title": "How to Create Sub Agents in Claude Code (2026)", "channel": "The Code City", "url": "https://www.youtube.com/watch?v=ICgTn1JMU9Y"}],
         lastVerified: '2026-06-24',
         verifiedAgainstVersion: 'v2.1.176',
         content: `<h2>Specialist Roles You Can Hire</h2>
@@ -1201,7 +1201,7 @@ like a scientific debate. Update the findings doc with the consensus.</code></pr
 <p>Three hooks exist specifically to police a team: <code>TeammateIdle</code>, <code>TaskCreated</code> and <code>TaskCompleted</code> (Chapter 15). Exit code 2 from any of them sends feedback and blocks the transition — that's how you enforce "no task is complete until the tests pass".</p>`,
       },
       {
-        id: 'ch14-l06', title: 'Parallel Work: Worktrees and Background Sessions', xpReward: 130, videos: [{"title": "Claude Code Worktrees: Ship 3 Features at Once", "channel": "TechWhistle", "url": "https://www.youtube.com/watch?v=FtJH3RxTuks"}],
+        id: 'ch14-l06', title: 'Parallel Work: Worktrees and Background Sessions', xpReward: 130, videos: [{"title": "Claude Code Worktrees: Ship 3 Features at Once (2026 Guide)", "channel": "TechWhistle", "url": "https://www.youtube.com/watch?v=FtJH3RxTuks"}],
         lastVerified: '2026-11-25',
         verifiedAgainstVersion: 'v2.1.332',
         content: `<h2>More Than One Thing at Once</h2>
