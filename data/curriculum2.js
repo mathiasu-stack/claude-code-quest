@@ -14,8 +14,8 @@ window.CURRICULUM.push(
     lessons: [
       {
         id: 'ch08-l01', title: 'What Are Skills?', xpReward: 95, videos: [{"title": "Self-Improving Claude Code: Hooks, Skills, and Session Automation", "channel": "Cloud-Native Corner", "url": "https://www.youtube.com/watch?v=09dggS8KwBc"}],
-        lastVerified: '2026-06-15',
-        verifiedAgainstVersion: 'v2.1.176',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Reusable Prompt Templates</h2>
 <p>Skills (custom slash commands) are reusable, parameterised prompt templates stored in <code>.claude/skills/</code>. They let you package complex workflows into a single command invocable from any session.</p>
 <h3>Without skills</h3>
@@ -34,7 +34,7 @@ window.CURRICULUM.push(
         content: `<h2>Only Pay for What You Use</h2>
 <p>This is the most important and least-understood aspect of how skills work: <strong>only the skill's name and description live in context at all times</strong>. The full skill instructions are only loaded when the skill is actually invoked.</p>
 <h3>The progressive disclosure principle</h3>
-<p>When Claude Code starts a session, it loads a short index of available skills — just their names and one-line descriptions. This might cost 50 tokens for a library of 10 skills. When you invoke a specific skill with <code>/security-review</code>, only then is the full skill template (potentially 500 tokens) loaded into context.</p>
+<p>When Claude Code starts a session, it loads a short index of available skills — just their names and one-line descriptions. This might cost 50 tokens for a library of 10 skills. When you invoke a specific skill with <code>/pr-description</code>, only then is the full skill template (potentially 500 tokens) loaded into context.</p>
 <h3>Why this beats a large CLAUDE.md</h3>
 <p>Compare two approaches:</p>
 <ul>
@@ -46,8 +46,8 @@ window.CURRICULUM.push(
       },
       {
         id: 'ch08-l03', title: 'Writing Your First Skill', xpReward: 95, videos: [{"title": "Claude Skills Explained: SKILL.md Tutorial for Beginners", "channel": "S3CloudHub", "url": "https://www.youtube.com/watch?v=YKQEe3RR7r4"}],
-        lastVerified: '2026-06-24',
-        verifiedAgainstVersion: 'v2.1.176',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>A Skill is Just a Markdown File</h2>
 <p>Creating a skill: make a directory inside <code>.claude/skills/</code> named after the skill, and put a <code>SKILL.md</code> file inside it — a <code>---</code> frontmatter block (<code>name</code> + <code>description</code>) followed by the prompt template.</p>
 <h3>Example: changelog skill</h3>
@@ -106,7 +106,7 @@ Format as Keep a Changelog. Be concise — one line per item.</code></pre>
     ]
   }
 }</code></pre>
-<p>Every time Claude Code finishes a response, the linter runs automatically. The <code>matcher</code> field filters by tool name (empty string = match all).</p>
+<p>Every time Claude Code finishes a response, the linter runs automatically. The <code>matcher</code> field filters when a hook fires — by tool name on tool events such as <code>PreToolUse</code>/<code>PostToolUse</code>; an empty string matches all. <code>Stop</code> has no matcher to filter on, so leave it empty.</p>
 <h3>When hooks shine</h3>
 <p>Hooks are best for guardrails — things that should always happen regardless of which skill or task is running. Linting, type checking, running the test suite on a changed file. They're your automated quality gate.</p>`,
       },
@@ -545,8 +545,8 @@ Your answer becomes the next learnings.md entry."</code></pre>
     lessons: [
       {
         id: 'ch10-l01', title: 'Meet the Engines', xpReward: 110, videos: [],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Dr. Priya Engelhardt — AI Operations</h2>
 <div class="term-shot" data-shot="ch10-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /model
 
@@ -573,12 +573,12 @@ Your answer becomes the next learnings.md entry."</code></pre>
 <h3>Why this matters</h3>
 <p>The wrong model for the job costs you either money (Opus on a one-line typo fix) or time and quality (Haiku on a multi-file architectural change). The first habit of a senior Claude Code user is matching the engine to the workload.</p>
 <h3>What Claude Code picks by default</h3>
-<p>On launch Claude Code runs the <strong>Default</strong> option, which resolves to <strong>${FACTS[FACTS.defaultModelKey].name}</strong> on every Claude plan and on the Anthropic API, unless your organisation has set its own default. (Some cloud providers resolve it differently — Microsoft Foundry defaults to Sonnet 4.5.) That's a strong choice for hard work, and an expensive one for easy work. The skill this chapter builds is <em>stepping down</em> as deliberately as you step up.</p>`,
+<p>On launch Claude Code runs the <strong>Default</strong> option, which resolves to <strong>${FACTS[FACTS.defaultModelKey].name}</strong> on every Claude plan and on the Anthropic API, unless your organisation has set its own default. (Some cloud providers resolve it differently — Microsoft Foundry defaults to ${FACTS.sonnet.name}.) That's a strong choice for hard work, and an expensive one for easy work. The skill this chapter builds is <em>stepping down</em> as deliberately as you step up.</p>`,
       },
       {
         id: 'ch10-l02', title: 'Switching Models, Fast Mode and Effort', xpReward: 110, videos: [],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Three Levers, One Session</h2>
 <p>Claude Code exposes three switches that change how your next prompt is executed — plus one thing that used to be a switch and isn't any more. Learning all of them keeps you in control instead of letting defaults silently drive your bill.</p>
 <h3>1. /model — pick the tier</h3>
@@ -619,8 +619,8 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
       },
       {
         id: 'ch10-l03', title: 'Cost Economics & Prompt Caching', xpReward: 110, videos: [],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Where Your Money Actually Goes</h2>
 <p>Priya pulls up last month's bill on a wall display. "This team spent £4,200 on Claude Code. Half of it was avoidable. Let me show you why."</p>
 <h3>The order-of-magnitude rule</h3>
@@ -895,7 +895,7 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
       task: 'Paste `## Install`, `## Config`, `## Claude using the MCP` — full evidence the setup works end-to-end.',
       hint: 'Try `npx -y @modelcontextprotocol/server-filesystem <path>` as the server command. Config goes under `mcpServers` in your Claude config. **Restart Claude after editing config**, then ask Claude to use the filesystem tool.',
       minLength: 0, passThreshold: 85, xpReward: 600,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p --allowedTools \"mcp__filesystem\" \"Use the filesystem MCP server to list the files in its allowed folder. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the filesystem MCP server to list the files in its allowed folder. Finish with the code {nonce}.\" --output-format json --allowedTools \"mcp__filesystem\""},
       criteria: [
         { type: 'keyword', value: ['## Install', '## Config', '## Claude using'], description: 'Three sections present', weight: 1 },
         { type: 'keyword', value: ['npm install', 'npx', '@modelcontextprotocol', 'mcp-server', 'pip install'], description: 'Install command shown', weight: 2 },
@@ -1508,26 +1508,25 @@ claude stop &lt;id&gt;                            # stop it
 <ul>
   <li><code>default</code> — labelled <strong>Manual</strong> in the UI (<code>manual</code> works as an alias). Prompts on first use of each tool.</li>
   <li><code>acceptEdits</code> — auto-accepts file edits and common filesystem commands (<code>mkdir</code>, <code>touch</code>, <code>mv</code>, <code>cp</code>) inside your working directories; shell still asks.</li>
-  <li><code>plan</code> — read-only exploration, no writes to your source. Chapter 12.</li>
+  <li><code>plan</code> — exploration with no writes to your source; shell commands beyond the read-only set need the auto-mode classifier's approval. Chapter 12.</li>
   <li><code>auto</code> — auto-approves tool calls, with a classifier model checking each one first.</li>
   <li><code>dontAsk</code> — the inverse of auto: anything not pre-approved by <code>/permissions</code> or an <code>allow</code> rule is auto-<strong>denied</strong> instead of queued for you.</li>
   <li><code>bypassPermissions</code> — disables all gating. Dangerous — isolated container/VM only.</li>
 </ul>
 <h3>Auto mode, and why it isn't "yes to everything"</h3>
-<p>Auto mode deserves real attention, because on Pro, Max and Team plans it is where your sessions <strong>start</strong>. It does not blanket-approve. A separate classifier model reviews each action before it runs and blocks anything that escalates beyond what you asked for, touches infrastructure it doesn't recognise, or looks driven by hostile content Claude read in a file or a web page. That last case is the point: it is a guard against prompt injection, not merely a convenience.</p>
+<p>Auto mode deserves real attention, because since v2.1.283 it is where interactive terminal and VS Code sessions <strong>start</strong>. It does not blanket-approve. A separate classifier model reviews each action before it runs and blocks anything that escalates beyond what you asked for, touches infrastructure it doesn't recognise, or looks driven by hostile content Claude read in a file or a web page. That last case is the point: it is a guard against prompt injection, not merely a convenience.</p>
 <p>Two things still cut through it — your explicit <code>ask</code> rules always force a prompt, and <code>deny</code> rules always win. So the pattern that actually works is to run in auto mode and spend your effort on a short, sharp <code>deny</code>/<code>ask</code> list, rather than on approving every <code>ls</code>.</p>
 <p>To remove it for a machine, or org-wide via managed settings, set <code>permissions.disableAutoMode</code> to <code>"disable"</code>. The matching switch for bypass is <code>permissions.disableBypassPermissionsMode</code>.</p>
 <div class="callout"><strong>Deprecated.</strong> The old <code>--enable-auto-mode</code> flag was retired in <code>v2.1.111</code> — use <code>--permission-mode auto</code>.</div>
 <h3>Managing rules live</h3>
-<pre><code>/permissions             # opens the interactive picker
-/permissions list        # show current resolved rules
-/permissions add deny "Bash(git push --force:*)"</code></pre>
+<pre><code>/permissions             # interactive dialog: view rules by scope, add or remove
+                         # rules, review recent auto-mode denials</code></pre>
 <p>Rena's lab rule: <em>"Default to <code>ask</code>. Only promote to <code>allow</code> after you've watched the same prompt three times in a row. Only <code>deny</code> the things that can ruin a Friday."</em></p>`,
       },
       {
         id: 'ch15-l03', title: 'Claude Code Hook Events', xpReward: 130, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
-        lastVerified: '2026-08-26',
-        verifiedAgainstVersion: 'v2.1.246',
+        lastVerified: '2026-12-01',
+        verifiedAgainstVersion: 'v2.1.333',
         content: `<h2>Wire Shell Commands to Lifecycle Events</h2>
 <p>Hooks let you run arbitrary shell commands at specific moments. There are <strong>more than 30 hook events</strong> covering every phase of a Claude Code session, and the set keeps growing — recent additions include <code>Setup</code>, <code>PostToolUseFailure</code>, <code>PermissionRequest</code>, <code>Elicitation</code>, and <code>SessionEnd</code>. The most useful clusters:</p>
 <h3>Tool lifecycle</h3>
@@ -1584,7 +1583,7 @@ claude stop &lt;id&gt;                            # stop it
   }
 }</code></pre>
 <p>If <code>block-prod-db.sh</code> <strong>exits with code 2</strong>, the tool call is blocked and its stderr is shown to Claude — which can re-plan around the block.</p>
-<div class="callout"><strong>Exit 1 does not block.</strong> Any exit code other than 0 or 2 is treated as a non-blocking <em>error</em>: Claude Code notes it and <strong>the tool call goes ahead</strong> — even though 1 is the usual Unix failure code. A policy hook that ends in <code>exit 1</code> silently enforces nothing. Use <code>exit 2</code>, return a JSON <code>permissionDecision</code> (<code>allow</code>, <code>deny</code>, <code>ask</code>, or <code>defer</code> in <code>-p</code> mode), or set <code>"onFailure": "block"</code> on the hook (v2.1.295+) so a crashing hook fails closed.</div>
+<div class="callout"><strong>Exit 1 does not block.</strong> Any exit code other than 0 or 2 is treated as a non-blocking <em>error</em>: Claude Code notes it and <strong>the tool call goes ahead</strong> — even though 1 is the usual Unix failure code. A policy hook that ends in <code>exit 1</code> without printing valid JSON silently enforces nothing (if it does print valid JSON, the JSON alone decides). Use <code>exit 2</code>, return a JSON <code>permissionDecision</code> (<code>allow</code>, <code>deny</code>, <code>ask</code>, or <code>defer</code> in <code>-p</code> mode), or set <code>"onFailure": "block"</code> on the hook (v2.1.295+) so a crashing hook fails closed.</div>
 <h3>Hooks aren't only shell commands</h3>
 <p>Every example above uses <code>"type": "command"</code>, which is the one you'll reach for most. But a handler can also be <code>http</code> (POST to a URL), <code>mcp_tool</code> (call a tool on a connected MCP server — Chapter 13), <code>prompt</code> (hand the decision to Claude), or <code>agent</code> (spawn a subagent; experimental). A <code>prompt</code> handler is the pragmatic choice when the rule you want to enforce is a judgement call rather than a pattern match.</p>
 <h3>Hook hygiene</h3>
@@ -1627,7 +1626,7 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \$$cost"</code></pre>
        --output-format json \\
        &gt; review.json</code></pre>
 <ul>
-  <li><code>--permission-mode plan</code> ensures CI can't accidentally mutate anything.</li>
+  <li><code>--permission-mode plan</code> blocks file edits, so CI can't accidentally change your source.</li>
   <li><code>--output-format json</code> gives a parseable result with cost + duration.</li>
   <li>Auth comes from <code>ANTHROPIC_API_KEY</code> in the environment — no interactive login.</li>
 </ul>
@@ -1656,7 +1655,7 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \$$cost"</code></pre>
         { type: 'keyword', value: ['statusLine', 'status line'], description: 'statusLine block present', weight: 1 },
         { type: 'nonce', description: 'Compliance verification code echoed in the live session', improvement: 'Ask Claude to echo the KDQ verification code shown above, then paste the session output containing it.', weight: 3 },
       ],
-      exemplar: '<p>Strong answer: a valid <code>.claude/settings.json</code> with permissions buckets (allow Read/Edit/safe bash; ask for git push and rm; deny rm -rf, curl-pipe-sh, and .env reads), a PostToolUse hook matching Edit|Write that calls a project-local format script, a CI command like <code>claude -p &quot;review diff&quot; --model claude-opus-5 --permission-mode plan --output-format json</code>, and a 4-line statusline script that prints branch + model + running cost.</p>',
+      exemplar: '<p>Strong answer: a valid <code>.claude/settings.json</code> with permissions buckets (allow Read/Edit/safe bash; ask for git push and rm; deny rm -rf, curl-pipe-sh, and .env reads), a PostToolUse hook matching Edit|Write that calls a project-local format script, a CI command like <code>claude -p &quot;review diff&quot; --model ' + FACTS.opus.id + ' --permission-mode plan --output-format json</code>, and a 4-line statusline script that prints branch + model + running cost.</p>',
     },
     theoreticalTest: {
       id: 'ch15-test-mcq', passThreshold: 80, xpReward: 725, drawCount: 6,
@@ -1792,7 +1791,7 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \$$cost"</code></pre>
           id: 'ch15-q11', type: 'multi',
           prompt: 'For a nightly CI review with <code>claude -p</code>, which flags does the lesson recommend?',
           options: [
-            '<code>--permission-mode plan</code> so CI can\'t accidentally mutate anything',
+            '<code>--permission-mode plan</code> so CI can\'t accidentally change your source',
             '<code>--output-format json</code> for parseable cost+duration',
             '<code>--model ' + FACTS.opus.id + '</code> (explicit model pin)',
             '<code>ANTHROPIC_API_KEY</code> in env (no interactive login)',
@@ -1867,7 +1866,7 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \$$cost"</code></pre>
         id: 'ch16-l04', title: 'Persistent Sessions with tmux', xpReward: 125, videos: [],
         lastVerified: '2026-06-14',
         verifiedAgainstVersion: 'v2.1.130',
-        content: '<h2>Sessions That Survive Disconnection</h2><div class="term-shot" data-shot="ch16-l04"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">ssh remote-dev — tmux: claude-work</span></div><div class="term-shot-body"><span class="ts-dim">$</span> tmux new-session -s claude-work\n<span class="ts-dim">$</span> cd /volume1/projects/my-app\n<span class="ts-dim">$</span> claude\n<span class="ts-gold">✻ Welcome to Claude Code!</span> <span class="ts-dim">claude-sonnet-5 · /volume1/projects/my-app</span>\n\n<span class="ts-cy">&gt;</span> Keep refactoring the importer — I might lose this connection.\n<span class="ts-ok">●</span> Understood. I\'ll keep working through the importer module —\nreattach whenever, this session isn\'t going anywhere.\n\n<span class="ts-tmuxbar">[claude-work] 0:claude*                                  "nas" 23:14</span></div><div class="term-shot-cap">Simulated terminal — run it yourself and you\'ll see the live version.</div></div><p>tmux is the same on every Unix-y box — NAS, cloud VM, Pi, WSL, Codespace. The flow:</p><pre><code>ssh remote-dev               # whatever you named yours\ntmux new-session -s claude-work\ncd ~/projects/my-app         # or /volume1/projects/my-app on Synology\nclaude\n# Detach: Ctrl+B then D\n\n# Reconnect from any machine:\nssh remote-dev\ntmux attach -t claude-work</code></pre><p>Your laptop can sleep, crash, or close its lid — the Claude session keeps running. Open your laptop the next morning and reattach.</p><h3>Install if not already present</h3><pre><code># Debian / Ubuntu / Pi OS / WSL\nsudo apt install tmux\n# Synology DSM (already installed on 7.x; if not, via Entware)\n# macOS\nbrew install tmux</code></pre><h3>Multi-Goal Command Center</h3><pre><code>tmux new-session -s work\n# Ctrl+B C = new window\n# Window 1: auth refactor\n# Window 2: documentation\n# Window 3: test generation\n# Switch: Ctrl+B N / Ctrl+B P</code></pre>',
+        content: '<h2>Sessions That Survive Disconnection</h2><div class="term-shot" data-shot="ch16-l04"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">ssh remote-dev — tmux: claude-work</span></div><div class="term-shot-body"><span class="ts-dim">$</span> tmux new-session -s claude-work\n<span class="ts-dim">$</span> cd /volume1/projects/my-app\n<span class="ts-dim">$</span> claude\n<span class="ts-gold">✻ Welcome to Claude Code!</span> <span class="ts-dim">' + FACTS.sonnet.id + ' · /volume1/projects/my-app</span>\n\n<span class="ts-cy">&gt;</span> Keep refactoring the importer — I might lose this connection.\n<span class="ts-ok">●</span> Understood. I\'ll keep working through the importer module —\nreattach whenever, this session isn\'t going anywhere.\n\n<span class="ts-tmuxbar">[claude-work] 0:claude*                                  "nas" 23:14</span></div><div class="term-shot-cap">Simulated terminal — run it yourself and you\'ll see the live version.</div></div><p>tmux is the same on every Unix-y box — NAS, cloud VM, Pi, WSL, Codespace. The flow:</p><pre><code>ssh remote-dev               # whatever you named yours\ntmux new-session -s claude-work\ncd ~/projects/my-app         # or /volume1/projects/my-app on Synology\nclaude\n# Detach: Ctrl+B then D\n\n# Reconnect from any machine:\nssh remote-dev\ntmux attach -t claude-work</code></pre><p>Your laptop can sleep, crash, or close its lid — the Claude session keeps running. Open your laptop the next morning and reattach.</p><h3>Install if not already present</h3><pre><code># Debian / Ubuntu / Pi OS / WSL\nsudo apt install tmux\n# Synology DSM (already installed on 7.x; if not, via Entware)\n# macOS\nbrew install tmux</code></pre><h3>Multi-Goal Command Center</h3><pre><code>tmux new-session -s work\n# Ctrl+B C = new window\n# Window 1: auth refactor\n# Window 2: documentation\n# Window 3: test generation\n# Switch: Ctrl+B N / Ctrl+B P</code></pre>',
       },
       {
         id: 'ch16-l05', title: 'Remote-Box CLAUDE.md and Final Integration', xpReward: 125, videos: [],

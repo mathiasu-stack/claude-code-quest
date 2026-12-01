@@ -15,8 +15,8 @@
 //
 // Must load BEFORE data/curriculum*.js (index.html; scripts/audit/lib/extract.cjs).
 window.FACTS = {
-  verifiedOn: '2026-11-25',
-  cliVersion: 'v2.1.332',
+  verifiedOn: '2026-12-01',
+  cliVersion: 'v2.1.333',
 
   // Current family. Prices are USD per million tokens (input / output).
   // https://platform.claude.com/docs/en/about-claude/models/overview
@@ -41,10 +41,10 @@ window.FACTS = {
   cache: {
     subscriptionTtl: '1 hour',      // main conversation, Claude subscription within plan usage
     otherTtl: '5 minutes',          // subagents; API key / usage credits / cloud providers
-    readPct: '5–10%',               // 0.05× on Opus/Sonnet 5.5, 0.1× on most others
+    readPct: '2.5–10%',             // 0.025× on Fable 5.2, 0.05× on Opus/Sonnet 5.5, 0.1× on most others (pricing page)
     ttlSetting: 'promptCacheTtl',
   },
 
-  usedBy: ['ch07-l01', 'ch07-l03', 'ch10-l01', 'ch10-l02', 'ch10-l03', 'ch10-l04', 'ch15-l01', 'ch16-l06',
+  usedBy: ['ch07-l01', 'ch07-l03', 'ch10-l01', 'ch11-l01', 'ch16-l03', 'ch15-test', 'ch10-l02', 'ch10-l03', 'ch10-l04', 'ch15-l01', 'ch16-l06',
            'ch03-test-mcq', 'ch07-test-mcq', 'ch10-test-mcq', 'ch16-test-mcq'],
 };
