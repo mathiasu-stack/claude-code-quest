@@ -310,14 +310,15 @@ function roomZoneBoxes() {
   for (const room of (window.ROOMS || [])) {
     if (room.floor !== 1 || typeof room.zoneIdx !== 'number') continue;
     let cx = null, cz = null, w = 22, d = 22;
-    const plate = (room.objects || []).find((o) =>
-      o.type === 'floor_plate' || (o.type === 'builder' && o.fn === 'library_floor'));
-    if (plate && Array.isArray(plate.pos)) {
-      cx = plate.pos[0]; cz = plate.pos[2];
-      w = plate.size?.w ?? plate.args?.w ?? 22;
-      d = plate.size?.d ?? plate.args?.d ?? 22;
-    } else if (Array.isArray(room.center)) {
+    // An explicit room center wins. Only a plate at ground level can stand in
+    // for it: the IT room's ceiling is a floor_plate too, and taking it as the
+    // File Workshop's footprint shrank that zone to the IT room.
+    const plate = (room.objects || []).find((o) => o.type === 'floor_plate' && o.pos?.[1] < 1);
+    if (Array.isArray(room.center)) {
       cx = room.center[0]; cz = room.center[2];
+    } else if (plate) {
+      cx = plate.pos[0]; cz = plate.pos[2];
+      w = plate.size?.w ?? 22; d = plate.size?.d ?? 22;
     }
     if (cx === null || cz === null) continue;
     _roomZoneBoxes.push({
@@ -4642,32 +4643,91 @@ function showIntro() {
   };
 }
 
-// Pop the "next stop" overlay when the player returns to the play view
-// after completing a lesson/test. Trigger is a sessionStorage entry
-// written by ui/lesson.js or ui/test.js. The overlay is the same visual
-// style as the Day 1 intro so the player notices it.
-function showPendingNextStop() {
-  let pending;
-  try { pending = JSON.parse(sessionStorage.getItem('ccq_next_stop') || 'null'); }
-  catch { pending = null; }
-  if (!pending || !pending.hint) return;
-  sessionStorage.removeItem('ccq_next_stop');
+// After a lesson or a passed test, the NPC who taught it speaks again in their
+// own dialogue card and says where to go next. Triggered by a sessionStorage
+// entry from ui/lesson.js / ui/test.js, when the in-world lesson window closes
+// or when the play view starts. Waits its turn behind a promotion ceremony,
+// the intro, or anything else that has the player's input locked.
+let _handoffTimer = null;
+function queueNpcHandoff(delay = 350) {
+  clearTimeout(_handoffTimer);
+  if (!sessionStorage.getItem('ccq_next_stop')) return;
+  _handoffTimer = setTimeout(() => {
+    if (!scene || !player) return;   // left the play view
+    if (inputLocked || ceremony?.isActive?.() || isRoomEditorActive()) { queueNpcHandoff(500); return; }
+    let pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem('ccq_next_stop')); } catch {}
+    sessionStorage.removeItem('ccq_next_stop');
+    const npc = pending && npcForStep(pending);
+    if (npc) openHandoffDialogue(npc);
+  }, delay);
+}
 
-  const overlay = document.getElementById('play-next-overlay');
-  if (!overlay) return;
-  const eyebrow = document.getElementById('play-next-eyebrow');
-  const title   = document.getElementById('play-next-title');
-  const body    = document.getElementById('play-next-body');
-  const btn     = document.getElementById('play-next-btn');
-  if (eyebrow) eyebrow.textContent = pending.type === 'test' ? '✓ ASSESSMENT PASSED' : '✓ LESSON COMPLETE';
-  if (title)   title.textContent   = pending.type === 'test' ? 'Onward.' : 'Where to next?';
-  if (body)    body.textContent    = pending.hint;
-  overlay.classList.add('visible');
+// The NPC who delivers a lesson or test: the spawned one if there is one (it
+// carries the editor's name overrides), else the roster / generated definition.
+function npcForStep({ lessonId, testId }) {
+  const hit = (n) => !!n && ((lessonId && n.lessonId === lessonId) || (testId && n.testId === testId));
+  const mesh = npcMeshes.find(m => hit(m.userData?.npc));
+  if (mesh) return mesh.userData.npc;
+  const named = NPCS.find(hit);
+  if (named) return named;
+  const curriculum = window.CURRICULUM || [];
+  for (let i = 0; i < curriculum.length; i++) {
+    const ch = curriculum[i];
+    if (!ch || HAND_BUILT_CHAPTER_IDS.has(ch.id) || ch.capstone) continue;
+    const npc = generateChapterNPCs(i).find(hit);
+    if (npc) return npc;
+  }
+  return null;
+}
+
+// What the NPC says. The hand-written cast have their own directions; the
+// generated ones (and every assessor) name the player's actual next step.
+function handoffLine(npc) {
+  const named = NPCS.some(n => n.id === npc.id);
+  if (named && npc.kind === 'lesson') return npc.nextHint;
+  const opener = named ? npc.nextHint
+    : npc.kind === 'test' ? 'That\'s a pass. Well earned.' : 'Nicely done, you\'ve got it.';
+  const ref = getObjectiveRef();
+  const who = ref && _stepDeliverer(ref);
+  if (!who) return opener;
+  const floor = floorForChapterId(ref.chapterId) || 1;
+  const lift = floor !== currentFloor ? `take the elevator to floor ${floor} and ` : '';
+  const go = `${lift}${who.isDevice ? 'check out' : 'go and see'} ${who.name}`;
+  const why = ref.kind === 'test' ? 'for the practical' : `for "${_stepTitle(ref)}"`;
+  return `${opener} Next, ${go} ${why}.`;
+}
+
+function openHandoffDialogue(npc) {
   inputLocked = true;
-  if (btn) btn.onclick = () => {
-    overlay.classList.remove('visible');
-    inputLocked = false;
-  };
+  const d = dialogueEl;
+  d.innerHTML = `
+    <div class="dlg-card">
+      <button class="dlg-close" aria-label="Close">×</button>
+      <div class="dlg-header">
+        <div class="dlg-portrait">${npc.portrait}</div>
+        <div class="dlg-who">
+          <div class="dlg-name">${npc.name}</div>
+          <div class="dlg-role">${npc.role}</div>
+        </div>
+      </div>
+      <div class="dlg-body" data-typewriter></div>
+      <div class="dlg-actions"><button class="btn-primary dlg-cancel">Thanks, I'm on my way →</button></div>
+    </div>
+  `;
+  d.classList.add('visible');
+  const mesh = npcMeshes.find(m => m.userData?.npc?.id === npc.id);
+  applyPortraitImage(d.querySelector('.dlg-portrait'), mesh, npc.id);
+  playUi('confirm');
+  const line = handoffLine(npc);
+  _currentVoiceProfile = voiceProfileFor(npc);
+  startTypewriter(d.querySelector('[data-typewriter]'), line, blipPitchForNpc(npc.id));
+  if (mesh?.userData?.face && mesh.userData.faceKind === 'flat') {
+    talkPulse(mesh.userData.face, true, Math.min(8000, line.length * 22));
+  }
+  d.querySelectorAll('.dlg-cancel, .dlg-close').forEach((b) => {
+    b.onclick = () => { playUi('cancel'); closeDialogue(); };
+  });
 }
 
 const ELEVATOR_TARGET = { __elevator: true };
@@ -6570,36 +6630,10 @@ function loop() {
 // Each NPC owns a `nextHint` line telling the player where to go next.
 // The lesson + test UIs (loaded as classic scripts, not this module) read
 // hints from here so the completion screen can point at the next NPC.
-// Lazy lookup: NPCS roster first, then procedurally-generated chapter NPCs.
+// Only used outside the 3D world; in it, the NPC says this (queueNpcHandoff).
 window.PlayHints = {
-  getNextHintForLesson(lessonId) {
-    for (const n of NPCS) {
-      if (n.lessonId === lessonId) return n.nextHint;
-    }
-    const curriculum = window.CURRICULUM || [];
-    for (let i = 0; i < curriculum.length; i++) {
-      const ch = curriculum[i];
-      if (!ch || HAND_BUILT_CHAPTER_IDS.has(ch.id) || ch.capstone) continue;
-      if (!ch.lessons?.some(l => l.id === lessonId)) continue;
-      const npc = generateChapterNPCs(i).find(n => n.lessonId === lessonId);
-      if (npc) return npc.nextHint;
-    }
-    return null;
-  },
-  getNextHintForTest(testId) {
-    for (const n of NPCS) {
-      if (n.testId === testId) return n.nextHint;
-    }
-    const curriculum = window.CURRICULUM || [];
-    for (let i = 0; i < curriculum.length; i++) {
-      const ch = curriculum[i];
-      if (!ch || HAND_BUILT_CHAPTER_IDS.has(ch.id) || ch.capstone) continue;
-      if (ch.practicalTest?.id !== testId) continue;
-      const npc = generateChapterNPCs(i).find(n => n.testId === testId);
-      if (npc) return npc.nextHint;
-    }
-    return null;
-  },
+  getNextHintForLesson: (lessonId) => npcForStep({ lessonId })?.nextHint || null,
+  getNextHintForTest: (testId) => npcForStep({ testId })?.nextHint || null,
 };
 
 // ─── Lifecycle ───────────────────────────────────────────────────────────────
@@ -6733,6 +6767,9 @@ export async function start(host) {
       // test taken in the overlay (the play scene stayed alive, so start()'s
       // one-shot check never re-ran). Flag-gated → safe no-op otherwise.
       maybeRunPromotionCeremony: () => maybeRunPromotionCeremony(),
+      // The NPC's "where to next" line once the lesson window has closed.
+      // Later than the ceremony's 400 ms start, so a promotion goes first.
+      queueNpcHandoff: () => queueNpcHandoff(600),
     };
   } catch {}
   setupInput();
@@ -6933,10 +6970,9 @@ export async function start(host) {
     }
   }, 1500);
   showIntro();
-  // Show the "next stop" overlay if the player just finished a lesson
-  // or test in another view. Small delay so the play scene settles in
-  // before the modal appears.
-  setTimeout(showPendingNextStop, 400);
+  // If the player just finished a lesson or test in another view, its NPC
+  // tells them where to go next (after the ceremony check below has run).
+  queueNpcHandoff(1000);
   // ── Ceremony manager — replaces the simple dance trigger ───────────
   ceremony = new CeremonyManager({
     getPlayer: () => player,
@@ -7194,6 +7230,7 @@ function updateBadgeHud() {
 }
 
 export function stop() {
+  clearTimeout(_handoffTimer);
   if (raf) cancelAnimationFrame(raf);
   raf = null;
   if (resizeListener) window.removeEventListener('resize', resizeListener);

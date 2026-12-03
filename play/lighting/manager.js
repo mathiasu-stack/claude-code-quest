@@ -9,15 +9,16 @@
 //   lighting.applyPreset(newZoneIdx);   // when zone changes
 //
 // Notes
-//  • `mobile` flag halves shadow map sizes and discards `castShadow` on
-//    accent spot/point lights to keep mobile under budget.
-//  • Lights are owned by the manager and reused across preset changes
-//    (we tween or replace, depending on type) so we don't churn GL state.
-//  • If a preset doesn't define a key (e.g. no `accents`), the previous
-//    accents are removed.
+//  • THE NUMBER OF LIGHTS MUST NOT CHANGE WHILE WALKING AROUND A FLOOR.
+//    Three.js bakes the light and shadow-caster counts into every lit
+//    material's shader, so adding, removing or hiding one light (or flipping
+//    castShadow) recompiles all of them: a 1-2 s freeze. Accents therefore
+//    live in a fixed pool that is re-aimed per zone, and the sun always
+//    "casts" but has its shadow faded to 0 where a preset doesn't want one.
+//  • `mobile` flag halves the shadow map size.
 
 import * as THREE from 'three';
-import { getPresetForZone, DEFAULT_PRESET } from './zone-presets.js';
+import { getPresetForZone, accentPoolForZone, DEFAULT_PRESET } from './zone-presets.js';
 
 // Reusable scratch values so the per-frame transition tick allocates
 // nothing. setHex/set return `this`, so they're safe to reuse.
@@ -46,11 +47,9 @@ export class LightingManager {
     this._setShadowMapSize(this.dir, 1024);
     this.scene.add(this.dir);
 
-    // Track of accent lights we own for the current preset.
-    this.accents = [];
-    this.accentTargets = []; // for spotlights with target objects
-    // Old accents fading out during a cross-fade transition.
-    this._fadingAccents = [];
+    // Fixed accent-light pool, grown on demand and never shrunk. Each slot
+    // is { light, from, cfg }; see _assignAccents().
+    this.pool = { point: [], spot: [] };
 
     // Track the current postfx params — read by the post-fx module via
     // getPostFx() (so the composer can be retuned on transition).
@@ -63,7 +62,6 @@ export class LightingManager {
     // tick(dt) loop lerps over ~1.2 s.
     this._fromState = null;
     this._targetPreset = null;
-    this._targetIntensity = { accents: [] };
     this._transitionDur = 1.2;
     this._transitionT = 0;
   }
@@ -75,7 +73,7 @@ export class LightingManager {
     this._lastPreset = preset; // exposed for timeOfDay.js to read baseline
 
     // First call OR explicit immediate snap — write everything at once.
-    if (opts.immediate || !this._fromState && this.currentIdx === zoneIdx && !this.accents.length) {
+    if (opts.immediate || !this._applied) {
       this._applyImmediate(preset);
       return;
     }
@@ -95,35 +93,11 @@ export class LightingManager {
       fogNear: this.scene.fog?.near ?? null,
       fogFar: this.scene.fog?.far ?? null,
       postfx: { ...this.postfx },
+      shadowIntensity: this.dir.shadow.intensity,
     };
 
-    // Cross-fade accents: keep the current set, but mark them for fade-out
-    // (store each accent's current intensity as its 'start' value so we can
-    // ramp it to 0). The new accents spawn at intensity 0 and ramp UP to
-    // their preset target during the transition.
-    this._fadingAccents = this.accents.map(a => ({ light: a, start: a.intensity }));
-    this.accents = [];
-    this.accentTargets = [];   // new accents will push fresh targets
-
-    // Shadow + permanent dir-config swap — these aren't lerped (changing
-    // shadow map size mid-render is more disruptive than just letting the
-    // next frame use the new size).
-    const d = preset.directional;
-    this.dir.castShadow = !!d.castShadow;
-    if (d.shadowBias !== undefined) this.dir.shadow.bias = d.shadowBias;
-    this._setShadowBounds(this.dir, d.shadowBounds);
-    const baseSize = d.shadowMapSize || 1024;
-    this._setShadowMapSize(this.dir, this.mobile ? Math.max(512, baseSize / 2) : baseSize);
-
-    // Spawn new accents at intensity 0 — tick() will ramp them in.
-    this._targetIntensity = { accents: [] };
-    if (Array.isArray(preset.accents)) {
-      preset.accents.forEach((a) => {
-        const light = this._addAccent({ ...a, intensity: 0 });
-        this._targetIntensity.accents.push(a.intensity);
-        if (light) light._targetIntensity = a.intensity;
-      });
-    }
+    this._configureSunShadow(preset.directional);
+    this._assignAccents(preset, zoneIdx);
 
     // Background/fog get their TO value cached for the lerp. If the new
     // preset has no fog and the old one did, fade alpha-style by easing
@@ -143,11 +117,8 @@ export class LightingManager {
     this.dir.color.setHex(d.color);
     this.dir.intensity = d.intensity;
     this.dir.position.set(d.position[0], d.position[1], d.position[2]);
-    this.dir.castShadow = !!d.castShadow;
-    if (d.shadowBias !== undefined) this.dir.shadow.bias = d.shadowBias;
-    this._setShadowBounds(this.dir, d.shadowBounds);
-    const baseSize = d.shadowMapSize || 1024;
-    this._setShadowMapSize(this.dir, this.mobile ? Math.max(512, baseSize / 2) : baseSize);
+    this._configureSunShadow(d);
+    this._settleSunShadow(d);
 
     if (preset.background !== undefined) {
       this.scene.background = new THREE.Color(preset.background);
@@ -158,11 +129,9 @@ export class LightingManager {
       this.scene.fog = null;
     }
 
-    this._removeAccents();
-    this._fadingAccents = [];
-    if (Array.isArray(preset.accents)) {
-      preset.accents.forEach((a) => this._addAccent(a));
-    }
+    this._assignAccents(preset, this.currentIdx);
+    this._fadeAccents(1);
+    this._applied = true;
 
     this.postfx = { ...preset.postfx };
     this._fromState = null;
@@ -191,6 +160,7 @@ export class LightingManager {
     this.dir.intensity = _lerp(f.dirIntensity, p.directional.intensity, e);
     this.dir.position.lerpVectors(f.dirPosition,
       _tmpVec3.set(p.directional.position[0], p.directional.position[1], p.directional.position[2]), e);
+    this.dir.shadow.intensity = _lerp(f.shadowIntensity, p.directional.castShadow ? 1 : 0, e);
 
     // Background — only if both presets specify one (color lerp).
     if (p.background !== undefined && f.background) {
@@ -209,13 +179,7 @@ export class LightingManager {
       this.scene.fog.far = _lerp(f.fogFar, p.fog.far, e);
     }
 
-    // Accents — fade incoming UP and fading set DOWN.
-    for (const a of this.accents) {
-      if (a._targetIntensity !== undefined) a.intensity = a._targetIntensity * e;
-    }
-    for (const fa of this._fadingAccents) {
-      fa.light.intensity = fa.start * (1 - e);
-    }
+    this._fadeAccents(e);
 
     // Postfx — lerp scalar params so the composer ramps smoothly.
     const fpfx = f.postfx;
@@ -230,11 +194,7 @@ export class LightingManager {
 
     // Done — clean up.
     if (t >= 1) {
-      for (const fa of this._fadingAccents) {
-        this.scene.remove(fa.light);
-        if (fa.light.shadow?.map) fa.light.shadow.map.dispose();
-      }
-      this._fadingAccents = [];
+      this._settleSunShadow(p.directional);
       if (!p.fog) this.scene.fog = null;
       this.postfx = { ...tpfx };
       this._fromState = null;
@@ -247,7 +207,11 @@ export class LightingManager {
   }
 
   dispose() {
-    this._removeAccents();
+    for (const slot of [...this.pool.point, ...this.pool.spot]) {
+      this.scene.remove(slot.light);
+      if (slot.light.target) this.scene.remove(slot.light.target);
+    }
+    this.pool = { point: [], spot: [] };
     this.scene.remove(this.hemi);
     this.scene.remove(this.dir);
     if (this.dir.shadow?.map) this.dir.shadow.map.dispose();
@@ -274,59 +238,68 @@ export class LightingManager {
     }
   }
 
-  _addAccent(cfg) {
-    let light;
-    // Caller may pre-zero the intensity for fade-in during transitions —
-    // the lerp tick will ramp it to cfg._target.
-    if (cfg.type === 'spot') {
-      light = new THREE.SpotLight(
-        cfg.color,
-        cfg.intensity,
-        cfg.distance ?? 0,
-        cfg.angle ?? Math.PI / 6,
-        cfg.penumbra ?? 0.4,
-        cfg.decay ?? 1.5,
-      );
-      light.position.set(cfg.position[0], cfg.position[1], cfg.position[2]);
-      if (cfg.target) {
-        const target = new THREE.Object3D();
-        target.position.set(cfg.target[0], cfg.target[1], cfg.target[2]);
-        this.scene.add(target);
-        light.target = target;
-        this.accentTargets.push(target);
-      }
-      // Spot shadows are expensive — only honour castShadow on desktop.
-      light.castShadow = !!cfg.castShadow && !this.mobile;
-      if (light.castShadow) {
-        light.shadow.mapSize.set(512, 512);
-        light.shadow.camera.near = 0.5;
-        light.shadow.camera.far = (cfg.distance || 10) + 2;
-      }
-    } else {
-      // point (default)
-      light = new THREE.PointLight(
-        cfg.color,
-        cfg.intensity,
-        cfg.distance ?? 0,
-        cfg.decay ?? 1.5,
-      );
-      light.position.set(cfg.position[0], cfg.position[1], cfg.position[2]);
-      light.castShadow = !!cfg.castShadow && !this.mobile;
-    }
-    this.scene.add(light);
-    this.accents.push(light);
-    return light;
+  // Aim the sun's shadow at a new zone. Zones without a sun shadow keep the
+  // previous map while it fades out, so nothing is reallocated for them.
+  _configureSunShadow(d) {
+    if (!d.castShadow) return;
+    this.dir.shadow.autoUpdate = true;
+    if (d.shadowBias !== undefined) this.dir.shadow.bias = d.shadowBias;
+    this._setShadowBounds(this.dir, d.shadowBounds);
+    const baseSize = d.shadowMapSize || 1024;
+    this._setShadowMapSize(this.dir, this.mobile ? Math.max(512, baseSize / 2) : baseSize);
   }
 
-  _removeAccents() {
-    for (const a of this.accents) {
-      this.scene.remove(a);
-      if (a.shadow?.map) a.shadow.map.dispose();
+  // Once fully faded out, stop re-rendering the shadow map: the zone then
+  // pays nothing for a shadow nobody sees.
+  _settleSunShadow(d) {
+    this.dir.shadow.intensity = d.castShadow ? 1 : 0;
+    this.dir.shadow.autoUpdate = !!d.castShadow;
+  }
+
+  // Point the pool at a preset's accents. The number of VISIBLE lights only
+  // depends on accentPoolForZone(), which is the same for every floor-1 zone.
+  _assignAccents(preset, zoneIdx) {
+    const size = accentPoolForZone(zoneIdx);
+    for (const type of ['point', 'spot']) {
+      const cfgs = (preset.accents || []).filter(a => (a.type === 'spot' ? 'spot' : 'point') === type);
+      const slots = this.pool[type];
+      while (slots.length < size[type]) slots.push(this._makeSlot(type));
+      slots.forEach((slot, i) => {
+        slot.light.visible = i < size[type];
+        slot.from = slot.light.visible ? slot.light.intensity : 0;
+        slot.cfg = cfgs[i] || null;
+        slot.moved = false;
+      });
     }
-    for (const t of this.accentTargets) {
-      this.scene.remove(t);
+  }
+
+  // e: 0→1. First half dims each light where it stands, second half brings it
+  // up at its new place, so a light is never seen sliding across the room.
+  _fadeAccents(e) {
+    for (const slot of [...this.pool.point, ...this.pool.spot]) {
+      if (e < 0.5) { slot.light.intensity = slot.from * (1 - 2 * e); continue; }
+      if (!slot.moved) { this._aimSlot(slot); slot.moved = true; }
+      slot.light.intensity = slot.cfg ? slot.cfg.intensity * (2 * e - 1) : 0;
     }
-    this.accents = [];
-    this.accentTargets = [];
+  }
+
+  _makeSlot(type) {
+    const light = type === 'spot' ? new THREE.SpotLight(0xffffff, 0) : new THREE.PointLight(0xffffff, 0);
+    this.scene.add(light);
+    if (light.target) this.scene.add(light.target);
+    return { light, from: 0, cfg: null, moved: false };
+  }
+
+  _aimSlot({ light, cfg }) {
+    if (!cfg) return;
+    light.color.setHex(cfg.color);
+    light.distance = cfg.distance ?? 0;
+    light.decay = cfg.decay ?? 1.5;
+    light.position.fromArray(cfg.position);
+    if (light.isSpotLight) {
+      light.angle = cfg.angle ?? Math.PI / 6;
+      light.penumbra = cfg.penumbra ?? 0.4;
+      if (cfg.target) light.target.position.fromArray(cfg.target);
+    }
   }
 }

@@ -161,6 +161,8 @@ const _api = {
     // 'ccq_promotion_for', this fires the in-world ceremony. Flag-gated, so
     // it's a safe no-op for lessons / non-passing closes.
     try { window.__playApi?.maybeRunPromotionCeremony?.(); } catch {}
+    // Whoever taught the lesson now says where to go next, in their own bubble.
+    try { window.__playApi?.queueNpcHandoff?.(); } catch {}
     if (_state.el) {
       _state.el.classList.remove('visible');
       _state.el.classList.remove('minimized');

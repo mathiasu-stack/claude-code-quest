@@ -50,9 +50,6 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
           <span class="xp-badge">+${lesson.xpReward} PP</span>
         </div>
         <h1 class="lesson-title">${lesson.title}</h1>
-        ${lesson.lastVerified
-          ? `<div class="lesson-verified" title="Claude Code changes quickly. This is when this lesson was last checked against the official docs.">✓ Checked against Claude Code ${lesson.verifiedAgainstVersion || ''} on ${lesson.lastVerified}</div>`
-          : ''}
       </div>
 
       ${renderVideoLinks(lesson.videos)}
@@ -206,9 +203,9 @@ function completeLesson(ch, lesson) {
   if (btn) {
     const fromPlay = !!window.App._currentParams?.fromPlay;
     const nextHint = window.PlayHints?.getNextHintForLesson?.(lesson.id);
-    // Stash for the play view to pop a Day-1-style modal when we return.
+    // In the 3D world the NPC says this themselves once the window closes.
     if (nextHint) {
-      try { sessionStorage.setItem('ccq_next_stop', JSON.stringify({ hint: nextHint, type: 'lesson' })); } catch {}
+      try { sessionStorage.setItem('ccq_next_stop', JSON.stringify({ lessonId: lesson.id })); } catch {}
     }
     const wrapper = document.createElement('div');
     // Always include a "Return to 3D World" button. When the lesson was
@@ -216,14 +213,19 @@ function completeLesson(ch, lesson) {
     // from the dashboard, the button stays so the user can choose.
     wrapper.innerHTML = `
       <div class="already-done">✓ Lesson complete!${fromPlay ? ' Heading back to the office…' : ''}</div>
-      ${nextHint ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
+      ${nextHint && !fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
       <button class="btn-primary continue-cta" id="back-to-play">🎮 ${fromPlay ? 'Return to the office now' : 'Back to the 3D world'}</button>
       ${fromPlay ? '' : buildContinueCta(ch, lesson.id)}
     `;
     btn.replaceWith(...Array.from(wrapper.childNodes));
-    document.getElementById('back-to-play').addEventListener('click', () => window.App.navigate('play'));
+    const backBtn = document.getElementById('back-to-play');
+    backBtn.addEventListener('click', () => {
+      if (window.LessonOverlay?.isOpen?.()) window.LessonOverlay.close();
+      else window.App.navigate('play');
+    });
     if (fromPlay) {
       setTimeout(() => {
+        if (!backBtn.isConnected) return;   // already left this lesson
         if (window.LessonOverlay?.isOpen?.()) {
           window.LessonOverlay.close();
         } else if (window.App._currentView === 'lesson') {

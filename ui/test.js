@@ -69,22 +69,55 @@ function needsNonce(test) {
     || !!(test.evidence && (test.evidence.accept || ['headless-run']).includes('headless-run'));
 }
 
-function buildEvidenceCard(test, nonce) {
-  const ev = test.evidence;
-  if (!ev) return '';
-  const kinds = ev.accept || ['headless-run'];
-  const cmd = ev.prompt ? String(ev.prompt).replace(/\{nonce\}/g, nonce || 'YOUR-CODE') : '';
-  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Curriculum text uses `code` and **bold**. `<name>` placeholders inside code
+// must be escaped or the browser swallows them as tags.
+function inlineMd(text) {
+  return String(text || '')
+    .replace(/`([^`\n]+)`/g, (_, c) => `<code>${c.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>`)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+}
+
+// The one card above the answer box: who is asking, what they want, and the
+// short list of things to paste. Anything explanatory goes in buildHelp().
+function buildBrief(test, chapterId, nonce, picker = '') {
+  const kinds = test.evidence?.accept || [];
+  const run = kinds.includes('headless-run');
+  const skill = kinds.includes('skill-md');
+  const cmd = run && test.evidence.prompt
+    ? test.evidence.prompt.replace(/\{nonce\}/g, nonce || 'YOUR-CODE').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    : '';
+  const proof = skill && run ? 'Your full <code>SKILL.md</code>, <strong>or</strong> everything this command prints:'
+    : run ? 'Everything this command prints:' : 'Your full <code>SKILL.md</code>.';
+  const capstone = CAPSTONE[chapterId];
   return `
-    <div class="scenario-evidence">
-      📎 <strong>Evidence required.</strong> Your answer must include
-      ${kinds.includes('headless-run') ? `the JSON output of a real headless run${cmd ? ', for example:' : '.'}
-        ${cmd ? `<pre><code>${esc(cmd)}</code></pre>` : ''}
-        Paste the whole JSON object it prints. Claude's reply inside it must contain your verification code${nonce ? ` <code>${nonce}</code>` : ''}.` : ''}
-      ${kinds.length > 1 ? '<br><em>— or —</em> ' : ''}
-      ${kinds.includes('skill-md') ? 'the full text of your <code>SKILL.md</code>, starting with its <code>---</code> frontmatter.' : ''}
-      <br><span class="scenario-evidence-note">We check the shape of the evidence, not your machine. It is there so the pass reflects something you actually ran.</span>
-    </div>`;
+    <section class="brief">
+      <div class="brief-from">
+        <span class="brief-avatar">${test.scenarioAvatar}</span>
+        <span><strong>${test.scenarioFrom}</strong><br><small>${test.scenarioRole}</small></span>
+      </div>
+      <div class="brief-text">${inlineMd(test.scenario)}</div>
+      ${picker}
+      <h2 class="brief-heading">What to send back</h2>
+      <ol class="brief-list">
+        <li>${inlineMd(test.task)}</li>
+        ${kinds.length ? `<li>${proof}${cmd ? `<pre><code>${cmd}</code></pre>` : ''}</li>` : ''}
+        ${capstone ? `<li>For your Playbook: ${inlineMd(capstone.file)}</li>` : ''}
+      </ol>
+    </section>`;
+}
+
+function buildHelp(test, nonce) {
+  const badge = test.id === 'ch01-test' && window.Story?.getFlag?.('lobby_badge_printed')
+    ? ' It is also printed at the lobby badge printer.' : '';
+  return `
+    <details class="brief-help">
+      <summary>Need a hand?</summary>
+      <ul>
+        <li>${inlineMd(test.hint)}</li>
+        <li>Run commands in a terminal on your computer, inside your project folder. Keep this tab open, then copy the output and paste it here.</li>
+        ${nonce ? `<li>Your code is <code>${nonce}</code>. Claude has to repeat it in a reply you paste, which shows you really ran it. The command above already asks for it.${badge}</li>` : ''}
+      </ul>
+    </details>`;
 }
 
 function getStoredTestMode(chapterId) {
@@ -343,13 +376,13 @@ function renderTest(chapterId, targetEl = null) {
     return `
       <div class="test-mode-toggle" role="tablist" aria-label="Test format">
         <button class="test-mode-btn ${mode === TEST_MODE_PRACTICAL ? 'active' : ''}" data-mode="${TEST_MODE_PRACTICAL}" role="tab" aria-selected="${mode === TEST_MODE_PRACTICAL}">
-          🛠 Practical <span class="test-mode-sub">(hands-on)</span>
+          🛠 Hands-on
         </button>
         <button class="test-mode-btn ${mode === TEST_MODE_THEORETICAL ? 'active' : ''}" data-mode="${TEST_MODE_THEORETICAL}" role="tab" aria-selected="${mode === TEST_MODE_THEORETICAL}">
-          📝 Theoretical <span class="test-mode-sub">(MCQ)</span>
+          📝 Quiz
         </button>
       </div>
-      <p class="test-mode-help">Either path awards the full ${test.xpReward} PP. Pick whichever fits how you want to prove the chapter — the chapter unlocks either way.</p>
+      <p class="test-mode-help">Pick one. Either earns the full ${test.xpReward} PP and unlocks the next chapter.</p>
     `;
   }
 
@@ -395,41 +428,13 @@ function renderTest(chapterId, targetEl = null) {
         </div>
         <button class="mpn-dismiss" id="mpn-dismiss" aria-label="Dismiss">✕</button>
       </div>` : ''}
-      ${buildScenarioCard(test, nonce)}
+      ${buildBrief(test, ch.id, nonce, buildTemplatePicker())}
 
-      <div class="test-task-box">
-        <div class="task-label">Your Task</div>
-        <p class="task-description">${test.task}</p>
-        <div class="task-hint">💡 ${test.hint}</div>
-        ${CAPSTONE[ch.id] ? `<div class="task-capstone">📦 <strong>Your Playbook</strong> — this adds ${CAPSTONE[ch.id].piece}. Include ${CAPSTONE[ch.id].file} in your answer (paste the real file, not a description).</div>` : ''}
-      </div>
+      <label class="answer-label" for="test-submission">Your answer</label>
+      <textarea id="test-submission" class="test-textarea" placeholder="Paste everything here, one after the other" rows="7"></textarea>
+      ${buildHelp(test, nonce)}
 
-      ${buildTemplatePicker()}
-
-      <div class="terminal-seam">
-        <div class="terminal-seam-title">🖥️ You'll need a real terminal for this part</div>
-        <ol class="terminal-seam-steps">
-          <li>Keep this tab open — the task stays right here.</li>
-          <li>On your computer, open your terminal (PowerShell / Terminal), <code>cd</code> into a project, and run <code>claude</code>.</li>
-          <li>Do the task there, copy the evidence (your prompt + Claude's reply), then come back and paste it below.</li>
-        </ol>
-      </div>
-
-      <div class="test-input-area">
-        <label class="input-label" for="test-submission">Your Response</label>
-        <div class="test-paste-tip">
-          📋 <strong>Pasting from your terminal?</strong> Highlight the text, copy with <kbd>Ctrl</kbd>+<kbd>C</kbd> (<kbd>⌘</kbd>+<kbd>C</kbd> on Mac), then paste below. When the task asks for multiple parts (e.g. a prompt AND Claude's reply), use markdown section markers like <code>## Setup</code> and <code>## First session</code> so it's clear which block is which.
-        </div>
-        <textarea
-          id="test-submission"
-          class="test-textarea"
-          placeholder="Type your response here..."
-          rows="10"
-        ></textarea>
-        <div class="char-counter"><span id="char-count">0</span> characters</div>
-      </div>
-
-      <button class="btn-primary submit-btn" id="submit-test">Submit for Review →</button>
+      <button class="btn-primary submit-btn" id="submit-test">Submit for review →</button>
     `;
     renderShell(innerHtml, 'Practical Assessment', prevPracticalResult, 'Structural score');
 
@@ -443,12 +448,6 @@ function renderTest(chapterId, targetEl = null) {
     if (mpnDismiss) mpnDismiss.addEventListener('click', () => {
       dismissMobileNote();
       document.querySelector('.mobile-practical-note')?.remove();
-    });
-
-    const textarea = document.getElementById('test-submission');
-    const charCount = document.getElementById('char-count');
-    textarea.addEventListener('input', () => {
-      charCount.textContent = textarea.value.length;
     });
 
     // ch17 template picker — keep the "what to paste" hint in sync with the
@@ -540,7 +539,7 @@ function renderTest(chapterId, targetEl = null) {
 
     const innerHtml = `
       <div class="mcq-intro">
-        <p><strong>Theoretical Assessment.</strong> ${drawCount} questions drawn at random from a chapter pool. You need ${threshold}% (${Math.ceil((threshold / 100) * drawCount)} of ${drawCount} fully correct) to pass. Mixed single-answer and select-all-that-apply. No nonce required — this track tests recall, not session evidence.</p>
+        <p>${drawCount} random questions. You need ${threshold}% to pass, and some have more than one right answer.</p>
       </div>
       ${questionsHtml}
       <button class="btn-primary submit-btn" id="submit-mcq">Submit Answers →</button>
@@ -574,39 +573,6 @@ function renderTest(chapterId, targetEl = null) {
 
   if (mode === TEST_MODE_THEORETICAL && theoreticalTest) renderTheoretical();
   else                                                   renderPractical();
-}
-
-function buildScenarioCard(test, nonce = null) {
-  const typeConfig = {
-    slack: { label: 'Slack', icon: '💬', style: 'scenario-slack' },
-    jira: { label: 'Jira Ticket', icon: '🎫', style: 'scenario-jira' },
-    email: { label: 'Email', icon: '✉️', style: 'scenario-email' },
-  };
-  const cfg = typeConfig[test.scenarioType] || typeConfig.slack;
-
-  return `
-    <div class="scenario-card ${cfg.style}">
-      <div class="scenario-header">
-        <span class="scenario-type-badge">${cfg.icon} ${cfg.label}</span>
-      </div>
-      <div class="scenario-body">
-        <div class="scenario-sender">
-          <span class="sender-avatar">${test.scenarioAvatar}</span>
-          <div>
-            <span class="sender-name">${test.scenarioFrom}</span>
-            <span class="sender-role">${test.scenarioRole}</span>
-          </div>
-        </div>
-        <div class="scenario-text">${test.scenario.replace(/\n/g, '<br>')}</div>
-        ${nonce ? `
-        <div class="scenario-nonce" style="margin-top:12px;padding:10px 12px;border:1px dashed currentColor;border-radius:6px;font-size:0.92em;">
-          🛡️ <strong>Kedash InfoSec — Compliance verification code: <code>${nonce}</code></strong><br>
-          Include this code in your real session: ask Claude to echo <code>${nonce}</code> in its reply, and paste the session output containing it below. Submissions without a live-session code won't clear compliance review.${(test.id === 'ch01-test' && window.Story?.getFlag?.('lobby_badge_printed')) ? ' <span style="opacity:0.75;font-style:italic;">(also printed at the lobby badge printer.)</span>' : ''}
-        </div>` : ''}
-        ${buildEvidenceCard(test, nonce)}
-      </div>
-    </div>
-  `;
 }
 
 function handleTestSubmit(ch, test) {
@@ -732,9 +698,9 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
   const xpText = result.passed && !wasAlreadyPassed ? `+${test.xpReward} PP awarded!` : (wasAlreadyPassed ? 'Already passed — no additional PP' : 'No PP awarded this attempt');
 
   const nextHint = result.passed ? window.PlayHints?.getNextHintForTest?.(test.id) : null;
-  // Stash for the play view to pop a Day-1-style modal when we return.
+  // In the 3D world the assessor says this themselves once the window closes.
   if (nextHint) {
-    try { sessionStorage.setItem('ccq_next_stop', JSON.stringify({ hint: nextHint, type: 'test' })); } catch {}
+    try { sessionStorage.setItem('ccq_next_stop', JSON.stringify({ testId: ch.practicalTest.id })); } catch {}
   }
 
   feedbackEl.innerHTML = `
@@ -745,7 +711,7 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
       <div class="feedback-xp">${xpText}</div>
     </div>
     <div class="score-honesty">ℹ️ Automated structural check of your pasted evidence — it verifies the shape of what you submitted (keywords, sections, artifacts), not mastery.</div>
-    ${nextHint ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
+    ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
 
     <div class="score-bar-container">
       <div class="score-bar">
@@ -812,7 +778,7 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
 
   const nextHint = result.passed ? window.PlayHints?.getNextHintForTest?.(theoreticalTest.id) || window.PlayHints?.getNextHintForTest?.(ch.practicalTest.id) : null;
   if (nextHint) {
-    try { sessionStorage.setItem('ccq_next_stop', JSON.stringify({ hint: nextHint, type: 'test' })); } catch {}
+    try { sessionStorage.setItem('ccq_next_stop', JSON.stringify({ testId: ch.practicalTest.id })); } catch {}
   }
 
   const perQuestionHtml = result.perQuestion.map((pq, qi) => {
@@ -847,7 +813,7 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
       <div class="feedback-score">Score: ${result.score}% — ${result.correctCount}/${result.total} correct (pass threshold: ${theoreticalTest.passThreshold}%)</div>
       <div class="feedback-xp">${xpText}</div>
     </div>
-    ${nextHint ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
+    ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
 
     <div class="score-bar-container">
       <div class="score-bar">
@@ -926,6 +892,7 @@ function bindBackToPlay(passed) {
     // read the feedback and retry.
     if (passed) {
       setTimeout(() => {
+        if (!backToPlay.isConnected) return;   // already left this test
         if (window.LessonOverlay?.isOpen?.()) window.LessonOverlay.close();
         else if (window.App._currentView === 'test') window.App.navigate('play');
       }, 2600);

@@ -32,7 +32,7 @@ async def two_d(browser):
     await page.evaluate("() => App.navigate('lesson', { chapterId: 'ch10', lessonId: 'ch10-l03' })")
     await page.wait_for_timeout(600)
     txt = await page.inner_text('#main-content')
-    report['steps'].append({'ch10-l03 shows Opus 5.5 $4': '$4 / $20' in txt, 'verified line': 'Checked against Claude Code' in txt})
+    report['steps'].append({'ch10-l03 shows Opus 5.5 $4': '$4 / $20' in txt, 'verified line': 'Verified against Claude Code' in txt})
     await page.screenshot(path=str(OUT / '2d-lesson-ch10-l03.png'), full_page=False)
     await page.evaluate("() => App.navigate('lesson', { chapterId: 'ch14', lessonId: 'ch14-l06' })")
     await page.wait_for_timeout(600)
@@ -42,7 +42,7 @@ async def two_d(browser):
     await page.evaluate("() => App.navigate('test', { chapterId: 'ch10' })")
     await page.wait_for_timeout(800)
     html = await page.inner_html('#main-content')
-    report['steps'].append({'ch10 test evidence card': 'scenario-evidence' in html, 'code filled in': 'KDQ-' in html or 'YOUR-CODE' not in html})
+    report['steps'].append({'ch10 test brief': 'brief-list' in html, 'code filled in': 'KDQ-' in html or 'YOUR-CODE' not in html})
     await page.screenshot(path=str(OUT / '2d-test-ch10.png'), full_page=True)
     await ctx.close()
 

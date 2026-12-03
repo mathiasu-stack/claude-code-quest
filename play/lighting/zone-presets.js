@@ -391,3 +391,19 @@ export const ZONE_PRESETS = {
 export function getPresetForZone(idx) {
   return ZONE_PRESETS[idx] || RECEPTION_PRESET;
 }
+
+// How many accent lights are switched on in a zone (unused ones sit at
+// intensity 0). All floor-1 zones share one size, the largest any of them
+// needs, because changing the count recompiles every shader and freezes the
+// game at the doorway. Other floors are only reached by elevator, so they
+// get exactly what they use.
+const FLOOR1_ZONES = [0, 1, 2, 3];
+function countAccents(preset) {
+  const spot = (preset.accents || []).filter(a => a.type === 'spot').length;
+  return { point: (preset.accents || []).length - spot, spot };
+}
+const FLOOR1_POOL = FLOOR1_ZONES.map(i => countAccents(ZONE_PRESETS[i])).reduce(
+  (m, c) => ({ point: Math.max(m.point, c.point), spot: Math.max(m.spot, c.spot) }));
+export function accentPoolForZone(idx) {
+  return FLOOR1_ZONES.includes(idx) ? FLOOR1_POOL : countAccents(getPresetForZone(idx));
+}

@@ -8,6 +8,22 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## IT-ROOM LAG, NPC HAND-OFF, ASSESSMENT UI (2026-12-03, DEPLOYED)
+- **IT-room freeze:** zone changes added/removed lights, and any change in light
+  or shadow-caster COUNT recompiles every shader. `LightingManager` now uses a
+  fixed accent pool on floor 1 (`accentPoolForZone`). Never add/hide a light or
+  flip castShadow on a zone change. `roomZoneBoxes()` had also mistaken the IT
+  ceiling for the File Workshop's footprint.
+- **"Where next" comes from the NPC:** closing the lesson/test window calls
+  `queueNpcHandoff()` (play.js), after any promotion ceremony. The old
+  "next stop" modal and the in-window banner (in 3D) are gone.
+- **Practical test = one card + answer box** (`buildBrief` / `buildHelp` in
+  ui/test.js). Lesson-window pages are always light; only the frame is dark.
+- **Lesson stamps are per lesson:** the 2026-12-01 routine re-read only 12 of 75.
+- **Full 3D browser tests overload this NAS** (3.8 GB RAM). Cap the container
+  (`--memory 1400m --memory-swap 1400m`), use low graphics and block `*.glb`.
+  `browser-smoke.sh` does none of this yet; don't run it on the NAS as is.
+
 ## REVIEW + IMPLEMENTATION (2026-11-25, DEPLOYED) — read docs/review-2026-11.md §7–§8
 Owner asked for a critical review, made 7 decisions, then said "proceed with
 everything". Done and pushed (commits bb3d422 → 943c444):
