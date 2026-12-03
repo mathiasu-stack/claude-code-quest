@@ -25,7 +25,7 @@ window.CURRICULUM.push({
   lessons: [
     {
       id: 'ch17-l01', title: 'From Competence to Product', xpReward: 150, videos: [],
-      lastVerified: '2026-06-20', verifiedAgainstVersion: 'v2.1.160',
+      lastVerified: '2026-12-03', verifiedAgainstVersion: 'v2.1.335',
       content: `<h2>The Playbook was the means. This is the end.</h2>
 <p>Across sixteen chapters you built a real, portable <code>.claude/</code> <strong>Playbook</strong> — a CLAUDE.md, skills, a slash command, a subagent, a permissions profile, a scheduled job, a learnings loop. Useful, hand-off-able. But a toolkit that never touches a real job is just a toolkit.</p>
 <p>This chapter is the first time you <em>assemble</em> the pieces instead of producing them one at a time. You pick <strong>one real thing</strong> — something useful to an actual person (you, a parent, a student, a retiree) — and you point the whole Playbook at it until it ships.</p>
@@ -36,7 +36,7 @@ window.CURRICULUM.push({
     },
     {
       id: 'ch17-l02', title: 'Anatomy of an Autonomous Agent', xpReward: 150, videos: [],
-      lastVerified: '2026-06-20', verifiedAgainstVersion: 'v2.1.160',
+      lastVerified: '2026-12-03', verifiedAgainstVersion: 'v2.1.335',
       content: `<h2>Trigger → Fetch → Reason → Act</h2>
 <p>Almost every useful everyday product is the same four-beat loop. Name the beats and the build falls out of them:</p>
 <ol>
@@ -51,7 +51,7 @@ window.CURRICULUM.push({
     },
     {
       id: 'ch17-l03', title: 'Guardrails: Shipping Something That Acts For You', xpReward: 150, videos: [],
-      lastVerified: '2026-06-20', verifiedAgainstVersion: 'v2.1.160',
+      lastVerified: '2026-12-03', verifiedAgainstVersion: 'v2.1.335',
       content: `<h2>An agent that acts on your behalf needs a leash</h2>
 <p>The moment a product reads your email or spends near your money, "move fast" stops being free. Three guardrails, all built from pieces you already have:</p>
 <ul>

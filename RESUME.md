@@ -19,7 +19,9 @@ Read `CLAUDE.md` first (it has full stack + deploy details). Key context the pre
   "next stop" modal and the in-window banner (in 3D) are gone.
 - **Practical test = one card + answer box** (`buildBrief` / `buildHelp` in
   ui/test.js). Lesson-window pages are always light; only the frame is dark.
-- **Lesson stamps are per lesson:** the 2026-12-01 routine re-read only 12 of 75.
+- **All 75 lessons verified:** the other 58 were re-read in full against the docs on
+  2026-12-03 (v2.1.335). "Chapter N" in lesson text means DISPLAY order
+  (CURRICULUM position), not the chapter id. The monthly routine re-reads all lessons.
 - **Full 3D browser tests overload this NAS** (3.8 GB RAM). Cap the container
   (`--memory 1400m --memory-swap 1400m`), use low graphics and block `*.glb`.
   `browser-smoke.sh` does none of this yet; don't run it on the NAS as is.

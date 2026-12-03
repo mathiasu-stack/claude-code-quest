@@ -12,8 +12,8 @@ window.CURRICULUM = [
     lessons: [
       {
         id: 'ch01-l01', title: 'What is Claude Code?', xpReward: 50, videos: [{"title": "Introducing Claude Code", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=AJpK3YTTKZ4"}, {"title": "Building Claude Code with Boris Cherny", "channel": "The Pragmatic Engineer", "url": "https://www.youtube.com/watch?v=julbw1JuAz0"}],
-        lastVerified: '2026-06-14',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Welcome to Kedash Corp</h2>
 <div class="term-shot" data-shot="ch01-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-dim">$</span> mkdir kedash-support &amp;&amp; cd kedash-support
 <span class="ts-dim">$</span> claude
@@ -22,7 +22,7 @@ window.CURRICULUM = [
 
 <span class="ts-dim">  model:</span> ${FACTS[FACTS.defaultModelKey].id} · API
 <span class="ts-dim">  cwd:</span>   ~/kedash-support
-<span class="ts-dim">  v2.1.176</span>
+<span class="ts-dim">  ${FACTS.cliVersion}</span>
 
 <span class="ts-dim">Tips: /help for commands · /init to set up CLAUDE.md · shift+tab to cycle modes</span>
 
@@ -56,8 +56,8 @@ shall we start with a question?</div><div class="term-shot-cap">Simulated termin
       },
       {
         id: 'ch01-l02', title: 'Installation & Setup', xpReward: 50, videos: [{"title": "Claude Code Tutorial #1 - Introduction & Setup", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=SUysp3sJHbA"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Getting Claude Code Running</h2>
 <p>The recommended way to install Claude Code is via the native installer — no Node.js required. The installer bundles its own binary.</p>
 <h3>First: open a terminal</h3>
@@ -73,24 +73,27 @@ shall we start with a question?</div><div class="term-shot-cap">Simulated termin
 <pre><code># macOS / Linux / WSL — paste into Terminal
 curl -fsSL https://claude.ai/install.sh | bash
 
-# macOS via Homebrew — paste into Terminal
+# Windows — paste into PowerShell
+irm https://claude.ai/install.ps1 | iex</code></pre>
+<p>Prefer a package manager? These work too, but you update them yourself:</p>
+<pre><code># macOS via Homebrew — paste into Terminal
 brew install --cask claude-code
 
 # Windows via WinGet — paste into PowerShell or Command Prompt
 winget install Anthropic.ClaudeCode</code></pre>
 <h3>Alternative: npm (advanced)</h3>
-<p>If you prefer the npm path, Node.js 18+ is required:</p>
+<p>If you prefer the npm path, Node.js 22+ is required:</p>
 <pre><code>npm install -g @anthropic-ai/claude-code</code></pre>
 <h3>Authentication</h3>
 <ul>
-  <li><strong>Claude.ai account</strong> — Sign in via browser (easiest for individuals)</li>
+  <li><strong>Claude account</strong> — Sign in via browser (easiest for individuals). Needs a paid plan such as Pro or Max; the free plan does not include Claude Code</li>
   <li><strong>API key</strong> — Set <code>ANTHROPIC_API_KEY</code> in your environment (recommended for teams)</li>
 </ul>
 <h3>Verify the installation</h3>
 <pre><code>claude --version</code></pre>
 <h3>Updating</h3>
 <pre><code>claude update</code></pre>
-<p>Native installs also auto-update in the background. Run <code>claude update</code> to force an immediate update.</p>`,
+<p>Native installs also auto-update in the background. Run <code>claude update</code> to force an immediate update. Homebrew and WinGet installs don't: use <code>brew upgrade claude-code</code> or <code>winget upgrade Anthropic.ClaudeCode</code>.</p>`,
         check: {
           question: 'Your teammate is on a fresh macOS laptop and wants the simplest install — no Node.js, no extra tooling. What do you recommend?',
           options: [
@@ -131,7 +134,7 @@ claude --resume            # (-r) pick any earlier session from a list
 claude --resume auth-fix   # resume a named session directly
 /resume                    # switch sessions from inside Claude Code</code></pre>
 <p>Give a session a memorable name with <code>/rename auth-fix</code> (or start it with <code>claude -n auth-fix</code>) so it's easy to find later. Resuming restores the whole conversation, so Claude remembers what it was doing and why.</p>
-<p><code>/compact</code> is a different tool: it <em>summarises</em> a long conversation to free up context while you keep working (Chapter 7). It is not how you save work between sessions.</p>`,
+<p><code>/compact</code> is a different tool: it <em>summarises</em> a long conversation to free up context while you keep working (Chapter 9). It is not how you save work between sessions.</p>`,
         check: {
           question: 'You\'ve been working on a complex refactor for 30 minutes and need to step away. You want to pick up exactly where you left off in the next session. What\'s the right move before exiting?',
           options: [
@@ -146,38 +149,38 @@ claude --resume auth-fix   # resume a named session directly
       },
       {
         id: 'ch01-l04', title: 'Understanding the Interface', xpReward: 50, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Navigating the Terminal Interface</h2>
 <h3>Tool use indicators</h3>
-<p>When Claude Code acts on your project, it shows what it's doing: <strong>Read</strong> (viewing a file), <strong>Edit</strong> (modifying — shows a diff), <strong>Bash</strong> (running a shell command), <strong>Write</strong> (creating a new file). Some actions are auto-approved; others require you to press <kbd>Y</kbd>.</p>
+<p>When Claude Code acts on your project, it shows what it's doing: <strong>Read</strong> (viewing a file), <strong>Edit</strong> (modifying — shows a diff), <strong>Bash</strong> (running a shell command), <strong>Write</strong> (creating a new file). Whether it asks first depends on the <strong>permission mode</strong>. In auto mode, where most terminal sessions start, a second model checks each action and blocks risky ones. In manual mode, Claude stops and asks you before most edits and commands.</p>
 <h3>Slash commands</h3>
 <p>Commands beginning with <code>/</code> are instructions to Claude Code itself, not to the AI. <code>/clear</code> resets context, <code>/help</code> shows available commands. You'll learn these in Chapter 5.</p>
 <h3>Keyboard shortcuts</h3>
 <ul>
   <li><kbd>↑</kbd> / <kbd>↓</kbd> — navigate prompt history</li>
   <li><kbd>Ctrl+C</kbd> — cancel current operation</li>
-  <li><kbd>Shift+Tab</kbd> — toggle between Auto and Plan modes</li>
+  <li><kbd>Shift+Tab</kbd> — cycle through the permission modes (manual, accept edits, plan, auto)</li>
 </ul>`,
         check: {
           question: 'You see Claude Code about to run a `Bash` command but it\'s pausing for input. What\'s it asking you to do?',
           options: [
             'Choose between several command options it\'s suggesting',
-            'Approve the command before it runs (press Y to allow)',
+            'Approve the command before it runs',
             'Type the command yourself — it can\'t run shell commands',
             'Confirm you have a network connection',
           ],
           correctIndex: 1,
-          explanation: 'Some tool actions auto-approve, but others — particularly Bash — require you to press Y to allow. This is the human-in-the-loop guardrail.',
+          explanation: 'Depending on the permission mode and your rules, Claude Code stops and asks before running a command. This is the human-in-the-loop guardrail.',
         },
       },
       {
         id: 'ch01-l05', title: 'This training has a shelf life', xpReward: 50, videos: [],
-        lastVerified: '2026-06-14',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>AI Tooling Docs Age Fast</h2>
 <div class="term-shot" data-shot="ch01-l05"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-dim">$</span> claude --version
-2.1.176 (Claude Code)
+${FACTS.cliVersion.slice(1)} (Claude Code)
 
 <span class="ts-dim"># and inside a session, the status line along the bottom reads:</span>
 
@@ -190,9 +193,9 @@ claude --resume auth-fix   # resume a named session directly
 <ul>
   <li><strong><code>claude --version</code></strong> — see exactly what version you're running</li>
   <li><strong><code>claude doctor</code></strong> — checks your setup is healthy and flags known issues</li>
-  <li><strong><code>claude --help</code></strong> — the authoritative list of current commands and flags, generated from the actual binary</li>
+  <li><strong><code>claude --help</code></strong> — the main commands and flags for the version you have (the docs list a few more)</li>
 </ul>
-<p>For deeper reference, the official docs at <strong>docs.anthropic.com/claude-code</strong> are updated with each release.</p>
+<p>For deeper reference, the official docs at <strong>code.claude.com/docs</strong> are updated with each release.</p>
 <h3>What the verification stamp means</h3>
 <p>Every lesson in this course shows a stamp like: <em>Verified against Claude Code v2.1.114 · 22 Apr 2026</em>. This tells you when the content was last checked against a specific version. If the stamp is old and you're on a much newer version, treat that lesson as a starting point — then verify the specifics yourself before relying on them.</p>
 <h3>The habit to build</h3>
@@ -283,25 +286,25 @@ claude --resume auth-fix   # resume a named session directly
           id: 'ch01-q05', type: 'single',
           prompt: 'Claude Code is about to run a Bash command but pauses before executing. Why?',
           options: [
-            'Bash commands always require an explicit human approval (press Y)',
+            'The permission mode or one of your rules says this command needs your approval',
             'It needs the network to confirm permissions with the server',
             'It\'s asking you to pick between several commands it drafted',
             'It can\'t run Bash and is asking you to type the command yourself',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Understanding the Interface" — some tool actions auto-approve, but Bash and other state-changing actions are gated on a Y/N prompt as a human-in-the-loop guardrail.',
+          explanation: 'Lesson "Understanding the Interface" — the permission mode and your rules decide which actions need your approval first.',
         },
         {
           id: 'ch01-q06', type: 'single',
-          prompt: 'Which keyboard shortcut toggles between Auto and Plan modes in Claude Code?',
+          prompt: 'Which keyboard shortcut cycles through the permission modes in Claude Code?',
           options: [
             '<kbd>Ctrl</kbd>+<kbd>P</kbd>',
             '<kbd>Shift</kbd>+<kbd>Tab</kbd>',
-            '<kbd>Alt</kbd>+<kbd>M</kbd>',
+            '<kbd>Ctrl</kbd>+<kbd>T</kbd>',
             '<kbd>Ctrl</kbd>+<kbd>↑</kbd>',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Understanding the Interface" — <kbd>Shift+Tab</kbd> cycles Auto and Plan modes; the arrow keys are reserved for prompt history.',
+          explanation: 'Lesson "Understanding the Interface" — <kbd>Shift+Tab</kbd> cycles the permission modes; the arrow keys are reserved for prompt history.',
         },
         {
           id: 'ch01-q07', type: 'single',
@@ -377,12 +380,12 @@ claude --resume auth-fix   # resume a named session directly
     lessons: [
       {
         id: 'ch05-l01', title: 'Why Specificity Matters', xpReward: 55, videos: [{"title": "Your first Claude Code prompt", "channel": "Claude", "url": "https://www.youtube.com/watch?v=gbetp6D7J_Q"}],
-        lastVerified: '2026-06-14',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Garbage In, Garbage Out</h2>
 <div class="term-shot" data-shot="ch05-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Redesign the FAQ page so search is front and center
 
-<span class="ts-dim">(you press shift+tab twice…)</span>
+<span class="ts-dim">(you press shift+tab until plan mode is on…)</span>
 
 <span class="ts-sel">⏸ plan mode on  (shift+tab to cycle)</span>
 
@@ -407,8 +410,8 @@ propose a plan before touching any files.</div><div class="term-shot-cap">Simula
       },
       {
         id: 'ch05-l02', title: 'Providing Context', xpReward: 55, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Context is Competitive Advantage</h2>
 <p>When you open a Claude Code session, it can read your files — but it doesn't automatically understand <em>why</em> things are structured the way they are. Context bridges that gap.</p>
 <h3>Types of context to provide</h3>
@@ -421,8 +424,8 @@ propose a plan before touching any files.</div><div class="term-shot-cap">Simula
       },
       {
         id: 'ch05-l03', title: 'Iterative Prompting', xpReward: 55, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Prompting is a Conversation, Not a Command</h2>
 <p>The best results often come from multiple turns. Think of it like pair programming — you don't give your pair programmer a 500-word spec and wait an hour. You collaborate in real time.</p>
 <h3>The iterative loop</h3>
@@ -437,8 +440,8 @@ propose a plan before touching any files.</div><div class="term-shot-cap">Simula
       },
       {
         id: 'ch05-l04', title: 'Anatomy of a Good Prompt', xpReward: 55, videos: [{"title": "Prompting 101 | Code w/ Claude", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=ysPbXH0LpIE", "start": 237}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>The Prompt Formula</h2>
 <pre><code>[ACTION] [WHAT] in [WHERE]
 so that [WHY / OUTCOME]
@@ -626,8 +629,8 @@ Do not change the function signature or any callers.</code></pre>
     lessons: [
       {
         id: 'ch06-l01', title: 'Reading Files with Claude Code', xpReward: 60, videos: [{"title": "How Claude Code Works", "channel": "Claude", "url": "https://www.youtube.com/watch?v=6bs5b4FltCU"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Claude Code as a Code Reader</h2>
 <p>Before Claude Code changes anything, it reads. You can ask it to read and explain any file in your project, and it will do so in context — tracing function calls, explaining relationships, answering questions about behaviour.</p>
 <pre><code>Read \`src/auth/middleware.js\` and explain what it does, focusing on the token validation logic.</code></pre>
@@ -643,8 +646,8 @@ Do not change the function signature or any callers.</code></pre>
       },
       {
         id: 'ch06-l02', title: 'Making Targeted Edits', xpReward: 60, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Surgical vs Broad Edits</h2>
 <p>When you know exactly what needs to change, be specific:</p>
 <pre><code>In \`components/Button.tsx\`, change the default \`variant\` prop from "primary" to "secondary".</code></pre>
@@ -653,15 +656,16 @@ Do not change the function signature or any callers.</code></pre>
 <p>Claude Code shows diffs for every file it edits. Read them. A 10-second diff review catches most mistakes before they compound. When Claude Code proposes something unexpected, that's a signal your prompt was ambiguous — clarify and try again.</p>
 <h3>Undoing changes</h3>
 <ul>
-  <li>"Revert that last change" — Claude Code can undo its most recent edit</li>
+  <li><code>/rewind</code> (or <kbd>Esc</kbd> twice on an empty prompt) — go back to an earlier point, with your files as they were</li>
+  <li>"Revert that last change" — ask Claude to undo its most recent edit</li>
   <li><code>git diff</code> and <code>git checkout</code> — for manual recovery</li>
   <li>Keeping regular commits gives you clean rollback points</li>
 </ul>`,
       },
       {
         id: 'ch06-l03', title: 'Multi-file Operations & The Safe Refactor Playbook', xpReward: 60, videos: [{"title": "Claude Code in a 1 Million Line Codebase: What Works, What Doesn't", "channel": "Edward Donner", "url": "https://www.youtube.com/watch?v=k5JxbbwEVGo"}],
-        lastVerified: '2026-05-30',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Working Across Files</h2>
 <p>Claude Code can reason across multiple files simultaneously. It's not just a search-and-replace tool — it understands relationships between files.</p>
 <pre><code>Rename the \`processPayment()\` function to \`chargeCard()\` across all files in \`src/\`. Update all call sites and any JSDoc references.</code></pre>
@@ -684,8 +688,8 @@ Do not change the function signature or any callers.</code></pre>
       },
       {
         id: 'ch06-l04', title: 'Reviewing Changes Before Accepting', xpReward: 60, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>You're Still in Charge</h2>
 <p>Reviewing every change Claude Code proposes — especially in critical paths — is not optional. It's part of the workflow.</p>
 <h3>The review habit</h3>
@@ -697,12 +701,12 @@ Do not change the function signature or any callers.</code></pre>
 </ol>
 <h3>Asking Claude Code to explain its changes</h3>
 <pre><code>Before you make any changes, explain your plan and list every file you'll modify.</code></pre>
-<p>A good workflow: commit before every significant Claude Code operation. Then the worst case is always a simple <code>git reset</code>.</p>`,
+<p>A good workflow: commit before every significant Claude Code operation. Then the worst case is always a simple <code>git restore .</code>.</p>`,
       },
       {
         id: 'ch06-l05', title: 'Test-driven Prompting', xpReward: 60, videos: [{"title": "Building verification loops in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=mQZB0l-rhxE"}],
-        lastVerified: '2026-05-30',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Tests as Specification</h2>
 <p>The most reliable way to get exactly the code you want from Claude Code: write the tests first, then ask for an implementation that passes them. Tests are unambiguous in a way prose descriptions rarely are.</p>
 <pre><code>I've written tests for \`formatCurrency()\` in \`src/utils/format.test.js\`.
@@ -820,7 +824,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
         },
         {
           id: 'ch06-q07', type: 'single',
-          prompt: 'A workflow tip in the lesson: what should you do before every significant Claude Code operation so the worst case is a simple <code>git reset</code>?',
+          prompt: 'A workflow tip in the lesson: what should you do before every significant Claude Code operation so the worst case is a simple <code>git restore .</code>?',
           options: [
             'Open a draft PR',
             'Commit your current state',
@@ -960,15 +964,15 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
       },
       {
         id: 'ch12-l03', title: 'When to Use Plan Mode', xpReward: 65, videos: [{"title": "Yup, Claude Code Plan Mode is here: The Senior Engineer's Workflow", "channel": "IndyDevDan", "url": "https://www.youtube.com/watch?v=7LWl3EbcFTc"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: '<h2>Choosing the Right Mode</h2><h3>Use Plan Mode for</h3><ul><li>Operations affecting more than 3–5 files</li><li>Renames or restructures of shared interfaces</li><li>Database migrations, security-sensitive changes</li><li>Anything you\'d want code-reviewed before it exists</li></ul><h3>Auto mode is fine for</h3><ul><li>Single-file edits with a clear, bounded scope</li><li>Adding a function or fixing a small bug</li><li>Generating tests for an existing function</li></ul><h3>Heuristic</h3><p>Ask: "If this goes wrong, how long does it take to recover?" More than 5 minutes → use Plan Mode.</p>',
       },
       {
         id: 'ch12-l04', title: 'Reviewing Plans Before Execution', xpReward: 65, videos: [{"title": "The Explore → Plan → Code → Commit workflow in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=xJQuF02NAK8"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
-        content: '<h2>Reading a Plan Critically</h2><ol><li>Scope check — files affected as expected?</li><li>Approach check — is this the right solution?</li><li>Constraint check — respects your constraints?</li><li>Side-effect check — could this break something else?</li><li>Completeness check — anything missed?</li></ol><p>Correct conversationally before executing: "Remove step 3", "Add a step for TypeScript types", "Step 2 should use a transaction". The execution won\'t start until you switch back to Auto — take your time.</p>',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
+        content: '<h2>Reading a Plan Critically</h2><ol><li>Scope check — files affected as expected?</li><li>Approach check — is this the right solution?</li><li>Constraint check — respects your constraints?</li><li>Side-effect check — could this break something else?</li><li>Completeness check — anything missed?</li></ol><p>Correct conversationally before executing: "Remove step 3", "Add a step for TypeScript types", "Step 2 should use a transaction". The execution won\'t start until you approve the plan — take your time.</p>',
       },
       {
         id: 'ch12-l05', title: 'Course-Correcting: Esc, Checkpoints and /rewind', xpReward: 120, videos: [],
@@ -1090,7 +1094,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
             '<kbd>Ctrl</kbd>+<kbd>P</kbd>',
             '<kbd>Tab</kbd>',
             '<kbd>Shift</kbd>+<kbd>Tab</kbd>',
-            '<kbd>Alt</kbd>+<kbd>M</kbd>',
+            '<kbd>Ctrl</kbd>+<kbd>T</kbd>',
           ],
           correctIndexes: [2],
           explanation: 'Lesson "Shift+Tab: Switching Modes" — Shift+Tab cycles default → acceptEdits → plan → default (from auto, the first press drops to default).',
@@ -1273,8 +1277,8 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
       },
       {
         id: 'ch11-l02', title: '/init and Project Setup', xpReward: 70, videos: [{"title": "Claude Code Tutorial #2 - CLAUDE.md Files & /init", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=i_OHQH4-M2Y"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: '<h2>Bootstrapping a New Project</h2><p><code>/init</code> inspects your project and generates a starter CLAUDE.md — identifying tech stack, test commands, and build tooling automatically.</p><p>Treat it as generating a first draft. After running it: correct inaccuracies, add the Business Brain pointer, apply lean CLAUDE.md principles (Chapter 6), and commit. The generated file is a starting point, not a finished product.</p>',
       },
       {
@@ -1293,14 +1297,14 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
       },
       {
         id: 'ch11-l04', title: 'Session Hygiene', xpReward: 70, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: '<h2>Keeping Sessions Healthy</h2><ul><li>One task per session</li><li>Start with a clear, specific first message</li><li>/clear when switching tasks</li><li>/compact on long sessions before context degrades</li><li>Read every diff before accepting</li></ul><h3>Opening message pattern</h3><pre><code>I\'m adding rate limiting to `/api/auth/login` in `src/routes/auth.js`.\nProject uses express-rate-limit. Don\'t modify any other routes.</code></pre><p>This front-loaded context saves multiple clarification turns and reduces wasted tokens.</p>',
       },
       {
         id: 'ch11-l05', title: 'Sharing What You Build: Plugins', xpReward: 100, videos: [],
-        lastVerified: '2026-08-26',
-        verifiedAgainstVersion: 'v2.1.246',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>From "Works On My Machine" to "Works On The Team's"</h2>
 <p>By now you have skills, maybe a subagent, maybe a hook — all living in <code>.claude/</code>. That is exactly right for personal workflows and quick experiments. It has one problem: the only way to give it to a colleague is to tell them which files to copy.</p>
 <p>A <strong>plugin</strong> is the packaged version. One directory that can bundle skills, agents, hooks, MCP servers and settings, installable and versioned.</p>
@@ -1349,7 +1353,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 </ul>
 <h3>The ship loop</h3>
 <ol>
-  <li>Delegate the change (with a plan, for anything non-trivial — Chapter 12).</li>
+  <li>Delegate the change (with a plan, for anything non-trivial — Chapter 4).</li>
   <li><code>/diff</code> — does the change look like what you asked for?</li>
   <li>Run the tests yourself, or ask Claude to and read the output.</li>
   <li><code>/code-review</code> — fix what it finds (<code>--fix</code>, or by hand).</li>
@@ -1561,8 +1565,8 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
     lessons: [
       {
         id: 'ch03-l01', title: 'What is CLAUDE.md?', xpReward: 75, videos: [{"title": "How to Use CLAUDE.md in Claude Code in 5 Minutes", "channel": "GritAI Studio", "url": "https://www.youtube.com/watch?v=h7QJL2_gEXA"}],
-        lastVerified: '2026-06-14',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Persistent Memory for Your Project</h2>
 <div class="term-shot" data-shot="ch03-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — my-app</span></div><div class="term-shot-body"><span class="ts-dim">$</span> ls -la
 drwxr-xr-x   9 you  staff   288 Jun 12 09:14 .
@@ -1579,7 +1583,7 @@ drwxr-xr-x   6 you  staff   192 Jun 11 15:33 tests</div><div class="term-shot-ca
   <li><code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code> — project-specific instructions (commit to repo)</li>
   <li><code>./CLAUDE.local.md</code> — personal overrides for this project (gitignored, not shared)</li>
   <li><code>~/.claude/CLAUDE.md</code> — global instructions applied to every project</li>
-  <li><code>./src/CLAUDE.md</code> — subdirectory instructions (for monorepos)</li>
+  <li><code>./src/CLAUDE.md</code> — subdirectory instructions, loaded when Claude works in that folder (for monorepos)</li>
 </ul>
 <h3>What goes in it</h3>
 <ul>
@@ -1597,12 +1601,12 @@ drwxr-xr-x   6 you  staff   192 Jun 11 15:33 tests</div><div class="term-shot-ca
 
 ## Architecture
 @docs/architecture.md</code></pre>
-<p>This keeps the top-level CLAUDE.md short and lets the imported files live with the content they describe — owned by whoever maintains that area, not by whoever owns CLAUDE.md. You can chain imports (an imported file can itself <code>@import</code> others), but watch the total — every imported file is loaded on every session, just like the CLAUDE.md itself.</p>`,
+<p>This keeps the top-level CLAUDE.md short and lets the imported files live with the content they describe — owned by whoever maintains that area, not by whoever owns CLAUDE.md. You can chain imports (an imported file can itself <code>@import</code> others, up to four levels deep), but watch the total — every imported file is loaded on every session, just like the CLAUDE.md itself.</p>`,
       },
       {
         id: 'ch03-l02', title: 'The Context Window and Context Rot', xpReward: 75, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Your Context Window is Finite</h2>
 <p>Claude Code's current models (${FACTS.opus.name}, ${FACTS.sonnet.name}, ${FACTS.haiku.name}) all have a ${FACTS.opus.context}-token context window, on every plan. Every word in your conversation — your messages, Claude's responses, files it reads, your CLAUDE.md — counts against this limit. Understanding this limit is not optional; it directly impacts the quality of output you get.</p>
 <h3>What "context rot" looks like</h3>
@@ -1614,8 +1618,8 @@ drwxr-xr-x   6 you  staff   192 Jun 11 15:33 tests</div><div class="term-shot-ca
       },
       {
         id: 'ch03-l03', title: 'Writing a Lean CLAUDE.md', xpReward: 75, videos: [{"title": "The CLAUDE.md file", "channel": "Claude", "url": "https://www.youtube.com/watch?v=O0FGCxkHM-U"}],
-        lastVerified: '2026-08-26',
-        verifiedAgainstVersion: 'v2.1.246',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Less is More</h2>
 <p>A well-written CLAUDE.md is concise, declarative, and always relevant. Every line should earn its place — if it's not going to affect Claude Code's behaviour in a meaningful way, cut it.</p>
 <h3>What belongs in CLAUDE.md</h3>
@@ -1656,13 +1660,13 @@ paths:
 - Every endpoint validates its input
 - Use the standard error envelope</code></pre>
 <p>Now the API conventions cost nothing on a session that never opens <code>src/api/</code>, and appear automatically on one that does. This is the answer to the tension the whole lesson is about: you no longer have to choose between "always loaded and often irrelevant" and "relevant but easily missed".</p>
-<p>Personal rules go in <code>~/.claude/rules/</code> and apply to every project. Project rules load after them, so project rules win.</p>
+<p>Personal rules go in <code>~/.claude/rules/</code> and apply to every project. Project rules load after them, but neither overrides the other: if two rules conflict, Claude may follow either one, so keep them consistent.</p>
 <div class="callout"><strong>Debugging what actually loaded.</strong> Run <code>/context</code> and look under <strong>Memory files</strong> to see which instruction files made it into the session. If a rule isn't there, Claude cannot see it — and a path-scoped rule legitimately won't appear until Claude reads a file it matches.</div>`,
       },
       {
         id: 'ch03-l04', title: 'CLAUDE.md as a Team Document', xpReward: 75, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>A Shared Contract with the AI</h2>
 <p>When CLAUDE.md is committed to your repo, it becomes a shared document — every team member's Claude Code sessions use the same project context. This is powerful: the AI behaves consistently for everyone on the team.</p>
 <h3>What to standardise</h3>
@@ -1860,8 +1864,8 @@ Skills: .claude/skills/ (run /skills to list them)</code></pre>
     lessons: [
       {
         id: 'ch02-l01', title: 'What is a Business Brain?', xpReward: 80, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Centralised Context Beats Smart Orchestration</h2>
 <p>One of the most common mistakes teams make with AI coding assistants is trying to make the AI smarter through complex prompt engineering or multi-agent orchestration. The simpler — and more effective — approach is to give the AI a rich, centralised store of business context it can draw from on every task.</p>
 <p>A <strong>Business Brain</strong> is a dedicated folder in your project (or organisation) that holds everything an AI assistant needs to understand your business: your brand voice, your clients, your product strategy, your team's conventions, and your domain vocabulary. Instead of explaining your context in every session, you build it once and reference it everywhere.</p>
@@ -1878,8 +1882,8 @@ Skills: .claude/skills/ (run /skills to list them)</code></pre>
       },
       {
         id: 'ch02-l02', title: 'Structuring the Business Brain Folder', xpReward: 80, videos: [],
-        lastVerified: '2026-06-14',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Folder Layout and File Conventions</h2>
 <div class="term-shot" data-shot="ch02-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /init
 
@@ -1923,8 +1927,8 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
       },
       {
         id: 'ch02-l03', title: 'Business Brain in Practice', xpReward: 80, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Using Context, Not Repeating It</h2>
 <p>The power of a Business Brain is that you write context once and reference it forever. Every skill, every session, every team member draws from the same source of truth.</p>
 <h3>Before Business Brain (what most teams do)</h3>
@@ -2112,8 +2116,8 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
     lessons: [
       {
         id: 'ch04-l01', title: 'The Five Memory Layers', xpReward: 85, videos: [],
-        lastVerified: '2026-05-30',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Claude Code Has Five Memory Layers</h2>
 <p>By this point you've met three memory tools individually: the <strong>Business Brain</strong> (Chapter 7), <strong>CLAUDE.md</strong> (Chapter 6), and a preview of <strong>skills</strong> (coming in Chapters 10–11). Before you go further, it helps to see how they fit together as a system — because they are a system, not a collection of independent tricks.</p>
 <h3>The five layers, from always-loaded to on-demand</h3>
@@ -2137,13 +2141,13 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
   <li>Business Brain (Layer 3) — Chapter 7 covers building and maintaining it</li>
   <li>CLAUDE.md layers 1 &amp; 2 — Chapter 6 covers writing them lean</li>
   <li>Token cost of each layer — Chapter 9 covers context management in depth</li>
-  <li>Skills (Layer 4) — Chapters 10–11 cover building and writing them; Chapter 12 covers refining them over time with learnings.md</li>
+  <li>Skills (Layer 4) — Chapters 10–11 cover building them and refining them over time with learnings.md</li>
 </ul>`,
       },
       {
         id: 'ch04-l02', title: 'What Belongs Where', xpReward: 85, videos: [],
-        lastVerified: '2026-05-30',
-        verifiedAgainstVersion: 'v2.1.130',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>The Decision Rule</h2>
 <p>Every piece of context you want to give Claude Code belongs in exactly one layer. The decision rule is straightforward:</p>
 <table>
@@ -2336,8 +2340,8 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
     lessons: [
       {
         id: 'ch07-l01', title: 'Understanding the Context Window Budget', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
-        lastVerified: '2026-08-26',
-        verifiedAgainstVersion: 'v2.1.246',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Every Word Costs</h2>
 <div class="term-shot" data-shot="ch07-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /cost
 
@@ -2361,23 +2365,23 @@ Usage by model:
 <h3>Why compacting degrades output</h3>
 <p>When a session approaches the limit, Claude Code compresses older context. This compression is lossy — nuance, specific instructions, and edge cases from early in the session can be dropped. You'll notice it as "forgetting" earlier constraints or producing output that ignores decisions you made earlier. This is not a bug; it's physics.</p>
 <h3>Prompt caching — your discount</h3>
-<p>Stable prefixes of your context (CLAUDE.md, large file reads, system prompts) get cached server-side automatically. Cached reads cost roughly <strong>${FACTS.cache.readPct} of the normal input rate</strong>. The cache lives for <strong>${FACTS.cache.subscriptionTtl}</strong> on a Claude subscription's main conversation and <strong>${FACTS.cache.otherTtl}</strong> for subagents and for API-key, usage-credit or cloud-provider sessions (Chapter 10 has the details) — every follow-up prompt inside that window reads the cached prefix cheaply; longer idle gaps evict it and the next prompt pays full freight.</p>
+<p>Stable prefixes of your context (CLAUDE.md, large file reads, system prompts) get cached server-side automatically. Cached reads cost roughly <strong>${FACTS.cache.readPct} of the normal input rate</strong>. The cache lives for <strong>${FACTS.cache.subscriptionTtl}</strong> on a Claude subscription's main conversation and <strong>${FACTS.cache.otherTtl}</strong> for subagents and for API-key, usage-credit or cloud-provider sessions (Chapter 12 has the details) — every follow-up prompt inside that window reads the cached prefix cheaply; longer idle gaps evict it and the next prompt pays full freight.</p>
 <ul>
   <li>Tight bursts of work are dramatically cheaper than the same work spread across the day.</li>
   <li>Scheduled scripts: either poll comfortably inside the TTL (stay cached) or commit to a much longer wait (one eviction amortised). On a 5-minute TTL, a 300-second poll is the worst of both — you pay the cache miss without amortising it.</li>
   <li>Run <code>/cost</code> to see input / cached input / output broken out. If cached input is small, you have idle time eating cache windows.</li>
 </ul>
 <h3>Model cost asymmetry</h3>
-<p>Across tiers, per million input tokens: ${FACTS.opus.name} ≈ ${FACTS.ratio.opusToHaiku}× ${FACTS.haiku.name}; ${FACTS.sonnet.name} ≈ ${FACTS.ratio.sonnetToHaiku}×. Chapter 10 covers picking the right tier per task — the same word costs more than an order of magnitude more on Opus than on Haiku, and Opus is the default, so cheap tiers belong on mechanical work.</p>
+<p>Across tiers, per million input tokens: ${FACTS.opus.name} ≈ ${FACTS.ratio.opusToHaiku}× ${FACTS.haiku.name}; ${FACTS.sonnet.name} ≈ ${FACTS.ratio.sonnetToHaiku}×. Chapter 12 covers picking the right tier per task — the same word costs more than an order of magnitude more on Opus than on Haiku, and Opus is the default, so cheap tiers belong on mechanical work.</p>
 <h3>The practical implication</h3>
 <p>Leaner context = better results AND cheaper bills. Not because Claude Code gets smarter when lean, but because more of its attention is focused on what matters right now rather than diluted across thousands of tokens of noise.</p>`,
       },
       {
         id: 'ch07-l02', title: 'When to Use /clear', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>The Fresh Start</h2>
-<p><code>/clear</code> resets your conversation context completely. Everything before the <code>/clear</code> is gone — Claude Code starts the next turn as if you just opened a new session.</p>
+<p><code>/clear</code> resets your conversation context completely. Claude Code starts the next turn as if you just opened a new session. The old conversation is still saved: <code>/resume</code> brings it back.</p>
 <h3>When to use /clear</h3>
 <ul>
   <li><strong>Task switch</strong> — You've finished one task and are starting something completely different</li>
@@ -2394,8 +2398,8 @@ Usage by model:
       },
       {
         id: 'ch07-l03', title: '/compact and Summaries', xpReward: 90, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Compression Without Loss</h2>
 <p><code>/compact</code> asks Claude Code to summarise the current conversation into a compact representation — preserving key decisions, context, and state — then replace the full history with that summary. You continue from a leaner starting point without losing the thread.</p>
 <pre><code>/compact Focus on the decisions we made about the auth flow; discard the debugging tangents.</code></pre>
@@ -2413,8 +2417,8 @@ Usage by model:
       },
       {
         id: 'ch07-l04', title: 'Structuring Long Sessions', xpReward: 90, videos: [],
-        lastVerified: '2026-04-22',
-        verifiedAgainstVersion: 'v2.1.114',
+        lastVerified: '2026-12-03',
+        verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Staying Lean Over Time</h2>
 <p>On large projects, a single task might span multiple days. Without intentional structure, context bloat compounds into a real productivity drag.</p>
 <h3>One session, one task</h3>

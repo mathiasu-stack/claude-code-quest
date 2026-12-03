@@ -15,8 +15,8 @@
 //
 // Must load BEFORE data/curriculum*.js (index.html; scripts/audit/lib/extract.cjs).
 window.FACTS = {
-  verifiedOn: '2026-12-01',
-  cliVersion: 'v2.1.333',
+  verifiedOn: '2026-12-03',
+  cliVersion: 'v2.1.335',
 
   // Current family. Prices are USD per million tokens (input / output).
   // https://platform.claude.com/docs/en/about-claude/models/overview
