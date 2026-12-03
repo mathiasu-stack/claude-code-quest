@@ -59,7 +59,7 @@ function evidenceCriteria(test) {
   return [{
     type: 'evidence', value: ev, weight: 3, required: true,
     description: 'Required: real Claude Code evidence',
-    improvement: `Paste ${what}.` + (ev.modelIncludes ? ` The run must use ${ev.modelIncludes}.` : '')
+    improvement: `Paste ${what}.` + (kinds.includes('headless-run') ? ' If yours says “+99 lines (ctrl+o to expand)”, the output was cut short: run the command in your terminal, not inside Claude.' : '') + (ev.modelIncludes ? ` The run must use ${ev.modelIncludes}.` : '')
       + (ev.minSubagents ? ' The run must dispatch at least one subagent.' : ''),
   }];
 }
@@ -100,7 +100,7 @@ function buildBrief(test, chapterId, nonce, picker = '') {
       <h2 class="brief-heading">What to send back</h2>
       <ol class="brief-list">
         <li>${inlineMd(test.task)}</li>
-        ${kinds.length ? `<li>${proof}${cmd ? `<pre><code>${cmd}</code></pre>` : ''}</li>` : ''}
+        ${kinds.length ? `<li>${proof}${cmd ? `<pre><code>${cmd}</code></pre>Run it in your terminal, <strong>not inside Claude</strong>. If Claude is open, type <code>/exit</code> first.` : ''}</li>` : ''}
         ${capstone ? `<li>For your Playbook: ${inlineMd(capstone.file)}</li>` : ''}
       </ol>
     </section>`;

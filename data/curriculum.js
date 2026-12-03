@@ -220,11 +220,11 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
       task: 'Paste the setup commands AND a snippet of your first Claude session (welcome banner + one tiny exchange).',
       hint: 'Use two sections — `## Setup` (your terminal commands like `mkdir` and `claude`) and `## First session` (the welcome banner and Claude\'s reply to your `Hi`). One short exchange is enough.',
       minLength: 0, passThreshold: 70, xpReward: 300,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"In two sentences, say what this project does and name its main folders. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Say hello and tell me in one sentence what you can help with. Finish with the code {nonce}.\" --output-format json"},
       criteria: [
         { type: 'keyword', value: ['mkdir', 'kedash-support'], description: 'Creates the project folder', weight: 2 },
         { type: 'keyword', value: ['claude'], description: 'Runs the claude command', weight: 2 },
-        { type: 'keyword', value: ['welcome', 'version', 'model', 'help', 'tip', 'how can i'], description: 'Pasted session evidence (banner or Claude reply)', weight: 2 },
+        { type: 'keyword', value: ['claude code v', 'welcome', 'version', 'model', 'help', 'tip', 'how can i'], description: 'Pasted session evidence (banner or Claude reply)', weight: 2 },
         { type: 'keyword', value: ['## Setup', '## First session'], description: 'Used section markers', weight: 1 },
         { type: 'keyword', value: ['hi', 'hello', 'hey'], description: 'Tiny exchange visible', weight: 1 },
         { type: 'nonce', description: 'Compliance verification code echoed in the live session', improvement: 'Ask Claude to echo the KDQ verification code shown above, then paste the session output containing it.', weight: 4 },

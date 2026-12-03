@@ -99,8 +99,14 @@ function _allJsonObjects(s) {
       else if (ch === '{') depth++;
       else if (ch === '}') { depth--; if (depth === 0) { end = k; break; } }
     }
-    if (end < 0) break;
-    try { out.push(JSON.parse(s.slice(i, end + 1))); i = end; } catch { /* not JSON; keep scanning inside */ }
+    // Never closed: usually output Claude Code folded ("… +99 lines"). The
+    // real object may still follow, so keep looking.
+    if (end < 0) continue;
+    const raw = s.slice(i, end + 1);
+    // Second try: text copied from a terminal can have line breaks inside strings.
+    for (const text of [raw, raw.replace(/\r?\n[ \t]*/g, '')]) {
+      try { out.push(JSON.parse(text)); i = end; break; } catch { /* not JSON; keep scanning inside */ }
+    }
   }
   return out;
 }
