@@ -1,0 +1,8 @@
+# Aspects the next monthly aspect audit covers, one per line.
+# Lines starting with # are ignored. Pick from the headings in
+# scripts/audit/aspect-audit.md (lessons, assessments, reward system,
+# graphics, story and NPCs, ui and accessibility, audio, server and
+# security, offline package) or write any other aspect of the game.
+# Change this list whenever you like; the routine reads it on the 15th.
+
+reward system

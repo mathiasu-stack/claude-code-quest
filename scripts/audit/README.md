@@ -110,3 +110,12 @@ audit can reuse:
 - `extractPlacements(files)` → literal positions + nearest geometry size
 - `extractPosters()` → reception poster literals
 - `extractReceptionWindows()` → window positions array
+
+## Aspect audits (monthly, report only)
+
+`aspect-audit.md` is the brief for auditing one aspect of the game (lessons,
+assessments, reward system, graphics, story, UI, audio, server, offline
+package). The cloud routine "CCQ monthly aspect audit" runs on the 15th and
+audits every aspect listed in `monthly-focus.txt`, opening a PR with one
+report per aspect in `docs/audits/`. Locally, ask for the
+`ccq-aspect-auditor` agent ("audit the graphics").
