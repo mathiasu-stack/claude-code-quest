@@ -62,6 +62,15 @@ The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [-
 3. Record the verdict: `create_character.py feedback <name> good|bad --issues ... --note ...` (also the
    owner's own verdict when given) and add a dated note to LESSONS.md "Review notes" for anything learned.
 
+## Hands (owner rule, 2026-12-16)
+Fingers are never straight while standing, walking, running, typing or waving: they rest gently folded
+like a relaxed standing hand (reference `D:\AI\characters\_reference\relaxed_hand.jpeg`): the middle
+joint bends most, the fold grows toward the little finger, fingertips clear of the palm, thumb relaxed in
+front of the index. Only a grab/reach clip (name containing grab, reach, pick or point) may straighten them.
+The rigger bakes this curl into every clip (`FINGER_CURL` in `blender_autorig.py`: index 24/36/16°,
+little 33/45/22°); the posture audit's P.2 rows check it on the skinned mesh in every clip. A deeper
+curl can push fingertips into the thigh: re-run `posture.mjs --tune <id>` after any finger change.
+
 ## Rules
 - **One character at a time**: the owner confirms each one before the next is started.
 - Back up a character's GLBs before replacing them.

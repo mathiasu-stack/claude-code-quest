@@ -21,8 +21,17 @@
 //                 within 5 % H of the body), left/right symmetric,
 //                 shoulders level, head over hips, feet on the floor,
 //                 feet 6–22 % H apart.
-//   P.2 fingers   finger bones present, each finger curled 15–100°
-//                 (relaxed, not splayed flat, not a fist).
+//   P.2 fingers   finger bones present; in the idle every finger rests in a
+//                 gentle fold like a relaxed standing hand (Gemini reference,
+//                 D:\AI\characters\_reference\relaxed_hand.jpeg): knuckle
+//                 (MCP) 15–50°, middle joint (PIP) 25–55°, tip joint (DIP)
+//                 8–35°, 60–125° in all, the little finger folded at least
+//                 as much as the index (the resting cascade), and the
+//                 VISIBLE curl of the skinned mesh (back of the hand to the
+//                 fingertips) 35–90° — the v3 rig's 26° read as straight
+//                 fingers in the game. In every frame of every other clip the
+//                 fingers stay folded (visible curl ≥ 30°): only a clip
+//                 named grab/reach/pick/point may straighten them.
 //   P.3 walk      arms swing opposite to the legs, swing 5–35 % H,
 //                 elbows never past 75°, upright, feet reach the floor.
 //   P.4 no fusing in EVERY frame of EVERY clip the character has (idle,
@@ -141,13 +150,13 @@ function classify(group) {
   group.traverse((o) => { if (o.isSkinnedMesh && shown(o)) meshes.push(o); });
   const info = meshes.map((m) => {
     const g = m.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = g.attributes.position.count;
-    const region = new Array(n), domW = new Float32Array(n);
+    const region = new Array(n), domW = new Float32Array(n), bone = new Array(n);
     for (let i = 0; i < n; i++) {
       let best = 0, bw = -1;
       for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
-      region[i] = regionOf(m.skeleton.bones[best].name); domW[i] = bw;
+      region[i] = regionOf(m.skeleton.bones[best].name); domW[i] = bw; bone[i] = m.skeleton.bones[best].name;
     }
-    return { mesh: m, region, domW, n };
+    return { mesh: m, region, domW, n, bone };
   });
   return info;
 }
@@ -267,19 +276,7 @@ function standing(group, info) {
     m['handFwd' + S] = (hc[2] - tz) / H;
     m['shoulderY' + S] = sh.y; m['wristY' + S] = wr.y;
     m['foot' + S] = wp(B(side + 'Foot'));
-    // fingers
-    const curls = [];
-    for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) {
-      const b1 = B(`${side}Hand${f}1`), b2 = B(`${side}Hand${f}2`), b3 = B(`${side}Hand${f}3`);
-      if (!b1 || !b2 || !b3) continue;
-      const p0 = wr, p1 = wp(b1), p2 = wp(b2), p3 = wp(b3);
-      const d0 = p1.clone().sub(p0).normalize(), d1 = p2.clone().sub(p1).normalize(), d2 = p3.clone().sub(p2).normalize();
-      // the last joint has no child: its own rotation relative to the middle one bends it like the others
-      const q2 = b2.getWorldQuaternion(new THREE.Quaternion()), q3 = b3.getWorldQuaternion(new THREE.Quaternion());
-      const extra = deg(q2.angleTo(q3));
-      curls.push(deg(d0.angleTo(d1)) + deg(d1.angleTo(d2)) + extra);
-    }
-    m['fingerCurls' + S] = curls;
+    m['fingers' + S] = fingerPose(sk, info, side);
   }
   const head = wp(B('Head') || B('head')), hips = wp(B('Hips'));
   m.headOverHips = Math.hypot(head.x - hips.x, head.z - hips.z) / H;
@@ -308,13 +305,75 @@ function standingChecks(m) {
   return rows;
 }
 
+const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky'];
+const GRAB_CLIP = /grab|reach|pick|point/i;
+
+// Per finger: bone angles at the three joints, and the VISIBLE curl —
+// angle between the back of the hand (wrist → knuckle) and knuckle →
+// centroid of the skinned fingertip vertices. The bones can be bent while
+// the mesh barely follows (weights), so the mesh is what is judged.
+function fingerPose(sk, info, side) {
+  const B = (n) => sk.getBoneByName(n);
+  const wr = wp(B(side + 'Hand'));
+  const out = [];
+  for (const f of FINGERS) {
+    const b1 = B(`${side}Hand${f}1`), b2 = B(`${side}Hand${f}2`), b3 = B(`${side}Hand${f}3`);
+    if (!b1 || !b2 || !b3) continue;
+    const p1 = wp(b1), p2 = wp(b2), p3 = wp(b3);
+    const d0 = p1.clone().sub(wr).normalize(), d1 = p2.clone().sub(p1).normalize(), d2 = p3.clone().sub(p2).normalize();
+    // the last joint has no child: its own rotation relative to the middle one bends it like the others
+    const dip = deg(b2.getWorldQuaternion(new THREE.Quaternion()).angleTo(b3.getWorldQuaternion(new THREE.Quaternion())));
+    const mcp = deg(d0.angleTo(d1)), pip = deg(d1.angleTo(d2));
+    const tip = new THREE.Vector3(); let n = 0;
+    const v = new THREE.Vector3();
+    for (const { mesh, bone, domW, n: cnt } of info) for (let i = 0; i < cnt; i++) {
+      if (bone[i] !== `${side}Hand${f}3` || domW[i] < 0.5) continue;
+      mesh.getVertexPosition(i, v); v.applyMatrix4(mesh.matrixWorld); tip.add(v); n++;
+    }
+    const visible = n ? deg(d0.angleTo(tip.divideScalar(n).sub(p1).normalize())) : NaN;
+    out.push({ f, mcp, pip, dip, total: mcp + pip + dip, visible, tipVerts: n });
+  }
+  return out;
+}
+
 function fingerChecks(m) {
   const rows = [];
   for (const S of ['L', 'R']) {
-    const c = m['fingerCurls' + S];
+    const c = m['fingers' + S];
     if (!c.length) { rows.push({ name: `finger bones ${S}`, ok: false, txt: 'none — fingers are frozen in the modelled shape' }); continue; }
-    const lo = Math.min(...c), hi = Math.max(...c);
-    rows.push({ name: `finger curl ${S} (deg)`, ok: lo >= 15 && hi <= 100, txt: `${c.map((x) => x.toFixed(0)).join('/')} (want each 15–100)` });
+    const j = (k, lo, hi) => rows.push({ name: `finger ${k} ${S} (deg)`, ok: c.every((x) => x[k] >= lo && x[k] <= hi),
+      txt: `${c.map((x) => x[k].toFixed(0)).join('/')} (want each ${lo}–${hi}, index→little)` });
+    j('mcp', 15, 50); j('pip', 25, 55); j('dip', 8, 35); j('total', 60, 125);
+    const idx = c.find((x) => x.f === 'Index'), lit = c.find((x) => x.f === 'Pinky');
+    if (idx && lit) rows.push({ name: `finger cascade ${S}`, ok: lit.total >= idx.total - 3,
+      txt: `little ${lit.total.toFixed(0)}° vs index ${idx.total.toFixed(0)}° (want little ≥ index)` });
+    const vis = c.filter((x) => !Number.isNaN(x.visible));
+    rows.push({ name: `finger visible curl ${S} (deg)`, ok: vis.length === c.length && vis.every((x) => x.visible >= 35 && x.visible <= 90),
+      txt: vis.length === c.length ? `${c.map((x) => x.visible.toFixed(0)).join('/')} (want each 35–90; mesh, not bones)` : 'no skinned fingertip vertices: the fingers do not follow their bones' });
+  }
+  return rows;
+}
+
+// Every frame of every clip (except grab/reach clips): fingers never straighten.
+function fingerMotionChecks(group, info) {
+  const gc = group.userData.gltfChar, sk = gc.skeleton;
+  const rows = [];
+  for (const motion of Object.keys(gc.actions)) {
+    const act = gc.actions[motion];
+    const clipName = act.getClip().name || motion;
+    if (GRAB_CLIP.test(clipName) || GRAB_CLIP.test(motion)) { rows.push({ name: `fingers during ${motion}`, ok: true, txt: 'grab/reach clip: may straighten' }); continue; }
+    settle(gc, motion, 0.6);
+    const dur = act.getClip().duration, N = 8;
+    let worst = { v: Infinity, f: -1, where: '' };
+    for (let k = 0; k < N; k++) {
+      if (k) gc.update(dur / N);
+      group.updateMatrixWorld(true);
+      for (const side of ['Left', 'Right']) for (const x of fingerPose(sk, info, side)) {
+        if (x.visible < worst.v) worst = { v: x.visible, f: k, where: `${side} ${x.f}` };
+      }
+    }
+    rows.push({ name: `fingers during ${motion}`, ok: worst.v >= 30,
+      txt: `least folded ${worst.v.toFixed(0)}° (${worst.where}, frame ${worst.f}/${N}; want ≥ 30)` });
   }
   return rows;
 }
@@ -484,6 +543,7 @@ async function assess(entry, { idlePose = null, walkArmSpread = null, full = tru
   const rows = { standing: standingChecks(m), fingers: fingerChecks(m) };
   if (full) {
     rows.walk = walkChecks(group, info, m.H);
+    rows.fingers.push(...fingerMotionChecks(group, info));
     rows.fusing = penetration(group, info, m.H, Object.keys(group.userData.gltfChar.actions));
   } else {
     rows.fusing = penetration(group, info, m.H, motions || ['idle'], motions ? 10 : 4);

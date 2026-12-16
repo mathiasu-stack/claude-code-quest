@@ -129,7 +129,13 @@ how it stands and moves (needs `npm`-free Node only; ~1 s per character).
 - `P.1` standing: arm hang 6–24° from vertical, elbow bend 8–35°, a gap
   between elbow and torso, hands beside the thighs, left/right symmetry,
   shoulders level, head over hips, feet on the floor and apart.
-- `P.2` fingers: finger bones present, each finger in a relaxed curl.
+- `P.2` fingers: finger bones present and a relaxed standing hand, never straight fingers
+  (reference `D:\AI\characters\_reference\relaxed_hand.jpeg`). Idle: knuckle 15–50°, middle joint
+  25–55°, tip joint 8–35°, 60–125° per finger, little finger folded at least as much as the index, and
+  the visible curl of the skinned mesh (back of the hand → fingertip vertices) 35–90°. Every frame of
+  every other clip: visible curl ≥ 30°; only clips named grab/reach/pick/point may straighten the fingers.
+  The visible curl is what matters: Linda v3's bones were bent 50–85° but the mesh showed 26°, which
+  read as straight fingers in the game.
 - `P.3` walk: arms swing opposite the legs, sensible swing size and elbow
   bend, upright, feet reach the floor.
 - `P.4` no fusing: in every sampled frame of every clip (idle, walk, run,

@@ -213,8 +213,8 @@
       "scale": 1.0,
       "yOffset": 0.0,
       "ownArmMotion": true,
-      "idlePose": {"arm": [0.32, -0.96, 0.02], "forearm": [0.15, -0.98, 0.1], "hand": [0.13, -0.97, 0.06]},
-      "walkArmSpread": 6,
+      "idlePose": {"arm": [0.37, -0.96, 0.02], "forearm": [0.15, -0.98, 0.1], "hand": [0.13, -0.97, 0.06]},
+      "walkArmSpread": 8,
       "postureAudit": true,
       "extraAnimations": ["linda_walk.glb", "linda_run.glb"]
     },
