@@ -28,7 +28,10 @@ play/assets/characters/Hijabi_Professional_Arab_female.glb
 logs/
 
 # Claude Code session state (agent worktrees etc.).
-.claude/
+# Claude Code: settings stay local; project agents and skills are shared
+.claude/*
+!.claude/agents/
+!.claude/skills/
 
 # Python bytecode cache from gen scripts.
 __pycache__/

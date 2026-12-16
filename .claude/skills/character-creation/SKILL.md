@@ -1,0 +1,68 @@
+---
+name: character-creation
+description: Make, re-rig, fix or install a rigged 3D character for Claude Code Quest — from a description ("make a new character, a janitor"), a concept picture, or an existing game GLB — through rigging, CCQ export, manifest.json, the posture audit and the owner's verdict. Use for any new NPC model, re-rig, outfit/layered character, posture or animation fix (idle pose, walk arms, fusing, skirts), or casting a model onto an NPC.
+---
+
+# Character creation (description → rigged, audited character in the game)
+
+The tools live on the Windows PC (RTX 4090), not in this repo. This skill is a map; the
+details live in these files. **Read them, don't work from memory, and update them (not this
+skill) when something changes:**
+
+| What | Where |
+|---|---|
+| Pipeline, every script and option, licences | `D:\AI\tools\CHARACTER-PIPELINE.md` |
+| What worked / failed, per character; factory statistics | `D:\AI\characters\_factory\LESSONS.md` (read **before** tuning anything) |
+| Posture audit rules and the "fix one character" steps | `scripts/audit/README.md` → "Posture" |
+| Manifest fields as the loader reads them | `play/characters/gltfCharacter.js` (search the field name) |
+| Who wears which model | `play/characters/npcCasting.js` |
+
+## Commercial-safe rules (the owner will sell this game)
+Never use for a game asset, even "just to try":
+- `generate-image.ps1 -Pose` (FLUX.1 dev ControlNet, non-commercial). For poses use `-InitImage <mannequin> -Denoise ...`.
+- `image_to_3d.py --engine pixal3d` (MoGe-2, CC-BY-NC-SA).
+- Hunyuan3D (Tencent community licence, territory limits), FLUX.1 Kontext dev (non-commercial).
+- SMPL, SMPL-X, SMPL-H, VPoser or any model/pose prior derived from them (non-commercial research licences).
+- Community MakeHuman/MPFB assets without their own licence check (the bundled system assets are CC0).
+- Brand marks on textures (logos, makers' marks): paint them out.
+In use: FLUX.1 schnell (Apache-2.0), TRELLIS.2 (MIT), Blender scripts, MPFB2 + CC0 assets, and Gemini
+pictures from the owner's own account (the owner's choice; the cast's style comes from those). Licences
+change: re-check them before a release (CHARACTER-PIPELINE lists them).
+
+## Routes
+1. **New character from a description**: the factory (`create_character.py create <name> "<description>"`,
+   ~10 min, run it in the background). For the CCQ look, LESSONS "stan v4" is the route that matched the
+   cast: Gemini concept (T-pose, palms down, white background) → `image_to_3d.py` → `blender_autorig.py` →
+   `blender_ccq_export.py --material meshy`.
+2. **Re-rig an existing game character**: `scripts/audit/README.md` → "Fixing a character, one at a time".
+3. **Layered character with swappable outfits**: CHARACTER-PIPELINE "Layered characters" (`layered_make.sh`,
+   then `layered_repaint.sh` with Gemini pictures for the painted look).
+
+Rigger v3 options (`blender_autorig.py`): `--height --walk-speed --walk-frames --fingers --head-pitch --skirt
+--skirt-follow --skirt-gap` — meaning and good values in CHARACTER-PIPELINE "Rigger v3" and LESSONS "linda v3".
+The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [--hand-twist] [--material meshy]`):
+`<id>.glb` + `<id>_walk.glb` + `<id>_run.glb`. Match `--walk-speed` to the NPC's walking speed in the game.
+
+## Into the game
+- `play/assets/characters/manifest.json` entry: `id`, `file`, `available: true`, `tags`, `scale`, `yOffset`,
+  `extraAnimations: ["<id>_walk.glb", "<id>_run.glb"]` (own clips; without them the shared pack is used),
+  `ownArmMotion: true` for factory rigs (drop the old `stanceFactor` / `armTuckRad`), `idlePose` and
+  `walkArmSpread` from `posture.mjs --tune <id>`, and `postureAudit: true` once it passes. Layered characters:
+  `outfits`, `defaultOutfit`, `ownAnimations`.
+- Cast it in `npcCasting.js` (keep a `fallbackAssetId`). Try without casting: `?cast=<npcId>:<assetId>`.
+
+## Checks before calling it done
+1. Posture audit (Git Bash on this PC needs Node on PATH):
+   `PATH="/c/Program Files/nodejs:$PATH" node scripts/audit/posture.mjs --id <id>` — every row `ok`
+   (P.1 standing, P.2 fingers, P.3 walk, P.4 no fusing). Prefer the **character-qa** agent: it runs this
+   outside the main conversation and returns only the failing rows.
+2. Look at it — the numbers can't see a face looking down, texture seams, a sock through a hem:
+   the factory's `contact_sheet.png` / the layered `check/sheet.png`, then in the game, front and side,
+   standing, walking, running. Show the owner the sheet.
+3. Record the verdict: `create_character.py feedback <name> good|bad --issues ... --note ...` (also the
+   owner's own verdict when given) and add a dated note to LESSONS.md "Review notes" for anything learned.
+
+## Rules
+- **One character at a time**: the owner confirms each one before the next is started.
+- Back up a character's GLBs before replacing them.
+- Never commit or push without asking — use the **release** skill.

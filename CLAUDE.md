@@ -10,6 +10,27 @@
 
 A gamified Claude Code training app built as a vanilla JS SPA with a "Kedash Corp" corporate theme.
 
+## Skills and agents (`.claude/`)
+
+Skills load their know-how only when the task needs it; agents run heavy or mechanical work outside the
+main conversation and return a short report.
+
+| Skill | Use it when |
+|---|---|
+| `character-creation` | making, re-rigging, fixing or casting a 3D character (factory, rigger, CCQ export, manifest, posture audit, verdicts) |
+| `world-building` | making props, building or rearranging rooms, the room editor, asset budgets |
+| `story-writing` | story, quests, NPC dialogue, ambient lines, prop texts, scenes |
+| `release` | before any commit, push or deploy (ask first, audit, explicit staging, NAS pull) |
+| `advisory-panel` | "run it past the panel": five specialists + lead, three options |
+
+| Agent | Use it for |
+|---|---|
+| `character-qa` | posture audit (or factory/re-rig on request) of one character → PASS/FAIL, failing rows, likely cause |
+| `asset-audit` | `scripts/audit/run-all.sh` → findings by severity |
+| `story-continuity` | read-only check of new story copy against the bible and the data files |
+| `ccq-aspect-auditor` | monthly "audit <aspect>" report into `docs/audits/` |
+| `ccq-*` (5 specialists, `ccq-panel-lead`) | the advisory panel (orchestrated by its skill) |
+
 ## Running locally
 
 No build step. Serve the project root over HTTP:
