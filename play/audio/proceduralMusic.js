@@ -31,17 +31,22 @@ function noteToMidi(name) {
 // a playbackRate pitch shift. Loaded once, lazily, on first start(). If they
 // fail to load (offline / 404), the oscillator voices below are used instead —
 // so the music never breaks (the "no 404s" principle, as graceful degradation).
-// Samples: gleitz/midi-js-soundfonts (MusyngKite), MIT-licensed, vendored under
-// play/assets/audio/instruments/.
+// Samples: gleitz/midi-js-soundfonts, vendored under play/assets/audio/instruments/.
+//   piano — MusyngKite, CC BY-SA 3.0 (attribution + share-alike): resolve (a legal
+//           read, or a CC0 / CC BY piano) before the game is sold.
+//   cello — FluidR3_GM, CC BY 3.0 (attribution only; credited in the ⚙ panel).
+//           Each file is cut at 3.1 s, still sustaining: keep held notes shorter.
 const SAMPLE_ROOT = '/play/assets/audio/instruments';
 const SAMPLE_NOTES = {
   piano:  ['A1', 'C2', 'E2', 'G2', 'C3', 'E3', 'G3', 'C4', 'E4', 'G4', 'C5', 'E5', 'G5', 'C6'],
-  violin: ['G3', 'C4', 'E4', 'G4', 'C5', 'E5', 'G5', 'C6'],
+  cello:  ['C2', 'E2', 'G2', 'C3', 'E3', 'G3', 'C4', 'E4', 'G4'],
 };
 // Relative gain so sampled levels roughly match the old synth mix (tune here).
 // Soundfont samples are recorded very quietly, so each is PEAK-NORMALISED at
 // load (below) and then scaled by these + the per-note velocity.
-const SAMPLE_GAIN = { piano: 1.1, violin: 1.3 };
+const SAMPLE_GAIN = { piano: 1.1, cello: 1.2 };
+// Release per instrument: the bowed cello fades out slowly.
+const SAMPLE_RELEASE = { piano: 0.18, cello: 0.5 };
 // Peak amplitude of a decoded buffer (sampled sparsely for speed) → a
 // normalisation factor that brings its peak up to ~1.0, clamped so a near-
 // silent sample can't blow up.
@@ -51,7 +56,7 @@ function _bufferNormGain(buf) {
   for (let i = 0; i < ch.length; i += 64) { const a = Math.abs(ch[i]); if (a > peak) peak = a; }
   return peak > 0.0015 ? Math.min(16, 1.0 / peak) : 1;
 }
-let _bank = null;          // { piano: Map<midi,buf>, violin: Map<midi,buf> } when ready
+let _bank = null;          // { piano: Map<midi,buf>, cello: Map<midi,buf> } when ready
 let _bankState = 'idle';   // 'idle' | 'loading' | 'ready' | 'failed'
 async function loadInstrumentBank(ctx) {
   if (_bankState === 'loading' || _bankState === 'ready') return;
@@ -67,8 +72,8 @@ async function loadInstrumentBank(ctx) {
       }));
       return map;
     };
-    const [piano, violin] = await Promise.all([loadInst('piano'), loadInst('violin')]);
-    _bank = { piano, violin };
+    const [piano, cello] = await Promise.all([loadInst('piano'), loadInst('cello')]);
+    _bank = { piano, cello };
     _bankState = 'ready';
   } catch (e) {
     _bank = null;
@@ -82,7 +87,7 @@ function _nearestSampleMidi(map, midi) {
 }
 // Play a real sample for `midi`: nearest recorded note + pitch shift, a velocity
 // gain, and a gentle release at note end so it doesn't ring forever.
-function playSampleNote(ctx, dest, map, gainScale, midi, when, dur, velocity) {
+function playSampleNote(ctx, dest, map, gainScale, midi, when, dur, velocity, rel = 0.18) {
   const sm = _nearestSampleMidi(map, midi);
   if (sm == null) return when + dur;
   const entry = map.get(sm);
@@ -92,7 +97,6 @@ function playSampleNote(ctx, dest, map, gainScale, midi, when, dur, velocity) {
   const g = ctx.createGain();
   const peak = Math.max(0.0001, velocity * gainScale * entry.norm);
   const sus = Math.max(0.05, dur);
-  const rel = 0.18;
   g.gain.setValueAtTime(peak, when);
   g.gain.setValueAtTime(peak, when + sus);
   g.gain.exponentialRampToValueAtTime(0.0001, when + sus + rel);
@@ -288,16 +292,16 @@ function playPianoNote(ctx, dest, freq, when, dur, velocity) {
   return when + a + d;
 }
 
-// ── Violin voice ─────────────────────────────────────────────────────────────
-// A bowed-string timbre: two slightly-detuned sawtooths through a warm lowpass,
+// ── Cello voice (synth fallback while the samples load) ─────────────────────────────────────────────────────────────
+// A bowed-string timbre: two slightly-detuned triangles through a warm lowpass,
 // a slow (bowed) attack, a sustain hold, and a gentle vibrato on the detune.
 // Quieter than the piano so it sits as a harmony layer, not a lead.
-function playViolinNote(ctx, dest, freq, when, dur, velocity) {
+function playCelloNote(ctx, dest, freq, when, dur, velocity) {
   const vca = ctx.createGain();
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = Math.min(5000, freq * 5 + 800);
-  lp.Q.value = 0.6;
+  lp.frequency.value = Math.min(1400, freq * 4 + 300);   // dark, woody; the old violin went up to 5 kHz
+  lp.Q.value = 0.5;
   vca.connect(lp).connect(dest);
 
   const peak = Math.max(0.0001, velocity);
@@ -312,7 +316,7 @@ function playViolinNote(ctx, dest, freq, when, dur, velocity) {
   // Vibrato LFO → detune (cents) of both saws.
   const vib = ctx.createOscillator();
   vib.type = 'sine';
-  vib.frequency.value = 5.3;
+  vib.frequency.value = 4.6;           // slower, wider cello vibrato
   const vibGain = ctx.createGain();
   vibGain.gain.value = 8;            // ±8 cents
   vib.connect(vibGain);
@@ -320,7 +324,7 @@ function playViolinNote(ctx, dest, freq, when, dur, velocity) {
   const ends = when + sus + rel + 0.05;
   for (let i = 0; i < 2; i++) {
     const o = ctx.createOscillator();
-    o.type = 'sawtooth';
+    o.type = 'triangle';
     o.frequency.value = freq;
     o.detune.value = i === 0 ? -5 : 5;   // slight chorus between the two saws
     vibGain.connect(o.detune);
@@ -335,20 +339,55 @@ function playViolinNote(ctx, dest, freq, when, dur, velocity) {
   return when + sus + rel;
 }
 
-// Violin counter-melody contour — a chord-tone index (0=root, 1=3rd, 2=5th)
+// Cello counter-melody contour — a chord-tone index (0=root, 1=3rd, 2=5th)
 // per bar. Always a chord tone, so it harmonises with the piano by
 // construction; the contour gives it a gentle, repeatable shape distinct from
 // the piano's randomised right hand.
-const VIOLIN_PHRASE = [2, 1, 2, 0];
+const CELLO_PHRASE = [2, 1, 2, 0];
 
-export function createPianoPlayer(ctx, destination, spec) {
+// Small generated room reverb (no file): 2.4 s of decaying stereo noise.
+let _irBuf = null;
+function roomImpulse(ctx) {
+  if (_irBuf && _irBuf.sampleRate === ctx.sampleRate) return _irBuf;
+  const len = Math.ceil(ctx.sampleRate * 2.4);
+  _irBuf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = _irBuf.getChannelData(c);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+  }
+  return _irBuf;
+}
+
+// Soundtrack pass (2026-12, "the music gives headaches"): the old loop was
+// one dense 8-bar phrase forever — eighth-note arpeggio, lead at F#5–A5, a
+// violin canon clashing with the next chords, all dry. Now:
+//   • a 32-bar form: melody / no melody / melody / breath (bass, then silence)
+//   • the lead an octave lower, a soft held cello note instead of the violin canon
+//   • quarter-note arpeggio, room reverb, gentle high cut at 3.8 kHz
+//   • mode 'calm' (default): one 8-bar phrase (~30 s), then ~90 s of silence
+// opts.mode: 'calm' | 'full'
+export function createPianoPlayer(ctx, destination, spec, opts = {}) {
   const track = (typeof spec === 'string') ? PIANO_TRACKS[spec] : spec;
   const cfg = track || PIANO_TRACKS.reception;
+  const calm = opts.mode !== 'full';
+  const CALM_REST_BARS = 24;          // 24 bars at 64 bpm ≈ 90 s of silence
 
-  // Per-player gain for fade in/out, between the notes and the music bus.
+  // Per-player gain for fade in/out → high cut → dry + room reverb → music bus.
   const out = ctx.createGain();
   out.gain.value = 0.0001;
-  out.connect(destination);
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'lowpass';
+  tone.frequency.value = 3800;
+  tone.Q.value = 0.5;
+  const dry = ctx.createGain(); dry.gain.value = 0.82;
+  const wet = ctx.createGain(); wet.gain.value = 0.28;
+  out.connect(tone);
+  tone.connect(dry).connect(destination);
+  try {
+    const verb = ctx.createConvolver();
+    verb.buffer = roomImpulse(ctx);
+    tone.connect(verb).connect(wet).connect(destination);
+  } catch {}
 
   const beatDur = 60 / cfg.bpm;     // seconds per beat
   const barDur = beatDur * 4;       // 4 beats per bar, one chord per bar
@@ -364,9 +403,10 @@ export function createPianoPlayer(ctx, destination, spec) {
     if (_bank && _bank.piano) return playSampleNote(ctx, out, _bank.piano, SAMPLE_GAIN.piano, midi, when, dur, vel);
     return playPianoNote(ctx, out, mtof(midi), when, dur, vel);
   }
-  function noteViolin(midi, when, dur, vel) {
-    if (_bank && _bank.violin) return playSampleNote(ctx, out, _bank.violin, SAMPLE_GAIN.violin, midi, when, dur, vel);
-    return playViolinNote(ctx, out, mtof(midi), when, dur, vel);
+  function noteCello(midi, when, dur, vel) {
+    dur = Math.min(dur, 2.3);   // the samples stop at 3.1 s (see SAMPLE_NOTES)
+    if (_bank && _bank.cello) return playSampleNote(ctx, out, _bank.cello, SAMPLE_GAIN.cello, midi, when, dur, vel, SAMPLE_RELEASE.cello);
+    return playCelloNote(ctx, out, mtof(midi), when, dur, vel);
   }
 
   // Schedule one bar: a soft bass + left-hand arpeggio of the chord, plus
@@ -376,19 +416,38 @@ export function createPianoPlayer(ctx, destination, spec) {
     const chordMidi = chord.notes.map(noteToMidi);
     const bassMidi = noteToMidi(chord.bass);
 
-    // Bass note on beat 1 (and a soft re-strike on beat 3).
-    notePiano(bassMidi, barStart, barDur * 0.9, 0.22);
-    notePiano(bassMidi, barStart + beatDur * 2, barDur * 0.5, 0.13);
-
-    // Left-hand arpeggio: chord tones rolled across the bar's eighth notes.
-    const arpPattern = [0, 1, 2, 1, 0, 2, 1, 2];
-    for (let i = 0; i < 8; i++) {
-      // Skip a couple of eighths so it's not a relentless arp.
-      if (i === 3 || i === 6) continue;
-      const t = barStart + i * (beatDur / 2);
-      const m = chordMidi[arpPattern[i] % chordMidi.length];
-      notePiano(m, t, beatDur * 1.1, 0.085 + (i === 0 ? 0.03 : 0));
+    // Where in the form are we? (see the header of createPianoPlayer)
+    const P = cfg.phraseBars || cfg.chords.length;
+    let withMelody, withArp, bassOnly = false;
+    if (calm) {
+      const pos = barIndex % (P + CALM_REST_BARS);
+      if (pos >= P) { barIndex++; return; }               // the long silence
+      withMelody = true; withArp = true;
+    } else {
+      const pos = barIndex % (4 * P), pass = Math.floor(pos / P), inPass = pos % P;
+      if (pass === 3 && inPass >= P - 2) { barIndex++; return; }   // breath: two silent bars
+      withMelody = pass === 0 || pass === 2;
+      withArp = pass !== 3;
+      bassOnly = pass === 3;
     }
+
+    // Bass note on beat 1 (and a soft re-strike on beat 3).
+    notePiano(bassMidi, barStart, barDur * 0.9, bassOnly ? 0.16 : 0.2);
+    if (!bassOnly) notePiano(bassMidi, barStart + beatDur * 2, barDur * 0.5, 0.11);
+    if (bassOnly) { barIndex++; return; }
+
+    // Left hand: chord tones on beats 1–3, beat 4 left open (was 6 of 8 eighths).
+    if (withArp) {
+      for (let i = 0; i < 3; i++) {
+        notePiano(chordMidi[i % chordMidi.length], barStart + i * beatDur, beatDur * 1.4, 0.07 + (i === 0 ? 0.02 : 0));
+      }
+    }
+
+    // Cello: one soft held chord root per bar, in its own register (D3–B3).
+    // Replaces the violin canon, whose delayed melody clashed with the chords.
+    noteCello(chordMidi[0], barStart + beatDur * 0.25, barDur * 0.6, 0.06);
+
+    if (!withMelody) { barIndex++; return; }
 
     if (cfg.melody && cfg.melody.length) {
       // COMPOSED track: a fixed melodic phrase over the ground bass, with the
@@ -403,19 +462,17 @@ export function createPianoPlayer(ctx, destination, spec) {
       for (const ev of cfg.melody) {
         const midi = noteToMidi(ev.note);
         const durB = (typeof ev.dur === 'number' ? ev.dur : 1);
-        // Lead voice (piano).
+        // Lead voice (piano), an octave below the written line (F#5–A5 was piercing).
         if (ev.at >= barBeat0 && ev.at < barBeat0 + 4) {
-          notePiano(midi, barStart + (ev.at - barBeat0) * beatDur, durB * beatDur, 0.14);
+          notePiano(midi - 12, barStart + (ev.at - barBeat0) * beatDur, durB * beatDur, 0.13);
         }
-        // Canon voice (violin), same melody delayed + wrapped, quieter.
-        const cAt = (ev.at + delayBeats) % totalBeats;
-        if (cAt >= barBeat0 && cAt < barBeat0 + 4) {
-          noteViolin(midi + transpose, barStart + (cAt - barBeat0) * beatDur, Math.max(durB, 1.1) * beatDur, 0.085);
-        }
+        // (The violin canon — this melody delayed canonDelayBars — is no longer
+        // played; delayBeats/totalBeats/transpose are kept for the track specs.)
+        void delayBeats; void totalBeats; void transpose;
       }
     } else {
       // Fallback (no composed melody): the original algorithmic right hand +
-      // a sustained violin counter-melody.
+      // a sustained cello counter-melody.
       const melodyBeats = (barIndex % 2 === 0) ? [0, 2.5] : [1, 2, 3.5];
       for (const b of melodyBeats) {
         if (Math.random() < 0.35) continue;
@@ -425,12 +482,12 @@ export function createPianoPlayer(ctx, destination, spec) {
         else m = scaleMidi[Math.floor(Math.random() * scaleMidi.length)] + 12;
         notePiano(m, t, beatDur * 1.6, 0.13);
       }
-      const vi = VIOLIN_PHRASE[barIndex % VIOLIN_PHRASE.length];
-      const vMain = chordMidi[vi % chordMidi.length] + 12;
-      noteViolin(vMain, barStart + beatDur * 0.5, barDur * 0.72, 0.075);
+      const vi = CELLO_PHRASE[barIndex % CELLO_PHRASE.length];
+      const vMain = chordMidi[vi % chordMidi.length];
+      noteCello(vMain, barStart + beatDur * 0.5, barDur * 0.72, 0.075);
       if (barIndex % 2 === 1) {
-        const vNext = chordMidi[(vi + 1) % chordMidi.length] + 12;
-        noteViolin(vNext, barStart + beatDur * 2.5, beatDur * 1.5, 0.062);
+        const vNext = chordMidi[(vi + 1) % chordMidi.length];
+        noteCello(vNext, barStart + beatDur * 2.5, beatDur * 1.5, 0.062);
       }
     }
 

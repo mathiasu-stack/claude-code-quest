@@ -1507,3 +1507,15 @@ persist after assets finish loading. Audit + fix:
 ## How to start
 
 Begin by running `git log -10 --oneline` and `git status` to confirm the working tree matches what's described here, then wait for the user's next ask. If the working tree has changes you don't recognize, **don't discard them** — surface them to the user.
+
+## 2026-12-16 — soundtrack pass ("the music gives headaches") — UNCOMMITTED until the owner says yes
+- ccq-music-composer agent diagnosed it (dense arpeggio, lead at F#5–A5, violin canon clashing, unresolved
+  'anomaly' track on 4 zones, 46 Hz throb in the T4+ ambience, dry sound). Options 1+2 done:
+  - proceduralMusic.js: 32-bar form (melody / none / melody / bass-only breath), quarter-note left hand,
+    lead an octave lower, one held cello note per bar (chord root, D3–B3) instead of the violin canon; cello samples = FluidR3_GM, CC BY 3.0, credited in ⚙; violin samples removed, generated room reverb,
+    3.8 kHz high cut, softer synth violin fallback. `createPianoPlayer(ctx, dest, spec, { mode })`.
+  - Music mode in ⚙: Calm (default; ~30 s of music then ~90 s of silence) / Full / Off — prefs.musicMode.
+    Music default volume 0.22 → 0.15 (new players only).
+  - zoneConfig: 'andante' (unresolved) only in zone 15 now; ambience beat pair removed (beat: 0).
+- Open: the MusyngKite samples are CC BY-SA 3.0, not MIT — decide before selling (option 3 in the report).
+- Linda v4 (relaxed hands) is committed (c6b06b2) and live on the NAS.

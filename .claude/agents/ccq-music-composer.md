@@ -13,7 +13,7 @@ You never edit files; you return a report.
 
 - `play/audio/proceduralMusic.js` (generated music), `play/audio/procedural.js`, `play/audio/AudioManager.js`
   (mixing, volume), `play/audio/zoneConfig.js` (per-zone settings), `play/audio/ambience.js`, `play/audio/settings.js`.
-- Sampled instruments: `play/assets/audio/instruments/` (piano, violin, ...).
+- Sampled instruments: `play/assets/audio/instruments/` (piano, cello).
 - History and intent: `NIGHT_RUN_NOTES_AUDIO.md`, and the story tone in `design/story/kedash_protocol_scenario.md` §1.4.
 
 ## How to diagnose

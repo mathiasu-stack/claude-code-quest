@@ -68,20 +68,20 @@ export function musicForZone(idx) {
 const ZONE_PROC = [
   'reception', // 0 Reception
   'library',   // 1 Library
-  'andante',   // 2 Atrium (CLAUDE.md)
+  'reception', // 2 Atrium (CLAUDE.md)  — was 'andante' (unresolved): soundtrack pass
   'library',   // 3 Memory Vault
   'reception', // 4 Communications Hub
   'workshop',  // 5 File Workshop
   'reception', // 6 Token Lounge
   'workshop',  // 7 Skill Forge
   'library',   // 8 Methodology Lab
-  'andante',   // 9 Refinement Loop
+  'workshop',  // 9 Refinement Loop     — was 'andante'
   'reception', // 10 Slash Command Center
   'library',   // 11 Plan War Room
-  'andante',   // 12 Integration Bay
+  'workshop',  // 12 Integration Bay    — was 'andante'
   'reception', // 13 Mission Control
   'library',   // 14 Architect Studio
-  'andante',   // 15 NAS Server Room (capstone)
+  'andante',   // 15 NAS Server Room (capstone) — the one place the unresolved track still plays
 ];
 
 export function procForZone(idx) {

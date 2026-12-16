@@ -124,6 +124,17 @@ export function mountAudioSettings(parent) {
       ));
     }
 
+    // Music mode: calm (short phrases with long silences) is the default.
+    panel.appendChild(choiceRow(
+      '🎵 Music',
+      [['calm', 'Calm'], ['full', 'Full'], ['off', 'Off']],
+      audio.getMusicMode(),
+      (mode) => audio.setMusicMode(mode),
+    ));
+    panel.appendChild(el('div', { class: 'aud-note' }, [
+      'Calm: about 30 s of music, then 90 s of quiet. Full: continuous.',
+    ]));
+
     // Character voices (Web Speech API TTS) on/off — gated separately from
     // the 'voice' channel volume above (muting Voice also silences TTS).
     panel.appendChild(toggleRow(
@@ -157,6 +168,13 @@ export function mountAudioSettings(parent) {
         : 'High: full lighting, bloom and shadows. Switch to Low if the office feels sluggish.');
     panel.appendChild(el('div', { class: 'aud-note' }, [
       gfxNote, ' ', el('em', {}, ['Takes full effect next time you enter the office.']),
+    ]));
+
+    // Instrument samples attribution (CC BY / CC BY-SA 3.0 require a visible credit).
+    panel.appendChild(el('div', { class: 'aud-credits' }, [
+      'Music samples: cello from FluidR3_GM (Frank Wen, CC BY 3.0); piano from Musyng Kite (CC BY-SA 3.0); both via ',
+      el('a', { href: 'https://github.com/gleitz/midi-js-soundfonts', target: '_blank', rel: 'noopener' }, ['midi-js-soundfonts']),
+      '.',
     ]));
 
     // Footstep SFX attribution (CC-BY 3.0 requires a visible credit).

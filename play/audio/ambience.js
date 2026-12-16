@@ -38,9 +38,12 @@ const BEDS = {
 function tierShape(t) {
   if (t >= 7 || t <= 2) return { cents: 0,   lpMul: 1.00, beat: 0     };
   if (t === 3)          return { cents: -10, lpMul: 0.94, beat: 0     };
-  if (t === 4)          return { cents: -12, lpMul: 0.90, beat: 0.012 };
-  if (t === 5)          return { cents: -15, lpMul: 0.87, beat: 0.012 };
-  /* t === 6 */         return { cents: -15, lpMul: 0.83, beat: 0.016 };
+  // beat: 0 — the 46 Hz near-unison pair (0.35 Hz throb) was dropped in the
+  // soundtrack pass: slow low beating over long sessions causes pressure and
+  // headaches. The detune + darker lowpass still carry the late-story unease.
+  if (t === 4)          return { cents: -12, lpMul: 0.90, beat: 0 };
+  if (t === 5)          return { cents: -15, lpMul: 0.87, beat: 0 };
+  /* t === 6 */         return { cents: -15, lpMul: 0.83, beat: 0 };
 }
 const centsToRate = (c) => Math.pow(2, c / 1200);
 

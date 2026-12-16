@@ -42,8 +42,11 @@ const CHANNEL_NAMES = ['music', 'sfx', 'ui', 'voice', 'ambience'];
 const DEFAULT_PREFS = {
   master: 0.85,
   masterMute: false,
+  // 'calm' (default): ~30 s of music, then ~90 s of silence; 'full': the
+  // whole 32-bar form on loop; 'off': no music. See proceduralMusic.js.
+  musicMode: 'calm',
   channels: {
-    music:    { volume: 0.22, mute: false },
+    music:    { volume: 0.15, mute: false },   // was 0.22 (new players only)
     sfx:      { volume: 0.85, mute: false },
     ui:       { volume: 0.7,  mute: false },
     voice:    { volume: 0.8,  mute: false },
@@ -105,6 +108,7 @@ export class AudioManager {
       const merged = JSON.parse(JSON.stringify(DEFAULT_PREFS));
       if (typeof parsed.master === 'number') merged.master = parsed.master;
       if (typeof parsed.masterMute === 'boolean') merged.masterMute = parsed.masterMute;
+      if (['calm', 'full', 'off'].includes(parsed.musicMode)) merged.musicMode = parsed.musicMode;
       if (parsed.channels) {
         for (const k of CHANNEL_NAMES) {
           if (parsed.channels[k]) {
@@ -462,13 +466,29 @@ export class AudioManager {
     if (!this.ctx) return;
     // Already playing this procedural track — no-op (avoids restarting on
     // every zone re-entry).
+    this._lastProc = { name, spec };
     if (this.music.current?.procName === name) return;
     // Tear down whatever's playing (streamed or procedural).
     this.stopMusic(fadeMs);
-    const player = createPianoPlayer(this.ctx, this.channels.music.gain, spec);
+    const mode = this.prefs.musicMode || 'calm';
+    if (mode === 'off') return;
+    const player = createPianoPlayer(this.ctx, this.channels.music.gain, spec, { mode });
     player.start(fadeMs);
     this.music.current = { proc: player, procName: name, name };
     this.music.lastUrl = null;
+  }
+
+  // Music mode from the ⚙ panel: restarts the current zone track in the new mode.
+  getMusicMode() { return this.prefs.musicMode || 'calm'; }
+  setMusicMode(mode) {
+    if (!['calm', 'full', 'off'].includes(mode)) return;
+    this.prefs.musicMode = mode;
+    this._savePrefs();
+    const last = this._lastProc;
+    if (!last || !this.ctx) return;
+    if (this.music.current?.proc) this.stopMusic(800);
+    this.music.current = null;
+    if (mode !== 'off') this.startProceduralMusic(last.name, last.spec, 1500);
   }
 
   stopMusic(fadeMs = 1500) {
