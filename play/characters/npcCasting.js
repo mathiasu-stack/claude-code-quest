@@ -58,7 +58,24 @@ function hashStr(s) {
   return Math.abs(h);
 }
 
+// Dev override for trying a rig in place: ?cast=<npcId>:<assetId>[,<npcId>:<assetId>…]
+// (e.g. ?cast=linda:layered_proto&outfit=casual). Local view only; nothing is saved.
+export const CAST_OVERRIDES = (() => {
+  const out = {};
+  try {
+    const v = new URLSearchParams(globalThis.location?.search || '').get('cast') || '';
+    for (const pair of v.split(',')) {
+      const [npc, asset] = pair.split(':').map((s) => (s || '').trim());
+      if (npc && asset) out[npc] = asset;
+    }
+  } catch {}
+  return out;
+})();
+
 export function getCastingFor(id) {
+  if (CAST_OVERRIDES[id]) {
+    return { gltfAssetId: CAST_OVERRIDES[id], fallbackAssetId: (NPC_CASTING[id] || {}).gltfAssetId || null };
+  }
   if (NPC_CASTING[id]) return NPC_CASTING[id];
   const idx = hashStr(id) % AUTO_POOL.length;
   return { gltfAssetId: AUTO_POOL[idx], fallbackAssetId: null };

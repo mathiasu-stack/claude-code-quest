@@ -104,12 +104,12 @@ function fakeLoader(entry, gltf) {
   };
 }
 
-function build(entry, gltf, idlePose, walkArmSpread) {
+function build(entry, gltf, idlePose, walkArmSpread, outfit = null) {
   const e = { ...entry };
   delete e.textureOverride; delete e.textureVariants; delete e.statureVary;
   if (idlePose) e.idlePose = idlePose;
   if (walkArmSpread !== undefined && walkArmSpread !== null) e.walkArmSpread = walkArmSpread;
-  const group = makeGltfCharacter({ _gltfAsset: e.id, _id: 'posture-audit' }, fakeLoader(e, gltf));
+  const group = makeGltfCharacter({ _gltfAsset: e.id, _id: 'posture-audit', outfit }, fakeLoader(e, gltf));
   group.updateMatrixWorld(true);
   return group;
 }
@@ -128,6 +128,7 @@ function regionOf(boneName) {
   else if (n.includes('foot') || n.includes('toe')) r = 'foot';
   else if (n.includes('leg')) r = 'shin';
   else if (n.includes('head')) r = 'head';
+  else if (n.startsWith('skirt')) r = 'skirt';
   else r = 'torso';
   return side && r !== 'torso' && r !== 'head' ? r + side : r;
 }
@@ -135,7 +136,9 @@ function regionOf(boneName) {
 // Per-vertex: region of the dominant bone, and that bone's weight.
 function classify(group) {
   const meshes = [];
-  group.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
+  // only what renders: layered characters hide other outfits' garments and the skin under the worn one
+  const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  group.traverse((o) => { if (o.isSkinnedMesh && shown(o)) meshes.push(o); });
   const info = meshes.map((m) => {
     const g = m.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = g.attributes.position.count;
     const region = new Array(n), domW = new Float32Array(n);
@@ -186,7 +189,7 @@ function pose(info) {
       const l = Math.hypot(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]) || 1;
       nor[i * 3] /= l; nor[i * 3 + 1] /= l; nor[i * 3 + 2] /= l;
     }
-    out.push({ pos, nor, region, domW, n });
+    out.push({ pos, nor, region, domW, n, idx, tri });
   }
   return out;
 }
@@ -351,6 +354,65 @@ function walkChecks(group, info, H) {
 // A vertex more than 8 mm inside counts; a frame fails with any vertex past 15 mm or more than 3 past 8 mm
 // (a few shallow ones are the nearest-vertex test's noise on coarse meshes).
 const PEN_DEPTH = 0.008, PEN_COUNT = 3, PEN_HARD = 0.015;
+// Triangle crossings (the stricter test from the rigging research): surfaces of two body parts actually passing
+// through each other, which also works for thin open cloth such as skirts where "inside" has no meaning.
+const CROSS_COUNT = 4;          // more crossing triangle pairs than this in one frame fails
+
+function trisOf(posed, test) {
+  const out = [];
+  for (const m of posed) {
+    for (let t = 0; t < m.tri; t++) {
+      const ii = [0, 1, 2].map((k) => (m.idx ? m.idx.getX(t * 3 + k) : t * 3 + k));
+      const r = m.region[ii[0]];
+      if (!ii.every((i) => m.region[i] === r) || !test(r, Math.min(...ii.map((i) => m.domW[i])), ii, m)) continue;
+      const v = ii.map((i) => [m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]]);
+      out.push({ v, r, keys: v.map((q) => q.map((x) => Math.round(x * 2000)).join(',')) });
+    }
+  }
+  return out;
+}
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function segHitsTri(p, q, [a, b, c]) {           // Moller-Trumbore on the segment p-q
+  const d = sub3(q, p), e1 = sub3(b, a), e2 = sub3(c, a), h = cross3(d, e2), det = dot3(e1, h);
+  if (Math.abs(det) < 1e-12) return false;
+  const f = 1 / det, s = sub3(p, a), u = f * dot3(s, h);
+  if (u < 0 || u > 1) return false;
+  const qq = cross3(s, e1), v = f * dot3(d, qq);
+  if (v < 0 || u + v > 1) return false;
+  const t = f * dot3(e2, qq);
+  return t > 0 && t < 1;
+}
+function trisCross(A, B) {
+  for (let k = 0; k < 3; k++) if (segHitsTri(A.v[k], A.v[(k + 1) % 3], B.v) || segHitsTri(B.v[k], B.v[(k + 1) % 3], A.v)) return true;
+  return false;
+}
+function crossings(A, B, cell = 0.04) {
+  const map = new Map(), K = (x, y, z) => x + ',' + y + ',' + z;
+  B.forEach((t, n) => {
+    const lo = [0, 1, 2].map((k) => Math.floor(Math.min(t.v[0][k], t.v[1][k], t.v[2][k]) / cell));
+    const hi = [0, 1, 2].map((k) => Math.floor(Math.max(t.v[0][k], t.v[1][k], t.v[2][k]) / cell));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+      const k = K(x, y, z); (map.get(k) || map.set(k, []).get(k)).push(n);
+    }
+  });
+  let count = 0; const where = {};
+  for (const a of A) {
+    const lo = [0, 1, 2].map((k) => Math.floor(Math.min(a.v[0][k], a.v[1][k], a.v[2][k]) / cell));
+    const hi = [0, 1, 2].map((k) => Math.floor(Math.max(a.v[0][k], a.v[1][k], a.v[2][k]) / cell));
+    const seen = new Set();
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+      for (const n of map.get(K(x, y, z)) || []) {
+        if (seen.has(n)) continue; seen.add(n);
+        const b = B[n];
+        if (a.keys.some((k) => b.keys.includes(k))) continue;      // neighbours across a region border
+        if (trisCross(a, b)) { count++; const w = a.r + 'x' + b.r; where[w] = (where[w] || 0) + 1; }
+      }
+    }
+  }
+  return { count, where };
+}
 const DEBUG_PTS = [];
 function penetration(group, info, H, motions, framesPerClip = 20) {
   const gc = group.userData.gltfChar, sk = gc.skeleton;
@@ -392,18 +454,31 @@ function penetration(group, info, H, motions, framesPerClip = 20) {
           }
         }
         const bad = (c, d) => (c > PEN_COUNT || d > PEN_HARD ? 1e6 : 0) + c * 1000 + d;
-        if (bad(count, depth) > bad(worst.count, worst.depth)) worst = { count, depth, frame: f, pair: name, where };
+        if (bad(count, depth) > bad(worst.count, worst.depth)) worst = { ...worst, count, depth, frame: f, pair: name, where };
       }
+      const far = (S) => (r, w, ii, m) => ii.every((i) => Math.hypot(m.pos[i * 3] - joint[S].x, m.pos[i * 3 + 1] - joint[S].y, m.pos[i * 3 + 2] - joint[S].z) > 0.09 * H);
+      const bodyT = trisOf(posed, (r) => r === 'torso' || r === 'head' || r === 'skirt' || r.startsWith('thigh') || r.startsWith('shin'));
+      const tpairs = [];
+      for (const S of ['L', 'R']) {
+        tpairs.push([trisOf(posed, (r, w, ii, m) => w > 0.55 && /^(upperarm|forearm|hand)/.test(r) && r.endsWith(S) && far(S)(r, w, ii, m)), bodyT]);
+        tpairs.push([trisOf(posed, (r, w) => w > 0.55 && (r === 'shin' + S || r === 'foot' + S)), trisOf(posed, (r) => r === 'skirt')]);
+      }
+      tpairs.push([trisOf(posed, (r, w) => w > 0.55 && (r === 'shinL' || r === 'footL')), trisOf(posed, (r) => r === 'shinR' || r === 'footR')]);
+      let xc = 0; const xw = {};
+      for (const [A, B] of tpairs) { const c = crossings(A, B); xc += c.count; for (const [k, v] of Object.entries(c.where)) xw[k] = (xw[k] || 0) + v; }
+      if (xc > (worst.xc || 0)) { worst.xc = xc; worst.xframe = f; worst.xwhere = xw; }
     }
-    results.push({ name: `no fusing during ${motion}`, ok: worst.count <= PEN_COUNT && worst.depth <= PEN_HARD,
-      txt: worst.count ? `${worst.count} vertices up to ${(worst.depth * 1000).toFixed(0)} mm (${worst.pair}, frame ${worst.frame}/${framesPerClip}: ${Object.entries(worst.where).map(([k, v]) => k + ' ' + v).join(', ')})` : 'clean' });
+    const xtxt = worst.xc ? `${worst.xc} crossing triangles (frame ${worst.xframe}: ${Object.entries(worst.xwhere).map(([k, v]) => k + ' ' + v).join(', ')})` : '';
+    const vtxt = worst.count ? `${worst.count} vertices up to ${(worst.depth * 1000).toFixed(0)} mm (${worst.pair}, frame ${worst.frame}/${framesPerClip}: ${Object.entries(worst.where).map(([k, v]) => k + ' ' + v).join(', ')})` : '';
+    results.push({ name: `no fusing during ${motion}`, ok: worst.count <= PEN_COUNT && worst.depth <= PEN_HARD && (worst.xc || 0) <= CROSS_COUNT,
+      txt: [vtxt, xtxt].filter(Boolean).join('; ') || 'clean' });
   }
   return results;
 }
 
-async function assess(entry, { idlePose = null, walkArmSpread = null, full = true, motions = null } = {}) {
+async function assess(entry, { idlePose = null, walkArmSpread = null, full = true, motions = null, outfit = argVal('--outfit') } = {}) {
   const gltf = await resolvedAsset(entry);
-  const group = build(entry, gltf, idlePose, walkArmSpread);
+  const group = build(entry, gltf, idlePose, walkArmSpread, outfit);
   const info = classify(group);
   const m = standing(group, info);
   const rows = { standing: standingChecks(m), fingers: fingerChecks(m) };
@@ -481,10 +556,15 @@ const pending = [];
 for (const entry of rigged) {
   if (only && entry.id !== only) continue;
   if (!only && !entry.postureAudit) { pending.push(entry.id); continue; }
-  const res = await assess(entry);
-  const bad = Object.values(res.rows).flat().filter((r) => !r.ok);
-  if (only) { console.log(`${entry.id}  (H ${res.m.H.toFixed(2)} m)`); printRows(entry.id, res); }
-  findings.push({ id: entry.id, bad });
+  // layered characters: every outfit is audited (each shows different garments and skin)
+  const outfits = argVal('--outfit') ? [argVal('--outfit')] : (entry.outfits?.length ? entry.outfits : [null]);
+  for (const outfit of outfits) {
+    const res = await assess(entry, { outfit });
+    const bad = Object.values(res.rows).flat().filter((r) => !r.ok);
+    const id = outfit ? `${entry.id} [${outfit}]` : entry.id;
+    if (only) { console.log(`${id}  (H ${res.m.H.toFixed(2)} m)`); printRows(id, res); }
+    findings.push({ id, bad });
+  }
 }
 let fails = 0;
 for (const f of findings) {

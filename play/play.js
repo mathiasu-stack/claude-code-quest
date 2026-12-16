@@ -6710,6 +6710,7 @@ async function _preloadGltfAssets() {
     'sasian_male', 'sasian_female',
     'arab_male', 'hijab_female',
     'stan',   // bespoke rig for Stan Vesely, the blue-folder man (folderman)
+    ...Object.values(CAST_OVERRIDES),   // dev ?cast= rigs (npcCasting.js)
   ];
   loader.warmCache(background, null, { concurrency: 3 })
     .catch((err) => console.warn('[play] background rig warm failed:', err?.message || err));

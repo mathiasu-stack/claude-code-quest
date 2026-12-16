@@ -137,6 +137,17 @@
       "extraAnimations": ["stan_walk.glb", "stan_run.glb"]
     },
     {
+      "id": "layered_proto",
+      "file": "layered_proto.glb",
+      "available": true,
+      "tags": ["female", "rigged", "layered", "prototype"],
+      "_doc": "Layered-character prototype (MPFB2, CC0 assets): one skeleton, every outfit's garments in the GLB, body split into Body__hide-<outfits> chunks. gltfCharacter shows one outfit and hides the skin under it. Not cast to any NPC; try it with ?cast=<npcId>:layered_proto&outfit=casual.",
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true, "ownAnimations": true,
+      "idlePose": {"arm": [0.32, -0.96, 0.02], "forearm": [0.03, -0.98, 0.24], "hand": [0.01, -0.97, 0.2]},
+      "walkArmSpread": 8, "postureAudit": true,
+      "outfits": ["office", "casual"], "defaultOutfit": "office"
+    },
+    {
       "id": "casual_male_01",
       "file": "Character_Casual_01.glb",
       "available": false,
@@ -202,8 +213,8 @@
       "scale": 1.0,
       "yOffset": 0.0,
       "ownArmMotion": true,
-      "idlePose": {"arm": [0.27, -0.96, 0.02], "forearm": [0.15, -0.98, 0.1], "hand": [0.13, -0.97, 0.06]},
-      "walkArmSpread": 8,
+      "idlePose": {"arm": [0.32, -0.96, 0.02], "forearm": [0.15, -0.98, 0.1], "hand": [0.13, -0.97, 0.06]},
+      "walkArmSpread": 6,
       "postureAudit": true,
       "extraAnimations": ["linda_walk.glb", "linda_run.glb"]
     },

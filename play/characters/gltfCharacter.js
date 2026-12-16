@@ -189,6 +189,33 @@ export function makeGltfCharacter(look, assetLoader) {
   });
   const inst = { root, skeleton, animations: gltf.animations || [] };
 
+  // Layered characters (manifest `outfits`): one skeleton; the GLB holds every
+  // outfit's garments (nodes `Outfit__<outfit>__<garment>`) and the body split
+  // by coverage (`Body`, `Body__hide-<outfit>[-<outfit>…]`). Wearing an outfit
+  // shows its garments and hides exactly the skin under it, so nothing pokes
+  // through and no body is duplicated. Outfit names contain no '-' or '__'.
+  const outfitNames = entry?.outfits?.length ? entry.outfits : null;
+  let currentOutfit = null;
+  function setOutfit(name) {
+    if (!outfitNames || !outfitNames.includes(name)) return false;
+    root.traverse((o) => {
+      const parts = (o.name || '').split('__');
+      if (parts[0] === 'Outfit' && parts.length >= 3) {
+        o.visible = parts[1] === name;
+      } else if (parts[0] === 'Body' && parts[1]?.startsWith('hide-')) {
+        o.visible = !parts[1].slice(5).split('-').includes(name);
+      }
+    });
+    currentOutfit = name;
+    return true;
+  }
+  if (outfitNames) {
+    let urlOutfit = null;
+    try { urlOutfit = new URLSearchParams(window.location.search).get('outfit'); } catch {}
+    const want = [look.outfit, urlOutfit, entry.defaultOutfit, outfitNames[0]].find((n) => outfitNames.includes(n));
+    setOutfit(want);
+  }
+
   const group = new THREE.Group();
   group.add(inst.root);
 
@@ -259,7 +286,9 @@ export function makeGltfCharacter(look, assetLoader) {
   // every bone. Better to play only the native clips and leave missing
   // motions (e.g. idle) at bind pose.
   const ownEntry = assetLoader.entryFor(assetId);
-  const useSharedPack = !(ownEntry?.extraAnimations?.length);
+  // `ownAnimations`: the clips ship inside the model's own GLB (layered
+  // characters) — same reason, no shared-pack fallback.
+  const useSharedPack = !(ownEntry?.extraAnimations?.length || ownEntry?.ownAnimations);
   if (useSharedPack) {
     for (const sem of sharedClipNames) {
       if (!actions[sem]) {
@@ -661,6 +690,9 @@ export function makeGltfCharacter(look, assetLoader) {
     holdInHand,
     update,
     skeleton: inst.skeleton,
+    outfits: outfitNames || [],
+    setOutfit,
+    get outfit() { return currentOutfit; },
   };
 
   return group;
