@@ -119,3 +119,41 @@ package). The cloud routine "CCQ monthly aspect audit" runs on the 15th and
 audits every aspect listed in `monthly-focus.txt`, opening a PR with one
 report per aspect in `docs/audits/`. Locally, ask for the
 `ccq-aspect-auditor` agent ("audit the graphics").
+
+### Posture (`posture.mjs`)
+
+Loads each rigged character through the game's own
+`play/characters/gltfCharacter.js`, skins the mesh on the CPU and measures
+how it stands and moves (needs `npm`-free Node only; ~1 s per character).
+
+- `P.1` standing: arm hang 6–24° from vertical, elbow bend 8–35°, a gap
+  between elbow and torso, hands beside the thighs, left/right symmetry,
+  shoulders level, head over hips, feet on the floor and apart.
+- `P.2` fingers: finger bones present, each finger in a relaxed curl.
+- `P.3` walk: arms swing opposite the legs, sensible swing size and elbow
+  bend, upright, feet reach the floor.
+- `P.4` no fusing: in every sampled frame of every clip (idle, walk, run,
+  ...) no arm/hand vertex inside the torso, head or legs and no lower leg
+  inside the other (fails on any vertex > 15 mm deep or > 3 vertices > 8 mm).
+
+Only characters with `"postureAudit": true` in the manifest are enforced
+(FAIL rows); the rest are listed in one NOTE row until they are fixed.
+
+**Fixing a character, one at a time** (tools in `D:\AI\tools`, see
+`D:\AI\tools\CHARACTER-PIPELINE.md`):
+
+1. Back up its GLBs, then decode the game file and pull out the bind-pose
+   mesh: `node D:\AI\tools\gltf\decompress.mjs <id>.glb plain.glb`, then
+   `blender -b --factory-startup -P blender_extract_bind_mesh.py -- plain.glb bind.glb`.
+2. Re-rig with fingers (and the options its body needs):
+   `blender -b --factory-startup -P blender_autorig.py -- bind.glb rigged --name X --height <m> --walk-speed 0.9 --walk-frames 36 [--skirt <hem m>] [--head-pitch <deg>]`,
+   export with `blender_ccq_export.py`, copy the three GLBs in. Manifest:
+   drop `stanceFactor`/`armTuckRad` (made for the old rigs), add `"ownArmMotion": true`.
+3. `node scripts/audit/posture.mjs --tune <id>` searches the standing arm
+   pose and the walk arm spread; put the printed `idlePose` /
+   `walkArmSpread` in the manifest entry.
+4. `node scripts/audit/posture.mjs --id <id>` until every row is ok, then
+   look at it in the game (front + side, standing, walking, running): the
+   numbers can't see a face looking at the floor (`--head-pitch`) or a
+   texture problem.
+5. Add `"postureAudit": true` so the audit guards it from then on.

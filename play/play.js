@@ -4062,6 +4062,10 @@ function floorForNpcDef(d) {
   return floorForChapterId(d.chapterId) || 1;
 }
 
+// Where the blue-folder man's folder sits relative to his right hand in
+// the idle pose (character frame: forward +Z, up +Y; see holdInHand).
+const FOLDER_IN_HAND = { offset: [0.0, -0.13, 0.05], rotation: [0, 0, 0] };
+
 function spawnNPC(npcDef) {
   // Merge per-NPC face config (npcLooks.js) into the roster's look.
   // The roster's `look` defines the body/outfit; npcLooks adds face
@@ -4130,16 +4134,23 @@ function spawnNPC(npcDef) {
     npcDef = { ...npcDef, intro: ambientLineForSlot(npcDef.ambientSlot) };
   }
   // Blue-folder man's signature prop (TWIST1-02) — a small folder held
-  // at hip height. Attached to the group root so it works for both
-  // procedural and GLTF character bodies.
+  // at his side. GLTF bodies hold it in the right hand so it swings with
+  // the arm instead of floating through it; procedural bodies keep the
+  // fixed hip-height spot on the group root.
   if (npcDef.folderProp) {
+    const held = !!mesh.userData.gltfChar?.holdInHand;
     const folder = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.22, 0.035),
+      // Held: thin across the body, tall, long edge running forward.
+      held ? new THREE.BoxGeometry(0.03, 0.30, 0.23) : new THREE.BoxGeometry(0.28, 0.22, 0.035),
       new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.6 })
     );
-    folder.position.set(0.3, 0.95, 0.14);
-    folder.rotation.z = -0.18;
-    mesh.add(folder);
+    if (held) {
+      mesh.userData.gltfChar.holdInHand('right', folder, { offset: FOLDER_IN_HAND.offset, rotation: FOLDER_IN_HAND.rotation });
+    } else {
+      folder.position.set(0.3, 0.95, 0.14);
+      folder.rotation.z = -0.18;
+      mesh.add(folder);
+    }
   }
   mesh.position.set(npcDef.pos[0], floorBaseY(npcFloor), npcDef.pos[1]);
   mesh.rotation.y = npcDef.face;

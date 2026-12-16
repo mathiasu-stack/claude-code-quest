@@ -112,6 +112,20 @@ function _overrideTexture(file) {
   return _overrideTexCache[file];
 }
 
+// Relaxed standing pose: world-space directions (character forward +Z,
+// left +X; x is mirrored for the right side) for the upper arm, forearm
+// and hand bones while idle. See the idlePose solve in makeGltfCharacter.
+// These are the defaults; a manifest entry can override them per
+// character with `idlePose: { arm, forearm, hand }` (same format), set by
+// scripts/audit/posture.mjs --tune so each rig's proportions get the pose
+// that measures natural on that body.
+// Upper arm angles out from the shoulder so the elbow stands clear of the
+// torso; the forearm angles back in, so the arm is gently arched with a
+// visible gap under it and the hand rests beside the thigh.
+const IDLE_ARM     = [0.27, -0.96, 0.02];
+const IDLE_FOREARM = [-0.09, -0.98, 0.16];
+const IDLE_HAND    = [-0.12, -0.97, 0.12];
+
 export function makeGltfCharacter(look, assetLoader) {
   const assetId = look._gltfAsset;
   if (!assetId) return null;
@@ -477,13 +491,19 @@ export function makeGltfCharacter(look, assetLoader) {
       const qFix = new THREE.Quaternion().setFromUnitVectors(d0, targetDir.clone().normalize());
       idlePose[boneName] = P.clone().invert().multiply(qFix).multiply(P).multiply(qLocal);
     };
+    const ip = ownEntry?.idlePose || {};
+    const dArm = ip.arm || IDLE_ARM, dFore = ip.forearm || IDLE_FOREARM, dHand = ip.hand || IDLE_HAND;
     for (const side of ['Left', 'Right']) {
       const s = side === 'Left' ? 1 : -1;
-      // Upper arm: almost straight down, a hair outward + forward.
-      solveDir(side + 'Arm',     new THREE.Vector3(0.11 * s, -0.99, 0.05));
-      // Forearm: down but ~13° more forward than the upper arm → a gentle
-      // relaxed elbow bend (a perfectly straight arm reads as stiff).
-      solveDir(side + 'ForeArm', new THREE.Vector3(0.06 * s, -0.95, 0.23));
+      // Upper arm: almost straight down, a hair outward so it clears the
+      // torso, and a touch forward.
+      solveDir(side + 'Arm',     new THREE.Vector3(dArm[0] * s, dArm[1], dArm[2]));
+      // Forearm: down but further forward than the upper arm → a relaxed
+      // elbow bend (a perfectly straight arm reads as stiff).
+      solveDir(side + 'ForeArm', new THREE.Vector3(dFore[0] * s, dFore[1], dFore[2]));
+      // Hand: continues the forearm, fingertips drifting slightly in
+      // toward the thigh, so the hand rests instead of flaring outward.
+      solveDir(side + 'Hand',    new THREE.Vector3(dHand[0] * s, dHand[1], dHand[2]));
     }
   }
   for (const boneName of ARM_CHAIN) {
@@ -512,6 +532,26 @@ export function makeGltfCharacter(look, assetLoader) {
   let breatheT = Math.random() * Math.PI * 2;
   const breatheAxis = new THREE.Vector3(1, 0, 0);
   const tmpQ = new THREE.Quaternion();
+
+  // Manifest `walkArmSpread` (degrees): during walk/run, hold each upper
+  // arm this much further out from the body than the clip does, so the
+  // swing clears wide hips or a flared skirt (set per character by
+  // scripts/audit/posture.mjs --tune).
+  const walkArmSpread = THREE.MathUtils.degToRad(ownEntry?.walkArmSpread || 0);
+  const _fwd = new THREE.Vector3(), _pq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _gq = new THREE.Quaternion();
+  function spreadArms(weight) {
+    group.getWorldQuaternion(_gq);
+    for (const [side, s] of [['Left', 1], ['Right', -1]]) {
+      const b = inst.skeleton.getBoneByName(side + 'Arm');
+      if (!b || !b.parent) continue;
+      b.parent.updateWorldMatrix(true, false);
+      b.parent.getWorldQuaternion(_pq);
+      // rotation about the character's forward axis that lifts the arm sideways
+      _fwd.set(0, 0, 1).applyQuaternion(_gq);
+      _rq.setFromAxisAngle(_fwd, s * walkArmSpread * weight);
+      b.quaternion.premultiply(_pq.clone().invert().multiply(_rq).multiply(_pq));
+    }
+  }
 
   // Smoothed weight of the static idle pose (0 = clip drives the arms,
   // 1 = idle pose fully applied). Ramped over ~0.22 s so walk→idle and
@@ -549,6 +589,7 @@ export function makeGltfCharacter(look, assetLoader) {
         if (lArm) lArm.quaternion.multiply(armTiltQ);
         if (rArm) rArm.quaternion.multiply(armTiltQ);
       }
+      if (walkArmSpread && isLocomotion) spreadArms(1 - idleW);
       if (idleW > 0.001) {
         for (const boneName of ARM_CHAIN) {
           const b = inst.skeleton.getBoneByName(boneName);
@@ -579,6 +620,37 @@ export function makeGltfCharacter(look, assetLoader) {
   group.userData.parts = { head: headNode };
   group.userData.faceKind = 'gltf';
   group.userData.face = null;        // flat-face guard treats null as "skip"
+  // Parent a prop to a hand bone so it follows the arm (walk swing
+  // included). `offset` and `rotation` place the prop relative to the
+  // hand as it sits in the idle pose, in the character's own frame
+  // (forward +Z, left +X; offset x is mirrored for the right hand), so
+  // callers need no knowledge of the rig's bone axes.
+  function holdInHand(side, obj, { offset = [0, 0, 0], rotation = [0, 0, 0] } = {}) {
+    const hand = inst.skeleton && inst.skeleton.getBoneByName(side === 'left' ? 'LeftHand' : 'RightHand');
+    if (!hand) { group.add(obj); return false; }
+    const s = side === 'left' ? 1 : -1;
+    const saved = {};
+    for (const boneName of ARM_CHAIN) {
+      const b = inst.skeleton.getBoneByName(boneName);
+      if (!b || !idlePose[boneName]) continue;
+      saved[boneName] = b.quaternion.clone();
+      b.quaternion.copy(idlePose[boneName]);
+    }
+    group.updateMatrixWorld(true);
+    const handPos = new THREE.Vector3().setFromMatrixPosition(hand.matrixWorld);
+    group.worldToLocal(handPos);
+    const want = new THREE.Matrix4().compose(
+      handPos.add(new THREE.Vector3(offset[0] * s, offset[1], offset[2])),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rotation[0], rotation[1] * s, rotation[2] * s)),
+      new THREE.Vector3(1, 1, 1));
+    const local = hand.matrixWorld.clone().invert().multiply(group.matrixWorld).multiply(want);
+    local.decompose(obj.position, obj.quaternion, obj.scale);
+    hand.add(obj);
+    for (const boneName in saved) inst.skeleton.getBoneByName(boneName).quaternion.copy(saved[boneName]);
+    group.updateMatrixWorld(true);
+    return true;
+  }
+
   group.userData.gltfChar = {
     assetId,
     mixer,
@@ -586,6 +658,7 @@ export function makeGltfCharacter(look, assetLoader) {
     clips: inst.animations,
     setMotion,
     attachAt,
+    holdInHand,
     update,
     skeleton: inst.skeleton,
   };
