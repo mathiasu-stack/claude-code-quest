@@ -392,6 +392,12 @@ export function makeGltfCharacter(look, assetLoader) {
   const shTiltQ  = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -0.09);
 
   const hasIdleClip = !!actions.idle;
+  // Manifest `ownArmMotion`: the rig's walk/run clips already swing the
+  // arms naturally from a hanging rest pose (rigs exported by the local
+  // character factory, e.g. stan). The locomotion damping + tuck below is
+  // tuned for the Meshy clips' splayed arms and would fold these arms
+  // into the body, so it is skipped for such rigs.
+  const ownArmMotion = !!ownEntry?.ownArmMotion;
 
   // Mean of a quaternion track's keyframes (sign-aligned component sum,
   // renormalized — fine for the clustered rotations of a walk cycle).
@@ -521,7 +527,7 @@ export function makeGltfCharacter(look, assetLoader) {
     const wTarget = isIdle ? 1 : 0;
     idleW += Math.max(-step, Math.min(step, wTarget - idleW));
     if ((isIdle || isLocomotion) && inst.skeleton) {
-      if (isLocomotion) {
+      if (isLocomotion && !ownArmMotion) {
         // Blend the arm chain toward the captured rest quaternions by
         // SLERP — keeps the rest pose but lets the walk clip's natural
         // arm swing show through at reduced amplitude (the Meshy walk

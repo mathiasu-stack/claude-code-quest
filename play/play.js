@@ -6690,6 +6690,7 @@ async function _preloadGltfAssets() {
     'easian_male', 'easian_female',
     'sasian_male', 'sasian_female',
     'arab_male', 'hijab_female',
+    'stan',   // bespoke rig for Stan Vesely, the blue-folder man (folderman)
   ];
   loader.warmCache(background, null, { concurrency: 3 })
     .catch((err) => console.warn('[play] background rig warm failed:', err?.message || err));

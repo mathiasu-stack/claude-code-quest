@@ -129,6 +129,14 @@
       "extraAnimations": ["arab_male_walk.glb", "arab_male_run.glb"]
     },
     {
+      "id": "stan",
+      "file": "stan.glb",
+      "available": true,
+      "tags": ["male", "western", "staff", "rigged"],
+      "scale": 0.98, "yOffset": 0.0, "ownArmMotion": true,
+      "extraAnimations": ["stan_walk.glb", "stan_run.glb"]
+    },
+    {
       "id": "casual_male_01",
       "file": "Character_Casual_01.glb",
       "available": false,
