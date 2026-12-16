@@ -113,6 +113,10 @@ async function _runPool(items, concurrency, worker) {
 const ESSENTIAL_IDS = [
   'desk', 'chair', 'reception_desk', 'table', 'plant', 'door',
   'monitor', 'floor_tile', 'window',
+  // bookshelf: its collider is sized from the GLB (play.js BUILDER_FOOTPRINTS),
+  // so it must be loaded before any floor is built, or the procedural 2.2 m
+  // shelf and the GLB-sized collider disagree.
+  'bookshelf',
 ];
 
 // Two-phase preload: ESSENTIALS block, the REST stream in the background.
@@ -182,6 +186,30 @@ export function hasDecoration(id) {
 //
 // Returns a THREE.Group containing the scaled mesh, or null if the
 // asset isn't cached (caller falls back to procedural).
+// Footprint (x = width, z = depth, before the caller's rotY) that
+// makeDecoration(id, opts) gives, using the same scale rule. Colliders use
+// it so they match what is drawn; null until the GLB is preloaded.
+export function decorationFootprint(id, opts = {}) {
+  const entry = _cache.get(id);
+  if (!entry) return null;
+  const size = new THREE.Vector3();
+  entry.bbox.getSize(size);
+  const want = (name, axis) => {
+    const t = opts[name];
+    if (typeof t !== 'number' || t <= 0) return Infinity;
+    return t / Math.max(size[axis], 1e-6);
+  };
+  const sX = want('width', 'x'), sY = want('height', 'y'), sZ = want('depth', 'z');
+  if (opts.stretch) {
+    const specified = [sX, sY, sZ].filter(s => isFinite(s));
+    const fb = specified.length ? Math.max(...specified) : 1;
+    return { w: size.x * (isFinite(sX) ? sX : fb), d: size.z * (isFinite(sZ) ? sZ : fb) };
+  }
+  const u = Math.min(sX, sY, sZ);
+  const k = isFinite(u) ? u : 1;
+  return { w: size.x * k, d: size.z * k };
+}
+
 export function makeDecoration(id, opts = {}) {
   const entry = _cache.get(id);
   if (!entry) return null;

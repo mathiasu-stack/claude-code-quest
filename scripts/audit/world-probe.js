@@ -140,6 +140,10 @@ window.__worldProbe = async function worldProbe(opts = {}) {
       const hung = ray.intersectObjects(all, false).some((h) => !p.meshes.includes(h.object));
       if (hung || b.max.y > y0 + 3.4) continue;         // hangs from the ceiling
       const own = new Set(p.meshes);
+      // held from the side (lamp arm, hook, bracket): a thin part the rays miss
+      const bx = b.clone().expandByScalar(0.02);
+      if (all.some((m) => !own.has(m) && worldBox(m).min.y < b.min.y - 0.05 && worldBox(m).max.y > b.min.y
+        && Math.max(...['x', 'z'].map((k) => worldBox(m).max[k] - worldBox(m).min[k])) < 1.5 && bx.intersectsBox(worldBox(m)))) continue;
       let best = Infinity;
       for (const [fx, fz] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
         const x = b.min.x + (b.max.x - b.min.x) * fx, z = b.min.z + (b.max.z - b.min.z) * fz;

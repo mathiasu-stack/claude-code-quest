@@ -545,7 +545,9 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
     new THREE.MeshStandardMaterial({ color: 0x2c2c2c, metalness: 0.6, roughness: 0.4 }),
   );
   lampArm.position.set(0.5, DESK_Y + 0.28, Z_MAX - 0.85);
-  lampArm.rotation.z = 0.5;
+  // lean toward +x so the arm's top meets the shade at x 0.62 (a +0.5 lean
+  // left the shade floating 24 cm off it: world audit W.1)
+  lampArm.rotation.z = -0.5;
   group.add(lampArm);
   const lampShade = new THREE.Mesh(
     new THREE.ConeGeometry(0.1, 0.12, 8, 1, true),

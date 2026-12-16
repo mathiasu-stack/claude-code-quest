@@ -30,13 +30,13 @@ import { applyIdle } from './characters/idleAnimations.js';
 import { loadCustomization, mountCustomization, unmountCustomization } from './characters/customization.js';
 import { getAssetLoader } from './characters/assetLoader.js';
 import { makeGltfCharacter } from './characters/gltfCharacter.js';
-import { resolveAssetForCharacter } from './characters/npcCasting.js';
+import { resolveAssetForCharacter, CAST_OVERRIDES } from './characters/npcCasting.js';
 import { createLoadingOverlay } from './characters/loadingOverlay.js';
 import { decorateReception } from './decorations/reception.js';
 import { decorateLibrary, decorateLibraryAnomalies } from './decorations/library.js';
 import { buildReceptionCenterpiece } from './decorations/receptionCenterpiece.js';
 import { buildPosterTexture } from './decorations/shared.js';
-import { preloadDecorations, makeDecoration, hasDecoration } from './decorations/decorationAssets.js';
+import { preloadDecorations, makeDecoration, hasDecoration, decorationFootprint } from './decorations/decorationAssets.js';
 import {
   bevelBox, buildChair, contactShadowTexture, addContactShadow, buildDesk, buildMonitor, buildPlant,
   buildWaterCooler, buildCouch, buildFilingCabinet, buildBookshelf, buildLibraryCounter, buildTable, buildLamp,
@@ -3051,10 +3051,18 @@ function applyFloorVisibility() {
 // centered on the entry's pos.
 const BUILDER_FOOTPRINTS = {
   desk:           (args) => ({ w: args?.w ?? 1.6, d: args?.d ?? 0.8 }),
-  table:          (args) => ({ w: args?.w ?? 2.2, d: 1.2 }),
+  // table and bookshelf GLBs are scaled uniformly (buildTable / buildBookshelf
+  // in world/furniture.js), so the drawn footprint is not w × d: measure it
+  // with the same rule (world audit W.2 found colliders up to 2 m too wide).
+  // The table GLB is round: 0.9 of its square keeps the corners within
+  // ~0.35 m of the rim without letting the player into the edge.
+  table:          (args) => {
+    const f = decorationFootprint('table', { width: args?.w ?? 2.2, depth: 1.2, height: 0.78 });
+    return f ? { w: f.w * 0.9, d: f.d * 0.9 } : { w: args?.w ?? 2.2, d: 1.2 };
+  },
   couch:                () => ({ w: 1.8, d: 0.8 }),
   filing_cabinet:       () => ({ w: 0.6, d: 0.6 }),
-  bookshelf:            () => ({ w: 2.2, d: 0.4 }),
+  bookshelf:            () => decorationFootprint('bookshelf', { height: 2.6 }) ?? { w: 2.2, d: 0.4 },
   water_cooler:         () => ({ w: 0.5, d: 0.5 }),
 };
 const DECORATION_BLOCKERS = new Set([

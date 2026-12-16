@@ -64,6 +64,10 @@
   // second rank 2.6 m further in, clear of the couches/tables on floors 2–4.
   const ROW_X = [-1.4, 0, 1.4, 2.8];
   const ROW_DZ = [1.6, 4.2];
+  // The elevator shaft (x 11..13.6, z -8.9..-6.3 on every floor) sits where
+  // the north-east room's second rank would be (z -8.8): that rank stops
+  // short of it (world audit W.4).
+  const ROW_DZ_ELEVATOR_ROOM = [1.6, 3.4];
 
   function officePosition(npc) {
     const idx = indexForChapterId(npc.chapterId);
@@ -78,7 +82,8 @@
     if (li < 0) li = 0;
     const row = Math.min(ROW_DZ.length - 1, Math.floor(li / ROW_X.length));
     const dx = ROW_X[li % ROW_X.length];
-    const dz = (slot.cz > 0 ? -1 : 1) * ROW_DZ[row];
+    const rows = (slot.cx > 0 && slot.cz < 0) ? ROW_DZ_ELEVATOR_ROOM : ROW_DZ;
+    const dz = (slot.cz > 0 ? -1 : 1) * rows[row];
     return { floor, pos: [slot.cx + dx, slot.cz + dz], face: slot.face };
   }
 
