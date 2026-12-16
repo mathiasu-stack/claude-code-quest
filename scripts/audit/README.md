@@ -157,3 +157,30 @@ Only characters with `"postureAudit": true` in the manifest are enforced
    numbers can't see a face looking at the floor (`--head-pitch`) or a
    texture problem.
 5. Add `"postureAudit": true` so the audit guards it from then on.
+
+
+**Fusing is tested two ways** in every sampled frame: (1) arm and lower-leg vertices sinking more than 8 mm
+behind the body surface (fail if any is deeper than 15 mm or more than 3 are deeper than 8 mm); (2) triangle
+crossings — surfaces of two parts actually passing through each other (arm vs body, shin vs skirt bones, shin vs
+the other shin; fail above 4 crossing triangle pairs). The second also works on thin open cloth such as skirts.
+
+## World (`world.mjs`, not in run-all)
+
+Opens the game in headless Chrome with `?audit=world` (play.js then exposes `__playApi.worldState()`),
+builds floors 1–5 and runs `world-probe.js` inside the page over the real scene: builders, rooms.js
+entries, GLB props and colliders alike. About a minute per floor; needs `playwright-core`
+(`D:\AI\tools\playwright`, or `PLAYWRIGHT_CORE`) and Chrome (`CHROME`). Exit code = FAIL rows.
+The `world-audit` agent runs it and sorts the rows into real / by design / blind spot.
+
+| Check | FAIL when | Notes |
+|---|---|---|
+| W.1 floating | a prop's underside is > 10 cm above what is under it (WARN 3–10 cm) | skips flat decals, anything > 1.2 m up, and props touching a wall or a ≥ 2 m mesh (wall- or ceiling-hung) |
+| W.2 invisible wall | a collider holds no visible geometry, or reaches > 0.5 m past it (WARN > 0.25 m) | "player stops X m from it" adds the 0.30 m player radius |
+| W.3 no collider | NOTE: furniture ≥ 0.7 m tall and ≥ 0.6 m² that is mostly collider-free | low furniture is collider-free by design ("chest-height+") |
+| W.4 NPC clip | an NPC's placed spot is inside a collider; WARN when its body overlaps furniture or it wandered into a collider | seated NPCs overlap their chair on purpose |
+| W.5 reach | an NPC can't be reached within talking range (2.4 m) from the floor's spawn, by a flood fill at player size | spawn: (0, 5) on floor 1, (10, −7.6) elsewhere |
+| W.6 overlap | NOTE: two pieces of furniture share > 25% of the smaller box | boxes, not meshes: a chair at a desk is fine |
+
+`--selftest` plants three faults on the first floor measured (a collider 1 m wider than a real prop, a
+collider in empty floor, a prop lifted 20 cm) and fails the run if any goes unreported.
+Blind spots: glass with opacity < 0.05 is invisible to it; it does not test doors, stairs or the camera.

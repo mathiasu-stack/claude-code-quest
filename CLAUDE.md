@@ -28,6 +28,7 @@ main conversation and return a short report.
 | `character-qa` | posture audit (or factory/re-rig on request) of one character → PASS/FAIL, failing rows, likely cause |
 | `asset-audit` | `scripts/audit/run-all.sh` → findings by severity |
 | `story-continuity` | read-only check of new story copy against the bible and the data files |
+| `world-audit` | the 3D world in headless Chrome (`scripts/audit/world.mjs`): floating props, invisible walls, NPCs in furniture or out of reach |
 | `ccq-aspect-auditor` | monthly "audit <aspect>" report into `docs/audits/` |
 | `ccq-*` (5 specialists, `ccq-panel-lead`) | the advisory panel (orchestrated by its skill) |
 

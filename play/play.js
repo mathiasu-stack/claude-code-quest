@@ -6783,6 +6783,17 @@ export async function start(host) {
       // Later than the ceremony's 400 ms start, so a promotion goes first.
       queueNpcHandoff: () => queueNpcHandoff(600),
     };
+    // World audit (scripts/audit/world.mjs): read-only access to the built
+    // scene, only when the page was opened with ?audit=world.
+    if (new URLSearchParams(location.search).get('audit') === 'world') {
+      window.__playApi.worldState = () => ({
+        THREE, scene, colliders, npcMeshes, player,
+        PLAYER_RADIUS, FLOOR_HEIGHT_Y, FLOOR_M_INDEX, TALK_RANGE: 2.4,
+        floorBaseY, loadFloor,
+        // build a floor if needed and show it the way the game does on arrival
+        showFloor: async (f) => { await loadFloor(f); currentFloor = f; applyFloorVisibility(); },
+      });
+    }
   } catch {}
   setupInput();
   // Restore the player's saved floor (sessionStorage.ccq_play_pos.floor)

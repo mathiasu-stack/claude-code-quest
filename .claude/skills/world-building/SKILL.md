@@ -51,6 +51,9 @@ The full list and current licences: `D:\AI\tools\CHARACTER-PIPELINE.md`.
 - `PATH="/c/Program Files/nodejs:$PATH" bash scripts/audit/run-all.sh` — or the **asset-audit** agent for a
   summary. The spatial audit (`scripts/audit/README.md` → "Spatial") reads literal positions in the decoration
   and world scripts: crowded NPCs, overlapping wall fixtures, wall slits, floating objects, missing boundary
-  colliders. It does not see `data/rooms.js` layouts, so look at the room in the game too.
+  colliders. It does not see `data/rooms.js` layouts.
+- After moving furniture or editing rooms, colliders, builders or NPC slots: the **world-audit** agent
+  (`scripts/audit/world.mjs --floor N --selftest`, about a minute per floor in headless Chrome). It measures the
+  built scene: floating props, colliders wider than their furniture, NPCs inside furniture or out of reach.
 - Look at it in the game, desktop and low graphics.
 - Commit only through the **release** skill.
