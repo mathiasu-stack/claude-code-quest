@@ -43,7 +43,12 @@ change: re-check them before a release (CHARACTER-PIPELINE lists them).
 Rigger v3 options (`blender_autorig.py`): `--height --walk-speed --walk-frames --fingers --head-pitch --skirt
 --skirt-follow --skirt-gap --run-arm --run-speed --run-frames --run-stance --run-straight --slim-sides --slim-arm
 --slim-thigh` — meaning and good values in CHARACTER-PIPELINE ("Rigger v3", "head swap") and LESSONS ("linda v3",
-"hero"). Bulky jackets fail the fusing check until slimmed; a fast run needs `--run-straight`.
+"hero"). Bulky jackets fail the fusing check until slimmed; a fast run needs `--run-straight`; feet need
+`--walk-foot-x/--run-foot-x` (else bow-legged) and the run `--run-hand-twist -50 --run-fist 1.45`.
+**A walk keeps the arms nearly straight** (owner, 2026-12-17: bent arms and spread fingers while walking look
+unnatural; gait research agrees, bent arms are for running): `--walk-arm 20 --walk-elbow 8 --walk-elbow-fwd 14
+--walk-arm-down 82`; the jog bends them (`--run-elbow 75 --run-elbow-var 0.15`). `--toe-roll` stops the toes
+sinking at toe-off. The hero's full command is `D:\AI\characters\hero\build_all.sh`.
 The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [--hand-twist] [--material meshy]`):
 `<id>.glb` + `<id>_walk.glb` + `<id>_run.glb`. Match `--walk-speed` to the NPC's walking speed in the game.
 
@@ -61,7 +66,8 @@ The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [-
    `PATH="/c/Program Files/nodejs:$PATH" node scripts/audit/posture.mjs --id <id>` — every row `ok`
    (P.1 standing, P.2 fingers, P.3 walk, P.4 no fusing). Prefer the **character-qa** agent: it runs this
    outside the main conversation and returns only the failing rows.
-2. Look at it — the numbers can't see a face looking down, texture seams, a sock through a hem:
+2. Look at it — the numbers can't see a face looking down, texture seams, a sock through a hem, arms the game
+   spreads too wide or bow legs:
    the factory's `contact_sheet.png` / the layered `check/sheet.png`, then in the game, front and side,
    standing, walking, running. Show the owner the sheet.
 3. Record the verdict: `create_character.py feedback <name> good|bad --issues ... --note ...` (also the

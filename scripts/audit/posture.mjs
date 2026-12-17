@@ -594,19 +594,24 @@ if (argVal('--tune')) {
   }
   console.log(`best idle pose: penalty ${best.p.toFixed(3)}`);
   printRows(entry.id, best.res);
-  // 2) walk/run: the smallest arm spread that keeps the swing clear of the body
-  // smallest spread whose swing never touches the body at all; else the smallest that passes
-  let spread = null, passing = null;
+  // 2) walk/run: for each clip on its own, the smallest arm spread that keeps the swing clear of the body (else the
+  // smallest that passes); the manifest takes a number or { walk, run }
+  const pick = { walk: { clean: null, pass: null }, run: { clean: null, pass: null } };
   for (const sp of [0, 2, 4, 6, 8, 10, 12, 15, 18, 22]) {
     const res = await assess(entry, { idlePose: best.ip, walkArmSpread: sp, full: true });
     const loco = res.rows.fusing.filter((r) => /walk|run/.test(r.name));
-    const bad = loco.filter((r) => !r.ok), armTouch = loco.filter((r) => /arm [LR] into body/.test(r.txt));
     console.log(`walkArmSpread ${sp}: ${loco.map((r) => r.name.replace('no fusing during ', '') + ' ' + r.txt).join(' | ')}`);
-    if (!bad.length && passing === null) passing = sp;
-    if (!bad.length && !armTouch.length) { spread = sp; break; }
+    for (const r of loco) {
+      const k = /run/.test(r.name) ? 'run' : 'walk';
+      if (r.ok && pick[k].pass === null) pick[k].pass = sp;
+      if (r.ok && !/arm [LR] into body/.test(r.txt) && pick[k].clean === null) pick[k].clean = sp;
+    }
+    if (pick.walk.clean !== null && pick.run.clean !== null) break;
   }
-  if (spread === null) spread = passing;
-  console.log('\n"idlePose": ' + JSON.stringify(best.ip) + (spread !== null ? ',\n"walkArmSpread": ' + spread : '\n(no walkArmSpread up to 22 deg clears the swing)'));
+  const w = pick.walk.clean ?? pick.walk.pass, rn = pick.run.clean ?? pick.run.pass;
+  const spread = (w === null || rn === null) ? null : (w === rn ? w : { walk: w, run: rn });
+  console.log('\n"idlePose": ' + JSON.stringify(best.ip) + (spread !== null ? ',\n"walkArmSpread": ' + JSON.stringify(spread)
+    : `\n(no walkArmSpread up to 22 deg clears the swing: walk ${w}, run ${rn})`));
   process.exit(0);
 }
 

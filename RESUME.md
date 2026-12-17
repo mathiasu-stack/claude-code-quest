@@ -1520,6 +1520,24 @@ Begin by running `git log -10 --oneline` and `git status` to confirm the working
 - Open: the MusyngKite samples are CC BY-SA 3.0, not MIT — decide before selling (option 3 in the report).
 - Linda v4 (relaxed hands) is committed (c6b06b2) and live on the NAS.
 
+## 2026-12-17 (later) — hero v3: owner review fixes — DONE, posture PASS x4, UNCOMMITTED (awaiting owner OK)
+Owner saw (in game): hoodie/weekend "beheaded" from behind, a "stain" at the weekend crotch, Original walk arms too
+wide, the outfits' animations "very unnatural", and "walking with bent arms and spread fingers is very unnatural".
+- Neck: `blender_head_swap.py` neck plug (skin-coloured capped cones + nape piece, `--plug`, `--nape`);
+  `D:\AI\characters\hero\swap_all.sh` (weekend `--nape 0.02`). Checked from behind in game, all four.
+- "Stain": the round spawn-point floor light seen between the legs. Not a model defect; nothing changed.
+- Gait (research: walking keeps the arms nearly straight, bent arms are for running): the player now WALKS at
+  1.8 m/s (play.js PLAYER_WALK_SPEED) and JOGS at 4.4 with Shift or the joystick near its rim (playerRunning());
+  help line says "Shift to jog". Before: always the bent-arm jog at 4.4, sprint 8.8. Walk clip 1.8 m/s / 28 frames,
+  arms nearly straight (`--walk-arm 20 --walk-elbow 8 --walk-elbow-fwd 14 --walk-arm-down 82`), feet 4 cm from
+  the line (`--walk-foot-x 0.04`). Jog: palms in, loose fists, elbows 75-86 deg (`--run-hand-twist -50 --run-fist
+  1.45 --run-elbow 75 --run-elbow-var 0.15`), feet `--run-foot-x 0.06`.
+- Rigger fixes: `--toe-roll 0.23` (toes sank 37 mm at toe-off), soles skinned to the foot only (weekend boots
+  were 50 % shin -> 32 mm sink at heel strike; now 0), more slimming (build_all.sh SLIM_*).
+- Manifest: clipSpeeds walk 1.8; walkArmSpread may now be `{walk, run}` (gltfCharacter + posture --tune pick each);
+  hero {6,2}, hoodie {10,4}, blazer {4,6}, weekend {8,2} (was 22/15/22/15 = "arms too wide"). New idlePoses.
+- Checked in Chrome: walk + jog side films, front, back of the neck, all four outfits.
+
 ## 2026-12-17 — player hero v2 + 3 outfits — DONE, posture audit PASS, UNCOMMITTED (awaiting owner OK)
 - Rigger (`D:\AI\tools\blender_autorig.py`): one-shot `Jump` clip (`--jump-arm-down`), `--run-arm`, a run rigged
   for any speed (`--run-speed --run-frames --run-stance --run-straight`), and slimming for bulky clothes

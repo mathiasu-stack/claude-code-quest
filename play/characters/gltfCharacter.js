@@ -578,8 +578,15 @@ export function makeGltfCharacter(look, assetLoader) {
   // Manifest `walkArmSpread` (degrees): during walk/run, hold each upper
   // arm this much further out from the body than the clip does, so the
   // swing clears wide hips or a flared skirt (set per character by
-  // scripts/audit/posture.mjs --tune).
-  const walkArmSpread = THREE.MathUtils.degToRad(ownEntry?.walkArmSpread || 0);
+  // scripts/audit/posture.mjs --tune). A number applies to both clips;
+  // { walk, run } sets each (a jog's bent arms need different room than a
+  // walk's straight ones).
+  const _was = ownEntry?.walkArmSpread;
+  const armSpread = {
+    walk: THREE.MathUtils.degToRad((typeof _was === 'object' && _was ? _was.walk : _was) || 0),
+    run: THREE.MathUtils.degToRad((typeof _was === 'object' && _was ? _was.run : _was) || 0),
+  };
+  const walkArmSpread = armSpread.walk || armSpread.run;
   const _fwd = new THREE.Vector3(), _pq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _gq = new THREE.Quaternion();
   function spreadArms(weight) {
     group.getWorldQuaternion(_gq);
@@ -590,7 +597,7 @@ export function makeGltfCharacter(look, assetLoader) {
       b.parent.getWorldQuaternion(_pq);
       // rotation about the character's forward axis that lifts the arm sideways
       _fwd.set(0, 0, 1).applyQuaternion(_gq);
-      _rq.setFromAxisAngle(_fwd, s * walkArmSpread * weight);
+      _rq.setFromAxisAngle(_fwd, s * (armSpread[currentMotion] ?? armSpread.walk) * weight);
       b.quaternion.premultiply(_pq.clone().invert().multiply(_rq).multiply(_pq));
     }
   }

@@ -157,7 +157,8 @@ Only characters with `"postureAudit": true` in the manifest are enforced
    drop `stanceFactor`/`armTuckRad` (made for the old rigs), add `"ownArmMotion": true`.
 3. `node scripts/audit/posture.mjs --tune <id>` searches the standing arm
    pose and the walk arm spread; put the printed `idlePose` /
-   `walkArmSpread` in the manifest entry.
+   `walkArmSpread` in the manifest entry (a number, or `{ "walk": a, "run": b }` when the two clips need different
+   room; keep it small: it swings the whole arm outward and reads as "arms too wide").
 4. `node scripts/audit/posture.mjs --id <id>` until every row is ok, then
    look at it in the game (front + side, standing, walking, running): the
    numbers can't see a face looking at the floor (`--head-pitch`) or a

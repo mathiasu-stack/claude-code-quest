@@ -680,6 +680,10 @@ const _camCeilProbe = new THREE.Vector3();
 let ceremony = null;
 let player, npcMeshes = [];
 let keys = {}, touchVec = { x: 0, y: 0 };
+// Player speeds (m/s): a brisk walk and a jog, the speeds the hero's walk and run clips are rigged for.
+const PLAYER_WALK_SPEED = 1.8, PLAYER_RUN_SPEED = 4.4;
+// Jog while Shift is held, or while the touch joystick is pushed near its rim.
+function playerRunning() { return !!keys['shift'] || Math.hypot(touchVec.x, touchVec.y) > 0.85; }
 let jumpRequested = false;
 let danceUntil = 0;
 let interactionTarget = null;
@@ -6020,11 +6024,12 @@ function update(dt) {
   const len = Math.hypot(mx, mz);
   if (len > 0.05) {
     mx /= len; mz /= len;
-    // Hold Shift to sprint (2x speed). Touch joystick has no Shift; user
-    // can hold their phone joystick further from centre for more speed
-    // (existing magnitude already feeds in via inputForward/inputRight).
-    const sprint = (keys['shift']) ? 2.0 : 1.0;
-    const speed = 4.4 * sprint;
+    // Walk by default, hold Shift to jog. Touch has no Shift: pushing the
+    // joystick near its rim jogs. The speeds match the hero's clips (walk
+    // rigged at 1.8 m/s, a brisk natural walk; jog at 4.4 m/s) so the feet
+    // stay planted; gait research: people walk at ~1.3-1.8 m/s with nearly
+    // straight arms and only bend them to run.
+    const speed = playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED;
     let nx = player.position.x + mx * speed * dt;
     let nz = player.position.z + mz * speed * dt;
 
@@ -6122,10 +6127,10 @@ function update(dt) {
         player.userData.gltfChar.setMotion('jump');
       } else {
         const gc = player.userData.gltfChar;
-        const v = 4.4 * ((keys['shift']) ? 2.0 : 1.0);
+        const v = playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED;
         // A rig that says which ground speed its clips cover (manifest clipSpeeds) gets the clip nearest the
         // player's speed, played to match it (the hero's run is rigged at 4.4 m/s: a jog, feet planted).
-        let sprintNow = (keys['shift']) ? 'run' : 'walk';
+        let sprintNow = playerRunning() ? 'run' : 'walk';
         if (gc.clipSpeeds) {
           sprintNow = Object.keys(gc.clipSpeeds).filter((k) => gc.actions?.[k])
             .reduce((a, b) => (Math.abs(gc.clipSpeeds[b] - v) < Math.abs(gc.clipSpeeds[a] - v) ? b : a), sprintNow);
