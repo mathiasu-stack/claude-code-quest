@@ -1519,3 +1519,19 @@ Begin by running `git log -10 --oneline` and `git status` to confirm the working
   - zoneConfig: 'andante' (unresolved) only in zone 15 now; ambience beat pair removed (beat: 0).
 - Open: the MusyngKite samples are CC BY-SA 3.0, not MIT — decide before selling (option 3 in the report).
 - Linda v4 (relaxed hands) is committed (c6b06b2) and live on the NAS.
+
+## 2026-12-17 — player hero v2 + 3 outfits — DONE, posture audit PASS, UNCOMMITTED (awaiting owner OK)
+- Rigger (`D:\AI\tools\blender_autorig.py`): one-shot `Jump` clip (`--jump-arm-down`), `--run-arm`, a run rigged
+  for any speed (`--run-speed --run-frames --run-stance --run-straight`), and slimming for bulky clothes
+  (`--slim-sides --slim-arm --slim-thigh`). ccq export writes `<id>_jump.glb`. Docs: CHARACTER-PIPELINE.md
+  ("head swap" section), LESSONS.md ("hero"), character-creation SKILL.md.
+- Outfits: Gemini concepts -> TRELLIS -> `blender_head_swap.py` (the hero's own head on each body) -> rig -> export.
+  `D:\AI\characters\hero\build_all.sh [run-arm] [only-id]` rebuilds all four with the final flags.
+- Installed: hero, hero_hoodie, hero_blazer, hero_weekend (+_walk/_run/_jump). hero_idle.glb removed (git rm
+  --cached; file in hero\backup). The 15 new GLBs are untracked: git add them by name.
+- Manifest: idlePose, walkArmSpread (22/15/22/15), clipSpeeds {walk 1.6, run 4.4}, postureAudit true for all four.
+- Game: customization.js HERO_OUTFITS + "Your outfit" picker (👤); play.js loads the pick on demand, keeps x/y/z.
+  Speed matching: gltfCharacter `clipSpeeds` + setGroundSpeed (rate 0.5-1.6x); the player plays the clip nearest
+  its speed -> normal 4.4 m/s = the jog at 1x (feet planted), sprint 8.8 = jog at 1.6x (slight slide). Rigs
+  without clipSpeeds behave as before. Checked in Chrome (save_server.py locally; python -m http.server caches
+  modules — use save_server.py for testing).

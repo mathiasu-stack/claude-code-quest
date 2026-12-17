@@ -11,8 +11,17 @@ const KEY = 'ccq_customization';
 // meaningful customization for a GLTF avatar is choosing the MODEL itself.
 // `avatar` is a manifest rig id; buildPlayer sets it as the player look's
 // _gltfAsset so makeCharacter uses the chosen rig.
+// The player's own outfits: one rig per outfit (same face and body, rigged by
+// the same pipeline), so switching outfit = switching rig. Listed only when the
+// manifest has the file (see mountCustomization's isAvailable).
+export const HERO_OUTFITS = [
+  { id: 'hero',         label: 'Original' },
+  { id: 'hero_hoodie',  label: 'Hoodie' },
+  { id: 'hero_blazer',  label: 'Blazer' },
+  { id: 'hero_weekend', label: 'Weekend' },
+];
 export const AVATARS = [
-  { id: 'hero',           label: 'Default' },
+  ...HERO_OUTFITS,
   { id: 'western_male',   label: 'Western · M' },
   { id: 'western_female', label: 'Western · F' },
   { id: 'african_male',   label: 'African · M' },
@@ -72,7 +81,9 @@ function el(tag, attrs = {}, kids = []) {
   return e;
 }
 
-export function mountCustomization(parent, onChange) {
+// onChange(customization) may return a promise (play.js loads the chosen rig
+// first). isAvailable(id) hides choices whose model isn't in the manifest.
+export function mountCustomization(parent, onChange, isAvailable = () => true) {
   if (document.getElementById(PANEL_ID) || document.getElementById(BUTTON_ID)) return;
   const btn = el('button', { id: BUTTON_ID, class: 'play-custom-btn', type: 'button', 'aria-label': 'Customize' });
   btn.textContent = '👤';
@@ -81,14 +92,28 @@ export function mountCustomization(parent, onChange) {
   const panel = el('div', { id: PANEL_ID, class: 'play-custom-panel hidden' });
   parent.appendChild(panel);
 
+  let busy = false;
   function rebuild() {
     panel.innerHTML = '';
     const cur = loadCustomization();
 
-    panel.appendChild(el('div', { class: 'aud-title' }, ['Choose your avatar']));
-
-    panel.appendChild(buildPicker(AVATARS.map(a => ({ label: a.label, value: a.id, swatch: false })),
-      cur.avatar, v => { saveCustomization({ ...cur, avatar: v }); onChange?.(loadCustomization()); rebuild(); }));
+    const pick = async (v) => {
+      if (busy || v === cur.avatar) return;
+      busy = true;
+      saveCustomization({ ...cur, avatar: v });
+      rebuild();
+      panel.classList.add('cust-busy');
+      try { await onChange?.(loadCustomization()); } finally { busy = false; panel.classList.remove('cust-busy'); }
+    };
+    const outfits = HERO_OUTFITS.filter(a => isAvailable(a.id));
+    if (outfits.length > 1) {
+      panel.appendChild(el('div', { class: 'aud-title' }, ['Your outfit']));
+      panel.appendChild(buildPicker(outfits.map(a => ({ label: a.label, value: a.id, swatch: false })), cur.avatar, pick));
+    }
+    panel.appendChild(el('div', { class: 'aud-title aud-title-sub' }, [outfits.length > 1 ? 'Or play as someone else' : 'Choose your avatar']));
+    const others = AVATARS.filter(a => !HERO_OUTFITS.includes(a) && isAvailable(a.id));
+    panel.appendChild(buildPicker((outfits.length > 1 ? others : [HERO_OUTFITS[0], ...others])
+      .map(a => ({ label: a.label, value: a.id, swatch: false })), cur.avatar, pick));
 
     const close = el('button', { class: 'aud-close', type: 'button' }, ['Close']);
     close.addEventListener('click', () => panel.classList.add('hidden'));

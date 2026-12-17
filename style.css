@@ -1812,6 +1812,7 @@ body.in-play #mobile-header { display: none !important; }
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
+.play-custom-panel.cust-busy .cust-chip { opacity: 0.55; pointer-events: none; cursor: progress; }
 
 .play-promotion-toast {
   position: absolute;

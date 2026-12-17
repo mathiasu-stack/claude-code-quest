@@ -6121,8 +6121,17 @@ function update(dt) {
       if (!player.userData.grounded) {
         player.userData.gltfChar.setMotion('jump');
       } else {
-        const sprintNow = (keys['shift']) ? 'run' : 'walk';
-        player.userData.gltfChar.setMotion(sprintNow);
+        const gc = player.userData.gltfChar;
+        const v = 4.4 * ((keys['shift']) ? 2.0 : 1.0);
+        // A rig that says which ground speed its clips cover (manifest clipSpeeds) gets the clip nearest the
+        // player's speed, played to match it (the hero's run is rigged at 4.4 m/s: a jog, feet planted).
+        let sprintNow = (keys['shift']) ? 'run' : 'walk';
+        if (gc.clipSpeeds) {
+          sprintNow = Object.keys(gc.clipSpeeds).filter((k) => gc.actions?.[k])
+            .reduce((a, b) => (Math.abs(gc.clipSpeeds[b] - v) < Math.abs(gc.clipSpeeds[a] - v) ? b : a), sprintNow);
+          gc.setGroundSpeed(v);
+        }
+        gc.setMotion(sprintNow);
       }
     }
 
@@ -6674,7 +6683,10 @@ async function _preloadGltfAssets() {
   // Phase 1 — blocking: the player's rig + the always-visible floor-1
   // named cast. These are meshopt-compressed (~5 MB total), so gating
   // startup on them is cheap even on mobile over Tailscale.
-  const critical = ['hero', 'ines', 'business_female_01', 'executive_male_01'];
+  // The player's rig is whatever they chose in 👤 (an outfit or another avatar).
+  let playerRig = 'hero';
+  try { playerRig = loadCustomization()?.avatar || 'hero'; } catch {}
+  const critical = [...new Set(['hero', playerRig, 'ines', 'business_female_01', 'executive_male_01'])];
   await loader.warmCache(critical,
     (loaded, total) => overlay.setProgress(loaded, total),
     { concurrency: 3 });
@@ -6958,16 +6970,22 @@ export async function start(host) {
   // Customization button: when the user changes their face/hair/skin, we
   // tear down and rebuild the player mesh so the change is visible
   // immediately. Saves to localStorage via customization.js.
-  mountCustomization(container, () => {
+  mountCustomization(container, async (c) => {
+    // Outfits load on demand: fetch the chosen rig before rebuilding, so the
+    // player doesn't flash to the procedural body while it downloads.
+    try { if (c?.avatar) await getAssetLoader().warmCache([c.avatar], null, { concurrency: 1 }); } catch {}
     if (player) {
-      const oldX = player.position.x, oldZ = player.position.z;
+      const oldX = player.position.x, oldY = player.position.y, oldZ = player.position.z;
       const oldRot = player.rotation.y;
+      const ud = player.userData;
       scene.remove(player);
       buildPlayer();
-      player.position.set(oldX, 0, oldZ);
+      player.position.set(oldX, oldY, oldZ);   // was y = 0: dropped the player through upper floors
       player.rotation.y = oldRot;
+      player.userData.velocityY = ud.velocityY || 0;
+      player.userData.grounded = ud.grounded !== false;
     }
-  });
+  }, (id) => !!getAssetLoader().entryFor(id)?.available);
   // ─── In-world lesson overlay (Pillar 3) ────────────────────────────
   mountLessonOverlay({
     setInputLocked: (b) => { inputLocked = !!b; },

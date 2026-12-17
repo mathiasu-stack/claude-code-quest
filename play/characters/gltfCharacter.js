@@ -321,6 +321,19 @@ export function makeGltfCharacter(look, assetLoader) {
   }
   setMotion('idle');
 
+  // Manifest `clipSpeeds` ({ walk: 1.6, run: 4.4 }, m/s): the ground speed each locomotion clip was rigged for.
+  // setGroundSpeed(v) plays those clips at v / clipSpeed so the planted foot stays put (no skating); the rate is
+  // kept to 0.5-1.6x, past which the cadence looks wrong and a little slide is the lesser evil. Rigs without the
+  // field keep playing at 1x, as before.
+  const clipSpeeds = ownEntry?.clipSpeeds || null;
+  function setGroundSpeed(v) {
+    if (!clipSpeeds) return;
+    for (const sem in clipSpeeds) {
+      const a = actions[sem];
+      if (a && clipSpeeds[sem] > 0) a.timeScale = Math.min(1.6, Math.max(0.5, v / clipSpeeds[sem]));
+    }
+  }
+
   // Attach an accessory primitive (or any Object3D) to a named bone.
   // Used by the outfit / accessory tier system to put a tie on the
   // chest, glasses on the head, watch on the wrist, etc.
@@ -686,6 +699,8 @@ export function makeGltfCharacter(look, assetLoader) {
     actions,
     clips: inst.animations,
     setMotion,
+    setGroundSpeed,
+    clipSpeeds,
     attachAt,
     holdInHand,
     update,

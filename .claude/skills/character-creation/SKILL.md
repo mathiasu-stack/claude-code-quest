@@ -35,11 +35,15 @@ change: re-check them before a release (CHARACTER-PIPELINE lists them).
    cast: Gemini concept (T-pose, palms down, white background) → `image_to_3d.py` → `blender_autorig.py` →
    `blender_ccq_export.py --material meshy`.
 2. **Re-rig an existing game character**: `scripts/audit/README.md` → "Fixing a character, one at a time".
-3. **Layered character with swappable outfits**: CHARACTER-PIPELINE "Layered characters" (`layered_make.sh`,
+3. **One character, several outfits (the player hero)**: one rig per outfit, the base character's head put on each
+   outfit body with `blender_head_swap.py` (CHARACTER-PIPELINE "head swap"; `D:\AI\characters\hero\build_all.sh`).
+4. **Layered character with swappable outfits**: CHARACTER-PIPELINE "Layered characters" (`layered_make.sh`,
    then `layered_repaint.sh` with Gemini pictures for the painted look).
 
 Rigger v3 options (`blender_autorig.py`): `--height --walk-speed --walk-frames --fingers --head-pitch --skirt
---skirt-follow --skirt-gap` — meaning and good values in CHARACTER-PIPELINE "Rigger v3" and LESSONS "linda v3".
+--skirt-follow --skirt-gap --run-arm --run-speed --run-frames --run-stance --run-straight --slim-sides --slim-arm
+--slim-thigh` — meaning and good values in CHARACTER-PIPELINE ("Rigger v3", "head swap") and LESSONS ("linda v3",
+"hero"). Bulky jackets fail the fusing check until slimmed; a fast run needs `--run-straight`.
 The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [--hand-twist] [--material meshy]`):
 `<id>.glb` + `<id>_walk.glb` + `<id>_run.glb`. Match `--walk-speed` to the NPC's walking speed in the game.
 
@@ -47,7 +51,8 @@ The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [-
 - `play/assets/characters/manifest.json` entry: `id`, `file`, `available: true`, `tags`, `scale`, `yOffset`,
   `extraAnimations: ["<id>_walk.glb", "<id>_run.glb"]` (own clips; without them the shared pack is used),
   `ownArmMotion: true` for factory rigs (drop the old `stanceFactor` / `armTuckRad`), `idlePose` and
-  `walkArmSpread` from `posture.mjs --tune <id>`, and `postureAudit: true` once it passes. Layered characters:
+  `walkArmSpread` from `posture.mjs --tune <id>`, and `postureAudit: true` once it passes. `clipSpeeds: {walk, run}` (m/s the
+  clips were rigged for) makes the game play them at the character's real ground speed (the player uses it). Layered characters:
   `outfits`, `defaultOutfit`, `ownAnimations`.
 - Cast it in `npcCasting.js` (keep a `fallbackAssetId`). Try without casting: `?cast=<npcId>:<assetId>`.
 
