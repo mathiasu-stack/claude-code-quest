@@ -171,6 +171,47 @@ behind the body surface (fail if any is deeper than 15 mm or more than 3 are dee
 crossings — surfaces of two parts actually passing through each other (arm vs body, shin vs skirt bones, shin vs
 the other shin; fail above 4 crossing triangle pairs). The second also works on thin open cloth such as skirts.
 
+**Armpit allowance** (`"armpitAllowance": 0.8` in a manifest entry; 0–0.85): the upper arm may touch the torso within
+that fraction of its own length from the shoulder joint (the hero: hits sat at 60–77 % of the upper arm, the armpit
+and the side of the chest, 2–3.5 cm deep). For a broad source body whose chest overlaps the lowered arm: the owner
+chose (2026-12-18, hero) to keep the real body width rather than slim it, since even a 22° arm spread did not clear
+it. Nothing else is exempt: the forearm and hand into the torso, anything into the head or thighs, and the bottom of
+the upper arm still fail. Don't use it to hide a bad idle pose.
+
+### Proportions (`proportions.mjs`, not in run-all: needs a reference model)
+
+Compares a character's body thickness part by part (pelvis, waist, chest, neck, head, thigh, knee, calf, ankle,
+foot, upper arm, forearm, wrist, hand) with a reference GLB, measured across each bone on the standing pose through
+the game's loader (so meshopt files and different rigs compare like for like). Run it after any rig change:
+
+    node scripts/audit/proportions.mjs --id hero --ref <older or source .glb> [--file <new .glb>] [--tol 8]
+
+Why: on 2026-12-17 every posture and gait check passed while the hero had lost 10 cm of hip width to slimming
+flags and his ankles had thinned by half from a joint change ("he does not even look human anymore").
+
+### Run cycle (`gait.mjs`)
+
+G.10 checks the walk too: the hips' up-down range (1–3 cm: the owner wants the head nearly level).
+
+Plays a character's run clip through `gltfCharacter.js` and measures every joint at 16 phases of one
+stride (hips, knees, ankles, feet, pelvis, trunk, head, shoulders, elbows, hands), checked against the
+bands in `docs/run-cycle-playbook.md` (published running biomechanics). Rows G.1 timing and bounce, G.2
+legs, G.3 feet, G.4 pelvis/trunk/head, G.5 arms, G.6 hands, G.7 left/right symmetry, G.8 fingers (open
+while jogging, at least 10° more open than walking, never straight). G.9 checks palms (facing each other, never up
+or down, both hands alike), fingers together, no gap between two neighbouring fingers, and the thumb along the
+index, in the idle, walk and run. A clip rigged at 4 m/s or more is a run and gets running bands (Fukuchi 2017 at
+4.5 m/s; loose fists, hands up to the chest) instead of the jog's.
+
+    node scripts/audit/gait.mjs --id hero          # 16-phase table + every check
+    node scripts/audit/gait.mjs --id hero --json   # raw numbers (--all: every sample)
+    node scripts/audit/gait.mjs --id hero --ref docs/motion-refs/hero-run-gemini.json   # + frame-by-frame vs a drawn reference
+
+`--ref` prints the clip next to a drawn reference (thigh and upper arm from vertical, knee and elbow, trunk, head
+drop) at each reference frame, and the mean difference per joint. Reference files: `docs/motion-refs/`.
+
+In run-all it checks the manifest entries marked `"gaitAudit": true`. The playbook says how to fix each
+kind of failure; change a band only together with the playbook and its source.
+
 ## World (`world.mjs`, not in run-all)
 
 Opens the game in headless Chrome with `?audit=world` (play.js then exposes `__playApi.worldState()`),

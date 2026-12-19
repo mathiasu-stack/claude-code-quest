@@ -37,7 +37,9 @@
 //   P.4 no fusing in EVERY frame of EVERY clip the character has (idle,
 //                 walk, run, ...): no arm/hand vertex inside the torso,
 //                 head or legs, no shin/foot inside the other leg (no
-//                 vertex past 15 mm, at most 3 past 8 mm).
+//                 vertex past 15 mm, at most 3 past 8 mm). A manifest
+//                 "armpitAllowance" (0–0.85) lets the upper arm (not the forearm)
+//                 touch the torso only (broad bodies: see ARMPIT below).
 
 import { register } from 'node:module';
 import fs from 'node:fs';
@@ -416,6 +418,11 @@ const PEN_DEPTH = 0.008, PEN_COUNT = 3, PEN_HARD = 0.015;
 // Triangle crossings (the stricter test from the rigging research): surfaces of two body parts actually passing
 // through each other, which also works for thin open cloth such as skirts where "inside" has no meaning.
 const CROSS_COUNT = 4;          // more crossing triangle pairs than this in one frame fails
+// Armpit allowance (manifest "armpitAllowance", 0–0.85): for a broad source body whose armpit and chest side overlap the
+// lowered arm (owner's choice for the hero, 2026-12-18: keep the real body width rather than slim it). The upper arm
+// may touch the TORSO within this fraction of its own length from the shoulder joint. Nothing else is exempt: the
+// forearm, the hand, the head, the thighs and the rest of the upper arm are checked as usual.
+let ARMPIT = 0;
 
 function trisOf(posed, test) {
   const out = [];
@@ -487,29 +494,32 @@ function penetration(group, info, H, motions, framesPerClip = 20) {
       group.updateMatrixWorld(true);
       const posed = pose(info);
       const joint = { L: wp(sk.getBoneByName('LeftArm')), R: wp(sk.getBoneByName('RightArm')) };
+      const zone = { L: ARMPIT * joint.L.distanceTo(wp(sk.getBoneByName('LeftForeArm'))), R: ARMPIT * joint.R.distanceTo(wp(sk.getBoneByName('RightForeArm'))) };
+      const inZone = (S, x, y, z) => Math.hypot(x - joint[S].x, y - joint[S].y, z - joint[S].z) < zone[S];
       const pairs = [];
       for (const S of ['L', 'R']) {
         const O = S === 'L' ? 'R' : 'L';
         const limb = pointsOf(posed, (r, w) => w > 0.55 && (r === 'upperarm' + S || r === 'forearm' + S || r === 'hand' + S))
           .filter((p) => Math.hypot(p[0] - joint[S].x, p[1] - joint[S].y, p[2] - joint[S].z) > 0.09 * H);
         const body = pointsOf(posed, (r) => r === 'torso' || r === 'head' || r.startsWith('thigh') || r.startsWith('shin'));
-        pairs.push([`arm ${S} into body`, limb, body]);
+        pairs.push([`arm ${S} into body`, limb, body, S]);
         const lower = pointsOf(posed, (r, w) => w > 0.55 && (r === 'shin' + S || r === 'foot' + S));
         const other = pointsOf(posed, (r) => r === 'shin' + O || r === 'foot' + O);
         if (S === 'L') pairs.push(['leg into the other leg', lower, other]);
       }
-      for (const [name, A, Bp] of pairs) {
+      for (const [name, A, Bp, AS] of pairs) {
         const g = new Grid(Bp);
         let count = 0, depth = 0;
         const where = {};
         for (const p of A) {
           const [q, d] = g.nearest(p[0], p[1], p[2]);
           if (!q || d > 0.04) continue;
+          if (AS && p[6].startsWith('upperarm') && q[6] === 'torso' && inZone(AS, p[0], p[1], p[2])) continue;
           const s = (p[0] - q[0]) * q[3] + (p[1] - q[1]) * q[4] + (p[2] - q[2]) * q[5];
           if (s < -PEN_DEPTH) {
             count++; depth = Math.max(depth, -s);
             const k = p[6] + '>' + q[6]; where[k] = (where[k] || 0) + 1;
-            if (process.env.POSTURE_DEBUG) DEBUG_PTS.push({ motion, f, p: p.slice(0, 3).map((x) => +x.toFixed(3)), q: q.slice(0, 6).map((x) => +x.toFixed(3)), r: k });
+            if (process.env.POSTURE_DEBUG) DEBUG_PTS.push({ motion, f, p: p.slice(0, 3).map((x) => +x.toFixed(3)), q: q.slice(0, 6).map((x) => +x.toFixed(3)), r: k, dj: +(Math.hypot(p[0] - joint[name.includes(" L ") ? "L" : "R"].x, p[1] - joint[name.includes(" L ") ? "L" : "R"].y, p[2] - joint[name.includes(" L ") ? "L" : "R"].z) / H).toFixed(3), y: +(p[1] / H).toFixed(3) });
           }
         }
         const bad = (c, d) => (c > PEN_COUNT || d > PEN_HARD ? 1e6 : 0) + c * 1000 + d;
@@ -519,7 +529,9 @@ function penetration(group, info, H, motions, framesPerClip = 20) {
       const bodyT = trisOf(posed, (r) => r === 'torso' || r === 'head' || r === 'skirt' || r.startsWith('thigh') || r.startsWith('shin'));
       const tpairs = [];
       for (const S of ['L', 'R']) {
-        tpairs.push([trisOf(posed, (r, w, ii, m) => w > 0.55 && /^(upperarm|forearm|hand)/.test(r) && r.endsWith(S) && far(S)(r, w, ii, m)), bodyT]);
+        const zoneT = (ii, m) => ii.some((i) => inZone(S, m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]));
+        tpairs.push([trisOf(posed, (r, w, ii, m) => w > 0.55 && /^(upperarm|forearm|hand)/.test(r) && r.endsWith(S) && far(S)(r, w, ii, m) && !(r.startsWith('upperarm') && zoneT(ii, m))), bodyT]);
+        if (ARMPIT) tpairs.push([trisOf(posed, (r, w, ii, m) => w > 0.55 && r === 'upperarm' + S && far(S)(r, w, ii, m) && zoneT(ii, m)), bodyT.filter((t) => t.r !== 'torso')]);
         tpairs.push([trisOf(posed, (r, w) => w > 0.55 && (r === 'shin' + S || r === 'foot' + S)), trisOf(posed, (r) => r === 'skirt')]);
       }
       tpairs.push([trisOf(posed, (r, w) => w > 0.55 && (r === 'shinL' || r === 'footL')), trisOf(posed, (r) => r === 'shinR' || r === 'footR')]);
@@ -537,6 +549,7 @@ function penetration(group, info, H, motions, framesPerClip = 20) {
 
 async function assess(entry, { idlePose = null, walkArmSpread = null, full = true, motions = null, outfit = argVal('--outfit') } = {}) {
   const gltf = await resolvedAsset(entry);
+  ARMPIT = Math.min(0.85, Math.max(0, +entry.armpitAllowance || 0));
   const group = build(entry, gltf, idlePose, walkArmSpread, outfit);
   const info = classify(group);
   const m = standing(group, info);

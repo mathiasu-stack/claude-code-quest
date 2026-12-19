@@ -1553,3 +1553,173 @@ wide, the outfits' animations "very unnatural", and "walking with bent arms and 
   its speed -> normal 4.4 m/s = the jog at 1x (feet planted), sprint 8.8 = jog at 1.6x (slight slide). Rigs
   without clipSpeeds behave as before. Checked in Chrome (save_server.py locally; python -m http.server caches
   modules — use save_server.py for testing).
+
+## 2026-12-17 (evening) — hero v4: natural jog + run-cycle playbook — DONE, audits PASS x4, UNCOMMITTED (awaiting owner OK)
+Owner: "the running cycle is really not natural" → check every joint at every phase, make a playbook and an audit,
+fix the hero. Then: "walking should have fingers a bit close and more straight when running".
+- NEW `docs/run-cycle-playbook.md` (export-ignore): what a jog is, 16-phase table, every band with its source
+  (Fukuchi 2017, Novacheck 1998, Yegian & Tucker 2019, duty-factor papers), how the jog is rigged, the fix loop.
+- NEW `scripts/audit/gait.mjs` (in run-all): plays the run clip through gltfCharacter, 64 samples per stride,
+  rows G.1 timing … G.8 fingers; checks manifest entries with `"gaitAudit": true` (the four hero outfits).
+- Rigger (`D:\AI\tools\blender_autorig.py`, outside the repo): `--jog 1` builds the run joint by joint (3.0 m/s,
+  22 frames, duty 0.30, ballistic flight, roll over the ball, Novacheck swing timing, arms with the opposite leg);
+  open jog fingers `--jog-fist 0.8,0.75,0.65`, slightly closed walk fingers `--walk-fist 1.15`.
+  Ball of the foot at 72 % of the shoe. (The "leg joints on the leg's centre line" fix from that evening is OFF:
+  see 2026-12-18.)
+- Game: `PLAYER_RUN_SPEED` 4.4 → 3.0 (an easy jog; matches the clip). Manifest: clipSpeeds.run 3.0, new idle poses,
+  hero walkArmSpread 6, blazer {4,2}, gaitAudit true. Hoodie built with wider steps (baggy joggers rubbed).
+- Before baseline: 24 gait failures (bounding, overstriding, crouched, pointed toes, arms out of phase).
+- Then (owner): "palms should be facing each other … fingers too spread apart". gait.mjs G.9 checks palms, finger
+  spread and thumb in idle/walk/jog. Rig: hand-roll sign bug fixed (one palm up, one down), --run-hand-twist -20,
+  --finger-fan 7,0,-5,-9, --thumb-in 22, thumb curl 22/26/18, --jog-thumb 0.7.
+
+## 2026-12-18 — hero v4 fixes after the owner's in-game check — UNCOMMITTED (awaiting owner OK)
+Owner: "he does not even look human anymore", "loses 10cm of height whenever his foot touches the floor", "you made
+him super skinny, even his ankles are like needles".
+- Slimming flags removed (they took 10 cm / 33 % off chest, waist, hips) and the leg-line rig change turned off (it
+  bowed the legs, opened the crotch, thinned the ankles). Body now within 4 % of the source. NEW
+  `scripts/audit/proportions.mjs` compares any GLB's body thickness with a reference (not in run-all).
+- Walk 1.8 → 1.4 m/s (`PLAYER_WALK_SPEED`, clipSpeeds.walk), heel rise from mid-stance, `--walk-back 0.08`, hips
+  capped: bounce 16.5 → ~4.5 cm. gait.mjs G.10 checks it.
+- Owner chose to keep the real body width and accept the arm/torso overlap at the armpit and chest side:
+  posture.mjs `"armpitAllowance": 0.8` (upper arm into torso only, top 80 % of the upper arm).
+- Outfits share the hero's skeleton: `--crotch 0.438 --leg-offset 0.0702,0.0418,0.0709 --ankle-heel -0.0081`
+  (their knees/ankles had been 5-15 cm in front of the real ones); blazer `--jog-knee-swing 110` (long shoes). Rest
+  lean and gait.mjs hips/trunk measured from the hip joints (the hoodie had jogged 24° hunched). All four gait PASS.
+- Linda and the other NPCs were rigged with the old rigger: re-rig one at a time only when the owner asks.
+
+- save_server.py: .glb/.gltf now `no-cache` (revalidate) instead of a day's cache: the owner kept seeing yesterday's hero after rebuilds, and NAS players would see old models with the new manifest for up to a day after a deploy.
+- Later 2026-12-18 (owner: head level while walking, no gap between middle and ring finger, "actually run",
+  new run from their Gemini frames): walk `--walk-hip-cap -0.022` (blazer -0.032, weekend -0.030) → 2.3-3.0 cm;
+  gait.mjs G.10 band now 1-3 cm. Fingers: rigger fits each finger bone to the modelled finger (`--finger-align`,
+  default on; the meshes hold the fingers splayed and even-spaced bones sat in the gaps) and cancels the splay;
+  gait.mjs G.9 checks neighbouring-finger gaps. Run: `--run-ref D:/AI/characters/_reference/run_cycle_gemini/frames.json`
+  (= docs/motion-refs/hero-run-gemini.json, angles read off the 13 Gemini frames) at 4.5 m/s, 18 frames, duty 0.27,
+  loose fists; `PLAYER_RUN_SPEED` 4.5, clipSpeeds.run 4.5, "Shift to run". gait.mjs: running bands for clips ≥ 4 m/s
+  and `--ref` (frame-by-frame vs the drawing: thigh 5°, arm 7°, elbow 4-7°). The 3.0 m/s jog is saved in
+  D:/AI/characters/hero/jog_saved (GLBs + flags). Owner: if the Gemini-frames route works, add it to the playbook.
+- 2026-12-19: save_server.py listen backlog 5 → 128 (+ daemon threads). On Windows a full backlog refuses connections, so
+  phones on `tailscale serve` (https://desktop-jupsg3q.tailc5f77d.ts.net:8932/ → 127.0.0.1:8932) got 502s on play.js.
+
+## 2026-12-19 — rig-service comparison (Mixamo, Meshy free) — TEST ONLY, UNCOMMITTED
+Owner: "try a service that specializes in rigging and animating, like Meshy … experiment all options".
+- Meshy API refuses task creation on the free plan (`plan_upgrade_required`); the meshy.ai WEBSITE still rigs for
+  free, but free uploads must be CC BY 4.0 (owner accepted that for this test: "worst case I can create a new hero").
+- Done in Chrome (Claude in Chrome lives in Chrome "Profile 1"): Mixamo auto-rig (markers by hand, 65-bone skeleton
+  with fingers) + Walking/Running In Place; Meshy free rig (1.75 m) + its Walking/Running.
+- Files: `D:\AI\characters\hero\rig_services\` — `prep_service_rig.py` (FBX → .blend for blender_ccq_export: strips
+  mixamorig:, cm→m, drops Meshy's object-level keys, measures clip speed from the planted foot), `compare_sheet.py`
+  (side-view sheet), `compare_walk_run.png`.
+- In game as outfits "Test: Mixamo" / "Test: Meshy free" (manifest `hero_mixamo` / `hero_meshy`, customization.js).
+  REMOVE both (manifest, customization.js, the 6 GLBs) after the verdict; Meshy-free output must never ship.
+- Audits: current hero PASS; Mixamo posture 12 FAIL / gait 33 FAIL; Meshy posture 19 / gait 57 FAIL (part of
+  Meshy's gait failures look like the audit misreading its bone axes: pelvis "180°").
+- AccuRig: owner to install and run (desktop app); not done.
+- VERDICT 2026-12-19: owner prefers Mixamo. Meshy test removed from the game (manifest, customization.js, 3 GLBs);
+  the Meshy CC-BY files stay only in D:\AI\characters\hero\rig_services\meshy_free\ and must never ship.
+  "Test: Mixamo" outfit stays until Mixamo motion is made release-ready (fingers straight, idle = T-pose rest,
+  forearm into torso in walk, hips bob 0.076 m).
+
+## 2026-12-19 — Mixamo motion on OUR hero skeleton (owner: "try option 1, be ready to revert") — UNCOMMITTED
+- REVERT: `D:\AI\characters\hero\backup_before_mixamo_1250\` holds all 20 hero*.glb + manifest.json from before.
+  Copy them back into play/assets/characters/ (and restore the four hero entries' clipSpeeds/idlePose/walkArmSpread).
+- Tool: `D:\AI\characters\hero\rig_services\retarget\retarget_mixamo.py` (blender -b <our rigged .blend> -P … --
+  <mixamo prepped .blend> <out.blend> bob=0.4). Per bone, world-space rotation delta from Mixamo's rest onto ours;
+  hips travel x0.92 (hip-joint height ratio); ankles follow Mixamo's ankle path (stride scaled, height kept) with
+  2-bone leg IK (our thigh is shorter, shin longer: plain FK made the run float 5 cm); walk hips flattened toward the
+  lowest point (bob 0.4 -> 2.8 cm); mesh sole kept above the floor (our foot is ~4 cm longer than Mixamo's: toes went
+  8 cm under at push-off); our fingers/twist bones kept from the old clips. Then blender_ccq_export as usual.
+- Installed: hero, hero_hoodie, hero_blazer, hero_weekend _walk/_run GLBs; clipSpeeds walk 1.51 / run 4.04 (all four).
+- Hero: idlePose forearm/hand x 0.09/0.07 and walkArmSpread {walk:10, run:12} (posture --tune): posture PASS.
+  The game's idle arm pose is averaged from the WALK clip, so a new walk changes the idle (Mixamo palms turn back ->
+  hands into thighs until re-tuned). Outfits: tuning in progress.
+- Gait audit: 18 FAIL on hero, mostly Mixamo's style (shoulder rotation 29°, trunk lean 14°, L/R asymmetry of
+  mocap, palms back in the walk, fists in the run). Before/after sheet: rig_services/retarget/before_after.png.
+- Meshy test removed (verdict: Mixamo); "Test: Mixamo" outfit (hero_mixamo) still listed: remove before release.
+- SAME DAY, REVERTED: owner prefers the untouched Mixamo test motion over the retarget onto our skeleton ("I prefer
+  the motion from mixamo test, let's use that instead"). All four outfits' walk/run GLBs + manifest entries restored
+  from the backup. Next: hero on Mixamo's own rig needs a jump clip (the game shows bind = T-pose for a missing
+  one-shot) and each outfit needs its own Mixamo auto-rig upload. Waiting for the owner's go-ahead.
+
+## 2026-12-19 (later) — hero + 3 outfits now on MIXAMO's own rigs and clips — UNCOMMITTED
+- Owner approved uploading hoodie/blazer/weekend to Mixamo and downloading the clips. Each outfit was auto-rigged
+  by Mixamo (markers by hand, zoom checks sent); clips = Mixamo "Walking" (31 fr), "Running" (21 fr, the one
+  without Style/Speed sliders), "Jump" (29 fr), all In Place, FBX with skin, 30 fps.
+- Files: rig_services/outfits/<o>/{walk,run,jump}.fbx, hero_mixamo_{walk,run,jump}.fbx; build per id:
+  prep_service_rig.py (now takes an optional 4th arg = jump FBX) -> fix_jump.py (airborne frames only, stretched to
+  the game's 0.72 s air time, hips held at standing height, pose reset to rest before saving) -> blender_ccq_export.
+  Outputs in rig_services/final/ccq, installed into play/assets/characters (hero*.glb, 16 files).
+- Finger bones Mixamo found: hero 5 fingers (65 bones), blazer/weekend thumb+index+middle (49), hoodie index only (33).
+- Manifest: clipSpeeds hero 1.70/4.43, hoodie 1.70/4.39, blazer 1.65/4.33, weekend 1.66/4.31; walkArmSpread
+  hero 2/0, hoodie 12/10, blazer 4/2, weekend 8/8; new idlePose for hoodie and weekend (posture --tune).
+- Posture audit: hero clean except fingers (straight, Mixamo's); outfits: elbow touches the jacket standing,
+  shins brush for one run frame (frame 3), weekend arm hang 26° (want ≤ 24). Fingers straight on all (owner liked
+  the Mixamo test as is).
+- hero.glb is 7.5 MB (uploaded the 158k-tri bind mesh); outfits ~2.8 MB. Option: redo the hero from hero_tpose_lo.fbx.
+- "Test: Mixamo" outfit (hero_mixamo) is now redundant: remove before release.
+- Grab helper: rig_services/grab.sh only moves .fbx downloaded in the last 3 min (Downloads holds the owner's own
+  older Walking.fbx etc. — never move those).
+- Owner 2026-12-19: removed "Test: Mixamo" (manifest entry, customization.js line, 3 GLBs); keep the 7.5 MB hero.
+- Jump fix (owner: "when the hero jumps he is in T pose"): Mixamo's Jump raises the arms to horizontal and above
+  at landing, and the game holds the clip's last frame until touch-down. fix_jump.py now keeps each upper arm
+  >= 50 deg below horizontal (swung straight toward down). All four rebuilt; jump fusing clean.
+  Front-view check: rig_services/final/jump_front.png (compare_sheet.py: SHEET_CLIPS=jump SHEET_FRONT=1).
+
+
+## 2026-12-19 (evening) — phone run+jump fix; heroine concepts — UNCOMMITTED
+- Phone: jumping while holding the joystick did nothing (mobile browsers send no `click` while another finger is
+  down). play.js: jump button now fires on `touchstart` (preventDefault, click kept for mouse); the joystick follows
+  only its own finger (touch identifier) instead of `e.touches[0]`. Tested with two CDP touch points (scratchpad
+  touchjump.mjs): run at the rim + tap jump -> 1.1 m jump, keeps running.
+- Heroine (female player character, owner request): Gemini concepts from hero_front.png in one chat ("Female
+  Character Generation"), saved to D:\AI\characters\heroine\concepts\heroine_{base,hoodie,blazer,weekend}.jpeg
+  (+ sheet.jpg). Ponytail above the shoulders on purpose (no loose hair on shoulders/arms for rigging).
+  Awaiting owner OK on the concepts. Plan: TRELLIS (image_to_3d.py --faces 60000 --texture 2048) -> head swap of the
+  base heroine's head onto the outfits -> Mixamo rigs + Walking/Running/Jump (same clips as the hero) ->
+  prep_service_rig.py / fix_jump.py / CCQ export as heroine, heroine_hoodie, heroine_blazer, heroine_weekend ->
+  manifest + a character choice in customization.js.
+- Owner: v1 "too similar to the male character" -> v2 in a NEW Gemini chat ("3D Character Generation"), hero picture
+  as style reference only: copper-red high bun, green eyes, freckles, heart-shaped face. Outfits: base (rust knit
+  top, black high-waisted jeans, white sneakers, tan crossbody bag), smart (blush-pink blazer, camisole, charcoal
+  knee-length pencil skirt, nude block heels), casual (cropped lilac cardigan, mom jeans, glasses), weekend (black
+  biker jacket, Breton top, leggings, tan ankle boots). Files: D:\AI\characters\heroine\concepts_v2\ (+ sheet.jpg);
+  v1 kept in concepts\. Chrome stopped Gemini downloads after the first (multiple-downloads block): saving via
+  Gemini's Copy + PowerShell Clipboard.GetImage() works. Awaiting owner OK + Mixamo upload approval.
+- OWNER DECISION (2026-12-19): no outfit picker. The player chooses Hero or Heroine ONCE when starting the game
+  (never changeable), and the look follows the level, forward only (no going back): 5 looks, one per 2 levels.
+  Ladder (D:\AI\characters\heroine\ladder.jpg):
+  Lv1-2 very casual: hero_hoodie | heroine casual (lilac cardigan, mom jeans, glasses)
+  Lv3-4 casual:      hero_weekend | heroine weekend (biker jacket, Breton, leggings)
+  Lv5-6 smart casual: hero (polo+backpack) | heroine base (rust knit, black jeans, crossbody bag)
+  Lv7-8 business casual: hero_blazer | heroine smart (pink blazer, pencil skirt)
+  Lv9-10 very smart: NEW hero exec (charcoal 3-piece, burgundy tie; D:\AI\characters\hero\concepts\outfit_exec.png)
+                     | NEW heroine exec (navy trouser suit; concepts_v2\heroine_exec.png)
+  To build: hero exec + 5 heroine models (TRELLIS -> head swap -> Mixamo -> CCQ). Mixamo upload not yet approved.
+  Gemini: free tier refused a 5th image in one chat ("no tool calls remaining") -> new chat with the base picture.
+
+## 2026-12-19 (night) — forward jump, backward walk/run/jump — WEEKEND ONLY so far, UNCOMMITTED
+Owner: the jump in use was a backward running jump; use Mixamo "Jump" (Forward Running Jump) normally and the old
+one only when jumping while going backward; walking backward "moonwalks" -> backward walk clip, or turn around.
+- Mixamo clips (In Place, 30 fps, with skin): "Walking Backwards" (Male Walk Backwards, 46 fr, 0.51 m/s),
+  "Running Backward" (Backwards Running, 20 fr, 2.89 m/s), "Jump" (Forward Running Jump, 31 fr). Female versions
+  exist (Female Walk Backwards, Female Run Backward, Female Forward Running Jump) for the heroine.
+- prep_service_rig.py: extra clips `WalkBack=… RunBack=… JumpBack=…`; fix_jump.py `-- <action>` and the jump = the
+  longest airborne stretch (a running jump's strides fly too). blender_ccq_export.py writes _walkback/_runback/
+  _jumpback.glb when present (backups *.bak-backclips).
+- Weekend rebuilt: prep (walk run jump_fwd JumpBack=jump.fbx WalkBack= RunBack=) -> fix_jump Jump, fix_jump JumpBack
+  -> export. Installed + manifest (clipSpeeds walk_back/run_back, 3 more extraAnimations). Old files in
+  rig_services/final/bak_before_back.
+- Game: gltfCharacter walk_back/run_back/jump_back (forward semantics skip names containing "back");
+  play.js backs up at 0.8 / 2.9 m/s facing away from the movement, jump_back only when the jump started while
+  backing up (userData.jumpBack); rigs without backward clips turn around on S (camera follow paused).
+  Tested (scratchpad backtest.mjs): S walk_back@1.57, S+Space jump_back, S+Shift run_back, W+Space / idle jump.
+- TODO after owner OK on the weekend clips: hero, hoodie, blazer (Mixamo: upload each rigged walk.fbx, download the
+  3 clips), then the 6 new models (hero exec suit + 5 heroine looks; owner approved the uploads).
+- 2026-12-19: backward clips done for ALL FOUR looks (hero, hoodie, blazer, weekend): Mixamo accepted the already
+  rigged walk.fbx re-uploaded (no markers). rig_services/build_back.sh <id> <clipdir> rebuilds one look.
+  In-game test for all four: S walk_back, S+Space jump_back, S+Shift run_back, W+Space / idle jump.
+- gait.mjs: no crash on rigs missing finger bones (hoodie has index only) -> the palm check is skipped there.
+- RELEASE (owner 2026-12-19, option 1): committed with the audit RED on purpose: 62 findings, all on the four Mixamo
+  player rigs: straight fingers (Mixamo's, breaks the relaxed-hands rule), gait bands (Mixamo's walk/run vs our
+  biomechanics bands), elbow-jacket gap (hoodie, weekend), weekend arm hang 26°, one-frame fusing in runs and in the
+  blazer's walk_back/run_back. Accepted known issues; the checks stay on so they remain visible.

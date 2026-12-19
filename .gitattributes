@@ -16,3 +16,4 @@ test-poses.html          export-ignore
 docs/                    export-ignore
 admin_config.json        export-ignore
 .claude/                 export-ignore
+docs/run-cycle-playbook.md  export-ignore

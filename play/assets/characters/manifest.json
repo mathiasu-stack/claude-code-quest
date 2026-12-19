@@ -21,11 +21,14 @@
       "scale": 1.0,
       "yOffset": 0.0,
       "ownArmMotion": true,
-      "idlePose": {"arm": [0.27, -0.96, 0.02], "forearm": [0.09, -0.98, 0.1], "hand": [0.07, -0.97, 0.06]},
-      "walkArmSpread": {"walk": 6, "run": 2},
-      "clipSpeeds": {"walk": 1.8, "run": 4.4},
+      "idlePose": {"arm": [0.37, -0.96, 0.02], "forearm": [0.03, -0.98, 0.24], "hand": [0.01, -0.97, 0.2]},
+      "walkArmSpread": {"walk": 2, "run": 0},
+      "clipSpeeds": {"walk": 1.7, "run": 4.43, "walk_back": 0.53, "run_back": 2.99},
       "postureAudit": true,
-      "extraAnimations": ["hero_walk.glb", "hero_run.glb", "hero_jump.glb"]
+      "gaitAudit": true,
+      "armpitAllowance": 0.8,
+      "extraAnimations": ["hero_walk.glb", "hero_run.glb", "hero_jump.glb",
+                          "hero_walkback.glb", "hero_runback.glb", "hero_jumpback.glb"]
     },
     {
       "id": "hero_hoodie",
@@ -35,11 +38,14 @@
       "scale": 1.0,
       "yOffset": 0.0,
       "ownArmMotion": true,
-      "idlePose": {"arm": [0.27, -0.96, 0.02], "forearm": [0.03, -0.98, 0.16], "hand": [0.01, -0.97, 0.12]},
-      "walkArmSpread": {"walk": 10, "run": 4},
-      "clipSpeeds": {"walk": 1.8, "run": 4.4},
+      "idlePose": {"arm": [0.42, -0.96, 0.02], "forearm": [-0.09, -0.98, 0.1], "hand": [-0.17, -0.97, 0.06]},
+      "walkArmSpread": {"walk": 12, "run": 10},
+      "clipSpeeds": {"walk": 1.7, "run": 4.39, "walk_back": 0.52, "run_back": 2.95},
       "postureAudit": true,
-      "extraAnimations": ["hero_hoodie_walk.glb", "hero_hoodie_run.glb", "hero_hoodie_jump.glb"]
+      "gaitAudit": true,
+      "armpitAllowance": 0.8,
+      "extraAnimations": ["hero_hoodie_walk.glb", "hero_hoodie_run.glb", "hero_hoodie_jump.glb",
+                          "hero_hoodie_walkback.glb", "hero_hoodie_runback.glb", "hero_hoodie_jumpback.glb"]
     },
     {
       "id": "hero_blazer",
@@ -49,11 +55,14 @@
       "scale": 1.0,
       "yOffset": 0.0,
       "ownArmMotion": true,
-      "idlePose": {"arm": [0.32, -0.96, 0.02], "forearm": [0.03, -0.98, 0.24], "hand": [0.01, -0.97, 0.2]},
-      "walkArmSpread": {"walk": 4, "run": 6},
-      "clipSpeeds": {"walk": 1.8, "run": 4.4},
+      "idlePose": {"arm": [0.42, -0.96, 0.02], "forearm": [0.03, -0.98, 0.24], "hand": [0.01, -0.97, 0.2]},
+      "walkArmSpread": {"walk": 4, "run": 2},
+      "clipSpeeds": {"walk": 1.65, "run": 4.33, "walk_back": 0.51, "run_back": 2.88},
       "postureAudit": true,
-      "extraAnimations": ["hero_blazer_walk.glb", "hero_blazer_run.glb", "hero_blazer_jump.glb"]
+      "gaitAudit": true,
+      "armpitAllowance": 0.8,
+      "extraAnimations": ["hero_blazer_walk.glb", "hero_blazer_run.glb", "hero_blazer_jump.glb",
+                          "hero_blazer_walkback.glb", "hero_blazer_runback.glb", "hero_blazer_jumpback.glb"]
     },
     {
       "id": "hero_weekend",
@@ -63,11 +72,14 @@
       "scale": 1.0,
       "yOffset": 0.0,
       "ownArmMotion": true,
-      "idlePose": {"arm": [0.27, -0.96, 0.02], "forearm": [0.03, -0.98, 0.24], "hand": [-0.05, -0.97, 0.2]},
-      "walkArmSpread": {"walk": 8, "run": 2},
-      "clipSpeeds": {"walk": 1.8, "run": 4.4},
+      "idlePose": {"arm": [0.47, -0.96, 0.02], "forearm": [-0.09, -0.98, 0.24], "hand": [-0.23, -0.97, 0.2]},
+      "walkArmSpread": {"walk": 8, "run": 8},
+      "clipSpeeds": {"walk": 1.66, "run": 4.31, "walk_back": 0.51, "run_back": 2.89},
       "postureAudit": true,
-      "extraAnimations": ["hero_weekend_walk.glb", "hero_weekend_run.glb", "hero_weekend_jump.glb"]
+      "gaitAudit": true,
+      "armpitAllowance": 0.8,
+      "extraAnimations": ["hero_weekend_walk.glb", "hero_weekend_run.glb", "hero_weekend_jump.glb",
+                          "hero_weekend_walkback.glb", "hero_weekend_runback.glb", "hero_weekend_jumpback.glb"]
     },
     {
       "id": "ines",

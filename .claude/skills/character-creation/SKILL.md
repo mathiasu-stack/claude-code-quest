@@ -49,6 +49,9 @@ Rigger v3 options (`blender_autorig.py`): `--height --walk-speed --walk-frames -
 unnatural; gait research agrees, bent arms are for running): `--walk-arm 20 --walk-elbow 8 --walk-elbow-fwd 14
 --walk-arm-down 82`; the jog bends them (`--run-elbow 75 --run-elbow-var 0.15`). `--toe-roll` stops the toes
 sinking at toe-off. The hero's full command is `D:\AI\characters\hero\build_all.sh`.
+**Running = the run-cycle playbook** (`docs/run-cycle-playbook.md`, owner 2026-12-17: the old run "is really
+not natural"): rig the run with `--jog 1` (a jog built joint by joint from published biomechanics) and check it
+with `node scripts/audit/gait.mjs --id <id>` (every joint at 16 phases); mark `"gaitAudit": true` once it passes.
 The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [--hand-twist] [--material meshy]`):
 `<id>.glb` + `<id>_walk.glb` + `<id>_run.glb`. Match `--walk-speed` to the NPC's walking speed in the game.
 
@@ -62,6 +65,10 @@ The game wants the CCQ export (`blender_ccq_export.py <out> <id> [--tex 1024] [-
 - Cast it in `npcCasting.js` (keep a `fallbackAssetId`). Try without casting: `?cast=<npcId>:<assetId>`.
 
 ## Checks before calling it done
+0. **Proportions and the standing pose first** (owner, 2026-12-17: all audits passed while the hero "does not even
+   look human anymore"): `node scripts/audit/proportions.mjs --id <id> --ref <previous or source .glb>` (every part
+   within 8 %), and render him standing front and side next to the previous version before anything else. No
+   slimming flags on the player hero; give the arms room with the idle pose / arm spread instead.
 1. Posture audit (Git Bash on this PC needs Node on PATH):
    `PATH="/c/Program Files/nodejs:$PATH" node scripts/audit/posture.mjs --id <id>` — every row `ok`
    (P.1 standing, P.2 fingers, P.3 walk, P.4 no fusing). Prefer the **character-qa** agent: it runs this
@@ -78,6 +85,10 @@ Fingers are never straight while standing, walking, running, typing or waving: t
 like a relaxed standing hand (reference `D:\AI\characters\_reference\relaxed_hand.jpeg`): the middle
 joint bends most, the fold grows toward the little finger, fingertips clear of the palm, thumb relaxed in
 front of the index. Only a grab/reach clip (name containing grab, reach, pick or point) may straighten them.
+Walking vs jogging (owner, 2026-12-17): walking fingers a bit more closed (`--walk-fist 1.15`), jogging fingers
+more open and relaxed, never a fist (`--jog-fist 0.8,0.75,0.65`); `gait.mjs` row G.8 checks it.
+Palms face each other (never one up, one down), fingers lie together, the thumb rests along the index (owner,
+2026-12-17): `gait.mjs` row G.9, rig flags in the run-cycle playbook.
 The rigger bakes this curl into every clip (`FINGER_CURL` in `blender_autorig.py`: index 24/36/16°,
 little 33/45/22°); the posture audit's P.2 rows check it on the skinned mesh in every clip. A deeper
 curl can push fingertips into the thigh: re-run `posture.mjs --tune <id>` after any finger change.

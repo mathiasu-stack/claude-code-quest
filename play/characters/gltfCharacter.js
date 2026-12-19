@@ -250,8 +250,12 @@ export function makeGltfCharacter(look, assetLoader) {
     sit_down: 'stand_to_sit',
     sit_idle: 'cross_legged',
     stand_up: 'sit_to_stand',
+    // Backward clips (Mixamo rigs, <id>_walkback/_runback/_jumpback.glb): the player moving backward.
+    walk_back: 'walkback',
+    run_back:  'runback',
+    jump_back: 'jumpback',
   };
-  const ONE_SHOT = new Set(['jump', 'sit_down', 'stand_up']);
+  const ONE_SHOT = new Set(['jump', 'jump_back', 'sit_down', 'stand_up']);
   const mixer = new THREE.AnimationMixer(inst.root);
   const actions = {};
   const sharedClipNames = Object.keys(CLIP_MATCH);
@@ -259,7 +263,12 @@ export function makeGltfCharacter(look, assetLoader) {
   function bindFromClips(semantic, clips) {
     if (actions[semantic]) return;
     const want = (CLIP_MATCH[semantic] || semantic).toLowerCase();
-    const match = clips.find(c => (c.name || '').toLowerCase().includes(want));
+    // 'walk' must not pick up 'WalkBack' (nor 'run' 'RunBack'): forward semantics skip backward clips.
+    const wantsBack = semantic.endsWith('_back');
+    const match = clips.find(c => {
+      const n = (c.name || '').toLowerCase();
+      return n.includes(want) && (wantsBack || !n.includes('back'));
+    });
     if (match) {
       // Strip scale tracks before binding. Meshy occasionally bakes
       // non-identity bone scales into catalog animation clips (e.g. the
@@ -597,7 +606,7 @@ export function makeGltfCharacter(look, assetLoader) {
       b.parent.getWorldQuaternion(_pq);
       // rotation about the character's forward axis that lifts the arm sideways
       _fwd.set(0, 0, 1).applyQuaternion(_gq);
-      _rq.setFromAxisAngle(_fwd, s * (armSpread[currentMotion] ?? armSpread.walk) * weight);
+      _rq.setFromAxisAngle(_fwd, s * (armSpread[currentMotion] ?? armSpread[String(currentMotion).replace('_back', '')] ?? armSpread.walk) * weight);
       b.quaternion.premultiply(_pq.clone().invert().multiply(_rq).multiply(_pq));
     }
   }
@@ -610,7 +619,8 @@ export function makeGltfCharacter(look, assetLoader) {
   // Per-frame update. Pass dt seconds.
   function update(dt /*, now */) {
     mixer.update(dt);
-    const isLocomotion = (currentMotion === 'walk' || currentMotion === 'run');
+    const isLocomotion = (currentMotion === 'walk' || currentMotion === 'run' ||
+                          currentMotion === 'walk_back' || currentMotion === 'run_back');
     const isIdle = (currentMotion === 'idle');
     const step = dt / 0.22;
     const wTarget = isIdle ? 1 : 0;

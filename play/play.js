@@ -680,11 +680,17 @@ const _camCeilProbe = new THREE.Vector3();
 let ceremony = null;
 let player, npcMeshes = [];
 let keys = {}, touchVec = { x: 0, y: 0 };
-// Player speeds (m/s): a brisk walk and a jog, the speeds the hero's walk and run clips are rigged for.
-const PLAYER_WALK_SPEED = 1.8, PLAYER_RUN_SPEED = 4.4;
+// Player speeds (m/s): a normal walk and a run, the speeds the hero's walk and run clips are rigged for.
+// Backing up (S) is slower, as people are: Mixamo's backward walk covers 0.51 m/s and its backward run 2.9 m/s;
+// the walk clip plays at 1.57x (within setGroundSpeed's 0.5-1.6x), so the feet stay planted (owner 2026-12-19:
+// "the character is sort of moonwalking when going back").
+const PLAYER_BACK_WALK_SPEED = 0.8, PLAYER_BACK_RUN_SPEED = 2.9;
+const PLAYER_WALK_SPEED = 1.4, PLAYER_RUN_SPEED = 4.5;   // a run (owner 2026-12-18); the 3.0 m/s jog is saved in D:/AI/characters/hero/jog_saved
 // Jog while Shift is held, or while the touch joystick is pushed near its rim.
 function playerRunning() { return !!keys['shift'] || Math.hypot(touchVec.x, touchVec.y) > 0.85; }
 let jumpRequested = false;
+// The airborne clip: the backward jump only when the jump began while backing up (player.userData.jumpBack).
+function airMotion(gc) { return player.userData.jumpBack && gc.actions?.jump_back ? 'jump_back' : 'jump'; }
 let danceUntil = 0;
 let interactionTarget = null;
 let interactObjects = []; // built interactable objects with per-frame update()
@@ -4597,25 +4603,36 @@ function setupInput() {
   const j = document.getElementById('play-joystick');
   const t = document.getElementById('play-joystick-thumb');
   let active = false, baseX = 0, baseY = 0;
+  // The finger that started on the joystick. Follow only that one: with a
+  // second finger on the jump button, e.touches[0] may be the jump finger.
+  let joyTouchId = null;
   const max = 50;
   const onStart = (e) => {
     if (inputLocked) return;
+    if (active) return;              // already steered by another finger
     active = true;
+    joyTouchId = e.changedTouches ? e.changedTouches[0].identifier : null;
     const rect = j.getBoundingClientRect();
     baseX = rect.left + rect.width / 2; baseY = rect.top + rect.height / 2;
     onMove(e);
   };
   const onMove = (e) => {
     if (!active) return;
-    const tt = (e.touches ? e.touches[0] : e);
+    const tt = e.touches
+      ? Array.from(e.touches).find(x => x.identifier === joyTouchId)
+      : e;
+    if (!tt) return;
     let dx = tt.clientX - baseX, dy = tt.clientY - baseY;
     const dist = Math.hypot(dx, dy);
     if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
     t.style.transform = `translate(${dx}px, ${dy}px)`;
     touchVec.x = dx / max; touchVec.y = dy / max;
   };
-  const onEnd = () => {
-    active = false; touchVec.x = 0; touchVec.y = 0;
+  const onEnd = (e) => {
+    // Only the joystick's own finger lifting stops the movement.
+    if (e && e.changedTouches && joyTouchId !== null &&
+        !Array.from(e.changedTouches).some(x => x.identifier === joyTouchId)) return;
+    active = false; joyTouchId = null; touchVec.x = 0; touchVec.y = 0;
     t.style.transform = 'translate(0,0)';
   };
   j.addEventListener('touchstart', onStart, { passive: true });
@@ -4629,7 +4646,15 @@ function setupInput() {
     window.App.navigate('dashboard');
   });
   document.getElementById('play-interact-btn').addEventListener('click', () => { playUi('click'); tryInteract(); });
-  document.getElementById('play-jump-btn')?.addEventListener('click', () => {
+  // Jump on touchstart: phones send no "click" while another finger is down
+  // (holding the joystick), so a click-only button could not jump while
+  // walking or running. preventDefault stops the follow-up click firing twice.
+  const jumpBtn = document.getElementById('play-jump-btn');
+  jumpBtn?.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (!inputLocked) jumpRequested = true;
+  }, { passive: false });
+  jumpBtn?.addEventListener('click', () => {
     if (!inputLocked) jumpRequested = true;
   });
   // Tap inside dialogue panel: if typewriter is running, fast-forward to end.
@@ -5966,6 +5991,8 @@ function update(dt) {
     if (jumpRequested && player.userData.grounded) {
       player.userData.velocityY = 6.5;
       player.userData.grounded = false;
+      // Backward jump clip only for a jump taken while backing up; every other jump is the forward one.
+      player.userData.jumpBack = !!player.userData.movingBack;
       playJumpGrunt();
     }
     jumpRequested = false;
@@ -6024,12 +6051,20 @@ function update(dt) {
   const len = Math.hypot(mx, mz);
   if (len > 0.05) {
     mx /= len; mz /= len;
-    // Walk by default, hold Shift to jog. Touch has no Shift: pushing the
-    // joystick near its rim jogs. The speeds match the hero's clips (walk
-    // rigged at 1.8 m/s, a brisk natural walk; jog at 4.4 m/s) so the feet
+    // Walk by default, hold Shift to run. Touch has no Shift: pushing the
+    // joystick near its rim runs. The speeds match the hero's clips (walk
+    // rigged at 1.4 m/s, a normal walk (the hero's legs are short for longer steps: the hips sank 16 cm at 1.8); a run at 4.5 m/s from the owner's Gemini frames, see docs/run-cycle-playbook.md) so the feet
     // stay planted; gait research: people walk at ~1.3-1.8 m/s with nearly
     // straight arms and only bend them to run.
-    const speed = playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED;
+    // Pure backward (S only, camera-relative). A rig with backward clips backs up facing away from the
+    // movement; one without them turns around and walks that way.
+    const isPureBack = (inputForward < -0.3) && (Math.abs(inputRight) < 0.3);
+    const backClips = !!player.userData.gltfChar?.actions?.walk_back;
+    const backingUp = isPureBack && backClips;
+    player.userData.movingBack = backingUp;
+    const speed = backingUp
+      ? (playerRunning() ? PLAYER_BACK_RUN_SPEED : PLAYER_BACK_WALK_SPEED)
+      : (playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED);
     let nx = player.position.x + mx * speed * dt;
     let nz = player.position.z + mz * speed * dt;
 
@@ -6048,11 +6083,8 @@ function update(dt) {
       const gc = player.userData.gltfChar;
       let animDriven = false;
       if (gc && moving) {
-        const w = gc.actions?.walk;
-        const r = gc.actions?.run;
-        const active = (r && r.isRunning() && r.getEffectiveWeight() > 0.5) ? r
-                    : (w && w.isRunning() && w.getEffectiveWeight() > 0.5) ? w
-                    : null;
+        const active = ['run', 'walk', 'run_back', 'walk_back'].map((k) => gc.actions?.[k])
+          .find((a) => a && a.isRunning() && a.getEffectiveWeight() > 0.5) || null;
         if (active) {
           animDriven = true;
           const dur = active.getClip().duration;
@@ -6089,13 +6121,12 @@ function update(dt) {
 
     player.position.x = nx;
     player.position.z = nz;
-    // Rotation: keep the body facing forward when the player is walking
-    // PURELY backward (S only) — no spin / no camera flip. Otherwise lerp
-    // toward the input heading at a relaxed rate so casual A/D taps don't
-    // whip the camera.
-    const isPureBack = (inputForward < -0.3) && (Math.abs(inputRight) < 0.3);
-    if (!isPureBack) {
-      const targetRot = Math.atan2(mx, mz);
+    // Rotation: lerp toward the input heading at a relaxed rate so casual
+    // A/D taps don't whip the camera. Backing up (S with backward clips):
+    // face AWAY from the movement, so the backward clip moves along the
+    // body's own back. S without backward clips: turn and walk that way.
+    {
+      const targetRot = backingUp ? Math.atan2(-mx, -mz) : Math.atan2(mx, mz);
       let dRot = ((targetRot - player.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
       if (dRot < -Math.PI) dRot += Math.PI * 2;
       // Reduced from dt*7 → dt*4 per user feedback (turning was too quick).
@@ -6124,15 +6155,21 @@ function update(dt) {
     // GLTF: switch to walk/run/jump clip.
     if (isGltf && player.userData.gltfChar) {
       if (!player.userData.grounded) {
-        player.userData.gltfChar.setMotion('jump');
+        player.userData.gltfChar.setMotion(airMotion(player.userData.gltfChar));
+      } else if (backingUp) {
+        // Backward walk / run, played at the backing-up speed (clipSpeeds walk_back / run_back).
+        const gc = player.userData.gltfChar;
+        const back = playerRunning() && gc.actions?.run_back ? 'run_back' : 'walk_back';
+        gc.setGroundSpeed(back === 'run_back' ? PLAYER_BACK_RUN_SPEED : PLAYER_BACK_WALK_SPEED);
+        gc.setMotion(back);
       } else {
         const gc = player.userData.gltfChar;
         const v = playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED;
         // A rig that says which ground speed its clips cover (manifest clipSpeeds) gets the clip nearest the
-        // player's speed, played to match it (the hero's run is rigged at 4.4 m/s: a jog, feet planted).
+        // player's speed, played to match it (the hero's run clip is rigged at 4.5 m/s, feet planted).
         let sprintNow = playerRunning() ? 'run' : 'walk';
         if (gc.clipSpeeds) {
-          sprintNow = Object.keys(gc.clipSpeeds).filter((k) => gc.actions?.[k])
+          sprintNow = Object.keys(gc.clipSpeeds).filter((k) => (k === 'walk' || k === 'run') && gc.actions?.[k])
             .reduce((a, b) => (Math.abs(gc.clipSpeeds[b] - v) < Math.abs(gc.clipSpeeds[a] - v) ? b : a), sprintNow);
           gc.setGroundSpeed(v);
         }
@@ -6146,7 +6183,9 @@ function update(dt) {
     // block doesn't run, so manual Q/E rotation is preserved. Skipped
     // entirely while the user is mid-mouse-look so the drag isn't
     // fought.
-    if (!mouseLook && cameraTouches.size === 0) {
+    // Not while S turns a rig without backward clips around: the camera
+    // would follow it, flipping "back" and spinning the player.
+    if (!mouseLook && cameraTouches.size === 0 && !(isPureBack && !backingUp)) {
       const targetYaw = player.rotation.y;
       let dYaw = ((targetYaw - cameraYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
       if (dYaw < -Math.PI) dYaw += Math.PI * 2;
@@ -6161,9 +6200,10 @@ function update(dt) {
       p.leftArm.rotation.x *= 0.85;
       p.rightArm.rotation.x *= 0.85;
     }
+    player.userData.movingBack = false;
     if (isGltf && player.userData.gltfChar) {
       if (!player.userData.grounded) {
-        player.userData.gltfChar.setMotion('jump');
+        player.userData.gltfChar.setMotion(airMotion(player.userData.gltfChar));
       } else {
         player.userData.gltfChar.setMotion('idle');
       }

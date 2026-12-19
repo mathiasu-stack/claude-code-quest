@@ -251,7 +251,7 @@ const App = {
         <div class="play-canvas-host" id="play-canvas-host"></div>
         <button class="play-back-btn" id="play-back-btn">← Dashboard</button>
         <div class="play-tier-badge" id="play-tier-badge">Level: ${this.getCurrentTierLabel()}</div>
-        <div class="play-help">WASD or arrows to walk · Shift to jog · E to interact</div>
+        <div class="play-help">WASD or arrows to walk · Shift to run · E to interact</div>
         <div class="play-badge-hud" id="play-badge-hud" title="Corporate badge — elevator access">
           <span class="badge-icon">🪪</span>
           <span class="badge-label">F<span id="play-badge-level">1</span></span>

@@ -1,0 +1,151 @@
+{
+  "name": "hero run, from the owner's Gemini frames (2026-12-18)",
+  "source": "D:/AI/characters/_reference/run_cycle_gemini/{front,side,back}.jpg (13 frames, frame 13 = frame 1)",
+  "method": "joint points read by eye off 3x enlargements of the side view with a 10 px grid (1 px = 0.78 cm); angles from those points. Expect +-8 deg. The left leg is the lead leg in frame 1.",
+  "conventions": "phase = (frame-1)/12 of a stride from left contact. thigh/upperArm: deg from vertical, + = forward. knee/elbow: flexion, 0 = straight. headDrop: cm below the highest frame. Values are the LEFT limbs.",
+  "frames": [
+    {
+      "f": 1,
+      "label": "contact",
+      "thigh": 25,
+      "knee": 8,
+      "upperArm": -62,
+      "elbow": 77,
+      "trunk": 3,
+      "headDrop": 5.2
+    },
+    {
+      "f": 2,
+      "label": "down",
+      "thigh": 18,
+      "knee": 39,
+      "upperArm": -35,
+      "elbow": 82,
+      "trunk": 4,
+      "headDrop": 10.1,
+      "armNote": "passing frame: which arm is the left one is unclear in the drawing; set from the mirror frames (left arm at phase p = right arm at p + 0.5)"
+    },
+    {
+      "f": 3,
+      "label": "passing",
+      "thigh": 10,
+      "knee": 31,
+      "upperArm": 5,
+      "elbow": 88,
+      "trunk": 5,
+      "headDrop": 7.8,
+      "armNote": "passing frame: which arm is the left one is unclear in the drawing; set from the mirror frames (left arm at phase p = right arm at p + 0.5)"
+    },
+    {
+      "f": 4,
+      "label": "push-off",
+      "thigh": -22,
+      "knee": 5,
+      "upperArm": 41,
+      "elbow": 97,
+      "trunk": 6,
+      "headDrop": 5.5
+    },
+    {
+      "f": 5,
+      "label": "airborne",
+      "thigh": -28,
+      "knee": 13,
+      "upperArm": 47,
+      "elbow": 92,
+      "trunk": 6,
+      "headDrop": 0
+    },
+    {
+      "f": 6,
+      "label": "contact R",
+      "thigh": -21,
+      "knee": 18,
+      "upperArm": 31,
+      "elbow": 104,
+      "trunk": 4,
+      "headDrop": 6.2
+    },
+    {
+      "f": 7,
+      "label": "down",
+      "thigh": -14,
+      "knee": 76,
+      "upperArm": 10,
+      "elbow": 98,
+      "trunk": 7,
+      "headDrop": 14.0,
+      "armNote": "passing frame: which arm is the left one is unclear in the drawing; set from the mirror frames (left arm at phase p = right arm at p + 0.5)"
+    },
+    {
+      "f": 8,
+      "label": "passing",
+      "thigh": -15,
+      "knee": 55,
+      "upperArm": -25,
+      "elbow": 85,
+      "trunk": 7,
+      "headDrop": 10.1,
+      "armNote": "passing frame: which arm is the left one is unclear in the drawing; set from the mirror frames (left arm at phase p = right arm at p + 0.5)"
+    },
+    {
+      "f": 9,
+      "label": "push-off",
+      "thigh": 47,
+      "knee": 72,
+      "upperArm": -63,
+      "elbow": 80,
+      "trunk": 8,
+      "headDrop": 7.8
+    },
+    {
+      "f": 10,
+      "label": "airborne",
+      "thigh": 65,
+      "knee": 86,
+      "upperArm": -72,
+      "elbow": 82,
+      "trunk": 9,
+      "headDrop": 5.5
+    },
+    {
+      "f": 11,
+      "label": "descent",
+      "thigh": 40,
+      "knee": 40,
+      "upperArm": -55,
+      "elbow": 80,
+      "trunk": 6,
+      "headDrop": 7.8,
+      "note": "drawn like a mid-stance; interpolated"
+    },
+    {
+      "f": 12,
+      "label": "pre-contact",
+      "thigh": 28,
+      "knee": 15,
+      "upperArm": -58,
+      "elbow": 78,
+      "trunk": 5,
+      "headDrop": 7.8,
+      "note": "drawn like a mid-stance; interpolated"
+    },
+    {
+      "f": 13,
+      "label": "contact",
+      "thigh": 25,
+      "knee": 8,
+      "upperArm": -62,
+      "elbow": 77,
+      "trunk": 3,
+      "headDrop": 5.2
+    }
+  ],
+  "frontView": "fists come toward the midline at chest height on the forward swing, elbows close to the body, feet land almost on one line",
+  "hands": "loose fists in every frame, thumb resting on top of the index",
+  "notes": [
+    "The drawings exaggerate: head bob 14 cm (real runners 6-10 cm), arm back to -72 deg (real ~ -45..-60). The rig takes the shapes and timing, the physics bands (gait.mjs) take precedence.",
+    "Frames 1 and 6 show both feet on the floor at contact (a walk's double support); a run has a flight phase, so the trailing foot is already up.",
+    "Frames 2, 3, 7, 8 (arms passing the body): first read with the wrong arm (left elbow 58 deg at frame 7); corrected from left/right symmetry on 2026-12-18. The rig then held the forward forearm level instead of bringing the fist up to the chest."
+  ]
+}

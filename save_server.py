@@ -245,8 +245,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # Cache policy (replaces the manual ?v= cache-bust discipline):
     # code + data always revalidate (304 when unchanged — SimpleHTTP
     # honors If-Modified-Since); heavy immutable-ish assets cache a day.
-    _NO_CACHE_EXT = ('.html', '.js', '.css', '.json')
-    _DAY_CACHE_EXT = ('.glb', '.gltf', '.png', '.jpg', '.webp', '.mp3', '.ogg', '.svg')
+    # Character/prop models revalidate too (2026-12-18): with a day's cache a rebuilt hero.glb kept showing the old
+    # body next to the new manifest (its idle pose made for the new rig) until the cache expired.
+    _NO_CACHE_EXT = ('.html', '.js', '.css', '.json', '.glb', '.gltf')
+    _DAY_CACHE_EXT = ('.png', '.jpg', '.webp', '.mp3', '.ogg', '.svg')
 
     def end_headers(self):
         p = self.path.split('?', 1)[0].lower()
@@ -485,8 +487,13 @@ def main():
     # `directory` is honored by SimpleHTTPRequestHandler for GET/HEAD.
     handler_factory = lambda *a, **kw: Handler(*a, directory=PROJECT_ROOT, **kw)
     print(f'[save_server] listening on {host}:{port} | static root: {PROJECT_ROOT} | writes: {DATA_DIR}', flush=True)
+    # Python's default listen backlog is 5. On Windows a full backlog refuses the connection outright (Linux queues
+    # it), so a browser opening ~30 files at once got 502s through `tailscale serve`, play.js among them (2026-12-19).
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 128
+        daemon_threads = True
     try:
-        server = http.server.ThreadingHTTPServer((host, port), handler_factory)
+        server = Server((host, port), handler_factory)
     except OSError as exc:
         print(f'[save_server] could not start on {host}:{port} -> {exc}', flush=True)
         sys.exit(1)
