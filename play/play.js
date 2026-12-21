@@ -81,7 +81,7 @@ import { mountLessonOverlay, unmountLessonOverlay } from './lessons/overlay.js';
 import { buildReceptionWindows, buildLibraryArchedWindow, buildReceptionHallway } from './world/depth.js';
 import { TimeOfDay } from './world/timeOfDay.js';
 import { LiveAgents } from './world/liveAgents.js';
-import { NameTagSystem, showSpeechBubble } from './ui/nameTags.js';
+import { NameTagSystem, showSpeechBubble, nameTagHeight } from './ui/nameTags.js';
 import { openPlanModeExercise, isPlanModeOpen } from './ui/planModeExercise.js';
 import { getPortrait, renderToCanvas as renderPortraitToCanvas } from './ui/portraitStudio.js';
 import Story from './story/storyState.js';
@@ -112,8 +112,8 @@ const NPCS = [
     name: 'Linda Park', role: 'HR Director', portrait: '👩‍💼',
     chapterId: 'ch01', lessonId: 'ch01-l01', kind: 'lesson',
     look: { skin: 0xfdd9b5, hair: 0x4a2c0f, hairStyle: 'bun', shirt: 0xd05a7e, pants: 0x263238, glasses: false, prop: 'clipboard', face: 'round', expression: 'kind', accent: 0xb71c1c, gesture: 'wave' },
-    intro: "Welcome to Kedash Corp! I'm Linda from HR. Before you can start work, let's cover the basics — what Claude Code actually IS. Take a seat, this won't take long.",
-    nextHint: "Done with me? Walk over to Marcus at the IT bench so he can get you set up.",
+    intro: "Welcome to Kedash Corp! I'm Linda from HR. Before you can start work, let's cover the basics — what Claude Code actually IS. This won't take long.",
+    nextHint: "Done with me? Marcus is in the IT room, through the door on the west side of the lobby. He'll get you set up.",
   },
   {
     id: 'marcus', zone: 1, pos: [-15, -8], face: 0,
@@ -121,7 +121,7 @@ const NPCS = [
     chapterId: 'ch01', lessonId: 'ch01-l02', kind: 'lesson',
     look: { skin: 0x8d5524, hair: 0x1a1a1a, hairStyle: 'short', shirt: 0x6b8090, pants: 0x263238, glasses: true, prop: 'tablet', beard: true, face: 'sharp', expression: 'focused', accent: 0x1565c0, gesture: 'glasses' },
     intro: "Hey there, new hire. Marcus, IT. Let's get the actual software on your machine — installation and setup. Pull up a chair.",
-    nextHint: "All set up? Aisha is at the workstation cluster. She'll show you your first session.",
+    nextHint: "All set up? Aisha is back in the lobby, by the sofas on the east side. She'll show you your first session.",
   },
   {
     id: 'aisha', zone: 1, pos: [6, -3], face: -Math.PI / 2,
@@ -129,7 +129,7 @@ const NPCS = [
     chapterId: 'ch01', lessonId: 'ch01-l03', kind: 'lesson',
     look: { skin: 0xc68642, hair: 0x1a1a1a, hairStyle: 'long', shirt: 0xa6d4ff, pants: 0x37474f, glasses: false, prop: 'mug', face: 'round', expression: 'happy', accent: 0xff7043, gesture: 'typing' },
     intro: "Hi! I'm Aisha. Forget the manual — let me walk you through your first real Claude session. We'll just open it up and try things.",
-    nextHint: "Now find Kenji over by the demo screens — he'll explain the interface in detail.",
+    nextHint: "Now find Kenji on the west side of the lobby, by the sofa — he'll explain the interface in detail.",
   },
   {
     id: 'kenji',  zone: 1, pos: [-6, 3], face: Math.PI / 2,
@@ -137,7 +137,7 @@ const NPCS = [
     chapterId: 'ch01', lessonId: 'ch01-l04', kind: 'lesson',
     look: { skin: 0xf1c27d, hair: 0x2e1f0e, hairStyle: 'short', shirt: 0xb9e2bb, pants: 0x263238, glasses: true, prop: 'tablet', face: 'dot', expression: 'smug', accent: 0x6a1b9a, gesture: 'gesture' },
     intro: "Yo. Kenji. Now that you've poked at it, let me actually walk you through the interface so you know what every part does.",
-    nextHint: "Almost there. Diana at the filing cabinets has one more important thing — about how this training stays valid.",
+    nextHint: "Almost there. Diana, over by the east windows, has one more important thing — about how this training stays valid.",
   },
   {
     id: 'diana',  zone: 1, pos: [6, 3], face: -Math.PI / 2,
@@ -213,8 +213,8 @@ const NPCS = [
     name: 'Sarah Chen', role: 'Engineering Manager', portrait: '👩‍💼',
     chapterId: 'ch01', testId: 'ch01-test', kind: 'test',
     look: { skin: 0xf1c27d, hair: 0x1a1a1a, hairStyle: 'short', shirt: 0x2c3a8f, pants: 0x263238, glasses: false, prop: 'badge', face: 'sharp', expression: 'focused', accent: 0xc9a44c, gesture: 'foottap' },
-    intro: "Alright — last hurdle on this floor. I'm Sarah, EM. I'll send you a Slack-style scenario and want a real reply back. Pass and the door behind me opens.",
-    nextHint: "Nice work. Walk through the door behind me — the Knowledge Library is open.",
+    intro: "Alright — last hurdle on this floor. I'm Sarah, EM. I'll send you a Slack-style scenario and want a real reply back. Pass and the Knowledge Library door opens.",
+    nextHint: "Nice work. The Knowledge Library is open: take the west door and follow the red carpet past the IT room to the green door.",
   },
 
   // ── Zone 2: Knowledge Library (chapter 2) — coords in library at z=12..32 ──
@@ -505,12 +505,15 @@ const INTRO_TEMPLATES = [
 const TEST_INTROS = [
   "I run the practical for {chTitle}. Confident? Let's go.",
   "Final hurdle for {chTitle}. I send a scenario, you reply, I score it.",
-  "{chTitle} assessor here. Pass and the door behind me opens.",
+  "{chTitle} assessor here. Pass and the door to the next floor section opens.",
 ];
+// {next} = the next lesson colleague's first name. Hints name a person and
+// the compass, never a prop: a prop named here ("the demo screens") has to
+// exist next to that NPC in every room layout, and often didn't.
 const NEXT_HINTS = [
-  "Then find the next colleague — usually a desk over.",
-  "Keep moving through this floor — there's more.",
-  "Onward. Someone else here will pick up where I left off.",
+  "Next, find {next} — the compass at the top of the screen points the way.",
+  "{next} picks up where I left off. Follow the compass.",
+  "Onward — {next} is next. The compass knows where.",
 ];
 
 function pick(arr, seed) { return arr[(seed * 9301 + 49297) % arr.length]; }
@@ -545,10 +548,11 @@ function generateChapterNPCs(chapterIdx) {
     { x:  6, z: cZ - 8, face: -Math.PI / 2 },
   ];
   const npcs = [];
+  const people = ch.lessons.map((l, i) => pick(PEOPLE_POOL, chapterIdx * 11 + i * 7));
   ch.lessons.forEach((l, i) => {
     const slot = slots[i % slots.length];
     const seed = chapterIdx * 11 + i * 7;
-    const person = pick(PEOPLE_POOL, seed);
+    const person = people[i];
     const tmpl = pick(INTRO_TEMPLATES, seed + 2);
     npcs.push({
       id: `auto-${l.id}`,
@@ -564,8 +568,8 @@ function generateChapterNPCs(chapterIdx) {
       look: { ...npcLook(seed), _gltfAsset: person.rig },
       intro: tmpl.replace('{name}', person.first).replace('{title}', l.title),
       nextHint: i < ch.lessons.length - 1
-        ? pick(NEXT_HINTS, seed + 5)
-        : `Now find the assessor by the back door — they run the practical for ${ch.title}.`,
+        ? pick(NEXT_HINTS, seed + 5).replace('{next}', people[i + 1].first)
+        : `Now find the assessor by the door at the end of this floor — they run the practical for ${ch.title}.`,
     });
   });
   // Test NPC at south end (near door to next zone)
@@ -628,6 +632,7 @@ const cameraTouches = new Map();
 // Third-person camera distance — adjustable with the mouse wheel.
 let cameraDist = 6.5;
 const CAM_DIST_MIN = 2.5;
+const CAM_WALL_MIN = 0.6;   // closest a wall may push the camera
 const CAM_DIST_MAX = 18.0;
 // Smoothed camera distance after wall-occlusion clamping. Snaps IN
 // instantly when a wall appears (so the camera never shows through it)
@@ -1004,7 +1009,7 @@ function makeCharacter(look) {
 }
 
 // ─── Sprite labels ───────────────────────────────────────────────────────────
-function makeLabelSprite(text, fg = '#fff', bg = 'rgba(26,39,68,0.92)') {
+function makeLabelTexture(text, fg = '#fff', bg = 'rgba(26,39,68,0.92)') {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
   const ctx = c.getContext('2d');
@@ -1033,9 +1038,24 @@ function makeLabelSprite(text, fg = '#fff', bg = 'rgba(26,39,68,0.92)') {
   ctx.fillText(text, w / 2, h / 2);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function makeLabelSprite(text, fg = '#fff', bg = 'rgba(26,39,68,0.92)') {
+  const tex = makeLabelTexture(text, fg, bg);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sprite.scale.set(2.0, 0.5, 1);
   return sprite;
+}
+// A sign fixed flat on a wall (faces local +Z). Unlike makeLabelSprite it
+// is depth-tested, so walls hide it and it never draws over NPC name tags
+// or shows through the building (ch01 playtest, 2026-12-21: the CEO plaque
+// and "Knowledge Library — Locked" floated over everything).
+function makeLabelPlane(text, fg, bg, w = 2.0, h = 0.5) {
+  const tex = makeLabelTexture(text, fg, bg);
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true }),
+  );
 }
 
 // Name tag for NPCs floating above their heads. Unlike makeLabelSprite,
@@ -1480,12 +1500,12 @@ function buildCeoPortrait(targetScene) {
   group.add(photo);
 
   // Name plaque
-  const plaque = makeLabelSprite(
+  const plaque = makeLabelPlane(
     allDone ? '♥  Maya Kedash · CEO  ♥' : 'Maya Kedash — CEO',
     '#fff',
-    allDone ? 'rgba(180,30,80,0.95)' : 'rgba(26,39,68,0.95)'
+    allDone ? 'rgba(180,30,80,0.95)' : 'rgba(26,39,68,0.95)',
+    2.6, 0.55,
   );
-  plaque.scale.set(2.6, 0.55, 1);
   plaque.position.set(0, -1.55, 0.12);
   group.add(plaque);
   ceoPlaque = plaque;
@@ -1560,12 +1580,12 @@ function setPortraitCelebration(on) {
     ceoPlaque.material?.map?.dispose?.();
     ceoPlaque.material?.dispose?.();
   }
-  ceoPlaque = makeLabelSprite(
+  ceoPlaque = makeLabelPlane(
     on ? '♥  Maya Kedash · CEO  ♥' : 'Maya Kedash — CEO',
     '#fff',
-    on ? 'rgba(180,30,80,0.95)' : 'rgba(26,39,68,0.95)'
+    on ? 'rgba(180,30,80,0.95)' : 'rgba(26,39,68,0.95)',
+    2.6, 0.55,
   );
-  ceoPlaque.scale.set(2.6, 0.55, 1);
   ceoPlaque.position.set(0, -1.55, 0.12);
   ceoPortraitGroup.add(ceoPlaque);
   if (on && !ceoHearts) {
@@ -2684,28 +2704,7 @@ function buildWorld() {
   // furniture are filtered out.
   cameraWalls.length = 0;
   scene.traverse(obj => {
-    if (!obj.isMesh || obj.isSkinnedMesh) return;
-    const g = obj.geometry;
-    if (!g || !g.isBufferGeometry) return;
-    if (!g.boundingBox) g.computeBoundingBox();
-    const bb = g.boundingBox; if (!bb) return;
-    const sx = bb.max.x - bb.min.x;
-    const sy = bb.max.y - bb.min.y;
-    const sz = bb.max.z - bb.min.z;
-    const thinHoriz = (sx <= 0.5 || sz <= 0.5);
-    const tall = sy >= 2.5;
-    if (thinHoriz && tall) { cameraWalls.push(obj); return; }
-    // Ceiling planes: wide, flat, and well above the floor. Included so
-    // the camera's upward ceiling-probe (in update()) can keep the camera
-    // from rising through a single-sided ceiling into the open sky. A
-    // rotated PlaneGeometry reports its plane dims as sx/sy with sz≈0, so
-    // check the two largest dims are wide and the smallest thin, then
-    // confirm it sits above head height in world space.
-    const dims = [sx, sy, sz].sort((a, b) => a - b);
-    if (dims[2] >= 4 && dims[1] >= 4 && dims[0] <= 0.6) {
-      obj.updateWorldMatrix(true, false);
-      if (obj.getWorldPosition(_camCeilProbe).y >= 2.5) cameraWalls.push(obj);
-    }
+    if (isCameraWall(obj)) cameraWalls.push(obj);
   });
   _cameraWallsCacheFloor = -1;
 }
@@ -3424,12 +3423,16 @@ function registerDoor(targetScene, atZ, gateChId, nextTitle, centerX = 0, openRo
   pivot.rotation.y = passed ? openRot : 0;
   targetScene.add(pivot);
 
-  const label = makeLabelSprite(
+  const label = makeLabelPlane(
     passed ? `${nextTitle} — Open` : `${nextTitle} — Locked`,
     '#fff', passed ? 'rgba(38,140,90,0.95)' : 'rgba(60,72,110,0.95)',
+    3.0, 0.7,
   );
-  label.scale.set(3.0, 0.7, 1);
-  label.position.set(centerX, 3.4, atZ + zBias * 5);  // sign further off the wall
+  // Flat on the source-room face of the wall (walls are 0.3 m thick), facing
+  // the player who approaches the door.
+  const side = zBias < 0 ? -1 : 1;
+  label.position.set(centerX, 3.15, atZ + side * 0.17);
+  if (side < 0) label.rotation.y = Math.PI;
   targetScene.add(label);
 
   zoneDoors.push({
@@ -4203,7 +4206,7 @@ function spawnNPC(npcDef) {
   // because there's no fill to compete with; the dark stroke around
   // the white text keeps it legible without a backdrop.
   const tag = makeNpcNameTag(`${npcDef.portrait} ${npcDef.name}`);
-  tag.position.set(0, 2.30, 0);
+  tag.position.set(0, nameTagHeight(mesh), 0);
   mesh.userData._isNameTag = true;
   mesh.add(tag);
 
@@ -4353,34 +4356,49 @@ async function loadFloor(f) {
   return loadedFloors;
 }
 
+// ONE rule for which meshes stop the chase camera (both wall sweeps use it).
+//  - full-height walls: thin in one horizontal axis and >= 2.5 m tall;
+//  - door lintels and wall bands: thin, at least 1 m wide, and starting
+//    above head height (>= 1.9 m over their floor). Without these the
+//    camera slipped through the strip above every doorway and ended up in
+//    the next room, looking back through the wall (ch01 back door, 2026-12-21);
+//  - ceiling planes (for the upward ceiling probe).
+function isCameraWall(obj) {
+  if (!obj.isMesh || obj.isSkinnedMesh) return false;
+  const g = obj.geometry;
+  if (!g || !g.isBufferGeometry) return false;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const bb = g.boundingBox; if (!bb) return false;
+  const sx = bb.max.x - bb.min.x;
+  const sy = bb.max.y - bb.min.y;
+  const sz = bb.max.z - bb.min.z;
+  const thinHoriz = (sx <= 0.5 || sz <= 0.5);
+  if (thinHoriz && sy >= 2.5) return true;
+  if (thinHoriz && sy >= 0.3 && Math.max(sx, sz) >= 1.0) {
+    obj.updateWorldMatrix(true, false);
+    const floorIdx = obj.userData?.floor || 1;
+    const bottom = obj.getWorldPosition(_camCeilProbe).y + bb.min.y - floorBaseY(floorIdx);
+    if (bottom >= 1.9) return true;
+  }
+  // Ceiling planes: wide, flat, and well above the floor. A rotated
+  // PlaneGeometry reports its plane dims as sx/sy with sz≈0, so check the
+  // two largest dims are wide and the smallest thin, then confirm it sits
+  // above head height in world space.
+  const dims = [sx, sy, sz].sort((a, b) => a - b);
+  if (dims[2] >= 4 && dims[1] >= 4 && dims[0] <= 0.6) {
+    obj.updateWorldMatrix(true, false);
+    if (obj.getWorldPosition(_camCeilProbe).y >= 2.5) return true;
+  }
+  return false;
+}
+
 // Re-scan the scene for wall-like meshes. Same heuristic as the
 // original sweep in buildWorld — extracted so loadFloor() can rerun
 // it incrementally after adding a floor.
 function refreshCameraWalls() {
   cameraWalls.length = 0;
   scene.traverse((obj) => {
-    if (!obj.isMesh || obj.isSkinnedMesh) return;
-    const g = obj.geometry;
-    if (!g || !g.isBufferGeometry) return;
-    if (!g.boundingBox) g.computeBoundingBox();
-    const bb = g.boundingBox; if (!bb) return;
-    const sx = bb.max.x - bb.min.x;
-    const sy = bb.max.y - bb.min.y;
-    const sz = bb.max.z - bb.min.z;
-    const thinHoriz = (sx <= 0.5 || sz <= 0.5);
-    const tall = sy >= 2.5;
-    if (thinHoriz && tall) { cameraWalls.push(obj); return; }
-    // Ceiling planes: wide, flat, and well above the floor. Included so
-    // the camera's upward ceiling-probe (in update()) can keep the camera
-    // from rising through a single-sided ceiling into the open sky. A
-    // rotated PlaneGeometry reports its plane dims as sx/sy with sz≈0, so
-    // check the two largest dims are wide and the smallest thin, then
-    // confirm it sits above head height in world space.
-    const dims = [sx, sy, sz].sort((a, b) => a - b);
-    if (dims[2] >= 4 && dims[1] >= 4 && dims[0] <= 0.6) {
-      obj.updateWorldMatrix(true, false);
-      if (obj.getWorldPosition(_camCeilProbe).y >= 2.5) cameraWalls.push(obj);
-    }
+    if (isCameraWall(obj)) cameraWalls.push(obj);
   });
   // Invalidate the floor-filtered cache so the next frame rebuilds it.
   _cameraWallsCacheFloor = -1;
@@ -5559,6 +5577,36 @@ function voiceProfileFor(npc) {
   return { gender, lang, id, child };
 }
 
+// Splits a dialogue line into plain / *emphasis* / (stage direction)
+// segments. Only parentheses OUTSIDE quoted speech are stage directions;
+// "(shift+tab to cycle)" inside a quote stays plain text.
+function parseDialogueMarkup(text) {
+  const out = [];
+  const push = (kind, t) => { if (t) out.push({ kind, text: t }); };
+  let buf = '', inQuote = false, i = 0;
+  const s = String(text ?? '');
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '"' || c === '“' || c === '”') { inQuote = c === '“' ? true : c === '”' ? false : !inQuote; buf += c; i++; continue; }
+    if (c === '*') {
+      const j = s.indexOf('*', i + 1);
+      if (j > i + 1) {
+        push('plain', buf); buf = '';
+        const inner = s.slice(i + 1, j);
+        if (/^\(.*\)$/.test(inner)) push('stage', inner); else push('em', inner);
+        i = j + 1; continue;
+      }
+    }
+    if (c === '(' && !inQuote) {
+      const j = s.indexOf(')', i + 1);
+      if (j > i) { push('plain', buf); buf = ''; push('stage', s.slice(i, j + 1)); i = j + 1; continue; }
+    }
+    buf += c; i++;
+  }
+  push('plain', buf);
+  return out.length ? out : [{ kind: 'plain', text: '' }];
+}
+
 function startTypewriter(el, text, pitch = 1.0, onDone = null) {
   if (!el) return;
   // Speak the FULL line aloud (not per-char fragments) via Web Speech API.
@@ -5566,21 +5614,34 @@ function startTypewriter(el, text, pitch = 1.0, onDone = null) {
   const vp = _currentVoiceProfile || {};
   _currentVoiceProfile = null;   // one-shot
   try { speakLine(text, { pitch, gender: vp.gender, lang: vp.lang, id: vp.id, child: vp.child }); } catch {}
+  // The story copy marks *emphasis* and (stage directions); show them as
+  // italics instead of raw asterisks/brackets. One span per segment, filled
+  // character by character.
   el.textContent = '';
+  const segs = parseDialogueMarkup(text).map(sg => {
+    const span = document.createElement(sg.kind === 'em' ? 'em' : 'span');
+    if (sg.kind === 'stage') span.className = 'dlg-stage';
+    el.appendChild(span);
+    return { span, text: sg.text };
+  });
+  const plainLen = segs.reduce((n, sg) => n + sg.text.length, 0);
   let i = 0;
   let blipCounter = 0;
   let cancelled = false;
   const charDelay = 22; // ms per character
+  function revealAll() { for (const sg of segs) sg.span.textContent = sg.text; }
 
   function tick() {
     if (cancelled) return;
-    if (i >= text.length) {
+    if (i >= plainLen) {
       currentTypewriter = null;
       if (onDone) { try { onDone(); } catch {} }
       return;
     }
-    const ch = text.charAt(i++);
-    el.textContent += ch;
+    let k = i++, sgi = 0;
+    while (k >= segs[sgi].text.length) { k -= segs[sgi].text.length; sgi++; }
+    const ch = segs[sgi].text.charAt(k);
+    segs[sgi].span.textContent += ch;
     // Blip every ~2 visible characters; skip whitespace + punctuation
     if (/[A-Za-z0-9]/.test(ch)) {
       blipCounter++;
@@ -5591,7 +5652,7 @@ function startTypewriter(el, text, pitch = 1.0, onDone = null) {
   currentTypewriter = {
     cancel() {
       cancelled = true;
-      el.textContent = text; // reveal everything if cancelled
+      revealAll(); // reveal everything if cancelled
       if (onDone) { try { onDone(); } catch {} }
     },
   };
@@ -6192,11 +6253,16 @@ function update(dt) {
     // fought.
     // Not while S turns a rig without backward clips around: the camera
     // would follow it, flipping "back" and spinning the player.
-    if (!mouseLook && cameraTouches.size === 0 && !(isPureBack && !backingUp)) {
+    // Only the FORWARD part of the input steers the camera (ch01 playtest,
+    // 2026-12-21): movement is camera-relative, so a camera that chased the
+    // body on pure A/D turned "right" with it and the player ran in circles.
+    // Now A/D step across the screen, W (or joystick up) curves the view.
+    const followAmt = Math.max(0, Math.min(1, inputForward));
+    if (followAmt > 0 && !mouseLook && cameraTouches.size === 0 && !(isPureBack && !backingUp)) {
       const targetYaw = player.rotation.y;
       let dYaw = ((targetYaw - cameraYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
       if (dYaw < -Math.PI) dYaw += Math.PI * 2;
-      cameraYaw += dYaw * (1 - Math.exp(-dt * 1.2));
+      cameraYaw += dYaw * (1 - Math.exp(-dt * 1.2 * followAmt));
     }
   } else {
     const p = player.userData.parts;
@@ -6246,11 +6312,26 @@ function update(dt) {
   const desiredY = floorY + camH + cameraDist * pitchSin
     + Math.max(0, player.position.y - floorY) * 0.3;
 
-  // Wall-occlusion clamp.
+  let ceilCap = floorY + 14;
+  if (cameraWalls.length) {
+    _camRayOrigin.set(player.position.x, player.position.y + 1.0, player.position.z);
+    _camRayDir.set(0, 1, 0);
+    _camRay.set(_camRayOrigin, _camRayDir);
+    _camRay.near = 0.2;
+    _camRay.far = 30;
+    const upCandidates = _filteredCameraWalls().filter(w => w.visible);
+    const upHits = _camRay.intersectObjects(upCandidates, false);
+    if (upHits.length) ceilCap = Math.min(ceilCap, upHits[0].point.y - 0.4);
+  }
+  // Wall-occlusion clamp. Aim at the height the camera will REALLY sit
+  // (capped under the ceiling): aiming at the uncapped 4.2 m+ spot let the
+  // ray clear a 3.8 m wall right behind the player (the IT room's front
+  // wall, ch01 replay 2026-12-21), then the cap lowered the camera behind it.
+  const rayY = Math.max(floorY + 0.4, Math.min(ceilCap, desiredY));
   let effDist = cameraDist;
   if (cameraWalls.length) {
     _camRayOrigin.set(lookX, lookY, lookZ);
-    _camRayDir.set(desiredX - lookX, desiredY - lookY, desiredZ - lookZ);
+    _camRayDir.set(desiredX - lookX, rayY - lookY, desiredZ - lookZ);
     const fullLen = _camRayDir.length() || 1e-3;
     _camRayDir.multiplyScalar(1 / fullLen);
     _camRay.set(_camRayOrigin, _camRayDir);
@@ -6263,7 +6344,10 @@ function update(dt) {
       // distance along the ray back into an orbit distance (the ray's
       // full length corresponds to the full cameraDist).
       const hitDist = Math.max(0, hits[0].distance - 0.35);
-      effDist = Math.max(CAM_DIST_MIN, cameraDist * (hitDist / fullLen));
+      // A wall may pull the camera closer than the zoom minimum: with the
+      // player backed against a wall (Marcus stands 1.3 m from the IT
+      // room's front wall) a 2.5 m floor put the camera behind it.
+      effDist = Math.max(CAM_WALL_MIN, cameraDist * (hitDist / fullLen));
     }
   }
 
@@ -6297,17 +6381,6 @@ function update(dt) {
   // just below whatever ceiling is overhead. Open exterior (no hit) and
   // the 12 m atrium are handled automatically (their ceiling, if any,
   // is far above), so this only bites in the low-ceilinged rooms.
-  let ceilCap = floorY + 14;
-  if (cameraWalls.length) {
-    _camRayOrigin.set(player.position.x, player.position.y + 1.0, player.position.z);
-    _camRayDir.set(0, 1, 0);
-    _camRay.set(_camRayOrigin, _camRayDir);
-    _camRay.near = 0.2;
-    _camRay.far = 30;
-    const upCandidates = _filteredCameraWalls().filter(w => w.visible);
-    const upHits = _camRay.intersectObjects(upCandidates, false);
-    if (upHits.length) ceilCap = Math.min(ceilCap, upHits[0].point.y - 0.4);
-  }
   // Clamp so extreme pitches don't push the camera below the floor or
   // above the local ceiling.
   camera.position.y = Math.max(floorY + 0.4, Math.min(ceilCap, rawCamY));
@@ -6323,12 +6396,12 @@ function update(dt) {
     d.pivot.rotation.y += (targetRot - d.pivot.rotation.y) * 0.08;
     if (open !== d.lastOpen) {
       // Refresh the label texture
-      const newSprite = makeLabelSprite(
+      const newTex = makeLabelTexture(
         open ? `${d.nextTitle} — Open` : `${d.nextTitle} — Locked`,
         '#fff', open ? 'rgba(38,140,90,0.95)' : 'rgba(60,72,110,0.95)',
       );
       if (d.label.material.map) d.label.material.map.dispose();
-      d.label.material.map = newSprite.material.map;
+      d.label.material.map = newTex;
       d.label.material.needsUpdate = true;
       d.lastOpen = open;
     }
@@ -6549,7 +6622,12 @@ function update(dt) {
     const dx = player.position.x - m.position.x;
     const dz = player.position.z - m.position.z;
     const d = Math.hypot(dx, dz);
-    if (d < 2.4 && d < nearestDist) { nearest = m; nearestDist = d; nearestKind = 'npc'; }
+    if (d >= 2.4) continue;
+    // Background (flavor) NPCs walk loops through the lobby; one passing by
+    // must not steal the prompt from the colleague the player came to see.
+    // Rank them as if 1.5 m further away than they are.
+    const rank = d + (m.userData.npc?.kind === 'flavor' ? 1.5 : 0);
+    if (rank < nearestDist) { nearest = m; nearestDist = rank; nearestKind = 'npc'; }
   }
   if (elevatorRef && elevatorRef.callButtonPos) {
     const cp = elevatorRef.callButtonPos;
@@ -6860,7 +6938,7 @@ export async function start(host) {
     // scene, only when the page was opened with ?audit=world.
     if (new URLSearchParams(location.search).get('audit') === 'world') {
       window.__playApi.worldState = () => ({
-        THREE, scene, colliders, npcMeshes, player,
+        THREE, scene, colliders, npcMeshes, player, camera, cameraWalls: () => _filteredCameraWalls(),
         PLAYER_RADIUS, FLOOR_HEIGHT_Y, FLOOR_M_INDEX, TALK_RANGE: 2.4,
         floorBaseY, loadFloor,
         // build a floor if needed and show it the way the game does on arrival

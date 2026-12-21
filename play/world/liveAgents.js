@@ -16,6 +16,7 @@
 //   live.dispose();
 
 import * as THREE from 'three';
+import { nameTagHeight } from '../ui/nameTags.js';
 
 // Routines for hand-named NPCs. positions are absolute world coords.
 const ROUTINES = {
@@ -168,7 +169,7 @@ export class LiveAgents {
     };
     if (this.makeNameTag) {
       const tag = this.makeNameTag(`${ident.portrait} ${ident.name}`);
-      tag.position.set(0, 2.30, 0);
+      tag.position.set(0, nameTagHeight(mesh), 0);
       mesh.add(tag);
     }
     this.scene.add(mesh);
@@ -408,7 +409,7 @@ export class LiveAgents {
       if (this.makeNameTag && old.userData.npc) {
         const n = old.userData.npc;
         const tag = this.makeNameTag(`${n.portrait} ${n.name}`);
-        tag.position.set(0, 2.30, 0);
+        tag.position.set(0, nameTagHeight(fresh), 0);
         fresh.add(tag);
       }
       const idx = this.npcMeshes.indexOf(old);

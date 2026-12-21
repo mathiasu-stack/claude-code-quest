@@ -41,7 +41,11 @@ shall we start with a question?</div><div class="term-shot-cap">Simulated termin
   <li>Use tools like web search, MCP servers, and custom skills</li>
 </ul>
 <h3>What it is not</h3>
-<p>Claude Code works best as a <em>collaborative partner</em>. You provide direction, context, and judgment; it provides speed, recall, and tireless execution. The quality of what you get out depends heavily on the quality of what you put in.</p>`,
+<ul>
+  <li><strong>Not autopilot.</strong> It works best as a <em>collaborative partner</em>: you provide direction, context, and judgment; it provides speed, recall, and tireless execution.</li>
+  <li><strong>Not a mind reader.</strong> The quality of what you get out depends heavily on the quality of what you put in.</li>
+  <li><strong>Not infallible.</strong> It can be confidently wrong. Review its changes the way you'd review a colleague's.</li>
+</ul>`,
         check: {
           question: 'Which statement best describes how Claude Code is different from a typical chat interface?',
           options: [
@@ -98,7 +102,7 @@ winget install Anthropic.ClaudeCode</code></pre>
           question: 'Your teammate is on a fresh macOS laptop and wants the simplest install — no Node.js, no extra tooling. What do you recommend?',
           options: [
             'Install Node.js first, then `npm install -g @anthropic-ai/claude-code`',
-            'Run the native installer: `curl -fsSL https://claude.ai/install.sh | bash` (or `brew install --cask claude-code`)',
+            'Run the native installer: `curl -fsSL https://claude.ai/install.sh | bash`',
             'Download a zip from the website and add it to PATH manually',
             'Use the npm version because it auto-updates more reliably',
           ],
@@ -114,8 +118,7 @@ winget install Anthropic.ClaudeCode</code></pre>
 <p>You need to be <em>inside</em> the folder of the project you want Claude to work on. In your terminal (PowerShell / Command Prompt on Windows, Terminal on macOS/Linux), use the <code>cd</code> ("change directory") command followed by the folder path.</p>
 <pre><code># Examples — pick whichever matches where your project lives
 cd C:\\Users\\YourName\\Documents\\my-project   # Windows PowerShell
-cd ~/Documents/my-project                       # macOS / Linux
-cd /volume1/projects/my-project                 # NAS</code></pre>
+cd ~/Documents/my-project                       # macOS / Linux</code></pre>
 <p>Verify you're in the right place with <code>pwd</code> (macOS/Linux/PowerShell) — it prints the current directory. Then start the session:</p>
 <pre><code>claude</code></pre>
 <p>This opens an interactive session. Claude Code immediately reads your project context — files, folder structure, and any <code>CLAUDE.md</code> you've set up.</p>
@@ -138,7 +141,7 @@ claude --resume auth-fix   # resume a named session directly
         check: {
           question: 'You\'ve been working on a complex refactor for 30 minutes and need to step away. You want to pick up exactly where you left off in the next session. What\'s the right move before exiting?',
           options: [
-            'Just close the terminal — Claude Code remembers everything automatically',
+            'Run `/compact` first — that is what saves the session for next time',
             'Nothing special — exit, then run `claude --continue` (or `/resume`) when you are back',
             'Copy the entire conversation into a Google Doc',
             'Press Ctrl+C three times to save state',
@@ -197,7 +200,7 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
 </ul>
 <p>For deeper reference, the official docs at <strong>code.claude.com/docs</strong> are updated with each release.</p>
 <h3>What the verification stamp means</h3>
-<p>Every lesson in this course shows a stamp like: <em>Verified against Claude Code v2.1.114 · 22 Apr 2026</em>. This tells you when the content was last checked against a specific version. If the stamp is old and you're on a much newer version, treat that lesson as a starting point — then verify the specifics yourself before relying on them.</p>
+<p>Every lesson in this course ends with a stamp like the one at the bottom of this page: <em>Verified against Claude Code ${FACTS.cliVersion}</em> and a date. It tells you when the content was last checked, and against which version. Compare it with what <code>claude --version</code> prints: if the stamp is old (say, v2.1.114 from April 2026) and you're on a much newer version, treat that lesson as a starting point — then verify the specifics yourself before relying on them.</p>
 <h3>The habit to build</h3>
 <p>When something doesn't work the way a tutorial says it should, your first instinct should be: <em>"Has this changed?"</em> — not <em>"Am I doing something wrong?"</em> Check <code>claude --help</code>, check the changelog, then adjust. This skill transfers to every AI tool you'll ever use.</p>`,
         check: {
@@ -217,7 +220,7 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
       id: 'ch01-test',
       scenarioType: 'slack', scenarioFrom: 'Maya Kedash', scenarioRole: 'CEO', scenarioAvatar: '👩‍💼',
       scenario: 'Welcome aboard. The support team is drowning. I want you to set them up with Claude Code so they reply consistently and fast. First proof you can do this: create a folder called `kedash-support/`, open `claude` inside it, and say `Hi` to it. Send me back the terminal commands you ran AND a snippet from the session showing Claude responded.\n\nP.S. — Linda has your badge. I know it\'s fast. We move fast when we\'re sure.',
-      task: 'Paste the setup commands AND a snippet of your first Claude session (welcome banner + one tiny exchange).',
+      task: 'The commands you ran (`mkdir`, `cd`, `claude`) and a snippet of your first session: your `Hi` and Claude\'s reply.',
       hint: 'Use two sections — `## Setup` (your terminal commands like `mkdir` and `claude`) and `## First session` (the welcome banner and Claude\'s reply to your `Hi`). One short exchange is enough.',
       minLength: 0, passThreshold: 70, xpReward: 300,
       evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Say hello and tell me in one sentence what you can help with. Finish with the code {nonce}.\" --output-format json"},
@@ -251,7 +254,7 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
           prompt: 'A teammate on a fresh macOS laptop wants the simplest install path — no Node.js, no extra tooling. Which command do you recommend?',
           options: [
             'npm install -g @anthropic-ai/claude-code (install Node.js first)',
-            'curl -fsSL https://claude.ai/install.sh | bash (or `brew install --cask claude-code`)',
+            'curl -fsSL https://claude.ai/install.sh | bash',
             'Download a zip and add it to PATH manually',
             'pip install claude-code',
           ],

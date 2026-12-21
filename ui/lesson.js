@@ -1,3 +1,13 @@
+// Quiz text (questions, options, explanations) is written with `backticks`
+// for commands, like Markdown. Render those as <code>, for every chapter's
+// knowledge checks and theoretical tests (ch01 playtest, 2026-12-21: options
+// showed raw backticks). Text outside backticks is left as authored HTML.
+function kcInline(s) {
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s ?? '').replace(/`([^`]+)`/g, (m, code) => '<code>' + esc(code) + '</code>');
+}
+window.kcInline = kcInline;
+
 // Lesson videos are links, not embeds (owner decision 2026-11-25): each
 // entry is { title, channel, url, start? }, checked to exist when it was added.
 // `start` (seconds, optional) deep-links into a section of a longer video:
@@ -279,7 +289,7 @@ function buildKnowledgeCheck(lesson, progress, lessonAlreadyDone) {
         <span class="kc-label">Knowledge Check</span>
         ${passed ? '<span class="kc-badge correct">✓ Correct</span>' : (attempted ? '<span class="kc-badge resolved">Try again</span>' : '')}
       </div>
-      <div class="kc-question">${c.question}</div>
+      <div class="kc-question">${kcInline(c.question)}</div>
       <div class="kc-options">
         ${order.map((origIdx, displayIdx) => {
           const opt = c.options[origIdx];
@@ -289,15 +299,15 @@ function buildKnowledgeCheck(lesson, progress, lessonAlreadyDone) {
           return `
             <button class="kc-option ${cls}" data-idx="${origIdx}" ${locked ? 'disabled' : ''}>
               <span class="kc-option-letter">${String.fromCharCode(65 + displayIdx)}</span>
-              <span class="kc-option-text">${opt}</span>
+              <span class="kc-option-text">${kcInline(opt)}</span>
               ${locked && isAnswer ? '<span class="kc-tick">✓</span>' : ''}
             </button>
           `;
         }).join('')}
       </div>
       <div class="kc-feedback" id="kc-feedback">${locked
-        ? `<div class="kc-result ${passed ? 'correct' : 'wrong'}">${c.explanation}</div>`
-        : (attempted ? '<div class="kc-result wrong">Not quite last time — pick the right answer to unlock "Mark as Complete".</div>' : '')}</div>
+        ? `<div class="kc-result ${passed ? 'correct' : 'wrong'}">${kcInline(c.explanation)}</div>`
+        : (attempted ? '<div class="kc-result wrong">Not quite last time — pick the right answer to unlock the button below and finish the lesson.</div>' : '')}</div>
     </div>
   `;
 }
@@ -335,7 +345,7 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
     progress = Progress.addBonusXP(progress, bonus);
   }
   progress = Progress.recordKnowledgeCheck(progress, lesson.id, correct, wasFirstAttempt);
-  if (window.Achievements && correct) {
+  if (window.Achievements && correct && wasFirstAttempt) {
     progress = Achievements.checkAfterKnowledgeCheck(progress);
   }
   Progress.save(progress);
@@ -372,13 +382,13 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
   fb.innerHTML = correct
     ? `
     <div class="kc-result correct">
-      <strong>✓ Correct!</strong> ${c.explanation}
+      <strong>✓ Correct!</strong> ${kcInline(c.explanation)}
       ${bonus ? `<div class="kc-bonus">+${bonus} PP bonus for getting it on the first try</div>` : ''}
     </div>
   `
     : `
     <div class="kc-result wrong">
-      <strong>✗ Not quite.</strong> Take another look at the lesson and try again — the right answer unlocks "Mark as Complete".
+      <strong>✗ Not quite.</strong> Take another look at the lesson and try again — the right answer unlocks the button below.
     </div>
   `;
 

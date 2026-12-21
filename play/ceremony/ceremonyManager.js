@@ -29,18 +29,15 @@ import { animateTitleTransition } from './titleTransition.js';
 import { spawnNpcReactions, clearNpcReactions } from './npcReactions.js';
 
 const PROMOTION_KEY = 'ccq_promotion_fired';
-const TIER_TITLES = [
-  'Intern',          // 0
-  'Junior Hire',     // 1
-  'Associate',       // 2
-  'Engineer',        // 3
-  'Senior Engineer', // 4
-  'Staff Engineer',  // 5
-  'Principal',       // 6
-  'Distinguished',   // 7
-  'Director',        // 8
-  'VP of AI',        // 9 — capstone
-];
+const LAST_TITLE_KEY = 'ccq_promotion_last_title';
+// Titles come from the ONE level ladder (engine/scoring.js), the same one
+// the HUD badge, sidebar and dashboard show. A private list here used to
+// say "Junior Hire" while the badge said "Junior Associate".
+function currentLevelTitle() {
+  const xp = window.App?.progress?.totalXP || 0;
+  return window.Scoring ? window.Scoring.getLevelLabel(xp) : 'New Hire';
+}
+const CAPSTONE_TITLE = 'VP of AI';
 
 function loadFiredSet() {
   try {
@@ -101,8 +98,13 @@ export class CeremonyManager {
 
     // Compute new tier from completed chapter count (chapter id like 'ch01' → 1).
     const chNum = parseInt(chapterId.replace(/\D/g, ''), 10);
-    const newTier = Math.min(chNum, TIER_TITLES.length - 1);
-    const newTitle = TIER_TITLES[newTier] || TIER_TITLES[TIER_TITLES.length - 1];
+    const newTier = Math.min(chNum, 9);
+    const newTitle = currentLevelTitle();
+    // A chapter pass that doesn't cross a level threshold is not a promotion.
+    let lastTitle = null;
+    try { lastTitle = localStorage.getItem(LAST_TITLE_KEY); } catch {}
+    const isPromotion = lastTitle !== newTitle && newTitle !== 'New Hire';
+    try { localStorage.setItem(LAST_TITLE_KEY, newTitle); } catch {}
     const isCapstone = chNum === 16;
     const isMilestone = (chNum === 5 || chNum === 10);
 
@@ -139,7 +141,7 @@ export class CeremonyManager {
     } catch {}
 
     // ── Toast: "Promoted to ..."  ──────────────────────────────────────
-    this._showPromotionToast(newTitle, isCapstone);
+    this._showPromotionToast(newTitle, isCapstone, !isPromotion);
 
     // ── Resume after total ceremony length ────────────────────────────
     const totalLen = 6500 + (isMilestone ? 800 : 0) + (isCapstone ? 2500 : 0);
@@ -164,7 +166,7 @@ export class CeremonyManager {
     const scene = this.api.getScene();
     this._spawnSpotlight(scene, player.position);
     unveilForTier(9, player, this.api.audio);
-    animateTitleTransition(player, TIER_TITLES[9], 1.2);
+    animateTitleTransition(player, CAPSTONE_TITLE, 1.2);
 
     // Ragged, human, unsynced claps — the first uncued applause (§5.4).
     this.npcReactionState = spawnNpcReactions({
@@ -176,7 +178,7 @@ export class CeremonyManager {
       this.api.audio.playFanfare();
       setTimeout(() => this.api.audio.playCheer(8), 600);
     } catch {}
-    this._showPromotionToast(TIER_TITLES[9], true);
+    this._showPromotionToast(CAPSTONE_TITLE, true);
 
     setTimeout(() => this.api.setDanceUntil(performance.now() + 8000), 1800);
     // Unlock early so the player can walk the crowd while the scripted
@@ -274,11 +276,11 @@ export class CeremonyManager {
     return map[chapterId] || null;
   }
 
-  _showPromotionToast(title, isCapstone) {
+  _showPromotionToast(title, isCapstone, chapterOnly = false) {
     const toast = document.createElement('div');
     toast.className = 'play-toast play-promotion-toast';
     toast.innerHTML = `
-      <div class="prom-eyebrow">${isCapstone ? '🏆 CAPSTONE' : '🎓 PROMOTION'}</div>
+      <div class="prom-eyebrow">${isCapstone ? '🏆 CAPSTONE' : chapterOnly ? '✅ CHAPTER CLEARED' : '🎓 PROMOTION'}</div>
       <div class="prom-title">${title}</div>
     `;
     const host = document.getElementById('play-canvas-host')?.parentElement
@@ -316,6 +318,6 @@ export class CeremonyManager {
   }
 }
 
-export function tierTitleFor(tier) {
-  return TIER_TITLES[Math.min(tier, TIER_TITLES.length - 1)];
+export function tierTitleFor() {
+  return currentLevelTitle();
 }

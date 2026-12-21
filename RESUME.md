@@ -8,6 +8,39 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## CHAPTER 1 PLAYTEST FIXES (2026-12-21, NOT YET COMMITTED)
+
+The owner asked for a chapter 1 playthrough, then "fix them all, and fix for all chapters at once when
+it repeats". 24 findings; fixed and re-played on a fresh save (port 8940, real `claude -p` evidence,
+pass → 770 PP, title + badge "Junior Associate"). Audit: only the accepted hero/heroine posture+gait FAILs.
+
+- **Levels**: the sidebar/HUD badge now follows the PP level (`refreshTierBadge()` in app.js). The
+  promotion card/toast use `Scoring.getLevelLabel()` (ceremonyManager `currentLevelTitle()`); a pass that
+  doesn't change the level says "✅ CHAPTER CLEARED" instead of "PROMOTION".
+- **Quick Study** (quiz-ace) only for a first-try correct answer (progress.js `firstTry`, lesson.js).
+- **Markup**: backticks in knowledge checks/MCQs render as `<code>` (`window.kcInline`); NPC dialogue
+  `*word*` → italics, `(beat)` → grey stage direction (`parseDialogueMarkup`); TTS drops the asterisks.
+- **Camera**: door lintels count as camera walls (`isCameraWall`); the wall ray aims at the ceiling-capped
+  height; a wall may pull the camera to 0.6 m (`CAM_WALL_MIN`; zoom minimum stays 2.5). Only the FORWARD
+  part of the input steers the camera now (A/D strafe instead of spinning the view); help line mentions Q/E.
+- **Lobby**: the gold cove strips (a line across every view) are no longer built; couch.glb preloads (the
+  sofas were the brown procedural boxes); pillows are muted squashed spheres; the floor_tile GLB's
+  roughness map is dropped (white glare spots).
+- **Labels**: name tags sit at the Head bone (`nameTagHeight`, nameTags.js); zone-door signs and the CEO
+  plaque are flat depth-tested planes (`makeLabelPlane`), not floating sprites. Talk prompt ranks flavor
+  NPCs 1.5 m further away, so the lesson NPC wins.
+- **UI**: lesson overlay max 900 px and centred; landing card more opaque; gear/audio/badge no longer
+  overlap; welcome modal shows "type your first name" / "pick Hero or Heroine" hints; hero/heroine
+  portraits are Blender renders of the in-game models.
+- **Copy**: ch01 hints name real places (Marcus in the IT room via the west door, Aisha by the east sofas,
+  Kenji west sofa, Diana east windows); Sarah now sends the player down the red carpet to the Knowledge
+  Library door (it was "the door behind me" = the lawn exit); the generic assessor line no longer promises
+  a door behind them. curriculum ch01: l01 list, l02/l03 answer fixes, l05 stamp uses `FACTS.cliVersion`,
+  brief explains the Playbook.
+- **Not changed**: Ines's "orange arms" (every rig shares the white emissive map; close up she looks right);
+  Stan Vesely walks hunched (posture not enforced for him; a re-rig is one-character-at-a-time work for the
+  owner to green-light); a dark shape behind "← Dashboard" did not reproduce.
+
 ## IT-ROOM LAG, NPC HAND-OFF, ASSESSMENT UI (2026-12-03, DEPLOYED)
 - **IT-room freeze:** zone changes added/removed lights, and any change in light
   or shadow-caster COUNT recompiles every shader. `LightingManager` now uses a

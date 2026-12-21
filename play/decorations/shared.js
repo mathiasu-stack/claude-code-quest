@@ -467,11 +467,20 @@ export function buildSkirting(length, position, rotationY = 0) {
 }
 
 // Throw pillow on a couch.
+// A puffy cushion (squashed sphere) in a muted tone of the requested colour:
+// the old 0.32 m saturated box read as a plain red/blue block on the sofa
+// (ch01 playtest, 2026-12-21).
 export function buildPillow(color) {
+  const c = new THREE.Color(color);
+  const hsl = {}; c.getHSL(hsl);
+  c.setHSL(hsl.h, Math.min(hsl.s, 0.45), Math.min(Math.max(hsl.l, 0.3), 0.42));
+  const geo = new THREE.SphereGeometry(0.5, 20, 12);
   const m = new THREE.Mesh(
-    new THREE.BoxGeometry(0.32, 0.18, 0.32),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.95 }),
+    geo,
+    new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }),
   );
+  m.scale.set(0.38, 0.2, 0.36);
+  m.castShadow = true;
   return m;
 }
 

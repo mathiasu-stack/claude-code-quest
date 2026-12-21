@@ -57,6 +57,24 @@ function getLoader() {
   return _loader;
 }
 
+// Per-asset material corrections applied once at load (every instance and
+// every floor inherits them).
+//  floor_tile: its roughness map has near-mirror patches, so each ceiling
+//  point light showed as a hard white spot on the floor, plus one under the
+//  player (ch01 playtest, 2026-12-21). A flat 0.55 keeps the marble sheen
+//  without the hot spots.
+function fixMaterials(id, root) {
+  if (id !== 'floor_tile') return;
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    for (const m of [].concat(o.material)) {
+      m.roughnessMap = null;
+      m.roughness = 0.55;
+      m.needsUpdate = true;
+    }
+  });
+}
+
 function loadOne(id, retryOnError = true) {
   return new Promise((resolve) => {
     const url = ASSET_DIR + FILES[id] + CACHE_BUST;
@@ -71,6 +89,7 @@ function loadOne(id, retryOnError = true) {
       url,
       (gltf) => {
         clearTimeout(timer);
+        fixMaterials(id, gltf.scene);
         const bbox = new THREE.Box3().setFromObject(gltf.scene);
         _cache.set(id, { gltf, bbox });
         resolve({ gltf, bbox });
@@ -113,6 +132,9 @@ async function _runPool(items, concurrency, worker) {
 const ESSENTIAL_IDS = [
   'desk', 'chair', 'reception_desk', 'table', 'plant', 'door',
   'monitor', 'floor_tile', 'window',
+  // couch: the lobby's four sofas are in view at spawn; streaming it late
+  // left them as the procedural brown boxes for the whole session.
+  'couch',
   // bookshelf: its collider is sized from the GLB (play.js BUILDER_FOOTPRINTS),
   // so it must be loaded before any floor is built, or the procedural 2.2 m
   // shelf and the GLB-sized collider disagree.

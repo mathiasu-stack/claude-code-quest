@@ -144,7 +144,8 @@ function recordKnowledgeCheck(progress, lessonId, correct, firstTry) {
     ...progress,
     knowledgeChecks: {
       ...progress.knowledgeChecks,
-      [lessonId]: { correct, firstTry: !!firstTry, attempts: 1 },
+      // firstTry = right on the very first attempt (a wrong first answer is not).
+      [lessonId]: { correct, firstTry: !!firstTry && !!correct, attempts: 1 },
     },
   };
 }

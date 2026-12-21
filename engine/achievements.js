@@ -1,6 +1,6 @@
 const ACHIEVEMENTS = [
   { id: 'first-lesson', icon: '🌱', label: 'First Day on the Job', description: 'Complete your first lesson.' },
-  { id: 'quiz-ace', icon: '🎯', label: 'Quick Study', description: 'Get a knowledge check right.' },
+  { id: 'quiz-ace', icon: '🎯', label: 'Quick Study', description: 'Get a knowledge check right on the first try.' },
   { id: 'first-test-pass', icon: '🏅', label: 'Probation Cleared', description: 'Pass your first practical assessment.' },
   { id: 'first-try', icon: '⚡', label: 'Nailed It', description: 'Pass an assessment on your first attempt.' },
   { id: 'perfectionist', icon: '💎', label: 'Perfectionist', description: 'Score 100% on a practical assessment.' },

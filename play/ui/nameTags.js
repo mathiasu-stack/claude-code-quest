@@ -32,8 +32,17 @@ export class NameTagSystem {
     for (const m of this.npcMeshes) {
       const tag = this._findTagOnGroup(m);
       if (!tag) continue;
-      this._tmpTarget.copy(m.position);
-      this._tmpTarget.y += 2.45;
+      // Rigs load after the NPC spawns: re-fit the tag height once the
+      // rig is there (cheap bone lookup, tried at most every 1 s per NPC).
+      if (!tag.userData._fit && m.visible) {
+        const now = performance.now();
+        if (!(tag.userData._fitTry > now - 1000)) {
+          tag.userData._fitTry = now;
+          const h = nameTagHeight(m, 0.28, null);
+          if (h != null) { tag.position.y = h; tag.userData._fit = true; }
+        }
+      }
+      tag.getWorldPosition(this._tmpTarget);
       const d = this._tmpTarget.distanceTo(cam.position);
       if (d < closestDist) { closestDist = d; closest = m; }
       tag.userData._distance = d;
@@ -50,8 +59,7 @@ export class NameTagSystem {
 
       // Occlusion: only on desktop, only if alpha > 0.
       if (!this.mobile && alpha > 0 && this.walls.length > 0) {
-        this._tmpTarget.copy(m.position);
-        this._tmpTarget.y += 2.45;
+        tag.getWorldPosition(this._tmpTarget);
         this._tmpDir.subVectors(this._tmpTarget, cam.position).normalize();
         this._raycaster.set(cam.position, this._tmpDir);
         // Far = distance to tag minus tiny epsilon
@@ -72,7 +80,7 @@ export class NameTagSystem {
     }
   }
 
-  // The tag was added in spawnNPC at y=2.45 directly to the character
+  // The tag was added in spawnNPC just above the head (nameTagHeight), directly to the character
   // group. Locate it via a Sprite child.
   _findTagOnGroup(group) {
     if (!group?.children) return null;
@@ -161,4 +169,44 @@ export function showSpeechBubble(mesh, text, { holdMs = 3000, fadeMs = 1000, y =
   }
   requestAnimationFrame(tick);
   return sprite;
+}
+
+// Height (in the character group's local units) for its name tag: just
+// above the top of the head. A fixed 2.30 m sat ~0.6 m above adults and
+// over a metre above Ines, so with the chase camera looking down the label
+// read as floating away from its owner (ch01 playtest, 2026-12-21).
+// Rigged characters: the Head bone (the top of the head is ~0.2 m above it).
+// Procedural stand-ins: their static mesh bounds. Returns `fallback` when the
+// character has neither yet (its rig is still loading).
+const _tagBox = new THREE.Box3();
+const _tagTmp = new THREE.Box3();
+const _tagV = new THREE.Vector3();
+export function nameTagHeight(group, gap = 0.28, fallback = 2.30) {
+  if (!group) return fallback;
+  group.updateWorldMatrix(true, true);
+  const sy = group.scale?.y || 1;
+  let head = null, skinned = false;
+  group.traverse((o) => {
+    if (o.isSkinnedMesh) skinned = true;
+    if (!head && o.isBone && /(^|[:_])Head$/i.test(o.name)) head = o;
+  });
+  if (head) {
+    head.getWorldPosition(_tagV);
+    const top = (_tagV.y + 0.2 - group.position.y) / sy;
+    if (top > 0.6 && top < 2.6) return top + gap / sy;
+    return fallback;
+  }
+  if (skinned) return fallback;   // rigged but no Head bone: keep the default
+  _tagBox.makeEmpty();
+  group.traverse((o) => {
+    if (!o.isMesh || o.isSprite || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    _tagTmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+    if (_tagTmp.max.y - _tagTmp.min.y < 0.05) return;
+    _tagBox.union(_tagTmp);
+  });
+  if (_tagBox.isEmpty()) return fallback;
+  const top = (_tagBox.max.y - group.position.y) / sy;
+  if (!(top > 0.6 && top < 2.6)) return fallback;
+  return top + gap / sy;
 }

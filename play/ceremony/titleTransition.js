@@ -45,7 +45,7 @@ function findExistingTierTag(player) {
 // rendering) and clean up the planes.
 export function animateTitleTransition(player, newTitle, durationSec = 1.2) {
   const oldTag = findExistingTierTag(player);
-  const oldText = oldTag?.userData?._roleText || 'Junior Hire';
+  const oldText = oldTag?.userData?._roleText || 'New Hire';
   const newText = newTitle;
 
   // Build front (old) and back (new) plane meshes — slightly above the

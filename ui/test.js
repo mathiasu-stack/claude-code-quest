@@ -19,7 +19,7 @@ const TEST_MODE_THEORETICAL = 'theoretical';
 // grade time, so passing means producing a well-formed Claude Code artifact.
 // `kind` matches engine/evaluator.js checkArtifact; `file` is what to paste.
 const CAPSTONE = {
-  ch01: { kind: 'claude-md', piece: 'a starter CLAUDE.md', file: '`CLAUDE.md` (start it with a `# My Playbook` header)' },
+  ch01: { kind: 'claude-md', piece: 'a starter CLAUDE.md', file: 'a `CLAUDE.md`: a plain text file in your `kedash-support` folder that starts with a `# My Playbook` header, plus a line or two about the project' },
   ch02: { kind: 'claude-md', piece: 'your "About my work" context', file: 'the `## About my work` section of your `CLAUDE.md`' },
   ch03: { kind: 'claude-md', piece: 'your conventions', file: 'your lean `CLAUDE.md` (headers + bullet conventions)' },
   ch04: { kind: 'claude-md', piece: 'your memory map', file: 'a `## Memory` section in `CLAUDE.md` mapping the layers' },
@@ -101,7 +101,7 @@ function buildBrief(test, chapterId, nonce, picker = '') {
       <ol class="brief-list">
         <li>${inlineMd(test.task)}</li>
         ${kinds.length ? `<li>${proof}${cmd ? `<pre><code>${cmd}</code></pre>Run it in your terminal, <strong>not inside Claude</strong>. If Claude is open, type <code>/exit</code> first.` : ''}</li>` : ''}
-        ${capstone ? `<li>For your Playbook: ${inlineMd(capstone.file)}</li>` : ''}
+        ${capstone ? `<li>For your Playbook: ${inlineMd(capstone.file)}<br><small class="brief-note">Your Playbook is the set of real Claude Code files you build up, one piece per chapter, and keep after the course. This piece earns extra points; it isn't required to pass.</small></li>` : ''}
       </ol>
     </section>`;
 }
@@ -521,7 +521,7 @@ function renderTest(chapterId, targetEl = null) {
           <label class="mcq-option" data-qi="${qi}" data-orig="${origIdx}">
             <input type="${inputType}" name="mcq-q${qi}" data-qi="${qi}" data-orig="${origIdx}" />
             <span class="mcq-option-letter">${letter}</span>
-            <span class="mcq-option-text">${opt}</span>
+            <span class="mcq-option-text">${(window.kcInline || String)(opt)}</span>
           </label>
         `;
       }).join('');
@@ -531,7 +531,7 @@ function renderTest(chapterId, targetEl = null) {
             <span class="mcq-question-num">Question ${qi + 1} of ${drawCount}</span>
             ${isMulti ? '<span class="mcq-multi-badge">Select all that apply</span>' : ''}
           </div>
-          <div class="mcq-question-prompt">${q.prompt}</div>
+          <div class="mcq-question-prompt">${(window.kcInline || String)(q.prompt)}</div>
           <div class="mcq-options">${optionsHtml}</div>
         </div>
       `;
@@ -799,10 +799,10 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
           <span class="mcq-result-num">Question ${qi + 1}</span>
           <span class="mcq-result-tag">${pq.correct ? 'Correct' : 'Incorrect'}</span>
         </div>
-        <div class="mcq-result-prompt">${q.prompt}</div>
+        <div class="mcq-result-prompt">${(window.kcInline || String)(q.prompt)}</div>
         <div class="mcq-result-row"><strong>Your answer:</strong> ${chosenStr}</div>
         ${!pq.correct ? `<div class="mcq-result-row"><strong>Correct:</strong> ${expectedStr}</div>` : ''}
-        ${pq.explanation ? `<div class="mcq-explanation">💡 ${pq.explanation}</div>` : ''}
+        ${pq.explanation ? `<div class="mcq-explanation">💡 ${(window.kcInline || String)(pq.explanation)}</div>` : ''}
       </div>
     `;
   }).join('');

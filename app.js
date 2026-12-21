@@ -55,7 +55,7 @@ const App = {
         <div class="modal-logo">🏢</div>
         <h2>Welcome to Kedash Corp</h2>
         <p>You've been enrolled in the <strong>Claude Code Quest</strong> training programme.${needName ? ' Before we begin, what should we call you?' : ''}</p>
-        ${needName ? '<input type="text" id="name-input" class="modal-input" placeholder="Your first name" maxlength="40" autofocus>' : ''}
+        ${needName ? '<input type="text" id="name-input" class="modal-input" placeholder="Your first name" maxlength="40" autofocus aria-describedby="name-hint"><p class="modal-hint" id="name-hint" hidden>Please type your first name.</p>' : ''}
         ${needChar ? `
         <p class="char-pick-title">Who are you playing? <span class="char-pick-note">You choose once; your look changes as you level up.</span></p>
         <div class="char-pick" role="radiogroup" aria-label="Your character">
@@ -75,6 +75,7 @@ const App = {
     overlay.querySelectorAll('.char-card').forEach(card => {
       card.addEventListener('click', () => {
         chosen = card.dataset.char;
+        overlay.querySelector('.char-pick')?.classList.remove('char-pick-missing');
         overlay.querySelectorAll('.char-card').forEach(c => {
           const on = c === card;
           c.classList.toggle('active', on);
@@ -85,8 +86,13 @@ const App = {
 
     const submit = () => {
       const name = needName ? input.value.trim() : this.progress.playerName;
+      // Show every missing piece at once, each with a visible message.
+      const hint = overlay.querySelector('#name-hint');
+      if (hint) hint.hidden = !!name;
+      input?.classList.toggle('modal-input-missing', !name);
+      if (!chosen) overlay.querySelector('.char-pick')?.classList.add('char-pick-missing');
       if (!name) { input.focus(); return; }
-      if (!chosen) { overlay.querySelector('.char-pick')?.classList.add('char-pick-missing'); return; }
+      if (!chosen) return;
       this.progress.playerName = name;
       this.progress.playerCharacter = chosen;
       Progress.save(this.progress);
@@ -103,6 +109,11 @@ const App = {
 
     btn.addEventListener('click', submit);
     input?.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    input?.addEventListener('input', () => {
+      if (!input.value.trim()) return;
+      input.classList.remove('modal-input-missing');
+      const hint = overlay.querySelector('#name-hint'); if (hint) hint.hidden = true;
+    });
     // Backdrop click (not clicks inside the modal card) dismisses.
     overlay.addEventListener('click', e => { if (e.target === overlay) dismiss(); });
     document.addEventListener('keydown', onKeydown);
@@ -278,7 +289,7 @@ const App = {
         <div class="play-canvas-host" id="play-canvas-host"></div>
         <button class="play-back-btn" id="play-back-btn">← Dashboard</button>
         <div class="play-tier-badge" id="play-tier-badge">Level: ${this.getCurrentTierLabel()}</div>
-        <div class="play-help">WASD or arrows to walk · Shift to run · E to interact</div>
+        <div class="play-help">WASD or arrows to walk · Shift to run · Q / E turn the view · E next to someone to talk</div>
         <div class="play-badge-hud" id="play-badge-hud" title="Corporate badge — elevator access">
           <span class="badge-icon">🪪</span>
           <span class="badge-label">F<span id="play-badge-level">1</span></span>
@@ -311,7 +322,7 @@ const App = {
             <h2>Welcome, <span class="intro-name">${playerName}</span>.</h2>
             <p>You've just been hired. The reception floor is buzzing — this is where every Kedash engineer learns the ropes of working with Claude Code.</p>
             <p>Walk around with <strong>WASD</strong> (or the on-screen joystick on mobile). Approach a colleague and press <strong>E</strong> (or tap <strong>Talk</strong>) to learn what they teach. Each colleague will point you to the next.</p>
-            <p><strong>Start with Linda</strong> at the reception desk straight ahead of you.</p>
+            <p><strong>Start with Linda</strong> at the reception desk, at the far end of the lobby past the gold K. The compass at the top of the screen always points to your next colleague.</p>
             <button class="btn-primary intro-btn">Got it — let's go →</button>
           </div>
         </div>
@@ -596,6 +607,14 @@ const App = {
 
   refreshSidebar() {
     this.renderSidebar();
+    this.refreshTierBadge();
+  },
+
+  // The 3D view's "Level:" badge is drawn once by renderPlayView; every
+  // progress change goes through refreshSidebar, so keep it current here.
+  refreshTierBadge() {
+    const el = document.getElementById('play-tier-badge');
+    if (el) el.textContent = `Level: ${this.getCurrentTierLabel()}`;
   },
 
   openSidebar() {

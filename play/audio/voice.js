@@ -149,10 +149,12 @@ export function cleanForSpeech(raw) {
   t = t.replace(/<[^>]*>/g, ' ');
   // Decode a couple of common entities.
   t = t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  // Remove stage directions: ( ... ) and [ ... ] and * ... * (markdown emphasis used as action).
+  // Remove stage directions: ( ... ) and [ ... ].
   t = t.replace(/\([^)]*\)/g, ' ');
   t = t.replace(/\[[^\]]*\]/g, ' ');
-  t = t.replace(/\*[^*]+\*/g, ' ');
+  // *word* is emphasis in the story copy ("we're *confident*"): keep the
+  // word, drop the stars. (Removing the whole span used to delete words.)
+  t = t.replace(/\*([^*]+)\*/g, '$1');
   // Strip leftover markdown emphasis/code markers.
   t = t.replace(/[*_`#>]/g, ' ');
   // Strip surrounding quote marks (straight + curly).

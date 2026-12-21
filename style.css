@@ -596,6 +596,10 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
   width: 18px;
 }
 .kc-option-text { flex: 1; }
+.kc-option-text code, .kc-question code, .kc-result code {
+  background: rgba(26,39,68,0.06); padding: 1px 5px; border-radius: 3px;
+  font-size: 0.92em; border: 1px solid #e6e9f0; overflow-wrap: anywhere;
+}
 .kc-option.kc-correct {
   background: #dcfce7;
   border-color: #15803d;
@@ -650,6 +654,7 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
 .brief-list { margin: 0; padding-left: 22px; }
 .brief-list li { margin-bottom: 10px; padding-left: 4px; }
 .brief-list li::marker { font-weight: 700; color: var(--navy); }
+.brief-list .brief-note { display: block; margin-top: 4px; color: var(--gray-600, #64748b); font-size: 12.5px; line-height: 1.45; }
 .brief code, .brief-help code { font-family: var(--font-mono, Consolas, monospace); font-size: 0.9em; color: var(--navy); background: #eef1f6; padding: 1px 5px; border-radius: 4px; }
 .brief pre { margin: 8px 0 0; padding: 12px 14px; background: var(--navy); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .brief pre code { color: #fff; background: none; padding: 0; }
@@ -660,7 +665,7 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
 .answer-label { display: block; font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
 .task-label { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
 /* The lesson window's own header already names the chapter and the test. */
-.lesson-overlay .test-view { margin: 0 auto; }
+.lesson-overlay .test-view, .lesson-overlay .lesson-view { margin: 0 auto; }
 .lesson-overlay .test-eyebrow, .lesson-overlay .test-title { display: none; }
 .lesson-overlay .test-header { margin-bottom: 0; }
 .lesson-overlay .test-view .back-btn { margin-bottom: 12px; }
@@ -823,6 +828,15 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
 .char-card:hover, .char-card:focus-visible { border-color: var(--gold-light); outline: none; }
 .char-card.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,166,35,0.25); }
 .char-pick-missing .char-card { border-color: #e5484d; }
+.char-pick-missing::after {
+  content: 'Pick Hero or Heroine.';
+  position: absolute; left: 0; right: 0; bottom: -20px;
+  font-size: 13px; color: #c62f34; text-align: center;
+}
+.char-pick { position: relative; }
+.char-pick.char-pick-missing { margin-bottom: 28px; }
+.modal-input.modal-input-missing { border-color: #e5484d; }
+.modal .modal-hint { margin: -10px 0 14px; font-size: 13px; color: #c62f34; }
 
 /* ==================== XP TOAST ==================== */
 
@@ -1190,7 +1204,7 @@ body.in-play #mobile-header { display: none !important; }
 .play-tier-badge {
   position: absolute;
   top: 16px;
-  right: 16px;
+  right: 62px;     /* leaves the corner to the ⚙ button */
   z-index: 10;
   background: rgba(26, 39, 68, 0.88);
   color: var(--gold);
@@ -1482,8 +1496,10 @@ body.in-play #mobile-header { display: none !important; }
 .lesson-overlay {
   position: absolute;
   top: 5%;
-  left: 10%;
-  width: 80%;
+  /* At most 900 px wide and centred: the lesson column is 720 px, so an
+     80%-wide panel on a big screen left half of it empty. */
+  width: min(80%, 900px);
+  left: calc((100% - min(80%, 900px)) / 2);
   height: 90%;
   z-index: 40;
   display: flex;
@@ -1645,11 +1661,11 @@ body.in-play #mobile-header { display: none !important; }
 /* Audio settings — gear button + popover */
 .play-audio-gear {
   position: absolute;
-  top: 64px;       /* sit below the tier badge at the top-right */
+  top: 12px;       /* top-right corner; the tier badge sits to its left */
   right: 16px;
   z-index: 11;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: rgba(26, 39, 68, 0.88);
   color: var(--gold);
@@ -1665,7 +1681,7 @@ body.in-play #mobile-header { display: none !important; }
 
 .play-audio-panel {
   position: absolute;
-  top: 112px;      /* under the gear */
+  top: 56px;       /* under the gear (covers the badge pills while open) */
   right: 16px;
   z-index: 11;
   width: 280px;
@@ -2050,6 +2066,10 @@ body.in-play #mobile-header { display: none !important; }
   color: var(--gray-800);
   margin-bottom: 12px;
 }
+/* Story copy markup: *emphasis* and (stage directions), rendered by
+   parseDialogueMarkup in play.js instead of showing raw * and (beat). */
+.dlg-body em { font-style: italic; }
+.dlg-body .dlg-stage { font-style: italic; color: var(--gray-500, #6b7280); }
 .dlg-next {
   font-size: 13px;
   background: rgba(201,164,76,0.12);
@@ -2880,10 +2900,13 @@ body.in-play #mobile-header { display: none !important; }
   padding: 32px 28px;
   max-width: 520px;
   width: 100%;
-  background: rgba(8, 13, 32, 0.55);
+  /* Opaque enough that the tower's lit windows don't show through the
+     title and subtitle (they read as noise behind small text). */
+  background: rgba(8, 13, 32, 0.86);
   border: 1px solid rgba(201, 164, 76, 0.35);
   border-radius: 14px;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
 }
 

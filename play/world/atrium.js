@@ -308,9 +308,11 @@ export function buildAtrium(scene, opts = {}) {
     placeCompoundChild(scene, m, OWNER, `cove_${_coveIdx++}`);
     out.objects.push(m);
   }
-  cove(ROOM_W - 0.6, 0, -10.7, 0);
-  cove(ROOM_D - 0.6, -10.7, 0, Math.PI / 2);
-  cove(ROOM_D - 0.6,  10.7, 0, Math.PI / 2);
+  // Not built (2026-12-21): the chase camera rides at 4.2 m, just under
+  // these 4.45 m strips, so they showed as a thin gold line cutting across
+  // the top of the screen in every lobby view. cove() is kept in case the
+  // band is ever lit from above the camera's height.
+  void cove;
 
   return out;
 }

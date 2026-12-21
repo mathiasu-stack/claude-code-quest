@@ -68,10 +68,10 @@ export function decorateReception(scene, decoTickers) {
   for (const [side, color] of [[-1, 0xc62828], [1, 0xfbc02d]]) {
     const sideKey = side < 0 ? 'L' : 'R';
     const p = buildPillow(color);
-    p.position.set(side * 8.4, 0.78, 4.5);
+    p.position.set(side * 8.4, 0.57, 4.5);   // couch.glb seat top ~0.47 + half the 0.2 m pillow
     placeCompoundChild(scene, p, OWNER, `pillow_${sideKey}_a`);
     const p2 = buildPillow(0x1976d2);
-    p2.position.set(side * 8.4, 0.78, 5.5);
+    p2.position.set(side * 8.4, 0.57, 5.5);
     placeCompoundChild(scene, p2, OWNER, `pillow_${sideKey}_b`);
   }
 
