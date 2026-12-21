@@ -8,6 +8,9 @@ const SCHEMA_VERSION = 1;
 const DEFAULT_PROGRESS = {
   schemaVersion: SCHEMA_VERSION,
   playerName: '',
+  // 'hero' | 'heroine': chosen once in the welcome window, never changed.
+  // Empty on older saves: the player is asked when they next start.
+  playerCharacter: '',
   totalXP: 0,
   completedLessons: [],
   testResults: {},

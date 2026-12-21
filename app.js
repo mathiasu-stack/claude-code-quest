@@ -43,14 +43,27 @@ const App = {
   // Dismissing the modal (backdrop click / Escape) cancels the exit
   // without calling onDone, keeping the player on the landing page.
   showNameModal(onDone) {
+    // Asks for whatever the save is missing: the first name, and the
+    // character (Hero or Heroine). The character is chosen once and never
+    // changed; their look then follows the level (play/characters/lookLadder.js).
+    const needName = !this.progress.playerName;
+    const needChar = !['hero', 'heroine'].includes(this.progress.playerCharacter);
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
     overlay.innerHTML = `
       <div class="modal">
         <div class="modal-logo">🏢</div>
         <h2>Welcome to Kedash Corp</h2>
-        <p>You've been enrolled in the <strong>Claude Code Quest</strong> training programme. Before we begin, what should we call you?</p>
-        <input type="text" id="name-input" class="modal-input" placeholder="Your first name" maxlength="40" autofocus>
+        <p>You've been enrolled in the <strong>Claude Code Quest</strong> training programme.${needName ? ' Before we begin, what should we call you?' : ''}</p>
+        ${needName ? '<input type="text" id="name-input" class="modal-input" placeholder="Your first name" maxlength="40" autofocus>' : ''}
+        ${needChar ? `
+        <p class="char-pick-title">Who are you playing? <span class="char-pick-note">You choose once; your look changes as you level up.</span></p>
+        <div class="char-pick" role="radiogroup" aria-label="Your character">
+          <button type="button" class="char-card" role="radio" aria-checked="false" data-char="hero">
+            <img src="play/assets/characters/portraits/hero.jpg" alt="" width="120" height="160"><span>Hero</span></button>
+          <button type="button" class="char-card" role="radio" aria-checked="false" data-char="heroine">
+            <img src="play/assets/characters/portraits/heroine.jpg" alt="" width="120" height="160"><span>Heroine</span></button>
+        </div>` : ''}
         <button class="btn-primary modal-btn" id="start-btn">Continue →</button>
       </div>
     `;
@@ -58,11 +71,24 @@ const App = {
 
     const input = overlay.querySelector('#name-input');
     const btn = overlay.querySelector('#start-btn');
+    let chosen = needChar ? '' : this.progress.playerCharacter;
+    overlay.querySelectorAll('.char-card').forEach(card => {
+      card.addEventListener('click', () => {
+        chosen = card.dataset.char;
+        overlay.querySelectorAll('.char-card').forEach(c => {
+          const on = c === card;
+          c.classList.toggle('active', on);
+          c.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+      });
+    });
 
     const submit = () => {
-      const name = input.value.trim();
+      const name = needName ? input.value.trim() : this.progress.playerName;
       if (!name) { input.focus(); return; }
+      if (!chosen) { overlay.querySelector('.char-pick')?.classList.add('char-pick-missing'); return; }
       this.progress.playerName = name;
+      this.progress.playerCharacter = chosen;
       Progress.save(this.progress);
       overlay.remove();
       document.removeEventListener('keydown', onKeydown);
@@ -76,17 +102,18 @@ const App = {
     const onKeydown = e => { if (e.key === 'Escape') dismiss(); };
 
     btn.addEventListener('click', submit);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    input?.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
     // Backdrop click (not clicks inside the modal card) dismisses.
     overlay.addEventListener('click', e => { if (e.target === overlay) dismiss(); });
     document.addEventListener('keydown', onKeydown);
-    setTimeout(() => input.focus(), 100);
+    setTimeout(() => (input || overlay.querySelector('.char-card'))?.focus(), 100);
   },
 
-  // Runs `then` immediately when the player already has a name; otherwise
-  // asks for one first and only proceeds on submit (dismissal = stay put).
+  // Runs `then` immediately when the player already has a name and a
+  // character; otherwise asks for what is missing first and only proceeds on
+  // submit (dismissal = stay put).
   _ensureName(then) {
-    if (this.progress.playerName) { then(); return; }
+    if (this.progress.playerName && ['hero', 'heroine'].includes(this.progress.playerCharacter)) { then(); return; }
     this.showNameModal(then);
   },
 

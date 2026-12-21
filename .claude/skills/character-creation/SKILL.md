@@ -18,6 +18,8 @@ skill) when something changes:**
 | Who wears which model | `play/characters/npcCasting.js` |
 
 ## Commercial-safe rules (the owner will sell this game)
+**Characters: Gemini design only, never TRELLIS** (owner 2026-12-19: "horrible characters"; TRELLIS is ok for furniture).
+**Gemini picture -> 3D = Tripo Studio** (Pro, owner 2026-12-20), then Mixamo; steps in RESUME.md "2026-12-21 Heroine".
 Never use for a game asset, even "just to try":
 - `generate-image.ps1 -Pose` (FLUX.1 dev ControlNet, non-commercial). For poses use `-InitImage <mannequin> -Denoise ...`.
 - `image_to_3d.py --engine pixal3d` (MoGe-2, CC-BY-NC-SA).

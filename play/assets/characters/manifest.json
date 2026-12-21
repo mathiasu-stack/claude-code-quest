@@ -82,6 +82,23 @@
                           "hero_weekend_walkback.glb", "hero_weekend_runback.glb", "hero_weekend_jumpback.glb"]
     },
     {
+      "id": "heroine_casual",
+      "file": "heroine_casual.glb",
+      "available": true,
+      "tags": ["female", "cardigan", "jeans", "glasses", "stylized", "player", "outfit"],
+      "scale": 1.0,
+      "yOffset": 0.0,
+      "ownArmMotion": true,
+      "idlePose": {"arm": [0.47, -0.96, 0.02], "forearm": [-0.03, -0.98, 0.24], "hand": [-0.17, -0.97, 0.2]},
+      "walkArmSpread": {"walk": 12, "run": 0},
+      "clipSpeeds": {"walk": 1.64, "run": 4.27, "walk_back": 1.24, "run_back": 2.99},
+      "postureAudit": true,
+      "gaitAudit": true,
+      "armpitAllowance": 0.8,
+      "extraAnimations": ["heroine_casual_walk.glb", "heroine_casual_run.glb", "heroine_casual_jump.glb",
+                          "heroine_casual_walkback.glb", "heroine_casual_runback.glb", "heroine_casual_jumpback.glb"]
+    },
+    {
       "id": "ines",
       "file": "ines.glb",
       "available": true,

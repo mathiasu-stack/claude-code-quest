@@ -27,7 +27,8 @@ import { getFaceConfig, FACE_CONFIGS } from './characters/faceConfigs.js';
 import { getLookForNpc } from './characters/npcLooks.js';
 import { buildPlayerLook } from './characters/playerLook.js';
 import { applyIdle } from './characters/idleAnimations.js';
-import { loadCustomization, mountCustomization, unmountCustomization } from './characters/customization.js';
+import { unmountCustomization } from './characters/customization.js';
+import { playerRigId } from './characters/lookLadder.js';
 import { getAssetLoader } from './characters/assetLoader.js';
 import { makeGltfCharacter } from './characters/gltfCharacter.js';
 import { resolveAssetForCharacter, CAST_OVERRIDES } from './characters/npcCasting.js';
@@ -703,6 +704,11 @@ let inputLocked = false;
 let zoneDoors = []; // each: { mesh, label, gateChapter }
 
 function getProgress() { return window.App?.progress; }
+// The player's rig: Hero or Heroine (chosen once at the start), in the look of
+// their level (lookLadder.js). Only installed models count.
+function currentPlayerRig() {
+  return playerRigId(getProgress(), (id) => !!getAssetLoader().entryFor(id)?.available);
+}
 function isLessonDone(id) { return id && window.Progress.isLessonComplete(getProgress(), id); }
 function isTestDone(id) { return id && window.Progress.isTestPassed(getProgress(), id); }
 
@@ -3891,12 +3897,13 @@ function buildPlayer() {
   // (we ensure that entry exists below) or fall back to the deterministic
   // generator. Either way, the player gets a face.
   const playerLook = { ...buildPlayerLook(o), _id: 'player' };
-  // Player-chosen avatar (customization.js): a manifest rig id. 'hero' is
-  // the default casting (leave _gltfAsset unset → resolveAssetForCharacter
-  // maps 'player' → hero); any other choice overrides the rig directly.
+  // The player's rig (lookLadder.js): 'hero' is the default casting (leave
+  // _gltfAsset unset → resolveAssetForCharacter maps 'player' → hero); any
+  // other look overrides the rig directly.
   try {
-    const avatar = loadCustomization()?.avatar;
-    if (avatar && avatar !== 'hero') playerLook._gltfAsset = avatar;
+    const rig = currentPlayerRig();
+    if (rig && rig !== 'hero') playerLook._gltfAsset = rig;
+    playerLook._rigId = rig;
   } catch {}
   player = makeCharacter(playerLook);
   addPlayerAccessories(player, tier);
@@ -6728,9 +6735,9 @@ async function _preloadGltfAssets() {
   // Phase 1 — blocking: the player's rig + the always-visible floor-1
   // named cast. These are meshopt-compressed (~5 MB total), so gating
   // startup on them is cheap even on mobile over Tailscale.
-  // The player's rig is whatever they chose in 👤 (an outfit or another avatar).
+  // The player's rig: Hero or Heroine, in the look of their level.
   let playerRig = 'hero';
-  try { playerRig = loadCustomization()?.avatar || 'hero'; } catch {}
+  try { playerRig = currentPlayerRig() || 'hero'; } catch {}
   const critical = [...new Set(['hero', playerRig, 'ines', 'business_female_01', 'executive_male_01'])];
   await loader.warmCache(critical,
     (loaded, total) => overlay.setProgress(loaded, total),
@@ -7012,25 +7019,9 @@ export async function start(host) {
   // Mount the audio settings gear inside the play container so it lives
   // alongside the back button and tier badge.
   mountAudioSettings(container);
-  // Customization button: when the user changes their face/hair/skin, we
-  // tear down and rebuild the player mesh so the change is visible
-  // immediately. Saves to localStorage via customization.js.
-  mountCustomization(container, async (c) => {
-    // Outfits load on demand: fetch the chosen rig before rebuilding, so the
-    // player doesn't flash to the procedural body while it downloads.
-    try { if (c?.avatar) await getAssetLoader().warmCache([c.avatar], null, { concurrency: 1 }); } catch {}
-    if (player) {
-      const oldX = player.position.x, oldY = player.position.y, oldZ = player.position.z;
-      const oldRot = player.rotation.y;
-      const ud = player.userData;
-      scene.remove(player);
-      buildPlayer();
-      player.position.set(oldX, oldY, oldZ);   // was y = 0: dropped the player through upper floors
-      player.rotation.y = oldRot;
-      player.userData.velocityY = ud.velocityY || 0;
-      player.userData.grounded = ud.grounded !== false;
-    }
-  }, (id) => !!getAssetLoader().entryFor(id)?.available);
+  // No outfit picker (owner, 2026-12-19): the look follows the level. A level-up
+  // that reaches a new look swaps the rig in place (refreshPlayerRig).
+  playerRigShown = currentPlayerRig();
   // ─── In-world lesson overlay (Pillar 3) ────────────────────────────
   mountLessonOverlay({
     setInputLocked: (b) => { inputLocked = !!b; },
@@ -7405,13 +7396,34 @@ export function stop() {
   danceUntil = 0;
 }
 
-window.Play = { start, stop };
+// Swap the player's rig when their level has reached a new look. Called on
+// level-up; a no-op when the look is unchanged or the play view isn't running.
+let playerRigShown = null;
+async function refreshPlayerRig() {
+  if (!player || !scene) return;
+  const rig = currentPlayerRig();
+  if (!rig || rig === playerRigShown) return;
+  try { await getAssetLoader().warmCache([rig], null, { concurrency: 1 }); } catch {}
+  if (!player || !scene) return;
+  const oldX = player.position.x, oldY = player.position.y, oldZ = player.position.z;
+  const oldRot = player.rotation.y;
+  const ud = player.userData;
+  scene.remove(player);
+  buildPlayer();
+  player.position.set(oldX, oldY, oldZ);
+  player.rotation.y = oldRot;
+  player.userData.velocityY = ud.velocityY || 0;
+  player.userData.grounded = ud.grounded !== false;
+  playerRigShown = rig;
+}
+
+window.Play = { start, stop, refreshPlayerRig };
 
 // Bridge for non-module scripts (engine/achievements.js, ui/lesson.js, ui/test.js).
 // These scripts can fire game audio without importing modules directly.
 window.PlayAudio = {
   achievement: () => playAchievementChime(),
-  levelUp:     () => playLevelUpFanfare(),
+  levelUp:     () => { playLevelUpFanfare(); refreshPlayerRig(); },
   ppPing:      () => playPpPing(),
   kcCorrect:   () => playKcCorrectTone(),
   kcIncorrect: () => playKcIncorrectTone(),

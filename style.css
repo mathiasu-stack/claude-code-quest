@@ -809,6 +809,20 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
 }
 .modal-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,166,35,0.15); }
 .modal-btn { width: 100%; }
+/* Hero / Heroine choice in the welcome window (chosen once). */
+.char-pick-title { margin: 4px 0 10px; color: var(--navy); font-weight: 600; }
+.char-pick-note { display: block; font-weight: 400; font-size: 13px; color: var(--gray-500, #6b7280); margin-top: 2px; }
+.char-pick { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; }
+.char-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px; border: 2px solid var(--gray-200); border-radius: var(--radius);
+  background: #fff; color: var(--navy); font-weight: 600; cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.char-card img { width: 120px; height: 160px; object-fit: cover; border-radius: 6px; background: var(--navy-dark); }
+.char-card:hover, .char-card:focus-visible { border-color: var(--gold-light); outline: none; }
+.char-card.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,166,35,0.25); }
+.char-pick-missing .char-card { border-color: #e5484d; }
 
 /* ==================== XP TOAST ==================== */
 

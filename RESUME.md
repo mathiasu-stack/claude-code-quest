@@ -1723,3 +1723,39 @@ one only when jumping while going backward; walking backward "moonwalks" -> back
   player rigs: straight fingers (Mixamo's, breaks the relaxed-hands rule), gait bands (Mixamo's walk/run vs our
   biomechanics bands), elbow-jacket gap (hoodie, weekend), weekend arm hang 26°, one-frame fusing in runs and in the
   blazer's walk_back/run_back. Accepted known issues; the checks stay on so they remain visible.
+
+## 2026-12-19 (night) — 6 level looks STOPPED: no TRELLIS for characters (owner rule)
+- Owner: "only use Gemini for characters design, not TRELLIS which gives horrible characters" (TRELLIS ok for furniture).
+- Stopped mid-way. Made but NOT to ship: TRELLIS meshes of the hero exec suit + 5 heroine looks
+  (D:\AI\characters\heroine\models\*, D:\AI\characters\hero\outfit_exec\), a plane head swap tool
+  (D:\AI\characters\heroine\tools\plane_swap.py), Mixamo rigs of hero_exec (built: rig_services/final/ccq/hero_exec*)
+  and heroine_base (run.fbx only). Nothing installed in the game, nothing committed.
+- Open question for the owner: how a Gemini concept becomes the 3D model without TRELLIS.
+- ANSWERED 2026-12-20: Gemini concept -> **Tripo Studio** (online, Pro monthly, owner's choice: "Tripo is the best
+  one"). Local options tried and parked: TripoSG (shape only) + MV-Adapter painting (faces blurry, glasses beige).
+
+## 2026-12-21 — Heroine (casual) in the game + Hero/Heroine choice + look follows the level
+- **Owner decisions in force:** no outfit picker; the player picks Hero or Heroine ONCE (welcome window, saved as
+  `progress.playerCharacter`, older saves are asked once); the look follows the level, forward only, 5 looks
+  (levels 1-2, 3-4, 5-6, 7-8, 9-10). `play/characters/lookLadder.js` holds the ladder:
+  hero = hero_hoodie, hero_weekend, hero, hero_blazer, hero_exec; heroine = heroine_casual, heroine_weekend,
+  heroine_base, heroine_smart, heroine_exec. A look not installed falls back to the nearest earlier one (then later).
+  Installed today: the 4 hero looks + heroine_casual -> hero levels 9-10 wear the blazer, the heroine wears casual
+  at every level until her other looks exist. Level-up (`PlayAudio.levelUp`) calls `Play.refreshPlayerRig()`,
+  which swaps the rig in place when the look changed. The 👤 button/panel is no longer mounted
+  (customization.js stays for playerLook's face presets). Portraits for the choice cards:
+  play/assets/characters/portraits/{hero,heroine}.jpg (renders of hero_hoodie and heroine_casual).
+- **Heroine casual pipeline:** Gemini turnaround (front / side facing LEFT / back) -> Tripo Studio H3.5 multi-view
+  (cube icon; Left slot = the picture facing left, Right = its mirror, else a 2nd face grows on the back of the
+  head) -> GLB 4K (D:\AI\characters\heroine\tripo\casual_raw2.glb, 5 M faces) -> decimate_keep_tex.py 60k faces /
+  2048 tex -> to_mixamo_fbx.py (1.65 m) -> Mixamo auto-rig (markers by hand) -> clips: Walking, Running (21 fr,
+  no sliders), Jump = Forward Running Jump **female** version, Backward Running Jump (jump_back), **Female Walk
+  Backwards** (1.24 m/s) and **Female Run Backward** (2.99 m/s) -> `build_back.sh heroine_casual_f
+  outfits/heroine_casual/female` -> **finger keys stripped** (D:\AI\characters\heroine\tools\strip_fingers.py; Mixamo's finger bones
+  crumpled Tripo's joined fingers during the walk; now the hand keeps its modelled shape) -> CCQ export -> installed
+  as heroine_casual*.glb. The male-clip build (heroine_casual) and the with-fingers blend are kept in rig_services/final.
+- **Audits (heroine_casual):** posture 25 FAIL, gait 40 FAIL, all in the accepted Mixamo categories: straight /
+  slightly fanned fingers (Tripo's open hand), gait bands, arm hang 26.1° (weekend has 26°), elbow gap, and fusing in
+  jump / jump_back (hand into shin up to 38 mm for a frame or two). In-game test (headless): look per level for both
+  characters, level-up swap, walk/run/jump forward and backward, welcome choice saved.
+- Next: the other 4 heroine looks via Tripo, one at a time (owner confirms each); hero exec (Gemini design + Tripo).
