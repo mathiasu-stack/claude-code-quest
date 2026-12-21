@@ -1780,3 +1780,27 @@ one only when jumping while going backward; walking backward "moonwalks" -> back
   -> casual/weekend/base/smart/exec, level-up swap casual -> weekend, all six motions per look. Posture/gait audit
   rows FAIL in the same accepted Mixamo categories as heroine_casual (see the full-audit numbers in the commit message).
 - Tripo credits after the four generations: 2710. Next: hero exec (Gemini design + Tripo + Mixamo).
+
+## 2026-12-21 (evening) — Hero exec look (Gemini + Tripo + Mixamo); the level ladder is complete
+- Gemini (new chat "Character Turnaround Sheet"): uploaded D:\AI\characters\hero\concepts\outfit_exec.png (copy in
+  rig_services\upload_new\hero_exec_concept.png) with the 3-view prompt; Gemini first drew an A-pose, then a T-pose
+  whose side view had the arm hanging down. Asked again: "fix only the middle side view ... arm raised horizontally,
+  pointing toward the viewer". That sheet is rig_services\hero_exec_views\hero_exec_sheet.jpeg -> split_sheet.py ->
+  tp_exec_{front,side,left,back}.jpg.
+- Tripo H3.5 (same settings) -> heroine\tripo\hero_exec_raw.glb -> 60k -> to_mixamo_fbx.py **--height 1.71** (the hero
+  is 2.75/2.65 of the heroine in the game files) -> Mixamo. Male clips as for the other hero looks: Walking, Running,
+  "Forward Running Jump" (jump_fwd), "Backward Running Jump" (jump), **Male Walk Backwards** (46 fr; its In Place box
+  sits lower, at y 465) and **Backwards Running** (20 fr) -> rig_services\outfits\hero_exec_tripo -> build_back.sh
+  hero_exec, finger keys stripped, CCQ export. The old TRELLIS hero_exec build is in final\old_trellis_hero_exec.
+- Manifest entry after hero_weekend. In-game test: hero XP 0 hoodie, 8000 blazer, 10000 and 13000 exec, level-up
+  blazer -> exec, six motions. Tripo credits: 2640.
+- **Redone the same day (owner: "the render from gemini has changed the hero's body proportions").** The first suit was
+  drawn from the concept picture, so Gemini made a shorter, narrower man with a bigger head and another face. Fix that
+  worked: render the IN-GAME hero (hero_blazer.glb) front/side/back on white (scratchpad turn3.py, crop to the figures),
+  give that render to Gemini with "Edit this image ... change ONLY his clothes ... keep the same pose, body size and
+  proportions, head, face, skin, hair, positions and scale" -> rig_services\hero_exec_v2\sheet_v2.jpeg -> Tripo
+  (heroine\tripo\hero_exec2_raw.glb) -> 1.71 m -> Mixamo -> outfits\hero_exec2_tripo -> build as above. proportions.mjs
+  vs hero_blazer: head/neck/arms within 8 %, only the trousers slimmer (tailored suit). **Use this "edit a render of the
+  game model" route for any new look of an existing character.** First Tripo suit kept in final\old_tripo_exec_v1.
+  clipSpeeds walk 1.55, run 4.05, walk_back 0.48, run_back 2.69. Tripo credits now 2570. Audit 213 findings, all
+  posture/gait rows in the accepted categories (hero_exec posture 19, gait 31).

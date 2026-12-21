@@ -82,6 +82,23 @@
                           "hero_weekend_walkback.glb", "hero_weekend_runback.glb", "hero_weekend_jumpback.glb"]
     },
     {
+      "id": "hero_exec",
+      "file": "hero_exec.glb",
+      "available": true,
+      "tags": ["male", "three-piece-suit", "tie", "executive", "stylized", "player", "outfit"],
+      "scale": 1.0,
+      "yOffset": 0.0,
+      "ownArmMotion": true,
+      "idlePose": {"arm": [0.42, -0.96, 0.02], "forearm": [-0.03, -0.98, 0.24], "hand": [-0.11, -0.97, 0.2]},
+      "walkArmSpread": {"walk": 4, "run": 0},
+      "clipSpeeds": {"walk": 1.55, "run": 4.05, "walk_back": 0.48, "run_back": 2.69},
+      "postureAudit": true,
+      "gaitAudit": true,
+      "armpitAllowance": 0.8,
+      "extraAnimations": ["hero_exec_walk.glb", "hero_exec_run.glb", "hero_exec_jump.glb",
+                          "hero_exec_walkback.glb", "hero_exec_runback.glb", "hero_exec_jumpback.glb"]
+    },
+    {
       "id": "heroine_casual",
       "file": "heroine_casual.glb",
       "available": true,
