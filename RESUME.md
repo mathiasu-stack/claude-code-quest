@@ -1759,3 +1759,24 @@ one only when jumping while going backward; walking backward "moonwalks" -> back
   jump / jump_back (hand into shin up to 38 mm for a frame or two). In-game test (headless): look per level for both
   characters, level-up swap, walk/run/jump forward and backward, welcome choice saved.
 - Next: the other 4 heroine looks via Tripo, one at a time (owner confirms each); hero exec (Gemini design + Tripo).
+
+## 2026-12-21 (later) — Heroine: all five looks installed
+- **heroine_weekend, heroine_base, heroine_smart, heroine_exec** added the same way as casual (owner: "Have you
+  created her with all outfits yet? If not proceed now"). The look now changes at every level band for her:
+  casual (1-2), weekend (3-4), base (5-6), smart (7-8), exec (9-10). The hero still lacks hero_exec (levels 9-10 wear the blazer).
+- **Repeatable steps** (per look `<l>`): upload pictures `D:\AI\characters\hero\rig_services\heroine\v3\views\tp_<l>_{front,side,left,back}.jpg`
+  (Tripo slots Front / Left=side / Right=left (mirror) / Back) -> export GLB 4K as `heroine_<l>_tripo` ->
+  copy to `D:\AI\characters\heroine\tripo\<l>_raw.glb` -> `bash D:\AI\characters\heroine\tools\tripo_to_mixamo.sh <l>`
+  (writes `<l>_chk_*.png` and `rig_services\upload_new\heroine_<l>.fbx`) -> Mixamo upload, markers, the 6 clips into
+  `rig_services\outfits\heroine_<l>\{walk,run,jump,jump_fwd,walk_back,run_back}.fbx` (Mixamo searches:
+  "walking" card 1 of row 2; "running" card 1 of row 2, 21-22 fr, no sliders; "walk backwards" card 1 = Female Walk
+  Backwards; "run backward" card 2 = Female Run Backward; "jump" card 1 = Backward Running Jump (-> jump.fbx = jump_back)
+  and "Female Forward Running Jump" (-> jump_fwd.fbx); tick In Place each time) ->
+  `bash rig_services\heroine_build.sh <l>` (build, strip finger keys, CCQ export, install 7 GLBs) -> manifest entry
+  (scratchpad add_look.py pattern: copy of heroine_casual's entry, clipSpeeds from the build's PREP lines) ->
+  `posture.mjs --tune heroine_<l>` -> idlePose / walkArmSpread into that entry.
+- **Checks:** shape renders of each Tripo model (one face, bun at the back, slim), Mixamo previews clean, walk/run
+  side + front sheets and walk hand close-ups (hands whole, no crumpling), headless in-game test: XP 0/1500/4000/8000/13000
+  -> casual/weekend/base/smart/exec, level-up swap casual -> weekend, all six motions per look. Posture/gait audit
+  rows FAIL in the same accepted Mixamo categories as heroine_casual (see the full-audit numbers in the commit message).
+- Tripo credits after the four generations: 2710. Next: hero exec (Gemini design + Tripo + Mixamo).
