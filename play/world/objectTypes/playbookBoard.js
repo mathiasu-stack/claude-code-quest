@@ -1,9 +1,9 @@
 // playbookBoard.js — the capstone "Your Own Playbook" board.
 //
 // A wall-mounted board with one slot per chapter (4×4 = 16). Each slot lights
-// gold ONLY when that chapter's test is verified-passed (isChapterDone) — an
-// honest, diegetic trophy of the real artifact the player added to their
-// portable .claude/ Playbook. Never self-reported. Press E to inspect the
+// gold ONLY when the chapter's real file was pasted and recognised in the
+// hands-on test (hasPiece, Progress.hasPlaybookPiece) — a chapter pass alone
+// doesn't light it (owner, 2026-12-22). Never self-reported. Press E to inspect the
 // pack inventory (done / locked). Modelled on dispatchBoard.js.
 
 import * as THREE from 'three';
@@ -40,7 +40,7 @@ export const PLAYBOOK_PIECES = [
   ['ch13', 'MCP'], ['ch14', 'Subagent'], ['ch15', 'Settings'], ['ch16', 'Schedule'],
 ];
 
-export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, isChapterDone, onInteract, onComplete }) {
+export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, hasPiece, onInteract, onComplete }) {
   const g = new THREE.Group();
   g.position.set(position[0], 0, position[2]);
   g.rotation.y = rotY;
@@ -117,7 +117,7 @@ export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, isCha
       const k = 1 - Math.exp(-dt * 4);
       let litCount = 0;
       for (const s of slots) {
-        const done = !!(isChapterDone && isChapterDone(s.chId));
+        const done = !!(hasPiece && hasPiece(s.chId));
         if (done) litCount++;
         if (done !== s.lit) {            // re-paint the label once on transition
           s.lit = done;

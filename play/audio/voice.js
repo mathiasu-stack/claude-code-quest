@@ -331,6 +331,8 @@ export function speakLine(text, opts = {}) {
     if (!audioAllowsVoice()) return;
     const spoken = cleanForSpeech(text);
     if (!spoken) return;
+    // scripts/tts/build-voice-pack.mjs collects every line this way.
+    if (window.__voiceTap) { window.__voiceTap({ voice: azureVoiceFor(opts), text: spoken, id: opts.id || '' }); return; }
 
     // New line → bump the token and stop anything still playing so rapid
     // line changes / skipping the typewriter don't stack overlapping speech.

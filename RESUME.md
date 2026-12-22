@@ -8,6 +8,27 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## OWNER DECISIONS AFTER THE PLAYTHROUGH (2026-12-22, committed 2026-12-22)
+
+- **ch17 has a Quiz** (`ch17-test-mcq`, 14 questions): phone players can finish the game.
+- **Levels** need more points (engine/scoring.js); "VP of AI" is awarded only by the ending (scene `finale` seen).
+  Older saves keep their level (`progress.levelFloor`, set once when `levelCurve` is missing). A failed retry of a
+  passed test no longer takes the pass back.
+- **Playbook board** lights only for a real pasted file: `Progress.hasPlaybookPiece/recordPlaybookPiece`, noted in
+  ui/test.js after a hands-on answer. After a Quiz pass, pasting just the file in Hands-on adds the piece.
+- **Voice pack**: `play/assets/voices/<sha256(voice\ntext)>.mp3` (636 lines, 28 MB, tracked in git), served by /tts
+  before the cache when no Azure key is set; a line that isn't in it answers 404 and only that line uses the browser
+  voice. The NAS needs only `git pull` + a server restart. **After changing dialogue, names or casting run**
+  `node scripts/tts/build-voice-pack.mjs` (plays the whole story headless, asks Kokoro for new lines, deletes stale
+  ones). After changing VOICE_MAP add `--rebuild`.
+- **Scene voices**: scene beats now use their speaker's voice (`setSpeaker` / `voiceProfileByName` in play.js); all
+  scenes used one default voice before. Ines = Kokoro af_jessica raised x1.22 (`CHILD_RAISE`, ~260 Hz).
+- **Azure cost check**: the whole game is 87,393 spoken characters. Free tier 500,000 a month; paid $15 per million.
+- **Stan redone from scratch** (Gemini 3-view sheet with the hero's sheet as style reference -> Tripo H3.5 -> Mixamo
+  Walking/Running; D:\AI\characters\stan\v5, notes in LESSONS.md "stan v5"). Upright; holds the blue folder in his hand
+  (`FOLDER_IN_HAND`); lobby loop 1.3 m/s with `clipSpeeds`, now used by routine NPCs too (liveAgents `setGroundSpeed`).
+  Posture: only the finger-curl rows fail (accepted category). Tripo credits left: 2500.
+
 ## CHAPTER 4-17 PLAYTEST FIXES (2026-12-22, committed 2026-12-22)
 
 Played display chapters 4-17, the finale and the epilogue as Hero on a test save (chapters 1-3 marked done).
@@ -26,8 +47,6 @@ Hands-on with real `claude -p` runs, except ch13/ch14/ch16 (Quiz). No console er
   floors; wall signs keep their proportions and a readable colour; elevator arrival 5 m clear of the shaft.
 - **Text**: Business Brain lines no longer say "library" (the chapter is on floor 2); `firstName()` skips "Dr.";
   assessors mention waiting story scenes; ch16 brief accepts the native installer; ch17 is sent by Maya Kedash.
-- **Known, waiting for the owner**: ch17 has no Quiz (phone players cannot finish); "VP of AI" is reached during
-  ch14-15, before the finale awards it; the 16 tests' Playbook pieces are optional but the board marks them all.
 
 ## CHAPTER 1-3 PLAYTEST FIXES (2026-12-22, committed 2026-12-22)
 

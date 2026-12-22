@@ -382,7 +382,7 @@ function renderTest(chapterId, targetEl = null) {
           📝 Quiz
         </button>
       </div>
-      <p class="test-mode-help">Pick one. Either earns the full ${test.xpReward} PP and unlocks the next chapter.</p>
+      <p class="test-mode-help">Pick one. Either earns the full ${test.xpReward} PP and ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'finishes your training' : 'unlocks the next chapter'}.${ch.capstone ? '' : ' Only Hands-on adds the file to your Playbook.'}</p>
     `;
   }
 
@@ -598,6 +598,18 @@ function handleTestSubmit(ch, test) {
 
   progress = applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed);
 
+  // The Playbook board lights only for a real file in the answer. Once the
+  // chapter is cleared (either track) pasting just the file is enough.
+  const piece = !ch.capstone && CAPSTONE[ch.id];
+  if (piece) {
+    const inAnswer = !result.tooShort && !!result.criteriaResults[test.criteria.length]?.passed;
+    const added = inAnswer && Progress.isChapterTestPassed(progress, ch);
+    const had = Progress.hasPlaybookPiece(progress, ch.id);
+    if (added) progress = Progress.recordPlaybookPiece(progress, ch.id);
+    if (added && !had) result.playbookNote = `📦 Added to your Playbook: ${piece.piece}.`;
+    else if (result.passed && !had) result.playbookNote = `📦 Not in your Playbook yet: ${piece.piece}. Paste ${piece.file} here any time to add it.`;
+  }
+
   const streakBefore = progress.currentStreak || 0;
   progress = Progress.recordActivity(progress);
   const streakAfter = progress.currentStreak || 0;
@@ -710,6 +722,7 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
       ${result.missingRequired ? '<div class="feedback-required">A required item is missing — see the breakdown below.</div>' : ''}
       <div class="feedback-xp">${xpText}</div>
     </div>
+    ${result.playbookNote ? `<div class="next-hint-banner">${inlineMd(result.playbookNote)}</div>` : ''}
     <div class="score-honesty">ℹ️ Automated structural check of your pasted evidence — it verifies the shape of what you submitted (keywords, sections, artifacts), not mastery.</div>
     ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
 

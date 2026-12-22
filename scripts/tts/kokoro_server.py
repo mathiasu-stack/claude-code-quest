@@ -53,8 +53,9 @@ VOICE_MAP = {
     'en-US-GuyNeural':      ('am_fenrir', 1.00),   # C+
     'en-US-BrianNeural':    ('am_puck', 1.00),     # C+
     'en-US-DavisNeural':    ('am_fenrir,am_puck', 0.96),
-    # Child: Ines (9). Kokoro's lightest, youngest-sounding voice.
-    'en-US-AnaNeural':      ('af_sky', 1.05),
+    # Child: Ines (9). Kokoro has no child voice: its youngest-sounding one, raised by
+    # CHILD_RAISE.
+    'en-US-AnaNeural':      ('af_jessica', 0.98),
     # en-GB (arab / hijab rigs).
     'en-GB-SoniaNeural':    ('bf_emma', 1.00),     # B-
     'en-GB-LibbyNeural':    ('bf_isabella', 1.00), # C
@@ -91,6 +92,11 @@ VOICE_MAP = {
     'en-PH-JamesNeural':    ('bm_fable', 1.05),
 }
 
+# A child's throat is shorter, so pitch AND resonance are higher. Speaking
+# slower and then playing the result faster by the same factor raises both
+# (a plain pitch shift would sound like a cartoon): name -> factor.
+CHILD_RAISE = {'en-US-AnaNeural': 1.22}
+
 _model = None
 _pipes = {}
 _lock = threading.Lock()   # one GPU inference at a time
@@ -102,6 +108,8 @@ def _pipe_for(spec):
 
 def synth(voice_name, text):
     spec, speed = VOICE_MAP[voice_name]
+    raise_by = CHILD_RAISE.get(voice_name, 1.0)
+    speed /= raise_by
     pipe = _pipe_for(spec)
     chunks = []
     with _lock, torch.inference_mode():
@@ -111,6 +119,10 @@ def synth(voice_name, text):
     if not chunks:
         return b''
     pcm = np.concatenate(chunks)
+    if raise_by != 1.0:   # shorten the wave through its spectrum (no aliasing)
+        n = int(len(pcm) / raise_by)
+        pcm = np.fft.irfft(np.fft.rfft(pcm)[:n // 2 + 1], n) * (n / len(pcm))
+        pcm = pcm * (0.5 / max(0.05, float(np.abs(pcm).max())))   # as loud as the others
     pcm = (np.clip(pcm, -1.0, 1.0) * 32767.0).astype('<i2')
     buf = io.BytesIO()
     with wave.open(buf, 'wb') as w:

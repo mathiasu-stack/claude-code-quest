@@ -30,8 +30,8 @@ export const NPC_CASTING = {
   // a bespoke maya.glb swaps in later by editing ONLY the manifest
   // entry's `file` field (no code change).
   maya:    { gltfAssetId: 'maya',               fallbackAssetId: 'western_female' },
-  // Stan Vesely, the blue-folder man (TWIST1-02): bespoke rig whose walk
-  // cycle covers 0.9 m/s, the speed of his lobby loop (liveAgents ROUTINES).
+  // Stan Vesely, the blue-folder man (TWIST1-02): Gemini design,
+  // Tripo model, Mixamo rig (2026-12-22); clipSpeeds match his lobby loop.
   folderman: { gltfAssetId: 'stan',             fallbackAssetId: 'western_male' },
   // Ceremony stand-ins (FIN-06) — must visually match the originals.
   'fin-maya':  { gltfAssetId: 'maya',            fallbackAssetId: 'western_female' },

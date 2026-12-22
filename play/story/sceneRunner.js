@@ -143,6 +143,9 @@ function _renderBeat() {
       }
     } catch (e) { console.warn('[scene] portrait failed', e); }
   }
+  // Each beat in its speaker's own voice (Ines, Marcus and Maya all used to
+  // share the default one).
+  try { ctx.setSpeaker?.(sp); } catch {}
   ctx.startTypewriter(d.querySelector('[data-typewriter]'), beat.text || '', pitch);
 
   d.querySelector('.dlg-close').onclick = () => abortScene();

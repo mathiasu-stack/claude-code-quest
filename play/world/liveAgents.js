@@ -56,7 +56,7 @@ const ROUTINES = {
       { pos: [-6, 1],  face: Math.PI / 2,  dwell: 5 },
       { pos: [-2, -4], face: Math.PI / 2,  dwell: 3 },
     ],
-    speed: 0.9,
+    speed: 1.3,   // a relaxed walk; the clip follows it (clipSpeeds in the manifest)
   },
   // Linda is special — she greets the door instead of pathing.
   // Tania + partner (water-cooler pair) deliberately have NO routine —
@@ -166,6 +166,7 @@ export class LiveAgents {
       name: ident.name,
       role: 'Kedash Staff',
       portrait: ident.portrait,
+      ambientSlot: slot,
       intro: this.ambientLineForSlot ? this.ambientLineForSlot(slot) : 'Busy week.',
       nextHint: '',
     };
@@ -311,6 +312,8 @@ export class LiveAgents {
   _stepRoutine(npc, routine, state, dt) {
     const wps = routine.waypoints;
     if (!wps?.length) return;
+    // Rigs that know their clip's speed walk at this pace without skating.
+    npc.userData.gltfChar?.setGroundSpeed?.(routine.speed || 1.2);
     if (state.dwellLeft > 0) {
       state.dwellLeft -= dt;
       return;

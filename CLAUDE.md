@@ -110,7 +110,9 @@ Any criterion with `required: true` gates the pass regardless of score. **Every 
 - Chapter 1 unlocked by default
 - Passing a chapter's practical test unlocks the next chapter
 - XP is awarded once per lesson and once per passed test (idempotent)
-- Levels: New Hire (0) → VP of AI (13,000 PP) — 10 levels total
+- Levels: New Hire (0) → Director (14,000 PP), 10 levels. The tenth, VP of AI, is awarded by the ending
+  (scene `finale` seen), never by points alone. Older saves keep the level they had (`progress.levelFloor`)
+- The Playbook board counts only real pasted files (`Progress.hasPlaybookPiece`), not chapter passes
 
 ## Known issues
 

@@ -143,6 +143,10 @@ MAX_REQUEST = 16 * 1024 * 1024  # 16 MB total payload ceiling
 # If neither is present, /tts returns 503 and the browser silently falls back
 # to its built-in Web Speech voices — so the game still works with no key.
 TTS_CACHE_DIR = os.path.join(PROJECT_ROOT, 'tts-cache')
+# Voice lines shipped with the game (made by scripts/tts/build-voice-pack.mjs):
+# the same <sha256>.mp3 names as the cache. They give copies without a voice
+# backend (the public NAS, the offline zip) the same voices as the dev PC.
+TTS_PACK_DIR = os.path.join(PROJECT_ROOT, 'play', 'assets', 'voices')
 TTS_MAX_TEXT = 800          # chars per line; long lines are rejected
 TTS_TIMEOUT = 15            # seconds for the Azure round-trip
 # Azure neural voice names look like en-US-GuyNeural / en-IN-PrabhatNeural.
@@ -436,21 +440,27 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         key, region, local_url = _load_tts_config()
         use_azure = bool(key and region)
-        if not use_azure and not local_url:
-            # No credentials → tell the client to use its built-in voices.
-            return self._send_json(503, {'ok': False, 'error': 'tts not configured'})
-
         # Disk cache: one synthesis per unique (voice, text). Azure lines are
         # .mp3, local-backend lines .wav; either one serves the same key.
         digest = hashlib.sha256((voice + '\n' + text).encode('utf-8')).hexdigest()
-        for ext, ctype in _TTS_EXT_TYPES.items():
-            cached = os.path.join(TTS_CACHE_DIR, digest + ext)
-            try:
-                if os.path.exists(cached) and os.path.getsize(cached) > 0:
-                    with open(cached, 'rb') as fh:
-                        return self._send_audio(fh.read(), ctype)
-            except OSError:
-                pass
+        # The shipped pack holds local-backend voices, so an Azure key skips it.
+        for folder in ([TTS_CACHE_DIR] if use_azure else [TTS_PACK_DIR, TTS_CACHE_DIR]):
+            for ext, ctype in _TTS_EXT_TYPES.items():
+                cached = os.path.join(folder, digest + ext)
+                try:
+                    if os.path.exists(cached) and os.path.getsize(cached) > 0:
+                        with open(cached, 'rb') as fh:
+                            return self._send_audio(fh.read(), ctype)
+                except OSError:
+                    pass
+
+        if not use_azure and not local_url:
+            if os.path.isdir(TTS_PACK_DIR):
+                # This one line isn't in the pack: the browser speaks it and
+                # keeps asking for the next ones.
+                return self._send_json(404, {'ok': False, 'error': 'line not in the voice pack'})
+            # Nothing at all → tell the client to use its built-in voices.
+            return self._send_json(503, {'ok': False, 'error': 'tts not configured'})
 
         # Cache miss. From the internet, synthesis spends a small shared daily
         # budget (cached lines are always free); 503 makes the browser fall
@@ -491,9 +501,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send_json(502, {'ok': False, 'error': f'local tts {e.code}'})
             return e.code, None
         except (urllib.error.URLError, TimeoutError, OSError):
-            # Backend not running → same as unconfigured: browser voices.
-            self._send_json(503, {'ok': False, 'error': 'local tts unavailable'})
-            return 503, None
+            # Backend not running → same as unconfigured: the pack's lines
+            # still play (404 = only this one is missing), else browser voices.
+            code = 404 if os.path.isdir(TTS_PACK_DIR) else 503
+            self._send_json(code, {'ok': False, 'error': 'local tts unavailable'})
+            return code, None
 
     def _azure_tts(self, key, region, voice, text):
         lang = '-'.join(voice.split('-')[:2])  # en-US-GuyNeural → en-US

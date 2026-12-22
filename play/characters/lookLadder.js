@@ -26,7 +26,7 @@ export function playerCharacter(progress) {
 // 0-based level index (0 = New Hire … 9 = VP of AI) from the progress save.
 export function levelIndex(progress) {
   const xp = progress?.totalXP || 0;
-  const lvl = window.Scoring?.getLevel?.(xp);
+  const lvl = window.Scoring?.getLevel?.(xp, progress);
   if (!lvl) return 0;
   // getLevel returns a copy of the LEVELS row; its rank is "Grade N".
   const m = /(\d+)/.exec(lvl.rank || '');

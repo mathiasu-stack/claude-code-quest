@@ -292,7 +292,9 @@
       "file": "stan.glb",
       "available": true,
       "tags": ["male", "western", "staff", "rigged"],
-      "scale": 0.98, "yOffset": 0.0, "ownArmMotion": true,
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.42, -0.96, 0.02], "forearm": [-0.03, -0.98, 0.24], "hand": [-0.11, -0.97, 0.2]},
+      "clipSpeeds": {"walk": 1.73, "run": 4.54},
       "extraAnimations": ["stan_walk.glb", "stan_run.glb"]
     },
     {

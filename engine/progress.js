@@ -40,7 +40,16 @@ const DEFAULT_PROGRESS = {
   // The ch17 chapter test itself is tracked in testResults like any chapter;
   // this array is the OPTIONAL post-unlock builds in the Lab.
   productsBuilt: [],
+  // Chapters whose REAL Playbook file was pasted and recognised, e.g.
+  // { ch08: true }. A chapter pass alone doesn't count (owner, 2026-12-22).
+  playbookPieces: {},
+  // Level curve this save was made on, and the level it may never drop below.
+  levelCurve: 2,
+  levelFloor: 0,
 };
+
+// The points curve before 2026-12-22 (levelCurve 1).
+const OLD_LEVEL_MINS = [0, 300, 800, 1500, 2500, 4000, 6000, 8000, 10000, 13000];
 
 function loadProgress() {
   try {
@@ -54,6 +63,11 @@ function loadProgress() {
     if (v > SCHEMA_VERSION) return { ...DEFAULT_PROGRESS };
     // v0 → v1: pre-versioning saves have the identical shape; stamp.
     p.schemaVersion = SCHEMA_VERSION;
+    // The levels need more points now: an older save keeps the level it had.
+    if (!p.levelCurve) {
+      p.levelFloor = OLD_LEVEL_MINS.filter(min => (p.totalXP || 0) >= min).length - 1;
+      p.levelCurve = 2;
+    }
     return { ...DEFAULT_PROGRESS, ...p };
   } catch {
     return { ...DEFAULT_PROGRESS };
@@ -164,7 +178,9 @@ function markLessonComplete(progress, lessonId, xpReward) {
 }
 
 function recordTestResult(progress, testId, result, xpReward) {
-  const alreadyPassed = progress.testResults[testId]?.passed;
+  // A failed retry never takes back a pass (it used to lock the rooms again).
+  const prev = progress.testResults[testId];
+  const alreadyPassed = !!prev?.passed;
   const xpGain = alreadyPassed ? 0 : (result.passed ? xpReward : 0);
   return {
     ...progress,
@@ -172,9 +188,9 @@ function recordTestResult(progress, testId, result, xpReward) {
     testResults: {
       ...progress.testResults,
       [testId]: {
-        passed: result.passed,
-        score: result.score,
-        attempts: (progress.testResults[testId]?.attempts || 0) + 1,
+        passed: alreadyPassed || result.passed,
+        score: alreadyPassed ? Math.max(prev.score || 0, result.passed ? result.score : 0) : result.score,
+        attempts: (prev?.attempts || 0) + 1,
       },
     },
   };
@@ -226,6 +242,20 @@ function isChapterTestPassed(progress, chapter) {
 function isTestCleared(progress, testId) {
   const ch = (window.CURRICULUM || []).find(c => chapterTestIds(c).includes(testId));
   return ch ? isChapterTestPassed(progress, ch) : isTestPassed(progress, testId);
+}
+
+// ── Playbook pieces ──────────────────────────────────────────────────────
+// Saves from before playbookPieces existed: a 100 % hands-on score means the
+// file was in the answer (it was one of the graded items).
+function hasPlaybookPiece(progress, chapterId) {
+  if (progress.playbookPieces?.[chapterId]) return true;
+  const r = progress.testResults[`${chapterId}-test`];
+  return !!r?.passed && r.score === 100;
+}
+
+function recordPlaybookPiece(progress, chapterId) {
+  if (progress.playbookPieces?.[chapterId]) return progress;
+  return { ...progress, playbookPieces: { ...progress.playbookPieces, [chapterId]: true } };
 }
 
 function addBonusXP(progress, amount) {
@@ -416,6 +446,8 @@ window.Progress = {
   isTestPassed,
   isChapterTestPassed,
   isTestCleared,
+  hasPlaybookPiece,
+  recordPlaybookPiece,
   chapterTestIds,
   recordActivity,
   getCurrentStreak,

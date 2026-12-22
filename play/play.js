@@ -2168,7 +2168,7 @@ function registerRoomBuilders() {
       position: pos,
       rotY: rotY || 0,
       floor: 1,
-      isChapterDone: (chId) => isTestDone(`${chId}-test`),
+      hasPiece: (chId) => !!window.Progress?.hasPlaybookPiece?.(getProgress(), chId),
       onInteract: (pieces) => openPlaybookInventory(pieces),
       onComplete: () => {
         // "It's alive" beat — the whole pack lit. One-shot, before the finale.
@@ -2501,13 +2501,14 @@ function tickReadableNotes() {
 }
 
 // Capstone inventory — opened from the Playbook Board (E). Shows which real
-// `.claude/` pieces the player has added (verified test-pass) and which remain.
+// `.claude/` pieces the player has really made, and which remain.
 function openPlaybookInventory(pieces) {
   const done = pieces.filter(p => p.done).length;
   const rows = pieces.map((p) => {
     const ch = window.CURRICULUM?.find(c => c.id === p.chId);
     const title = ch?.title || p.chId;
-    return `${p.done ? '✅' : '⬜'}  ${p.tag.padEnd(11)}  —  ${title}`;
+    const missing = !p.done && isTestDone(`${p.chId}-test`);   // passed without the file
+    return `${p.done ? '✅' : missing ? '📄' : '⬜'}  ${p.tag.padEnd(11)}  —  ${title}${missing ? '  (file missing)' : ''}`;
   }).join('\n');
   const body =
     `YOUR PLAYBOOK   ·   ${done}/16 pieces forged\n` +
@@ -2516,7 +2517,7 @@ function openPlaybookInventory(pieces) {
     `thing you carry out of this building. Someone else could pick it up.\n\n` +
     rows +
     (done < 16
-      ? `\n\nForge the rest by passing each chapter's practical — every one adds\na real piece to the pack.`
+      ? `\n\nOnly real files count. To add one, talk to that chapter's assessor,\nchoose Hands-on and paste the file.`
       : `\n\nComplete. It runs without you in the room. That was the whole point.`);
   try { openDocument({ title: 'Your Playbook', body }); } catch {}
 }
@@ -2662,6 +2663,7 @@ function buildWorld() {
             d.classList.add('visible');
             playUi('confirm');
             const line = 'Plan looks right. I won\'t execute until they say go.';
+            _currentVoiceProfile = PLAYER_VOICE();
             startTypewriter(d.querySelector('[data-typewriter]'), line, 1.0);
             const proceed = () => {
               closeDialogue();
@@ -4204,7 +4206,7 @@ function floorForNpcDef(d) {
 
 // Where the blue-folder man's folder sits relative to his right hand in
 // the idle pose (character frame: forward +Z, up +Y; see holdInHand).
-const FOLDER_IN_HAND = { offset: [0.0, -0.13, 0.05], rotation: [0, 0, 0] };
+const FOLDER_IN_HAND = { offset: [-0.048, -0.13, 0.03], rotation: [0, 0, 0] };
 
 function spawnNPC(npcDef) {
   // Merge per-NPC face config (npcLooks.js) into the roster's look.
@@ -4281,7 +4283,7 @@ function spawnNPC(npcDef) {
     const held = !!mesh.userData.gltfChar?.holdInHand;
     const folder = new THREE.Mesh(
       // Held: thin across the body, tall, long edge running forward.
-      held ? new THREE.BoxGeometry(0.03, 0.30, 0.23) : new THREE.BoxGeometry(0.28, 0.22, 0.035),
+      held ? new THREE.BoxGeometry(0.02, 0.30, 0.23) : new THREE.BoxGeometry(0.28, 0.22, 0.035),
       new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.6 })
     );
     if (held) {
@@ -5265,7 +5267,8 @@ async function _startFinaleChain() {
       setPortraitCelebration,
       script: window.STORY_FINALE,
       onDone: () => {
-        Story.markSceneSeen('finale');   // → tier T7
+        Story.markSceneSeen('finale');   // → tier T7, and the title "VP of AI" (scoring.js)
+        try { window.App?.refreshSidebar?.(); } catch {}
         applyEpilogueState();
       },
     });
@@ -5499,7 +5502,7 @@ function openDialogue(npc) {
   // Open chime
   playUi('confirm');
   // Typewriter the intro line — plays a blip per character (rate-limited).
-  _currentVoiceProfile = voiceProfileFor(speaker || npc);
+  _currentVoiceProfile = (speaker !== npc && voiceProfileByName(speaker.name)) || voiceProfileFor(npc);
   startTypewriter(d.querySelector('[data-typewriter]'), introText, blipPitchForNpc(npc.id));
   if (stingArmed) playAnomalySting();
   // Pulse the speaking NPC's mouth while the intro reveals.
@@ -5641,7 +5644,7 @@ function showHeroBeat() {
   card.querySelector('.dlg-next')?.remove();
   body.classList.toggle('dlg-thought', !!beat.thought);
   playUi('click');
-  _currentVoiceProfile = { gender: getProgress()?.playerCharacter === 'heroine' ? 'female' : 'male', id: 'player' };
+  _currentVoiceProfile = PLAYER_VOICE();
   startTypewriter(body, beat.text, blipPitchForNpc('player'));
   return true;
 }
@@ -5734,6 +5737,20 @@ function voiceProfileFor(npc) {
   // raised-pitch on-device fallback) instead of an adult woman's.
   const child = /\bines\b/.test(s);
   return { gender, lang, id, child };
+}
+
+const PLAYER_VOICE = () => ({ gender: getProgress()?.playerCharacter === 'heroine' ? 'female' : 'male', id: 'player' });
+
+// Voice for a speaker known only by the name on the card: scene beats, and
+// colleagues who speak through another NPC's card. null = nobody by that name.
+function voiceProfileByName(name) {
+  if (!name) return null;
+  if (name === 'You') return PLAYER_VOICE();
+  const def = npcMeshes.find(m => m.userData?.npc?.name === name)?.userData.npc
+    || NPCS.find(n => n.name === name)
+    || (window.CURRICULUM || []).flatMap((c, i) =>
+      (HAND_BUILT_CHAPTER_IDS.has(c.id) || c.capstone) ? [] : generateChapterNPCs(i)).find(n => n.name === name);
+  return def ? voiceProfileFor(def) : null;
 }
 
 // Splits a dialogue line into plain / *emphasis* / (stage direction)
@@ -7156,6 +7173,21 @@ export async function start(host) {
         PLAYER_RADIUS, FLOOR_HEIGHT_Y, FLOOR_M_INDEX, TALK_RANGE: 2.4,
         floorBaseY, loadFloor,
         // build a floor if needed and show it the way the game does on arrival
+        // the real dialogue functions, for the voice pack (scripts/tts/build-voice-pack.mjs)
+        talk: {
+          npcs: () => {
+            const byId = new Map();
+            for (const n of NPCS) byId.set(n.id, n);
+            (window.CURRICULUM || []).forEach((c, i) => {
+              if (!HAND_BUILT_CHAPTER_IDS.has(c.id) && !c.capstone) for (const n of generateChapterNPCs(i)) byId.set(n.id, n);
+            });
+            for (const m of npcMeshes) if (m.userData?.npc) byId.set(m.userData.npc.id, m.userData.npc);
+            return [...byId.values()];
+          },
+          openDialogue, showHeroBeat, closeDialogue, openHandoffDialogue, openInspectCard, pendingSceneFor,
+          isSceneActive, getObjectiveRef, floorForChapterId, ambientLineForSlot,
+          setFloorNumber: (f) => { currentFloor = f; },
+        },
         showFloor: async (f) => { await loadFloor(f); currentFloor = f; applyFloorVisibility(); },
       });
     }
@@ -7206,6 +7238,7 @@ export async function start(host) {
   // Scripted scene runner (SYS-03) — shares the dialogue card chrome.
   initSceneRunner({
     getDialogueEl: () => dialogueEl,
+    setSpeaker: (sp) => { _currentVoiceProfile = voiceProfileByName(sp?.name); },
     startTypewriter,
     skipTypewriter,
     playUi,
