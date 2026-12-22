@@ -219,6 +219,15 @@ function isChapterTestPassed(progress, chapter) {
   return chapterTestIds(chapter).some(id => isTestPassed(progress, id));
 }
 
+// Is the chapter behind this test cleared, by EITHER track? World gates, story
+// tiers and NPCs name the practical test ('ch01-test'); asking isTestPassed
+// about it locked out everyone who passed the Quiz instead (playtest,
+// 2026-12-22: the library stayed shut after chapter 1).
+function isTestCleared(progress, testId) {
+  const ch = (window.CURRICULUM || []).find(c => chapterTestIds(c).includes(testId));
+  return ch ? isChapterTestPassed(progress, ch) : isTestPassed(progress, testId);
+}
+
 function addBonusXP(progress, amount) {
   return { ...progress, totalXP: progress.totalXP + amount };
 }
@@ -406,6 +415,7 @@ window.Progress = {
   isLessonComplete,
   isTestPassed,
   isChapterTestPassed,
+  isTestCleared,
   chapterTestIds,
   recordActivity,
   getCurrentStreak,

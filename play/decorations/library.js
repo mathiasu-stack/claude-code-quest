@@ -135,13 +135,14 @@ export function decorateLibraryAnomalies(scene, decoTickers) {
   // that; it sits on the 2.6 m top so it never intersects the shelf.
   const COLS = [-28, -22, -16];
   const ROWS = [-28, -26, -24, -22, -20, -18];
-  const w = 0.07, gapX = 0.013, h = 0.42, d = 0.26, rowWidth = 0.7;
+  const w = 0.05, gapX = 0.008, h = 0.3, d = 0.2, rowWidth = 0.7;
   const perRow = Math.floor((rowWidth + gapX) / (w + gapX));
   const count = COLS.length * ROWS.length * perRow;
   const inst = new THREE.InstancedMesh(
     new THREE.BoxGeometry(w, h, d),
-    // One flat colour, zero jitter — uniformity IS the anomaly.
-    new THREE.MeshStandardMaterial({ color: 0xcfc6b4, roughness: 0.85 }),
+    // One flat colour, zero jitter — uniformity IS the anomaly. Cloth brown:
+    // the old pale 42 cm spines read as untextured white blocks.
+    new THREE.MeshStandardMaterial({ color: 0x7a6248, roughness: 0.85 }),
     count,
   );
   const m4 = new THREE.Matrix4();

@@ -223,8 +223,8 @@ const NPCS = [
     name: 'Dr. Elena Vasquez', role: 'Chief Strategist', portrait: '👩‍🏫',
     chapterId: 'ch02', lessonId: 'ch02-l01', kind: 'lesson',
     look: { skin: 0xfdd9b5, hair: 0xc0c0c0, hairStyle: 'long', shirt: 0xdba9e0, pants: 0x1a237e, glasses: true, prop: 'book', face: 'sharp', expression: 'smug', accent: 0x6a1b9a, gesture: 'reading' },
-    intro: "Welcome to the Knowledge Library, kid. Elena. Doctor, technically. Forget prompt-engineering tricks — the real lever is centralised context. That's what a Business Brain is.",
-    nextHint: "Find Raj over by the file shelves. He'll show you how to actually structure one.",
+    intro: "Welcome to the Business Brain corner, kid. Elena. Doctor, technically. Forget prompt-engineering tricks — the real lever is centralised context. That's what a Business Brain is.",
+    nextHint: "Raj is right beside me. He'll show you how to actually structure one.",
   },
   {
     id: 'raj',    zone: 2, pos: [5, 18], face: -Math.PI / 2,
@@ -232,7 +232,7 @@ const NPCS = [
     chapterId: 'ch02', lessonId: 'ch02-l02', kind: 'lesson',
     look: { skin: 0xc68642, hair: 0x2b1d0e, hairStyle: 'short', shirt: 0xa3def9, pants: 0x263238, glasses: true, prop: 'book', face: 'round', expression: 'kind', accent: 0x37474f, gesture: 'reading' },
     intro: "Knowing what a Business Brain is doesn't help if you can't lay one out. I'm Raj — let me show you how to structure the folder.",
-    nextHint: "Mei is at the back workstation. She'll walk through how it actually plays out day-to-day.",
+    nextHint: "Next is Mei, beside me. She'll walk through how it actually plays out day-to-day.",
   },
   {
     id: 'mei',    zone: 2, pos: [0, 24], face: Math.PI,
@@ -240,7 +240,7 @@ const NPCS = [
     chapterId: 'ch02', lessonId: 'ch02-l03', kind: 'lesson',
     look: { skin: 0xf1c27d, hair: 0x1a1a1a, hairStyle: 'bun', shirt: 0xffa388, pants: 0x263238, glasses: false, prop: 'mug', face: 'round', expression: 'happy', accent: 0xff5722, gesture: 'typing' },
     intro: "Theory's nice. Let me show you what a real Business Brain looks like in practice on a live project.",
-    nextHint: "Last stop: Noor at the lectern runs the practical for this chapter.",
+    nextHint: "Last stop: Noor, behind the desk, runs the practical for this chapter.",
   },
   {
     id: 'noor',   zone: 2, pos: [-5, 30], face: Math.PI,
@@ -248,7 +248,7 @@ const NPCS = [
     chapterId: 'ch02', testId: 'ch02-test', kind: 'test',
     look: { skin: 0x8d5524, hair: 0x1a1a1a, hairStyle: 'long', shirt: 0xb9e2bb, pants: 0x4a148c, glasses: true, prop: 'clipboard', face: 'sharp', expression: 'kind', accent: 0xc9a44c, gesture: 'clipboard' },
     intro: "Hi. I'm Noor. I run the practical test for this chapter. When you're confident in the Business Brain, come back and I'll send you a scenario.",
-    nextHint: "Excellent. The library has nothing more to teach you — for now.",
+    nextHint: "Excellent. That's the Business Brain, done properly.",
   },
 ];
 
@@ -405,6 +405,12 @@ const ZONE_THEMES_BY_ID = {
   ch15: { floor: 0xb2dfdb, wall: 0xfff8e1, accent: '#00897b', title: 'Guardrail Lab',               metal: 0.60 },
   ch16: { floor: 0xffd700, wall: 0xfffde7, accent: '#ff6f00', title: 'NAS Server Room — Capstone',  metal: 0.75 },
 };
+// The theme floors are soft pastels, but the tone mapping pushes any tint on a
+// 36 m plane into electric blue or orange. Keep a hint of the theme over a
+// neutral carpet grey.
+function officeFloorColor(theme) {
+  return new THREE.Color(theme.floor).lerp(new THREE.Color(0xcfcac2), 0.72);
+}
 const ZONE_THEMES = (window.CURRICULUM || []).map(c => ZONE_THEMES_BY_ID[c.id] || null);
 
 // ─── NPC generator (chapters 3-16) ───────────────────────────────────────────
@@ -423,28 +429,28 @@ const PEOPLE_POOL = [
   { first: 'Hassan', last: 'Saleh',     rig: 'arab_male' },
   // Hijabi (Arab/Muslim female)
   { first: 'Yara',   last: 'Hassan',    rig: 'hijab_female' },
-  { first: 'Aisha',  last: 'Khan',      rig: 'hijab_female' },
-  { first: 'Noor',   last: 'Mahmoud',   rig: 'hijab_female' },
+  { first: 'Samira', last: 'Khan',      rig: 'hijab_female' },
+  { first: 'Huda',   last: 'Mahmoud',   rig: 'hijab_female' },
   { first: 'Layla',  last: 'Al-Rashid', rig: 'hijab_female' },
   // South Asian male
-  { first: 'Raj',    last: 'Mehta',     rig: 'sasian_male' },
+  { first: 'Rohan',  last: 'Mehta',     rig: 'sasian_male' },
   { first: 'Nikhil', last: 'Singh',     rig: 'sasian_male' },
   { first: 'Vikram', last: 'Patel',     rig: 'sasian_male' },
   { first: 'Arjun',  last: 'Rao',       rig: 'sasian_male' },
   // South Asian female
-  { first: 'Priya',  last: 'Mehta',     rig: 'sasian_female' },
+  { first: 'Kavya',  last: 'Mehta',     rig: 'sasian_female' },
   { first: 'Uma',    last: 'Singh',     rig: 'sasian_female' },
   { first: 'Anjali', last: 'Patel',     rig: 'sasian_female' },
   { first: 'Diya',   last: 'Rao',       rig: 'sasian_female' },
   // East Asian male
   { first: 'Jin',     last: 'Chen',     rig: 'easian_male' },
   { first: 'Hiroshi', last: 'Tanaka',   rig: 'easian_male' },
-  { first: 'Kenji',   last: 'Nakamura', rig: 'easian_male' },
+  { first: 'Daichi',  last: 'Nakamura', rig: 'easian_male' },
   { first: 'Wei',     last: 'Wong',     rig: 'easian_male' },
   { first: 'Liang',   last: 'Liu',      rig: 'easian_male' },
   // East Asian female
   { first: 'Aiko',  last: 'Nakamura', rig: 'easian_female' },
-  { first: 'Mei',   last: 'Liu',      rig: 'easian_female' },
+  { first: 'Xiu',   last: 'Liu',      rig: 'easian_female' },
   { first: 'Yuki',  last: 'Tanaka',   rig: 'easian_female' },
   { first: 'Lin',   last: 'Chen',     rig: 'easian_female' },
   { first: 'Nari',  last: 'Park',     rig: 'easian_female' },
@@ -469,7 +475,7 @@ const PEOPLE_POOL = [
   { first: 'Xander', last: 'Rossi',     rig: 'western_male' },
   { first: 'Vince',  last: 'Garcia',    rig: 'western_male' },
   // Western female
-  { first: 'Elena',   last: 'Rossi',     rig: 'western_female' },
+  { first: 'Chiara',  last: 'Rossi',     rig: 'western_female' },
   { first: 'Carmen',  last: 'Diaz',      rig: 'western_female' },
   { first: 'Greta',   last: 'Schmidt',   rig: 'western_female' },
   { first: 'Iris',    last: 'Andersson', rig: 'western_female' },
@@ -477,7 +483,52 @@ const PEOPLE_POOL = [
   { first: 'Camille', last: 'Dubois',    rig: 'western_female' },
   { first: 'Esme',    last: 'Lopez',     rig: 'western_female' },
   { first: 'Rita',    last: 'Olsen',     rig: 'western_female' },
+  // Second half (2026-12-22): enough people that nobody appears twice. The
+  // same Jin Chen used to be a practitioner, an assessor and a reviewer.
+  { first: 'Tariq', last: 'Nasser', rig: 'arab_male' },
+  { first: 'Samir', last: 'Haddad', rig: 'arab_male' },
+  { first: 'Ziad', last: 'Khoury', rig: 'arab_male' },
+  { first: 'Salma', last: 'Haddad', rig: 'hijab_female' },
+  { first: 'Amira', last: 'Nasser', rig: 'hijab_female' },
+  { first: 'Rania', last: 'Khoury', rig: 'hijab_female' },
+  { first: 'Dalia', last: 'Saleh', rig: 'hijab_female' },
+  { first: 'Rahul', last: 'Iyer', rig: 'sasian_male' },
+  { first: 'Sanjay', last: 'Nair', rig: 'sasian_male' },
+  { first: 'Kiran', last: 'Desai', rig: 'sasian_male' },
+  { first: 'Aditya', last: 'Joshi', rig: 'sasian_male' },
+  { first: 'Meera', last: 'Iyer', rig: 'sasian_female' },
+  { first: 'Nisha', last: 'Nair', rig: 'sasian_female' },
+  { first: 'Lakshmi', last: 'Desai', rig: 'sasian_female' },
+  { first: 'Pooja', last: 'Joshi', rig: 'sasian_female' },
+  { first: 'Minh', last: 'Tran', rig: 'easian_male' },
+  { first: 'Haruto', last: 'Sato', rig: 'easian_male' },
+  { first: 'Joon', last: 'Kim', rig: 'easian_male' },
+  { first: 'Bao', last: 'Lin', rig: 'easian_male' },
+  { first: 'Hana', last: 'Sato', rig: 'easian_female' },
+  { first: 'Linh', last: 'Tran', rig: 'easian_female' },
+  { first: 'Soo-ah', last: 'Kim', rig: 'easian_female' },
+  { first: 'Jia', last: 'Lin', rig: 'easian_female' },
+  { first: 'Kofi', last: 'Boateng', rig: 'african_male' },
+  { first: 'Jabari', last: 'Otieno', rig: 'african_male' },
+  { first: 'Emeka', last: 'Obi', rig: 'african_male' },
+  { first: 'Sipho', last: 'Dlamini', rig: 'african_male' },
+  { first: 'Nia', last: 'Boateng', rig: 'african_female' },
+  { first: 'Wanjiru', last: 'Otieno', rig: 'african_female' },
+  { first: 'Chioma', last: 'Obi', rig: 'african_female' },
+  { first: 'Thandi', last: 'Dlamini', rig: 'african_female' },
+  { first: 'Marek', last: 'Novak', rig: 'western_male' },
+  { first: 'Oscar', last: 'Lindgren', rig: 'western_male' },
+  { first: 'Pablo', last: 'Romero', rig: 'western_male' },
+  { first: 'Luca', last: 'Conti', rig: 'western_male' },
+  { first: 'Ingrid', last: 'Lindgren', rig: 'western_female' },
+  { first: 'Petra', last: 'Novak', rig: 'western_female' },
+  { first: 'Lucia', last: 'Romero', rig: 'western_female' },
+  { first: 'Giulia', last: 'Conti', rig: 'western_female' },
+  { first: 'Clara', last: 'Weber', rig: 'western_female' },
 ];
+// Emoji shown on name tags and until the rendered face is ready. Picked by the
+// rig's gender: a bearded colleague used to get a woman's emoji.
+const portraitFor = (rig, seed) => pick(PORTRAITS.filter(p => p.startsWith(/female/.test(rig) ? '👩' : '👨')), seed);
 const PORTRAITS = ['👩‍💼','👨‍💼','🧑‍💼','👩‍💻','👨‍💻','🧑‍💻','👩‍🔬','👨‍🔬','👩‍🏫','👨‍🏫','🧑‍🚀','👨‍🚀','👩‍🚀','🧑‍🎨','👨‍🔧','👩‍🔧','👨‍⚕️','👩‍⚕️','👨‍🍳','👩‍🍳'];
 // Role pool for the procedurally-generated NPCs. Each string MUST NOT
 // exactly match any player-rank label in the RANKS array above (Intern,
@@ -496,16 +547,16 @@ const SHIRT_PALETTES = [
 const PROPS = ['clipboard','tablet','mug','book','badge','clipboard','tablet','book',null,'mug'];
 const INTRO_TEMPLATES = [
   "Hey, {name} here. Quick lesson on “{title}” — pull up a chair.",
-  "I'll walk you through {title}. Won't take long.",
-  "{title} catches a lot of people out. Let me show you.",
-  "Welcome over. I teach {title}. Ready?",
-  "{name}, by the way. Your stop today is {title}. Let's dive in.",
-  "Good — I cover {title}. The short version is: it actually matters more than people think.",
+  "I'll walk you through “{title}”. Won't take long.",
+  "“{title}” catches a lot of people out. Let me show you.",
+  "Welcome over. My lesson is “{title}”. Ready?",
+  "{name}, by the way. Your stop today is “{title}”. Let's dive in.",
+  "Good, I cover “{title}”. The short version is: it actually matters more than people think.",
 ];
 const TEST_INTROS = [
   "I run the practical for {chTitle}. Confident? Let's go.",
   "Final hurdle for {chTitle}. I send a scenario, you reply, I score it.",
-  "{chTitle} assessor here. Pass and the door to the next floor section opens.",
+  "{chTitle} assessor here. Pass, and the next chapter opens.",
 ];
 // {next} = the next lesson colleague's first name. Hints name a person and
 // the compass, never a prop: a prop named here ("the demo screens") has to
@@ -530,6 +581,26 @@ function npcLook(seed) {
   };
 }
 
+// One colleague per lesson and per assessor, nobody twice, in play order. The
+// step is coprime with the pool length and hops between rigs, so neighbours in
+// a room look different. Slot = lesson index; the assessor is the last slot.
+const PEOPLE_STEP = 29;
+function personFor(chapterIdx, slot) {
+  let n = slot;
+  (window.CURRICULUM || []).slice(0, chapterIdx).forEach((c) => {
+    if (!HAND_BUILT_CHAPTER_IDS.has(c.id)) n += c.lessons.length + 1;
+  });
+  return PEOPLE_POOL[(n * PEOPLE_STEP + 11) % PEOPLE_POOL.length];
+}
+
+// Mentors the lessons and story scenes call by name. Without this they were
+// played by whoever the generator picked ("I'm Engelhardt", said Luca Conti).
+const STORY_MENTORS = {
+  'ch10-l01': { first: 'Dr. Priya', last: 'Engelhardt', rig: 'western_female', role: 'Head of AI Operations', portrait: '👩‍🔬' },
+  'ch14-l01': { first: 'Sam', last: 'Okoye', rig: 'african_male', role: 'Head of Engineering', portrait: '👨‍💼' },
+  'ch15-l01': { first: 'Rena', last: 'Vasquez', rig: 'western_female', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧' },
+};
+
 function generateChapterNPCs(chapterIdx) {
   const ch = window.CURRICULUM?.[chapterIdx];
   if (!ch) return [];
@@ -548,7 +619,7 @@ function generateChapterNPCs(chapterIdx) {
     { x:  6, z: cZ - 8, face: -Math.PI / 2 },
   ];
   const npcs = [];
-  const people = ch.lessons.map((l, i) => pick(PEOPLE_POOL, chapterIdx * 11 + i * 7));
+  const people = ch.lessons.map((l, i) => STORY_MENTORS[l.id] || personFor(chapterIdx, i));
   ch.lessons.forEach((l, i) => {
     const slot = slots[i % slots.length];
     const seed = chapterIdx * 11 + i * 7;
@@ -560,21 +631,21 @@ function generateChapterNPCs(chapterIdx) {
       pos: [slot.x, slot.z],
       face: slot.face,
       name: `${person.first} ${person.last}`,
-      role: pick(ROLES_LESSON, seed + 3),
-      portrait: pick(PORTRAITS, seed + 4),
+      role: person.role || pick(ROLES_LESSON, seed + 3),
+      portrait: person.portrait || portraitFor(person.rig, seed + 4),
       chapterId: ch.id,
       lessonId: l.id,
       kind: 'lesson',
       look: { ...npcLook(seed), _gltfAsset: person.rig },
-      intro: tmpl.replace('{name}', person.first).replace('{title}', l.title),
+      intro: tmpl.replace('{name}', firstName(person.first)).replace('{title}', l.title),
       nextHint: i < ch.lessons.length - 1
-        ? pick(NEXT_HINTS, seed + 5).replace('{next}', people[i + 1].first)
-        : `Now find the assessor by the door at the end of this floor — they run the practical for ${ch.title}.`,
+        ? pick(NEXT_HINTS, seed + 5).replace('{next}', firstName(people[i + 1].first))
+        : `Now find ${personFor(chapterIdx, ch.lessons.length).first}, who runs the practical for ${ch.title}. The compass points the way.`,
     });
   });
   // Test NPC at south end (near door to next zone)
   const seed = chapterIdx * 11 + 99;
-  const person = pick(PEOPLE_POOL, seed);
+  const person = personFor(chapterIdx, ch.lessons.length);
   npcs.push({
     id: `auto-${ch.id}-test`,
     zone: chapterIdx + 1,
@@ -582,14 +653,14 @@ function generateChapterNPCs(chapterIdx) {
     face: Math.PI,
     name: `${person.first} ${person.last}`,
     role: 'Assessor',
-    portrait: pick(PORTRAITS, seed + 2),
+    portrait: portraitFor(person.rig, seed + 2),
     chapterId: ch.id,
     testId: ch.practicalTest.id,
     kind: 'test',
     look: { ...npcLook(seed), _gltfAsset: person.rig },
     intro: pick(TEST_INTROS, seed).replace('{chTitle}', ch.title),
     nextHint: chapterIdx < ZONE_COUNT - 1
-      ? `Pass it and the door to the next zone opens.`
+      ? `You've passed this one. The compass points to your next chapter.`
       : `That's it — the capstone. Pass me and you'll have completed every chapter.`,
   });
   return npcs;
@@ -708,6 +779,8 @@ let container, promptEl, dialogueEl;
 let inputLocked = false;
 let zoneDoors = []; // each: { mesh, label, gateChapter }
 
+// 'Dr. Elena Vasquez' → 'Elena' (the prompt used to say "Talk to Dr.").
+function firstName(name) { return String(name || '').replace(/^(Dr|Mr|Mrs|Ms|Prof)\.\s+/i, '').split(' ')[0]; }
 function getProgress() { return window.App?.progress; }
 // The player's rig: Hero or Heroine (chosen once at the start), in the look of
 // their level (lookLadder.js). Only installed models count.
@@ -715,7 +788,7 @@ function currentPlayerRig() {
   return playerRigId(getProgress(), (id) => !!getAssetLoader().entryFor(id)?.available);
 }
 function isLessonDone(id) { return id && window.Progress.isLessonComplete(getProgress(), id); }
-function isTestDone(id) { return id && window.Progress.isTestPassed(getProgress(), id); }
+function isTestDone(id) { return id && window.Progress.isTestCleared(getProgress(), id); }
 
 function getCompletedChapterCount() {
   if (!window.Progress || !window.CURRICULUM || !window.App) return 0;
@@ -1094,10 +1167,16 @@ function makeNpcNameTag(text) {
 
 function makeWallSign(text, w = 8, h = 2, bg = '#1a2744', fg = '#c9a44c') {
   const c = document.createElement('canvas');
-  c.width = 1024; c.height = 256;
+  // Same shape as the sign, or the letters come out stretched (the chapter
+  // signs are 8:1).
+  c.height = w / h > 8 ? 128 : 256; c.width = Math.min(2048, Math.round(c.height * w / h));
   const ctx = c.getContext('2d');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = fg;
+  // Theme accents go down to near-navy (#311b92): lift them until they read on
+  // the navy board (ch04 playtest, 2026-12-22).
+  const ink = new THREE.Color(fg), white = new THREE.Color(0xffffff);
+  for (let i = 0; i < 12 && 0.2126 * ink.r + 0.7152 * ink.g + 0.0722 * ink.b < 0.38; i++) ink.lerp(white, 0.12);
+  ctx.fillStyle = `#${ink.getHexString()}`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // Auto-fit the font size so long titles ("SUBAGENT DISPATCH FLOOR",
   // "MODEL ENGINE BAY", "FLOOR 4 — GUARDRAIL LAB") don't get clipped
@@ -2113,9 +2192,23 @@ function registerRoomBuilders() {
       rotY: rotY || 0,
       floor: 1,
       isUnlocked: () => isTestDone('ch17-test'),
+      stepLabel: () => {
+        const ref = getObjectiveRef();
+        return ref?.chapterId === CAPSTONE_ID ? (ref.kind === 'test' ? 'Build your first product' : `Final chapter: ${_stepTitle(ref)}`) : '';
+      },
       onInteract: () => {
         if (!isTestDone('ch17-test')) {
-          showHintToast('🛠 The Product Lab opens once you pass Chapter 17 — build your first product to unlock the full catalog.');
+          // The final chapter has no teacher in the building: it is taught
+          // here, step by step. Before 2026-12-22 it could only be opened from
+          // the 2D dashboard and the 3D game just stopped after chapter 16.
+          const ref = getObjectiveRef();
+          if (ref?.chapterId === CAPSTONE_ID && window.LessonOverlay?.open) {
+            window.LessonOverlay.open(ref.kind === 'test'
+              ? { chapterId: CAPSTONE_ID, kind: 'test', isTest: true }
+              : { chapterId: CAPSTONE_ID, lessonId: ref.lessonId, kind: 'npc' });
+          } else {
+            showHintToast('🛠 This bench is for the final chapter. Clear the sixteen before it first.');
+          }
           return;
         }
         if (isProductLabOpen()) return;
@@ -2430,6 +2523,10 @@ function openPlaybookInventory(pieces) {
 
 // ─── World construction ──────────────────────────────────────────────────────
 function buildWorld() {
+  // Before the rooms are built: the Playbook board and the Product Lab bench
+  // register themselves during loadRoom(), and a wipe afterwards left both dead
+  // (no prompt, no E) in every game (playtest, 2026-12-22).
+  clearInteractables();
   scene = new THREE.Scene();
   // Skydome replaces the previous flat scene.background. Fog still set
   // per zone by LightingManager / SkyDome together so geometry doesn't
@@ -2497,7 +2594,7 @@ function buildWorld() {
   // ─── Interactable objects (Pillar 2) — driven by lessonRegistry ──────────
   // Each chapter's delivery config either spawns an object or stays
   // NPC-delivered. NPC-delivered chapters need no object here.
-  clearInteractables();
+  // (clearInteractables() now runs at the top of buildWorld.)
   interactObjects = [];
   const buildersByKind = {
     computer:         buildComputer,
@@ -2611,7 +2708,7 @@ function buildWorld() {
         // guardrails test is passed. Evaluated at build time — the play
         // view fully restarts on return from the test view.
         locked: cfg.delivery === 'permissionsPanel'
-          ? !!window.Progress?.isTestPassed?.(getProgress(), 'ch15-test')
+          ? !!window.Progress?.isTestCleared?.(getProgress(), 'ch15-test')
           : undefined,
       });
       interactObjects.push(obj);
@@ -2684,11 +2781,9 @@ function buildWorld() {
   // floor (see requestFloorChange). Initial page load only pays the
   // cost of floor 1.
 
-  // Surface-attachment rule — DISABLED. The settler caused buildWorld
-  // to throw mid-build (symptom: empty canvas / "all white" screen).
-  // Tagging infrastructure on builders stays in place for future use;
-  // the call is parked behind a try/catch until the failure mode is
-  // diagnosed.
+  // Surface-attachment rule. It used to throw on the first sprite its ray met
+  // (no raycaster.camera) and leave the rest unsettled; the try/catch stays so
+  // a bad object can never blank the world.
   try { settleStaticObjects(); }
   catch (e) { console.warn('[play] settleStaticObjects skipped due to error:', e); }
 
@@ -2702,11 +2797,7 @@ function buildWorld() {
   // added by buildWorld / buildFloorOffice / buildAtrium / buildFloor1WestRoom
   // without each one having to opt-in. Skinned characters and small
   // furniture are filtered out.
-  cameraWalls.length = 0;
-  scene.traverse(obj => {
-    if (isCameraWall(obj)) cameraWalls.push(obj);
-  });
-  _cameraWallsCacheFloor = -1;
+  refreshCameraWalls();
 }
 
 // ─── Surface-attachment rule ────────────────────────────────────────────────
@@ -2730,6 +2821,7 @@ function buildWorld() {
 function settleStaticObjects() {
   if (!scene) return;
   const raycaster = new THREE.Raycaster();
+  raycaster.camera = camera;   // sprites (name tags, glows) need it, or the raycast throws
   const down = new THREE.Vector3(0, -1, 0);
   // Snapshot children list so re-positioning doesn't affect iteration.
   const candidates = [];
@@ -2835,8 +2927,10 @@ function buildFloorOffice(floorIdx) {
   const floorMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(FULL, FULL),
     new THREE.MeshStandardMaterial({
-      color: theme.floor, metalness: theme.metal,
-      roughness: Math.max(0.35, 0.85 - theme.metal), envMapIntensity: 0.4,
+      // Not metallic: theme.metal (up to 0.75) turned the pastel floors into
+      // dark, saturated colour (playtest, 2026-12-22). Walls keep it.
+      color: officeFloorColor(theme), metalness: 0,
+      roughness: 0.8, envMapIntensity: 0.4,
     }),
   );
   floorMesh.rotation.x = -Math.PI / 2;
@@ -3079,6 +3173,7 @@ const BUILDER_FOOTPRINTS = {
   filing_cabinet:       () => ({ w: 0.6, d: 0.6 }),
   bookshelf:            () => decorationFootprint('bookshelf', { height: 2.6 }) ?? { w: 2.2, d: 0.4 },
   water_cooler:         () => ({ w: 0.5, d: 0.5 }),
+  library_counter:      () => ({ w: 3.0, d: 0.65 }),
 };
 const DECORATION_BLOCKERS = new Set([
   'reception_desk', 'desk', 'table', 'bookshelf', 'couch',
@@ -3465,8 +3560,8 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(22, 22),
     new THREE.MeshStandardMaterial({
-      color: theme.floor, map: carpetTex || null,
-      metalness: theme.metal, roughness: Math.min(0.95, Math.max(0.15, 0.85 - theme.metal) + 0.1),
+      color: officeFloorColor(theme), map: carpetTex || null,
+      metalness: 0, roughness: 0.95,   // carpet: theme.metal made it deep blue / orange
     }),
   );
   floor.rotation.x = -Math.PI / 2;
@@ -3515,6 +3610,16 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
     w(9.25, wallH, 0.3, centerX - 6.375, wallH / 2, centerZ + 11);
     w(9.25, wallH, 0.3, centerX + 6.375, wallH / 2, centerZ + 11);
     w(3.5, 1.2, 0.3, centerX, wallH - 0.6, centerZ + 11);
+    // Room names over the two doorways without a gate (the library door has
+    // its own sign): into Plan Mode, and from the lobby into this room.
+    const south = makeLabelPlane(ZONE_THEMES[3]?.title || 'Plan Mode', '#fff', 'rgba(26,39,68,0.95)', 3.0, 0.7);
+    south.position.set(centerX, 3.15, centerZ + 11 - 0.17);
+    south.rotation.y = Math.PI;
+    scene.add(south);
+    const fromLobby = makeLabelPlane('Files · IT · Library', '#fff', 'rgba(26,39,68,0.95)', 3.0, 0.7);
+    fromLobby.position.set(-11 + 0.17, 3.15, 0);
+    fromLobby.rotation.y = Math.PI / 2;
+    scene.add(fromLobby);
   } else {
     // Plan Mode (idx=3): north wall is shared with Files (already built);
     // south wall is outer.
@@ -3542,8 +3647,7 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
   const strip = new THREE.Mesh(
     new THREE.PlaneGeometry(2.0, 18),
     new THREE.MeshStandardMaterial({
-      color: accentColor, metalness: 0.6, roughness: 0.2,
-      emissive: accentColor, emissiveIntensity: theme.metal * 0.6,
+      color: accentColor, metalness: 0, roughness: 0.9,   // a carpet runner, not a mirror
     }),
   );
   strip.rotation.x = -Math.PI / 2;
@@ -3649,6 +3753,11 @@ function addPlayerAccessories(group, tier) {
   // adding them at hard-coded absolute Y positions (which are tuned
   // for the procedural body and would float/clip on a real rig).
   if (group.userData.gltfChar) {
+    // The hero and heroine show their rank through their outfit (lookLadder.js).
+    // The old box props floated on those rigs (a gold halo and collar ring
+    // over the blazer), and the "vest" tinted the whole body near-black from
+    // the fourth chapter on (playtest, 2026-12-22).
+    if (group.userData.playerLookRig) return;
     addGltfPlayerAccessories(group, tier);
     return;
   }
@@ -3909,6 +4018,7 @@ function buildPlayer() {
     playerLook._rigId = rig;
   } catch {}
   player = makeCharacter(playerLook);
+  if (player.userData?.gltfChar) player.userData.playerLookRig = playerLook._rigId || 'hero';
   addPlayerAccessories(player, tier);
 
   // GUARD — the brief is explicit that the player has been faceless for
@@ -3916,7 +4026,9 @@ function buildPlayer() {
   // set immediately after build. If not, the player will have to walk
   // around faceless again. We log loudly so a regression is impossible
   // to miss.
-  if (!player.userData?.face) {
+  if (player.userData?.gltfChar) {
+    // Rigged heroes have their face in the texture; there is none to attach.
+  } else if (!player.userData?.face) {
     console.error('[buildPlayer] FACE MISSING — userData.face is null/undefined. Check makeCharacter / attachFlatFace.');
   } else if (player.userData.faceKind !== 'flat') {
     console.warn(`[buildPlayer] face attached but kind=${player.userData.faceKind} (expected 'flat')`);
@@ -4312,6 +4424,7 @@ async function _restoreSavedFloor() {
   if (savedFloor === currentFloor) return;
   if (savedFloor > 1) await loadFloor(savedFloor);
   currentFloor = savedFloor;
+  try { window.__playCurrentFloor = currentFloor; } catch {}   // the room editor reads this
   if (player) player.position.y = floorBaseY(currentFloor);
   applyFloorVisibility();
 }
@@ -4395,10 +4508,25 @@ function isCameraWall(obj) {
 // Re-scan the scene for wall-like meshes. Same heuristic as the
 // original sweep in buildWorld — extracted so loadFloor() can rerun
 // it incrementally after adding a floor.
+// A bookshelf is taller than the player, so it hid them during a conversation in
+// the library. The camera treats each one as a wall, through a box that is never
+// drawn (the shelf model itself has 14k triangles, too many to raycast per frame).
+function shelfOccluder(shelf) {
+  if (shelf.userData._occluder) return shelf.userData._occluder;
+  const box = new THREE.Box3().setFromObject(shelf);
+  const size = box.getSize(new THREE.Vector3());
+  const m = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z));
+  box.getCenter(m.position);
+  m.updateMatrixWorld(true);
+  m.userData.floor = shelf.userData.floor || 1;
+  Object.defineProperty(shelf.userData, '_occluder', { value: m, enumerable: false, configurable: true });
+  return m;
+}
 function refreshCameraWalls() {
   cameraWalls.length = 0;
   scene.traverse((obj) => {
     if (isCameraWall(obj)) cameraWalls.push(obj);
+    else if (obj.userData?.decorationId === 'bookshelf') cameraWalls.push(shelfOccluder(obj));
   });
   // Invalidate the floor-filtered cache so the next frame rebuilds it.
   _cameraWallsCacheFloor = -1;
@@ -4733,6 +4861,12 @@ function queueNpcHandoff(delay = 350) {
     sessionStorage.removeItem('ccq_next_stop');
     const npc = pending && npcForStep(pending);
     if (npc) openHandoffDialogue(npc);
+    else if (pending) {
+      // The final chapter has no teacher to say it.
+      const next = getObjectiveRef();
+      showHintToast(next ? `🛠 Well done. Next at this bench: “${next.kind === 'test' ? 'build your first product' : _stepTitle(next)}”.`
+        : '🎉 You shipped it. Marcus is waiting for you in the IT room on this floor.');
+    }
   }, delay);
 }
 
@@ -4763,12 +4897,34 @@ function handoffLine(npc) {
     : npc.kind === 'test' ? 'That\'s a pass. Well earned.' : 'Nicely done, you\'ve got it.';
   const ref = getObjectiveRef();
   const who = ref && _stepDeliverer(ref);
-  if (!who) return opener;
-  const floor = floorForChapterId(ref.chapterId) || 1;
+  // Nothing left to do: the finale starts with Marcus.
+  if (!who) return pendingSceneFor({ id: 'marcus' }) ? `${opener} Marcus is waiting for you in the IT room on floor 1.` : opener;
+  const floor = ref.chapterId === CAPSTONE_ID ? 1 : (floorForChapterId(ref.chapterId) || 1);
   const lift = floor !== currentFloor ? `take the elevator to floor ${floor} and ` : '';
   const go = `${lift}${who.isDevice ? 'check out' : 'go and see'} ${who.name}`;
+  const where = npc.id !== 'sarah' && ref.chapterId !== npc.chapterId ? chapterPlace(ref.chapterId) : '';
   const why = ref.kind === 'test' ? 'for the practical' : `for "${_stepTitle(ref)}"`;
-  return `${opener} Next, ${go} ${why}.`;
+  return `${opener} Next, ${go}${where} ${why}.${storyNudge(npc)}`;
+}
+
+// Story scenes open the later chapters' lines and wait at one character. The
+// compass only knows lessons, so the hand-off mentions who is waiting (a player
+// who never went back to Ines stayed on tier 2 for the rest of the game).
+function storyNudge(npc) {
+  if (npc.kind !== 'test') return '';
+  if (pendingSceneFor({ id: 'ines' }) === 'twist1') return ' But first, drop by the lobby on floor 1: Ines, the kid, has been asking for you.';
+  if (pendingSceneFor({ id: 'auto-ch10-l01' }) === 'twist2') return ' But first, Dr. Engelhardt, by the CH12 sign, wants a word with you.';
+  return '';
+}
+
+// Where a chapter's room is, in words, for the walk from one chapter to the next.
+function chapterPlace(chId) {
+  if (chId === CAPSTONE_ID) return '';
+  const idx = indexForChapterId(chId);
+  if (idx === 1) return ' in the Knowledge Library';
+  if (idx === 2) return ' in the File Workshop, back through the library door,';
+  if (idx === 3) return ` in the ${ZONE_THEMES[3]?.title || 'next room'}, through the doorway at the other end of the red carpet,`;
+  return idx > 3 ? ` by the CH${String(idx + 1).padStart(2, '0')} sign` : '';
 }
 
 function openHandoffDialogue(npc) {
@@ -4859,12 +5015,13 @@ function _stepTitle(ref) {
 // def so it resolves even when that NPC's floor isn't loaded, finally the
 // delivery-device label. Returns { name, isDevice } or null.
 function _stepDeliverer(ref) {
+  if (ref.chapterId === CAPSTONE_ID) return { name: 'the Product Lab bench in the lobby', isDevice: true };
   for (const m of npcMeshes) {
     const n = m.userData?.npc;
     if (!n) continue;
     if ((ref.kind === 'lesson' && n.lessonId === ref.lessonId)
      || (ref.kind === 'test'   && n.testId   === ref.testId)) {
-      return { name: n.name.split(' ')[0], isDevice: false };
+      return { name: firstName(n.name), isDevice: false };
     }
   }
   const matchDef = (n) =>
@@ -4873,7 +5030,7 @@ function _stepDeliverer(ref) {
   for (const n of NPCS) {
     if (matchDef(n)) {
       const ov = window.NPC_OVERRIDES?.[n.id];
-      return { name: (ov?.name || n.name).split(' ')[0], isDevice: false };
+      return { name: firstName(ov?.name || n.name), isDevice: false };
     }
   }
   const curriculum = window.CURRICULUM || [];
@@ -4883,7 +5040,7 @@ function _stepDeliverer(ref) {
     const n = generateChapterNPCs(i).find(matchDef);
     if (n) {
       const ov = window.NPC_OVERRIDES?.[n.id];
-      return { name: (ov?.name || n.name).split(' ')[0], isDevice: false };
+      return { name: firstName(ov?.name || n.name), isDevice: false };
     }
   }
   if (ref.kind === 'lesson') {
@@ -4972,7 +5129,7 @@ function pendingSceneFor(npc) {
   if (!npc || !window.STORY_SCENES) return null;
   if (npc.id === 'ines' && !Story.sceneSeen('twist1')) {
     const progress = getProgress();
-    if (window.Progress?.isTestPassed?.(progress, 'ch04-test')) return 'twist1';
+    if (window.Progress?.isTestCleared?.(progress, 'ch04-test')) return 'twist1';
     // Pre-twist1 micro-cutscene — plays once on the first early-tier talk
     // (i.e. ch04-test still ahead). After it, regular T0-T2 intros run.
     if (!Story.sceneSeen('inesAnticipates')) return 'inesAnticipates';
@@ -4981,7 +5138,7 @@ function pendingSceneFor(npc) {
   // assessor) once the model-spend audit is passed.
   if (npc.id === 'auto-ch10-l01' && !Story.sceneSeen('twist2')) {
     const progress = getProgress();
-    if (window.Progress?.isTestPassed?.(progress, 'ch10-test')) return 'twist2';
+    if (window.Progress?.isTestCleared?.(progress, 'ch10-test')) return 'twist2';
   }
   // "You're the seventh" — the numbering reveal at the ch09 assessor,
   // promoted from a postPass dialogue line to a scripted scene. The legacy
@@ -5000,7 +5157,7 @@ function pendingSceneFor(npc) {
     // ch17 ("Build Your First Product") is now the capstone — the finale is
     // earned by shipping a real product, not by ch16's headless-deploy. (ch17
     // unlocks only after ch16 passes, so the side quest is still required.)
-    if (window.Progress?.isTestPassed?.(progress, 'ch17-test')) return 'marcusDoor';
+    if (window.Progress?.isTestCleared?.(progress, 'ch17-test')) return 'marcusDoor';
   }
   if (npc.id === 'maya' && !Story.sceneSeen('mayaScene') && !Story.sceneSeen('finale')) {
     return 'mayaScene';
@@ -5265,8 +5422,7 @@ function openDialogue(npc) {
         // a fresh, topical acknowledgment of what we did together.
         introText = postFinaleLineFor(npc);
       } else if (introText === npc.intro) {
-        const first = (npc.name || '').split(' ')[0] || 'Hey';
-        introText = `"Good to see you again, friend. You've already got the ${npc.kind === 'test' ? 'assessment' : 'lesson'} behind you — what's next?" — ${first}`;
+        introText = `Good to see you again. You've already got the ${npc.kind === 'test' ? 'assessment' : 'lesson'} behind you. What's next?`;
       }
     }
     // HERO-01 fallback: entry-level tier-keyed hero fields answer whatever
@@ -5279,10 +5435,13 @@ function openDialogue(npc) {
     }
   }
 
+  // Spoken lines carry "quotes" for the authors only (see story_lines.js).
+  if (/^\s*"/.test(introText || '')) introText = introText.replace(/\s+— [^"—]*$/, '').replace(/"/g, '');
+
   // Determine status & next-step pointer
   let statusLine = '';
   if (done && !postPassActive) {
-    statusLine = `<div class="dlg-status dlg-done">✓ You've already completed this with ${npc.name.split(' ')[0]}.</div>`;
+    statusLine = `<div class="dlg-status dlg-done">✓ You've already completed this with ${firstName(npc.name)}.</div>`;
   } else if (gate) {
     statusLine = `<div class="dlg-status dlg-gate">↪ One step at a time — let's keep the lessons in order.</div>`;
   }
@@ -5411,7 +5570,7 @@ function _idHash(s) {
   return h;
 }
 function postFinaleLineFor(npc) {
-  const first = (npc.name || 'A friend').split(' ')[0] || 'A friend';
+  const first = firstName(npc.name || 'A friend') || 'A friend';
   if (npc.kind === 'test') {
     const ct = window.CURRICULUM?.find(c => c.id === npc.chapterId)?.title || 'that chapter';
     return _POSTFINALE_TEST[_idHash(npc.id) % _POSTFINALE_TEST.length](ct, first);
@@ -5430,7 +5589,7 @@ const _POSTFINALE_FLAVOR = [
   (n) => `"Heard it was you. The whole floor did." (a small, genuine nod) "Good. It should\'ve been someone who came back down to talk to us." — ${n}`,
 ];
 function genericFlavorPostFinaleLine(npc) {
-  const first = (npc.name || 'A colleague').split(' ')[0] || 'A colleague';
+  const first = firstName(npc.name || 'A colleague') || 'A colleague';
   return _POSTFINALE_FLAVOR[_idHash(npc.id || first) % _POSTFINALE_FLAVOR.length](first);
 }
 
@@ -5471,7 +5630,7 @@ function showHeroBeat() {
   const roleEl = card.querySelector('.dlg-role');
   const portEl = card.querySelector('.dlg-portrait');
   if (nameEl) nameEl.textContent = 'You';
-  if (roleEl) roleEl.textContent = beat.thought ? 'thinking' : 'New hire';
+  if (roleEl) roleEl.textContent = beat.thought ? 'thinking' : (window.Scoring?.getLevelLabel?.(getProgress()?.totalXP || 0) || 'New hire');
   if (portEl) {
     portEl.classList.remove('has-img');
     portEl.textContent = '🧑‍💻';
@@ -5482,7 +5641,7 @@ function showHeroBeat() {
   card.querySelector('.dlg-next')?.remove();
   body.classList.toggle('dlg-thought', !!beat.thought);
   playUi('click');
-  _currentVoiceProfile = { gender: 'male', id: 'player' };
+  _currentVoiceProfile = { gender: getProgress()?.playerCharacter === 'heroine' ? 'female' : 'male', id: 'player' };
   startTypewriter(body, beat.text, blipPitchForNpc('player'));
   return true;
 }
@@ -5805,10 +5964,22 @@ function openBadgePrinter() {
 // ─── Update loop ─────────────────────────────────────────────────────────────
 function applyDance(t) {
   const p = player.userData.parts;
-  if (!p) return;
+  const groundY = floorBaseY(currentFloor);
+  if (!p?.leftArm) {
+    // Rigged (GLB) players have no limb parts to swing: they celebrate with
+    // happy hops, using their own jump clip. Reading p.leftArm here threw on
+    // every frame of the dance (playtest, 2026-12-22).
+    const gc = player.userData.gltfChar;
+    const phase = t % 1.5, AIR = 0.7;
+    const up = phase < AIR;
+    player.position.y = groundY + (up ? Math.sin(Math.PI * phase / AIR) * 0.35 : 0);
+    gc?.setMotion?.(up ? 'jump' : 'idle');
+    gc?.update?.(1 / 60);
+    return;
+  }
   // bouncy spin + arms up
   player.rotation.y += 0.08;
-  player.position.y = Math.abs(Math.sin(t * 8)) * 0.35;
+  player.position.y = groundY + Math.abs(Math.sin(t * 8)) * 0.35;
   p.leftArm.rotation.x = -2.2 + Math.sin(t * 12) * 0.3;
   p.rightArm.rotation.x = -2.2 + Math.cos(t * 12) * 0.3;
   p.leftArm.rotation.z = 0.4;
@@ -5849,6 +6020,26 @@ function _ensureObjectiveRing() {
 
 // The earliest incomplete lesson across all chapters in order, or the chapter
 // test if a chapter's lessons are all done but its test isn't passed yet.
+// Chapter 17, taught at the Product Lab bench in the lobby (data/rooms.js).
+const CAPSTONE_ID = 'ch17';
+function capstoneBench() {
+  const e = window.ROOM_BY_ID?.('reception')?.objects?.find(o => o.fn === 'product_lab');
+  return e ? { x: e.pos[0], z: e.pos[2], floor: 1, found: true } : null;
+}
+
+// Once every chapter is done the compass leads through what is left of the
+// story: scenes the player walked past, then Marcus, then the floor M button.
+function storyObjective() {
+  if (Story.sceneSeen('finale') || Story.sceneSeen('mayaScene')) return null;
+  const who = pendingSceneFor({ id: 'ines' }) === 'twist1' ? ['ines', 1]
+    : pendingSceneFor({ id: 'auto-ch10-l01' }) === 'twist2' ? ['auto-ch10-l01', 3]
+    : pendingSceneFor({ id: 'marcus' }) ? ['marcus', 1]
+    : Story.sceneSeen('marcusDoor') ? ['maya', FLOOR_M_INDEX] : null;
+  if (!who) return null;
+  const m = npcMeshes.find(x => x.userData?.npc?.id === who[0] && (x.userData.floor || 1) === who[1]);
+  return m ? { x: m.position.x, z: m.position.z, floor: who[1], found: true } : { x: 0, z: 0, floor: who[1], found: false };
+}
+
 function getObjectiveRef() {
   const curriculum = window.CURRICULUM || [];
   if (!getProgress()) return null;
@@ -5869,6 +6060,7 @@ function getObjectiveRef() {
 // spawned yet (its floor hasn't been loaded) — caller routes to the elevator.
 function resolveObjectiveTarget(ref) {
   if (!ref) return null;
+  if (ref.chapterId === CAPSTONE_ID) { const b = capstoneBench(); if (b) return b; }
   const floor = floorForChapterId(ref.chapterId) || 1;
   for (const m of npcMeshes) {
     const npc = m.userData?.npc;
@@ -5899,12 +6091,13 @@ function updateObjective(dt) {
   _ensureObjectiveRing();
 
   const ref = getObjectiveRef();
-  if (!ref) {
+  const story = ref ? null : storyObjective();
+  if (!ref && !story) {
     wrap.classList.remove('visible');
     if (_objRing) _objRing.visible = false;
     return;
   }
-  const tgt = resolveObjectiveTarget(ref);
+  const tgt = story || resolveObjectiveTarget(ref);
 
   let aimX, aimZ, label;
   let ringX, ringZ, ringFloor, showRing = false;
@@ -5913,11 +6106,11 @@ function updateObjective(dt) {
     const cb = elevatorRef?.callButtonPos;
     if (cb) { aimX = cb.x; aimZ = cb.z; ringX = cb.x; ringZ = cb.z; ringFloor = currentFloor; showRing = true; }
     else { aimX = player.position.x; aimZ = player.position.z; }
-    label = (tgt.floor > currentFloor ? '↑' : '↓') + ' Floor ' + tgt.floor;
+    label = (tgt.floor > currentFloor ? '↑' : '↓') + ' Floor ' + (tgt.floor === FLOOR_M_INDEX ? 'M' : tgt.floor);
   } else if (tgt.found) {
     aimX = tgt.x; aimZ = tgt.z; ringX = tgt.x; ringZ = tgt.z; ringFloor = tgt.floor; showRing = true;
     const dist = Math.round(Math.hypot(player.position.x - tgt.x, player.position.z - tgt.z));
-    label = (ref.kind === 'test' ? 'Final test' : 'Next lesson') + ' · ' + dist + 'm';
+    label = (story ? 'Someone is waiting' : ref.kind === 'test' ? 'Final test' : 'Next lesson') + ' · ' + dist + 'm';
   } else {
     wrap.classList.remove('visible');
     if (_objRing) _objRing.visible = false;
@@ -6011,11 +6204,18 @@ function update(dt) {
     applyDance(performance.now() * 0.001);
     // camera circle around dancing player
     const angle = (performance.now() * 0.001) * 1.2;
-    const camDist = 6;
-    camera.position.x = player.position.x + Math.sin(angle) * camDist;
-    camera.position.z = player.position.z + Math.cos(angle) * camDist;
-    camera.position.y = 4.0;
-    camera.lookAt(player.position.x, 1.0, player.position.z);
+    // Stay on this floor, under its ceiling and inside the room.
+    const baseY = floorBaseY(currentFloor);
+    _camRayOrigin.set(player.position.x, baseY + 1.4, player.position.z);
+    _camRayDir.set(Math.sin(angle) * 6, 1.6, Math.cos(angle) * 6);
+    const full = _camRayDir.length();
+    _camRayDir.normalize();
+    _camRay.set(_camRayOrigin, _camRayDir);
+    _camRay.far = full;
+    const wallHit = _camRay.intersectObjects(_filteredCameraWalls().filter(w => w.visible), false)[0];
+    const camDist = wallHit ? Math.max(1.2, wallHit.distance - 0.3) : full;
+    camera.position.copy(_camRayOrigin).addScaledVector(_camRayDir, camDist);
+    camera.lookAt(player.position.x, baseY + 1.0, player.position.z);
     return;
   }
 
@@ -6617,6 +6817,7 @@ function update(dt) {
   // Interaction proximity — checks NPCs, interactable objects, and the
   // elevator call button. NPCs on other floors are skipped.
   let nearest = null, nearestDist = Infinity, nearestKind = null;
+  const goal = getObjectiveRef();
   for (const m of npcMeshes) {
     if ((m.userData.floor || 1) !== currentFloor) continue;
     const dx = player.position.x - m.position.x;
@@ -6626,7 +6827,16 @@ function update(dt) {
     // Background (flavor) NPCs walk loops through the lobby; one passing by
     // must not steal the prompt from the colleague the player came to see.
     // Rank them as if 1.5 m further away than they are.
-    const rank = d + (m.userData.npc?.kind === 'flavor' ? 1.5 : 0);
+    // The colleague the compass points to wins over neighbours: upstairs the
+    // teachers stand 1.4 m apart, and the closest was often the wrong one. It
+    // also beats objects: a cycle report lies on the ch14 assessor's desk.
+    const n = m.userData.npc;
+    const isGoal = n && goal && ((goal.lessonId && n.lessonId === goal.lessonId)
+      || (goal.kind === 'test' && n.testId === goal.testId));
+    // Someone with a story scene to play wins as well (a floor note used to
+    // take the prompt from the New Arrival in the epilogue).
+    const hasScene = !!pendingSceneFor(n);
+    const rank = d + (n?.kind === 'flavor' && !hasScene ? 1.5 : 0) - (isGoal || hasScene ? 2.4 : 0);
     if (rank < nearestDist) { nearest = m; nearestDist = rank; nearestKind = 'npc'; }
   }
   if (elevatorRef && elevatorRef.callButtonPos) {
@@ -6672,7 +6882,7 @@ function update(dt) {
           ? scenePrompt
           : (typeof storyPrompt === 'string' && storyPrompt)
           ? storyPrompt
-          : `Talk to ${npc.name.split(' ')[0]} — press E or tap`;
+          : `Talk to ${firstName(npc.name)} — press E or tap`;
       } else if (nearestKind === 'object') {
         const it = nearest.userData._interactable;
         promptEl.textContent = it.getPromptText();
@@ -6680,6 +6890,10 @@ function update(dt) {
         promptEl.textContent = 'Press E to call the elevator';
       }
       document.getElementById('play-interact-btn').classList.add('visible');
+    } else if (nearestKind === 'object') {
+      // Same object, new state (the bench moves on to the next lesson).
+      const t = nearest.userData._interactable.getPromptText();
+      if (t && promptEl.textContent !== t) promptEl.textContent = t;
     }
   } else if (interactionTarget) {
     interactionTarget = null;
@@ -7235,8 +7449,7 @@ function openElevatorModal() {
       const isCurrent = f === currentFloor;
       const btn = document.createElement('button');
       btn.className = 'elev-floor-btn' + (locked ? ' locked' : '') + (isCurrent ? ' current' : '');
-      const themeIdx = (f - 1) * CHAPTERS_PER_FLOOR + 2;
-      const themeTitle = ZONE_THEMES[themeIdx]?.title || floorThemeName(f);
+      const themeTitle = floorThemeName(f);
       btn.textContent = `F${f} — ${themeTitle}${locked ? ' 🔒' : ''}${isCurrent ? '  (here)' : ''}`;
       if (!locked && !isCurrent) {
         btn.addEventListener('click', () => requestFloorChange(f));
@@ -7344,7 +7557,9 @@ async function requestFloorChange(targetFloor) {
 // stepping west into the office. Also snaps the camera.
 function spawnPlayerOnFloor(f) {
   if (!player) return;
-  let ex = 10.0, ez = -7.6, eyaw = -Math.PI / 2; // default: east elevator, face west
+  // Default: east elevator, facing west. 5 m clear of the shaft: right at the
+  // doors the wall behind squeezed the camera to a view straight down.
+  let ex = f === FLOOR_M_INDEX ? 8.6 : 5.8, ez = -7.6, eyaw = -Math.PI / 2;   // Maya stands at x 4 on floor M
   if (_spawnOverride) {
     ex = _spawnOverride.x; ez = _spawnOverride.z; eyaw = _spawnOverride.yaw;
     _spawnOverride = null;

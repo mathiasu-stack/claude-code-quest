@@ -8,7 +8,78 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
-## CHAPTER 1 PLAYTEST FIXES (2026-12-21, NOT YET COMMITTED)
+## CHAPTER 4-17 PLAYTEST FIXES (2026-12-22, committed 2026-12-22)
+
+Played display chapters 4-17, the finale and the epilogue as Hero on a test save (chapters 1-3 marked done).
+Hands-on with real `claude -p` runs, except ch13/ch14/ch16 (Quiz). No console errors on the final code.
+
+- **ch17 is taught at the Product Lab bench** (lobby): `CAPSTONE_ID`, `capstoneBench()`, `stepLabel`. It had no
+  teacher and could only be opened from the 2D dashboard. After it the compass leads through the remaining story
+  (`storyObjective()`: Ines / Engelhardt if skipped, Marcus, Maya on floor M).
+- **`clearInteractables()` runs at the top of buildWorld**: it used to run after the lobby was built and left the
+  Playbook board and the Product Lab dead.
+- **Talk/E prompt**: ignores objects on other floors and locked notes (they blocked the ch09 assessor); the current
+  teacher, a pending scene and the current bench win over neighbours (`isGoal`, `hasScene`).
+- **Cast**: `STORY_MENTORS` puts Dr. Priya Engelhardt, Sam Okoye and Rena Vasquez at ch10/ch14/ch15 lesson 1;
+  `personFor()` gives every generated colleague a unique identity (92 people, 82 needed; adding lessons may need more).
+- **Look**: hero/heroine rigs get no box props (halo, collar, dark tint); `officeFloorColor()` and non-metallic
+  floors; wall signs keep their proportions and a readable colour; elevator arrival 5 m clear of the shaft.
+- **Text**: Business Brain lines no longer say "library" (the chapter is on floor 2); `firstName()` skips "Dr.";
+  assessors mention waiting story scenes; ch16 brief accepts the native installer; ch17 is sent by Maya Kedash.
+- **Known, waiting for the owner**: ch17 has no Quiz (phone players cannot finish); "VP of AI" is reached during
+  ch14-15, before the finale awards it; the 16 tests' Playbook pieces are optional but the board marks them all.
+
+## CHAPTER 1-3 PLAYTEST FIXES (2026-12-22, committed 2026-12-22)
+
+Played ch01, ch05, ch06 (display chapters 1-3) as Hero, fixed, replayed as Heroine with real `claude -p`
+runs and the Quiz track (2,475 PP, no console errors). Repeating problems were fixed for every chapter.
+
+- **Quiz passes now count everywhere**: gates, story tiers and NPCs asked `isTestPassed('chNN-test')`, which
+  is the hands-on test only, so a Quiz pass left the library locked. Use `Progress.isTestCleared(p, id)`
+  (either track) in world/story code; `isTestPassed` only for that exact test.
+- **Results window** no longer closes itself 2.6 s after a pass. Playbook points need the named heading
+  (`heading`/`list` in ui/test.js CAPSTONE, checked in evaluator.js `claude-md`).
+- **Portraits**: canvas textures (name tags) counted as "not loaded", so every dialogue showed an emoji.
+- **Ceremony**: the dance threw every frame for GLB players (now hops with the jump clip); tiers/milestones use
+  curriculum position, not the id number; text names the real new level; softer spotlight.
+- **Content**: all 75 lessons have a knowledge check; 11 `evidence.prompt`s now run the scenario's own task
+  (ch05/ch06 run the player's saved `prompt.md`). `/model` text matches the docs (saved as default).
+- **Text**: speech quotes are stripped from STORY_LINES/STORY_SCENES at load (authors keep writing them);
+  generated colleagues no longer share a first name with the hand-built cast; hand-offs name the next room.
+- **World**: Marcus's routine is inside the IT room; Lars stands beside the carpet; signs over the two unsigned
+  west-wing doorways; `settleStaticObjects` works again (raycaster.camera); sun `normalBias` 0.04 (floor
+  stripes); couch and bookshelf textures repainted at load (`REPAINT`); shelves count as camera walls
+  (`shelfOccluder`); the library counter has a collider.
+- **Voice**: cleanForSpeech keeps apostrophes (it read "You ve got"); the player has their own voice.
+
+## KOKORO NPC VOICES (2026-12-22, committed 2026-12-22)
+
+Voices sounded robotic / wrong-accented (Linda Indian) because `/tts` had no Azure key → 503 → random
+browser voices. Owner chose **Kokoro-82M** (Apache-2.0, local) instead of Azure.
+- **Dev PC service**: `D:\AI\tts\` (venv: torch cu128 + kokoro 0.9.4; model in `hf-cache\`; README has
+  licences — espeak-ng fallback is GPL, never ship it). Start: `powershell -File D:\AI\tts\start-kokoro.ps1`
+  (also in `D:\AI\tools\start-ai-services.ps1`) → `scripts/tts/kokoro_server.py` on 127.0.0.1:8941,
+  `POST /synth {voice,text}` → 24 kHz WAV, ~0.1 s per line on the 4090.
+- **save_server.py** (still zero-dependency): no Azure key + `local_tts_url` (gitignored `tts_config.json`
+  `{"local_tts_url": "http://127.0.0.1:8941"}`, or env `CCQ_LOCAL_TTS_URL`) → cache misses go to that
+  backend. Cache key/validation/public budget unchanged; cache stores `.mp3` (Azure) or `.wav` (local),
+  either serves the key. Backend down → 503 → browser voices as before. Config is re-read per request,
+  but a running server must be restarted once to load the new code.
+- **Casting**: the client still sends Azure names; `VOICE_MAP` in kokoro_server.py maps each to a Kokoro
+  voice (+speed). voice.js buckets now hold 3–4 names each (en-NG/en-HK borrow KE/ZA/TZ and SG/PH names)
+  and `AZ_CAST` pins Linda → Ava (af_heart), Maya → Michelle (af_kore), Marcus → Andrew (am_michael);
+  `fin-*` stand-ins use the original's voice; Ines → Ana (af_sky). **A name added to voice.js must be
+  added to VOICE_MAP** (unknown name → 502 → browser voice for that line).
+- Old Azure cache (50 mp3, June) moved to `D:\AI\tts\backup\tts-cache-azure-2026-06\` so voices don't mix.
+- **NAS follow-up (not done)**: the public NAS has no GPU. Options: (a) pre-fill `tts-cache/` on the PC
+  (walk every dialogue line × its voice name through `/tts`) and copy the .wav files to the NAS — but
+  save_server answers 503 before the cache when no backend is configured, so it also needs "serve cache
+  even when unconfigured"; and WAV is ~50 KB/s (500 MB cache cap ≈ 2.8 h of speech); (b) kokoro-onnx +
+  onnxruntime on the NAS CPU (int8 model ~90 MB; 3.8 GB RAM and a slow CPU, so expect seconds per line —
+  pre-fill would still be needed); (c) point the NAS's `local_tts_url` at the PC over Tailscale (only
+  works while the PC is on, and the service would have to listen on the tailnet IP, not 127.0.0.1).
+
+## CHAPTER 1 PLAYTEST FIXES (2026-12-21, committed 1dafafe)
 
 The owner asked for a chapter 1 playthrough, then "fix them all, and fix for all chapters at once when
 it repeats". 24 findings; fixed and re-played on a fresh save (port 8940, real `claude -p` evidence,

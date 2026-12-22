@@ -107,6 +107,12 @@ function pickVoice(profile) {
 
   let enPool = voices.filter(v => /^en(-|_|$)/i.test(v.lang || ''));
   if (!enPool.length) enPool = voices.slice();
+  // A character without its own accent (profile.lang) speaks US or UK
+  // English. Phones list many English locales (en-IN, en-AU, en-NG…) and a
+  // random pick gave Linda an Indian voice (owner, 2026-12-22). Accented
+  // characters still look in the full pool for their own locale below.
+  const usUk = enPool.filter(v => /^en[-_](us|gb)/i.test(v.lang || ''));
+  const basePool = usUk.length ? usUk : enPool;
 
   // Real gender if we know it; otherwise infer from pitch (legacy).
   const wantFeminine = profile.gender
@@ -116,7 +122,7 @@ function pickVoice(profile) {
 
   // Prefer the requested accent, but only when it yields a matching-gender
   // voice; otherwise drop the accent and use the whole English pool.
-  let candidates = enPool.filter(matchGender);
+  let candidates = basePool.filter(matchGender);
   let matchedGender = candidates.length > 0;
   if (profile.lang) {
     const want = profile.lang.toLowerCase().replace('_', '-');
@@ -124,7 +130,7 @@ function pickVoice(profile) {
       (v.lang || '').toLowerCase().replace('_', '-').startsWith(want) && matchGender(v));
     if (accent.length) { candidates = accent; matchedGender = true; }
   }
-  if (!candidates.length) candidates = enPool;
+  if (!candidates.length) candidates = basePool;
 
   // Rank by naturalness first, then pick deterministically WITHIN the best
   // quality tier so a character always sounds the same yet two same-gender
@@ -157,8 +163,11 @@ export function cleanForSpeech(raw) {
   t = t.replace(/\*([^*]+)\*/g, '$1');
   // Strip leftover markdown emphasis/code markers.
   t = t.replace(/[*_`#>]/g, ' ');
-  // Strip surrounding quote marks (straight + curly).
-  t = t.replace(/[“”"‘’']/g, ' ');
+  // Strip quote marks, but keep apostrophes inside words: dropping them made
+  // the voice read "You ve got" and "Don t" (playtest, 2026-12-22).
+  t = t.replace(/[‘’]/g, "'").replace(/[“”"]/g, ' ');
+  const isWord = (c) => !!c && /[\p{L}\p{N}]/u.test(c);
+  t = t.replace(/'/g, (q, i, all) => (isWord(all[i - 1]) && isWord(all[i + 1]) ? q : ' '));
   // Collapse whitespace.
   t = t.replace(/\s+/g, ' ').trim();
   return t;
@@ -192,24 +201,48 @@ export function setCloudVoiceEnabled(on) {
 // derived from the rig's ethnicity in play.js voiceProfileFor) picks the voice
 // LOCALE so a South-Asian rig sounds Indian-English, etc.; gender picks within
 // it; the id seed keeps a character consistent yet distinct from same-bucket peers.
+// Every bucket holds 3-4 names so same-rig NPCs (the chapter NPCs share ten
+// rigs) don't all speak with one voice. The en-NG / en-HK buckets borrow
+// neighbouring locales (Kenya, South Africa, Tanzania / Singapore,
+// Philippines) because Azure has one voice per gender there. The server's
+// local backend (scripts/tts/kokoro_server.py VOICE_MAP) casts each of these
+// names onto a Kokoro voice, so a name added here must be added there too.
 const AZ_VOICES = {
   'en-US': { male: ['en-US-AndrewNeural', 'en-US-GuyNeural', 'en-US-BrianNeural', 'en-US-DavisNeural'],
              female: ['en-US-AriaNeural', 'en-US-JennyNeural', 'en-US-MichelleNeural', 'en-US-AvaNeural'] },
-  'en-GB': { male: ['en-GB-RyanNeural', 'en-GB-ThomasNeural'],
-             female: ['en-GB-SoniaNeural', 'en-GB-LibbyNeural'] },
-  'en-IN': { male: ['en-IN-PrabhatNeural'], female: ['en-IN-NeerjaNeural'] },
-  'en-NG': { male: ['en-NG-AbeoNeural'], female: ['en-NG-EzinneNeural'] },
-  'en-HK': { male: ['en-HK-SamNeural'], female: ['en-HK-YanNeural'] },
+  'en-GB': { male: ['en-GB-RyanNeural', 'en-GB-ThomasNeural', 'en-GB-AlfieNeural', 'en-GB-ElliotNeural'],
+             female: ['en-GB-SoniaNeural', 'en-GB-LibbyNeural', 'en-GB-HollieNeural', 'en-GB-OliviaNeural'] },
+  'en-IN': { male: ['en-IN-PrabhatNeural', 'en-IN-AaravNeural', 'en-IN-KunalNeural', 'en-IN-RehaanNeural'],
+             female: ['en-IN-NeerjaNeural', 'en-IN-AashiNeural', 'en-IN-AnanyaNeural', 'en-IN-KavyaNeural'] },
+  'en-NG': { male: ['en-NG-AbeoNeural', 'en-KE-ChilembaNeural', 'en-ZA-LukeNeural', 'en-TZ-ElimuNeural'],
+             female: ['en-NG-EzinneNeural', 'en-KE-AsiliaNeural', 'en-ZA-LeahNeural', 'en-TZ-ImaniNeural'] },
+  'en-HK': { male: ['en-HK-SamNeural', 'en-SG-WayneNeural', 'en-PH-JamesNeural'],
+             female: ['en-HK-YanNeural', 'en-SG-LunaNeural', 'en-PH-RosaNeural'] },
+};
+// Named characters with a fixed voice, so the leads never share one:
+// Linda (Kokoro af_heart, its best-graded voice), Maya and Marcus. The seed
+// already gives Diana (Aria) and Elena (Jenny) the other two US women.
+// Ceremony stand-ins (fin-*) speak with the original character's voice.
+// With the local Kokoro backend there are no Indian / Nigerian / HK accents:
+// those names get US or UK voices.
+const AZ_CAST = {
+  linda: 'en-US-AvaNeural',
+  maya: 'en-US-MichelleNeural',
+  marcus: 'en-US-AndrewNeural',
 };
 // Azure's only child neural voice is the en-US girl 'Ana' — used for Ines
 // regardless of accent bucket (no child voices exist in the other locales).
 const AZ_CHILD_VOICE = 'en-US-AnaNeural';
 function azureVoiceFor(opts) {
   if (opts.child) return AZ_CHILD_VOICE;
+  const id = (opts.id || '').replace(/^fin-/, '');
+  // The player's own lines: not Marcus's voice, which the seed gave the hero.
+  if (id === 'player') return opts.gender === 'female' ? 'en-US-JennyNeural' : 'en-US-GuyNeural';
+  if (AZ_CAST[id]) return AZ_CAST[id];
   const bucket = AZ_VOICES[opts.lang] || AZ_VOICES['en-US'];
   const g = opts.gender === 'male' ? 'male' : 'female'; // unknown → female
   const list = bucket[g] || bucket.female || bucket.male;
-  const seed = hashSeed((opts.id || '') + g);
+  const seed = hashSeed(id + g);
   return list[seed % list.length];
 }
 

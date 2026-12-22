@@ -18,7 +18,7 @@ const CLAP_COUNT = 8;
 // `desync` (finale, FIN-06): each clapper gets a random phase offset and
 // slightly different clap rate — ragged, human, unsynced for the first
 // time. `maxClappers` lets the finale raise the cap beyond the default.
-export function spawnNpcReactions({ scene, npcMeshes, playerPos, announceWith, isCapstone, desync = false, maxClappers = MAX_CLAPPERS }) {
+export function spawnNpcReactions({ scene, npcMeshes, playerPos, announceWith, isCapstone, promotedTo = null, firstChapter = false, desync = false, maxClappers = MAX_CLAPPERS }) {
   if (!npcMeshes?.length) return null;
   // Find the closest N NPCs.
   const nearby = [];
@@ -65,7 +65,9 @@ export function spawnNpcReactions({ scene, npcMeshes, playerPos, announceWith, i
     const announcerName = announcer.userData?.npc?.name?.split(' ')[0] || 'Colleague';
     bubbleEl.textContent = isCapstone
       ? `Welcome to the C-suite, ${playerName}! You did it.`
-      : `Welcome to the team, ${playerName}! You're now promoted.`;
+      : promotedTo
+        ? (firstChapter ? `Welcome to the team, ${playerName}! You're now ${/^[aeiou]/i.test(promotedTo) ? 'an' : 'a'} ${promotedTo}.` : `Congratulations, ${playerName}! You're now ${/^[aeiou]/i.test(promotedTo) ? 'an' : 'a'} ${promotedTo}.`)
+        : `Well done, ${playerName}! That's another chapter cleared.`;
     const host = document.getElementById('play-canvas-host')?.parentElement || document.body;
     host.appendChild(bubbleEl);
     setTimeout(() => bubbleEl.classList.add('visible'), 200);

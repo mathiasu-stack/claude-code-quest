@@ -232,3 +232,6 @@ window.STORY_FINALE = {
   ],
   inesLine: { npc: 'ines', text: 'She does that with the painting when she\'s happy. It used to be just for me.' },
 };
+
+// Same speech-quote clean-up as the one-line dialogue (see story_lines.js).
+window.stripSpeechQuotes?.(window.STORY_SCENES);

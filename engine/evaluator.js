@@ -219,6 +219,14 @@ function checkArtifact(spec, submission, context = {}) {
     default:
       // CLAUDE.md piece: markdown structure (header / list / a key: convention
       // line) so it's a real doc fragment, not one loose sentence.
+      // A chapter that asks for a named section (`# My Playbook`, `## Models`…)
+      // needs that heading: the answer's own `## Setup` / `## Prompt` markers
+      // used to earn the Playbook points (playtest, 2026-12-22).
+      if (spec && spec.heading) {
+        const h = String(spec.heading).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp('^\\s*#{1,6}\\s+.*' + h, 'im').test(s);
+      }
+      if (spec && spec.list) return /^#{1,6}\s/m.test(s) && /^\s*[-*]\s/m.test(s);
       return /^#{1,6}\s/m.test(s) || /^\s*[-*]\s/m.test(s) || /^\s*[\w .'-]+:\s*\S/m.test(s) || s.length > 60;
   }
 }

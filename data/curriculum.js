@@ -386,14 +386,16 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
         lastVerified: '2026-12-03',
         verifiedAgainstVersion: 'v2.1.335',
         content: `<h2>Garbage In, Garbage Out</h2>
-<div class="term-shot" data-shot="ch05-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Redesign the FAQ page so search is front and center
+<div class="term-shot" data-shot="ch05-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Fix the FAQ page
 
-<span class="ts-dim">(you press shift+tab until plan mode is on…)</span>
+<span class="ts-ok">●</span> I rewrote the introduction and changed the order of the questions.
 
-<span class="ts-sel">⏸ plan mode on  (shift+tab to cycle)</span>
+<span class="ts-dim">(not what you meant: only one link was broken)</span>
 
-<span class="ts-ok">●</span> I'll read the current FAQ page and the search component first, then
-propose a plan before touching any files.</div><div class="term-shot-cap">Simulated terminal — run it yourself and you'll see the live version.</div></div>
+<span class="ts-cy">&gt;</span> In faq.html, the "Reset password" link goes to a missing page.
+Point it to /account/reset. Change nothing else.
+
+<span class="ts-ok">●</span> Done. I changed that one link in faq.html and nothing else.</div><div class="term-shot-cap">Simulated terminal — run it yourself and you'll see the live version.</div></div>
 <p>The single biggest factor in Claude Code's output quality is how specific your prompt is. Vague instructions produce vague results. Claude Code will make reasonable guesses when information is missing, and those guesses will often be wrong for your context.</p>
 <h3>The specificity spectrum</h3>
 <table>
@@ -410,6 +412,17 @@ propose a plan before touching any files.</div><div class="term-shot-cap">Simula
   <li><strong>Expected behaviour</strong> — what should it do when done?</li>
   <li><strong>Constraints</strong> — what must not change?</li>
 </ul>`,
+        check: {
+          question: 'You asked Claude to "improve the contact form" and it restyled the whole page. You only wanted an error when the email is empty. What do you send next?',
+          options: [
+            'Improve the contact form again, but do it properly and more carefully this time',
+            'In `contact.html`, show an error when the email is empty; leave the styling alone',
+            'That is not what I meant, so please undo it and try something different',
+            'Make the contact form more professional, user-friendly and modern',
+          ],
+          correctIndex: 1,
+          explanation: 'It names the file, the behaviour you expect and what must not change. The others leave Claude guessing again.',
+        },
       },
       {
         id: 'ch05-l02', title: 'Providing Context', xpReward: 55, videos: [],
@@ -424,6 +437,17 @@ propose a plan before touching any files.</div><div class="term-shot-cap">Simula
 <pre><code>We're preparing this for a security audit next week, so prioritise safety over brevity.</code></pre>
 <h3>Persistent context</h3>
 <p>If you find yourself repeating the same context in every session, it belongs in your CLAUDE.md or Business Brain — not in every prompt.</p>`,
+        check: {
+          question: 'You ask Claude to tidy `config.js`. One odd-looking setting is there on purpose, because an old client depends on it. What should your prompt say?',
+          options: [
+            'Nothing extra: Claude reads the file, so it knows why the setting is there',
+            'Be extra careful with everything in this file',
+            'Keep that setting as it is: an old client depends on it',
+            'The full history of the project, from the first version until today',
+          ],
+          correctIndex: 2,
+          explanation: 'Claude can read the code, but not the reason behind it. One line of constraint context stops it from "tidying" something you need.',
+        },
       },
       {
         id: 'ch05-l03', title: 'Iterative Prompting', xpReward: 55, videos: [],
@@ -440,6 +464,17 @@ propose a plan before touching any files.</div><div class="term-shot-cap">Simula
 </ol>
 <h3>When to start fresh</h3>
 <p>If a session has gone badly wrong — Claude Code is confused, making circular edits, or the context has bloated — use <code>/clear</code> to reset and start a new, focused conversation with a better-crafted first prompt. Don't double down on a bad session. For large operations spanning many files, switch to Plan Mode first (Chapter 4).</p>`,
+        check: {
+          question: 'You ask for a new export feature. Claude proposes an approach, but one part of it is wrong. No code is written yet. What now?',
+          options: [
+            'Tell Claude which part to change, then let it build',
+            'Let it build everything, then ask for fixes at the end',
+            'Run `/clear` and start again with a much longer prompt',
+            'Accept the proposal, because Claude knows the code better',
+          ],
+          correctIndex: 0,
+          explanation: 'Correcting a proposal is cheap; correcting finished code is not. `/clear` is for sessions that have really gone wrong.',
+        },
       },
       {
         id: 'ch05-l04', title: 'Anatomy of a Good Prompt', xpReward: 55, videos: [{"title": "Prompting 101 | Code w/ Claude", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=ysPbXH0LpIE", "start": 237}],
@@ -461,16 +496,27 @@ Do not change the function signature or any callers.</code></pre>
   <li>Asking for both implementation and documentation in the same turn</li>
   <li>Underspecifying which file or function when there are several candidates</li>
 </ul>`,
+        check: {
+          question: 'A teammate\'s prompt says: "Rename `getUser()` in `src/users.js` to `fetchUser()`, write the docs page, and fix the login colours." What is the best improvement?',
+          options: [
+            'Remove the file path, so Claude can look around freely',
+            'Put the three tasks in a numbered list, in the same prompt',
+            'Add a deadline and the word "important" to each task',
+            'Split it into one prompt per task',
+          ],
+          correctIndex: 3,
+          explanation: 'These jobs have nothing to do with each other. One clear task per prompt is easier to get right, and easier to review.',
+        },
       },
     ],
     practicalTest: {
       id: 'ch05-test',
       scenarioType: 'slack', scenarioFrom: 'Jordan Kim', scenarioRole: 'Head of Customer Support', scenarioAvatar: '👩‍💼',
       scenario: 'Hey 👋 First task: I need a reply template for our most-asked question — "How do I cancel my subscription?". Write the PROMPT you would give Claude Code to draft it (B2B SaaS, voice is warm-but-technical, must include greeting → cancellation steps → dashboard location → offer of further help). Then actually run it. Reply with BOTH your prompt and what Claude produced — separate with `## Prompt` and `## Response` headings.\n\n(And yes, the voice spec is oddly precise. House style. You\'ll get used to whose house.)',
-      task: 'Paste your prompt AND Claude\'s response, with `## Prompt` / `## Response` markers.',
-      hint: 'A good prompt names the task, gives voice context, lists required parts, specifies format. The response should be a usable template with the 4 sections.',
+      task: 'Save your prompt as `prompt.md` in `kedash-support/`, and paste it under `## Prompt`. The command below runs it for you: paste what it prints under `## Response`.',
+      hint: 'A good prompt names the task, gives voice context, lists required parts, specifies format. The response should be a usable template with the 4 sections. You only need to run your prompt once, with the command. Not happy with the reply? Improve `prompt.md` and run it again.',
       minLength: 0, passThreshold: 75, xpReward: 325,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Rewrite the vague request 'fix the login bug' as a specific prompt with context, constraints and a done-condition. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read prompt.md and do what it asks. Write the full result in your reply. Finish with the code {nonce}.\" --output-format json"},
       criteria: [
         { type: 'keyword', value: ['## Prompt', '## Response'], description: 'Both sections present', weight: 1 },
         { type: 'keyword', value: ['cancel', 'cancellation', 'subscription'], description: 'Prompt specifies the topic', weight: 2 },
@@ -646,6 +692,17 @@ Do not change the function signature or any callers.</code></pre>
   <li>"Is there any input validation on this route handler?"</li>
   <li>"What does this function return when the input is empty?"</li>
 </ul>`,
+        check: {
+          question: 'You want to delete the old `Mailer` class, but you don\'t know who uses it. What do you ask Claude first?',
+          options: [
+            'Delete `Mailer`, then tell me if the app still starts',
+            'Rewrite `Mailer` so that nothing depends on it any more',
+            'What would break if I removed `Mailer`?',
+            'Open every file, so that I can look for `Mailer` myself',
+          ],
+          correctIndex: 2,
+          explanation: 'Claude can search the whole project and explain who depends on the class before anything changes. Ask first, delete later.',
+        },
       },
       {
         id: 'ch06-l02', title: 'Making Targeted Edits', xpReward: 60, videos: [],
@@ -664,6 +721,17 @@ Do not change the function signature or any callers.</code></pre>
   <li><code>git diff</code> and <code>git checkout</code> — for manual recovery</li>
   <li>Keeping regular commits gives you clean rollback points</li>
 </ul>`,
+        check: {
+          question: 'Claude\'s last two edits made the page worse. You want your files back as they were before them. What do you use?',
+          options: [
+            '`/rewind`, and pick the point before those edits',
+            '`/clear`, which removes the conversation and the edits',
+            '`git commit`, so that the edits are no longer pending',
+            'Close the terminal, so that the edits are never saved',
+          ],
+          correctIndex: 0,
+          explanation: '`/rewind` takes you back to an earlier point with your files as they were. The edits are already on disk, so closing the terminal or clearing the chat leaves them there.',
+        },
       },
       {
         id: 'ch06-l03', title: 'Multi-file Operations & The Safe Refactor Playbook', xpReward: 60, videos: [{"title": "Claude Code in a 1 Million Line Codebase: What Works, What Doesn't", "channel": "Edward Donner", "url": "https://www.youtube.com/watch?v=k5JxbbwEVGo"}],
@@ -688,6 +756,17 @@ Do not change the function signature or any callers.</code></pre>
   <li><strong>Test at each phase.</strong> A broken middle phase is much cheaper to debug than a broken end-state.</li>
   <li><strong>Final scan.</strong> Search for missed references with grep — Claude can do this in one prompt: "Find any remaining references to the old name."</li>
 </ol>`,
+        check: {
+          question: 'Claude has renamed `sendMail()` to `sendEmail()` across 20 files. What do you do before you call it done?',
+          options: [
+            'Ask Claude to do the whole rename again, in case it missed some',
+            'Delete the tests that still mention `sendMail()`',
+            'Rename the files as well, so that they match the new function',
+            'Ask Claude to search for any `sendMail()` left over',
+          ],
+          correctIndex: 3,
+          explanation: 'The final scan finds missed references in one prompt. A leftover test is a missed spot to fix, not a file to delete.',
+        },
       },
       {
         id: 'ch06-l04', title: 'Reviewing Changes Before Accepting', xpReward: 60, videos: [],
@@ -705,6 +784,17 @@ Do not change the function signature or any callers.</code></pre>
 <h3>Asking Claude Code to explain its changes</h3>
 <pre><code>Before you make any changes, explain your plan and list every file you'll modify.</code></pre>
 <p>A good workflow: commit before every significant Claude Code operation. Then the worst case is always a simple <code>git restore .</code>.</p>`,
+        check: {
+          question: 'You asked Claude to fix the login page. The fix looks good, but the diff also changes `billing.js`. What do you do?',
+          options: [
+            'Ignore it: Claude must have had a good reason',
+            'Read that part and ask Claude why it changed',
+            'Approve it now and check billing if someone complains',
+            'Read only the login part, because that is what you asked for',
+          ],
+          correctIndex: 1,
+          explanation: 'Checking that no unrelated files were changed is part of every review. Ask for the reason before you accept it.',
+        },
       },
       {
         id: 'ch06-l05', title: 'Test-driven Prompting', xpReward: 60, videos: [{"title": "Building verification loops in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=mQZB0l-rhxE"}],
@@ -724,21 +814,32 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 </ul>
 <h3>The workflow in three turns</h3>
 <ol>
-  <li><em>Turn 1:</em> "Read \`src/utils/format.test.js\`. List the cases it covers — don't write code yet."</li>
-  <li><em>Turn 2:</em> "Implement \`formatCurrency()\` to pass all those cases. Run the tests when done."</li>
+  <li><em>Turn 1:</em> "Read <code>src/utils/format.test.js</code>. List the cases it covers — don't write code yet."</li>
+  <li><em>Turn 2:</em> "Implement <code>formatCurrency()</code> to pass all those cases. Run the tests when done."</li>
   <li><em>Turn 3 (only if needed):</em> Paste any failing test output. "Fix the failing cases without breaking the passing ones."</li>
 </ol>
 <p>This is also the cheapest place to use Haiku — once tests exist, satisfying them is mechanical enough that the cheapest tier often suffices.</p>`,
+        check: {
+          question: 'You have written tests for `formatDate()` and want Claude to write the function. Which request gives it the clearest finish line?',
+          options: [
+            'Write `formatDate()` the way an experienced developer would',
+            'Write `formatDate()` and tell me when you think it is right',
+            'Make every test in `format.test.js` pass, then run them',
+            'Make the tests simpler first, so that `formatDate()` is easier to write',
+          ],
+          correctIndex: 2,
+          explanation: '"Every test passes" is either true or not. "Experienced" and "right" are open to interpretation.',
+        },
       },
     ],
     practicalTest: {
       id: 'ch06-test',
       scenarioType: 'jira', scenarioFrom: 'Sam Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
       scenario: 'KEDASH-CX-12 · Bug fix\n\nLine 14 of `kedash-support/faq.md` says we accept credit-card payments only, but we now also accept PayPal and ACH. Create a tiny `faq.md` with that wrong line, run Claude Code to fix JUST that line, then paste your prompt AND the diff Claude produced — with `## Prompt` and `## Diff` markers.\n\nReporter: D. Okonkwo (Northcliff Systems) · First reported: 4 cycles ago',
-      task: 'Paste your prompt and the resulting diff.',
-      hint: 'Prompt should name the file, the specific line, and constrain Claude to that one change. The diff should show `-` (old line) and `+` (new line).',
+      task: 'In `kedash-support/`, create `faq.md` with the wrong line 14, and save your prompt as `prompt.md` (replace the old one). Paste the prompt under `## Prompt`. The command below makes the edit: paste what it prints under `## Diff`.',
+      hint: 'Prompt should name the file, the specific line, and constrain Claude to that one change. The diff should show `-` (old line) and `+` (new line). The `--allowedTools` part lets this run edit `faq.md` without asking. To run it again, put the wrong line back first.',
       minLength: 0, passThreshold: 75, xpReward: 350,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read this project's main config file and summarise its three most important settings. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read prompt.md and do what it asks. Then show the change to faq.md as a diff with --- and +++ lines. Finish with the code {nonce}.\" --output-format json --allowedTools \"Edit(faq.md)\""},
       criteria: [
         { type: 'keyword', value: ['## Prompt', '## Diff'], description: 'Both sections present', weight: 1 },
         { type: 'keyword', value: ['faq.md'], description: 'Names the file in the prompt', weight: 2 },
@@ -915,6 +1016,17 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 </ul>
 <p>Pass any of these on the CLI with <code>--permission-mode &lt;name&gt;</code> — for example <code>--permission-mode plan</code> to explore a codebase before changing it.</p>
 <p>Plan Mode is the answer to "how do I review what Claude Code intends to do before it does it?" — the question every developer asks after their first multi-file surprise.</p>`,
+        check: {
+          question: 'You are working on sensitive code you don\'t know well. You want Claude to ask you before most edits and commands. Which mode fits?',
+          options: [
+            '`acceptEdits` (shown as "accept edits")',
+            '`auto` (the usual starting mode)',
+            '`bypassPermissions` (no gating at all)',
+            '`default` (shown as "manual mode")',
+          ],
+          correctIndex: 3,
+          explanation: '`default` stops and asks you. `acceptEdits` lets file edits through, and in `auto` a classifier decides instead of you.',
+        },
       },
       {
         id: 'ch12-l02', title: 'Shift+Tab: Switching Modes', xpReward: 65, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc"}],
@@ -964,18 +1076,51 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 <div class="callout"><strong>Know its edges.</strong> Checkpoints track files Claude has edited with its <em>file-editing tools</em>. A file changed <strong>only</strong> by a bash command (<code>rm</code>, <code>mv</code>, <code>cp</code>) is <strong>not</strong> tracked and cannot be rewound, and neither are most subagent edits. It is session-level undo, not version control — it complements git, it does not replace it.</div>
 <h3>What plan mode lets through now</h3>
 <p>Plan mode never edits your source. But it no longer prompts you for every shell command: when auto mode is available and <code>useAutoModeDuringPlan</code> is on — the default — the classifier reviews commands during planning instead of stopping to ask. Approved commands run, rejected ones are blocked. Turn the setting off if you want planning strictly hands-off.</p>`,
+        check: {
+          question: 'You are in Plan Mode and happy with the plan. You don\'t want to confirm every file edit while Claude carries it out. What do you do?',
+          options: [
+            'Run `/clear`, then paste the plan back in as a new prompt',
+            'Switch to `acceptEdits` with Shift+Tab',
+            'Stay in Plan Mode and tell Claude to start editing the files',
+            'Run `/rewind` and choose "Restore code"',
+          ],
+          correctIndex: 1,
+          explanation: 'Shift+Tab changes the mode, and Claude still remembers the plan because it is part of the conversation. In Plan Mode your source is never edited.',
+        },
       },
       {
         id: 'ch12-l03', title: 'When to Use Plan Mode', xpReward: 65, videos: [{"title": "Yup, Claude Code Plan Mode is here: The Senior Engineer's Workflow", "channel": "IndyDevDan", "url": "https://www.youtube.com/watch?v=7LWl3EbcFTc"}],
         lastVerified: '2026-12-03',
         verifiedAgainstVersion: 'v2.1.335',
         content: '<h2>Choosing the Right Mode</h2><h3>Use Plan Mode for</h3><ul><li>Operations affecting more than 3–5 files</li><li>Renames or restructures of shared interfaces</li><li>Database migrations, security-sensitive changes</li><li>Anything you\'d want code-reviewed before it exists</li></ul><h3>Auto mode is fine for</h3><ul><li>Single-file edits with a clear, bounded scope</li><li>Adding a function or fixing a small bug</li><li>Generating tests for an existing function</li></ul><h3>Heuristic</h3><p>Ask: "If this goes wrong, how long does it take to recover?" More than 5 minutes → use Plan Mode.</p>',
+        check: {
+          question: 'You have four jobs today. Which one is worth a plan first?',
+          options: [
+            'Renaming a database column that six services read',
+            'Fixing a typo on one of the help pages',
+            'Adding a small helper function to one file',
+            'Writing tests for a function that already works',
+          ],
+          correctIndex: 0,
+          explanation: 'A mistake there breaks six services and takes far more than five minutes to undo. The others touch one small, clear spot.',
+        },
       },
       {
         id: 'ch12-l04', title: 'Reviewing Plans Before Execution', xpReward: 65, videos: [{"title": "The Explore → Plan → Code → Commit workflow in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=xJQuF02NAK8"}],
         lastVerified: '2026-12-03',
         verifiedAgainstVersion: 'v2.1.335',
         content: '<h2>Reading a Plan Critically</h2><ol><li>Scope check — files affected as expected?</li><li>Approach check — is this the right solution?</li><li>Constraint check — respects your constraints?</li><li>Side-effect check — could this break something else?</li><li>Completeness check — anything missed?</li></ol><p>Correct conversationally before executing: "Remove step 3", "Add a step for TypeScript types", "Step 2 should use a transaction". The execution won\'t start until you approve the plan — take your time.</p>',
+        check: {
+          question: 'You asked for a plan to move the help pages and said the web addresses must not change. Step 4 changes them. What do you do?',
+          options: [
+            'Approve it, and fix the web addresses afterwards',
+            'Approve it: Claude has already checked your constraints',
+            'Say that step 4 breaks your rule, then read the new plan',
+            'Leave Plan Mode and move all of the pages yourself',
+          ],
+          correctIndex: 2,
+          explanation: 'This is the constraint check. Nothing runs until you approve, so now is the cheapest moment to correct the plan.',
+        },
       },
       {
         id: 'ch12-l05', title: 'Course-Correcting: Esc, Checkpoints and /rewind', xpReward: 120, videos: [],
@@ -1023,10 +1168,10 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
       id: 'ch12-test',
       scenarioType: 'slack', scenarioFrom: 'Jordan Kim', scenarioRole: 'Head of Customer Support', scenarioAvatar: '👩‍💼',
       scenario: 'Big one: reorganize `kedash-support/`. Everything is dumped in the root. I want `faqs/`, `templates/`, `escalations/`, `internal-notes/`, plus some renames (`auth-faq.md` → `faqs/auth.md`, etc.). **Use Plan Mode** — Shift+Tab to enter it, give Claude the prompt, capture the plan it outputs WITHOUT executing. Paste your prompt and the plan.\n\nOne more thing: do NOT execute. I\'m serious. The plan is the deliverable. Someone upstairs reads the plans.',
-      task: 'Enter Plan Mode, give the reorganize prompt, paste both your prompt and the plan Claude generated.',
+      task: 'Enter Plan Mode, give Claude your reorganize prompt, and paste both your prompt and the plan (`## Prompt` and `## Plan`). The command below asks for the same plan from the terminal, with `--permission-mode plan` instead of Shift+Tab. Paste its plan too, and see how the two compare.',
       hint: '`## Prompt` and `## Plan` markers. The plan should list numbered steps with source/target paths and end with awaiting-approval language.',
       minLength: 0, passThreshold: 80, xpReward: 375,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p --permission-mode plan \"Plan, without changing anything, how you would add input validation to the main entry point. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p --permission-mode plan \"Plan how to reorganize this folder into faqs, templates, escalations and internal-notes, with renames such as auth-faq.md to faqs/auth.md. Write the plan in your reply as numbered steps with old and new paths, and do not carry it out. Finish with the code {nonce}.\" --output-format json"},
       criteria: [
         { type: 'keyword', value: ['## Prompt', '## Plan'], description: 'Both sections present', weight: 1 },
         { type: 'keyword', value: ['plan mode', 'shift+tab', 'shift-tab', 'plan'], description: 'Plan Mode referenced', weight: 2 },
@@ -1252,7 +1397,7 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
     <tr><td><code>/init</code></td><td>Generate a CLAUDE.md for the project</td></tr>
     <tr><td><code>/clear</code></td><td>Reset conversation context</td></tr>
     <tr><td><code>/compact</code></td><td>Summarise and compress the session (optional focus hint)</td></tr>
-    <tr><td><code>/model</code></td><td>Pick the model tier (opus / sonnet / haiku) for this session</td></tr>
+    <tr><td><code>/model</code></td><td>Pick the model tier (opus / sonnet / haiku), now and for new sessions</td></tr>
     <tr><td><code>/fast</code></td><td>Toggle Fast Mode on ${FACTS.fastModeModels} (faster output, same model)</td></tr>
     <tr><td><code>/agents</code></td><td>Explains how to create or manage subagents — ask Claude, or edit <code>.claude/agents/</code> directly (it no longer opens a picker)</td></tr>
     <tr><td><code>/skills</code></td><td>List available skills (the progressive-disclosure index)</td></tr>
@@ -1277,12 +1422,34 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 <p>Arguments follow the command name. <code>/compact Focus on auth decisions</code> passes a focus hint. <code>/model opus</code> switches to Opus and saves it as your default for new sessions. <code>/agents</code> takes no arguments and just prints where subagents live.</p>
 <h3>Switching into Plan Mode</h3>
 <p>Press <kbd>Shift+Tab</kbd> to cycle permission modes (Default → Auto-accept edits → Plan → back; optional modes such as auto slot in after Plan). Plan Mode never edits your source — Claude reasons and proposes a plan for you to approve. Chapter 4 covers this in depth.</p>`,
+        check: {
+          question: 'A long session feels slow. You want to see what is filling the context window. Which command do you run?',
+          options: [
+            '`/usage`',
+            '`/status`',
+            '`/context`',
+            '`/compact`',
+          ],
+          correctIndex: 2,
+          explanation: '`/context` draws the context window as a grid, including the memory files that loaded. `/usage` shows tokens and cost, and `/compact` shrinks the session without showing you what was in it.',
+        },
       },
       {
         id: 'ch11-l02', title: '/init and Project Setup', xpReward: 70, videos: [{"title": "Claude Code Tutorial #2 - CLAUDE.md Files & /init", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=i_OHQH4-M2Y"}],
         lastVerified: '2026-12-03',
         verifiedAgainstVersion: 'v2.1.335',
         content: '<h2>Bootstrapping a New Project</h2><p><code>/init</code> inspects your project and generates a starter CLAUDE.md — identifying tech stack, test commands, and build tooling automatically.</p><p>Treat it as generating a first draft. After running it: correct inaccuracies, add the Business Brain pointer, apply lean CLAUDE.md principles (Chapter 6), and commit. The generated file is a starting point, not a finished product.</p>',
+        check: {
+          question: '`/init` wrote a CLAUDE.md that says your tests run with `npm test`. Your project uses `pytest`. What now?',
+          options: [
+            'Run `/init` again until it finds the right command',
+            'Correct the line yourself, then commit the file',
+            'Leave it: Claude will work out the real command each time',
+            'Delete the file: `/init` can\'t help with this project',
+          ],
+          correctIndex: 1,
+          explanation: '`/init` writes a first draft. You fix what is wrong, trim it, and commit it.',
+        },
       },
       {
         id: 'ch11-l03', title: '/help, /skills and /agents — Discoverability', xpReward: 70, videos: [],
@@ -1297,12 +1464,34 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 </ul>
 <h3>Make discovery a habit</h3>
 <p>The first 30 seconds in any unfamiliar project: run <code>/skills</code> and <code>/agents</code>. You'll find existing tools the team has already built rather than reinventing them. The cost is two keypresses; the savings can be hours.</p>`,
+        check: {
+          question: 'You join a project and need to write its release notes. What is a smart first step?',
+          options: [
+            'Run `/skills` to see if the team has one for this',
+            'Run `/init` so that Claude writes the release notes',
+            'Write a long prompt that explains what release notes are',
+            'Run `/agents` and pick a release writer from the menu',
+          ],
+          correctIndex: 0,
+          explanation: '`/skills` lists every skill in the project, so you don\'t rebuild what the team already has. `/agents` has no menu: it only tells you where subagents live.',
+        },
       },
       {
         id: 'ch11-l04', title: 'Session Hygiene', xpReward: 70, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
         lastVerified: '2026-12-03',
         verifiedAgainstVersion: 'v2.1.335',
         content: '<h2>Keeping Sessions Healthy</h2><ul><li>One task per session</li><li>Start with a clear, specific first message</li><li>/clear when switching tasks</li><li>/compact on long sessions before context degrades</li><li>Read every diff before accepting</li></ul><h3>Opening message pattern</h3><pre><code>I\'m adding rate limiting to `/api/auth/login` in `src/routes/auth.js`.\nProject uses express-rate-limit. Don\'t modify any other routes.</code></pre><p>This front-loaded context saves multiple clarification turns and reduces wasted tokens.</p>',
+        check: {
+          question: 'You have just finished a bug fix and want to start on the signup page. What do you do first?',
+          options: [
+            'Keep going, so that Claude remembers the bug fix',
+            'Run `/compact`, then ask for both jobs again',
+            'Say "now the signup page" and let Claude find the rest',
+            'Run `/clear`, then name the file and the goal',
+          ],
+          correctIndex: 3,
+          explanation: 'One task per session: the bug fix is only noise now. A clear first message then saves several rounds of questions.',
+        },
       },
       {
         id: 'ch11-l05', title: 'Sharing What You Build: Plugins', xpReward: 100, videos: [],
@@ -1333,6 +1522,17 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
 <p>The recommended path is exactly the order you have learned things: build it standalone in <code>.claude/</code> where iteration is fast, and convert it to a plugin when someone else wants it. Converting is mostly copying directories — with one wrinkle: hooks move out of <code>settings.json</code> and into <code>hooks/hooks.json</code>, though the JSON block itself is unchanged.</p>
 <h3>Distribution</h3>
 <p>Plugins are installed from <strong>marketplaces</strong>, which are just repositories with a catalog file. Anthropic runs two: <code>claude-plugins-official</code> (curated, registered automatically) and <code>claude-community</code>. For a team, host a marketplace in a private repository and nobody outside sees it. Browse and install with <code>/plugin</code>; validate your own work with <code>claude plugin validate ./my-plugin</code> before you share it.</p>`,
+        check: {
+          question: 'You built a plugin with a `skills/` folder. It loads, but its skills don\'t show up. What do you check first?',
+          options: [
+            'That `plugin.json` is in the `skills/` folder',
+            'That `skills/` is beside `.claude-plugin/`, not inside it',
+            'That each skill is also listed in `settings.json`',
+            'That the plugin has been published to a marketplace',
+          ],
+          correctIndex: 1,
+          explanation: 'Only `plugin.json` goes inside `.claude-plugin/`. Putting the other folders in there is the most common reason a plugin loads with nothing in it.',
+        },
       },
       {
         id: 'ch11-l06', title: 'Review Before You Ship: /diff and /code-review', xpReward: 90, videos: [],
@@ -1380,10 +1580,10 @@ After implementing, run \`npm test -- format.test.js\` and report the result.</c
       id: 'ch11-test',
       scenarioType: 'email', scenarioFrom: 'Priya Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
       scenario: 'From: priya.patel@kedashcorp.com\nSubject: Quick win — get a starter CLAUDE.md\n\nRun three slash commands in `kedash-support/`, in this order: `/init` to draft a CLAUDE.md, `/help` to see what else is available, and one more useful one (e.g. `/cost`, `/clear`, `/compact`). Paste a SHORT snippet of each command\'s output so I know you ran them — use `## /init`, `## /help`, and `## /<other>` headings.\n\nBilling note: you\'re on the kedash-prime seat. Don\'t worry about what that means.',
-      task: 'Paste short snippets of `/init`, `/help`, and one other slash command\'s output.',
+      task: 'Paste short snippets of `/init`, `/help`, and one other slash command\'s output. Then run the command below: it checks the CLAUDE.md that `/init` wrote.',
       hint: '/init prints tech-stack detection and a CLAUDE.md draft. /help lists available commands. /cost shows session token usage. Snippets only — don\'t paste pages.',
       minLength: 0, passThreshold: 80, xpReward: 400,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"List the slash commands and skills available in this project, grouped by type. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read the CLAUDE.md that the init command wrote for this project. List what it says about the project, and anything that looks wrong or missing. Finish with the code {nonce}.\" --output-format json"},
       criteria: [
         { type: 'keyword', value: ['/init'], description: 'Ran /init', weight: 2 },
         { type: 'keyword', value: ['/help'], description: 'Ran /help', weight: 2 },
@@ -1605,6 +1805,17 @@ drwxr-xr-x   6 you  staff   192 Jun 11 15:33 tests</div><div class="term-shot-ca
 ## Architecture
 @docs/architecture.md</code></pre>
 <p>This keeps the top-level CLAUDE.md short and lets the imported files live with the content they describe — owned by whoever maintains that area, not by whoever owns CLAUDE.md. You can chain imports (an imported file can itself <code>@import</code> others, up to four levels deep), but watch the total — every imported file is loaded on every session, just like the CLAUDE.md itself.</p>`,
+        check: {
+          question: 'You want Claude to give you extra-short answers in this project, without forcing that on your teammates. Where do you write it?',
+          options: [
+            '`./CLAUDE.md`',
+            '`./src/CLAUDE.md`',
+            '`./CLAUDE.local.md`',
+            '`./.claude/CLAUDE.md`',
+          ],
+          correctIndex: 2,
+          explanation: '`CLAUDE.local.md` is for your own overrides in one project and stays out of git. The other three are shared with the team.',
+        },
       },
       {
         id: 'ch03-l02', title: 'The Context Window and Context Rot', xpReward: 75, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
@@ -1618,6 +1829,17 @@ drwxr-xr-x   6 you  staff   192 Jun 11 15:33 tests</div><div class="term-shot-ca
 <p>A common mistake is treating CLAUDE.md as a dump for everything you might ever need. A 5,000-word CLAUDE.md is loaded into every single session, consuming tokens before you've typed a single prompt. If 80% of those instructions are irrelevant to the current task, you've wasted context budget on noise.</p>
 <h3>The lean context principle</h3>
 <p><strong>Load only what's needed for the current session.</strong> This is the single most important rule for maintaining output quality over time. A 300-token CLAUDE.md that's always relevant beats a 3,000-token CLAUDE.md that's usually irrelevant.</p>`,
+        check: {
+          question: 'Two hours into a session, Claude uses `var` again, although you banned it in your first message. What most likely happened?',
+          options: [
+            'Claude decided that your rule was wrong for this file',
+            'Claude Code updated itself and reset all of its settings',
+            'Your plan ran out, so you were moved to a smaller window',
+            'Your early message was compressed or dropped',
+          ],
+          correctIndex: 3,
+          explanation: 'This is context rot: early instructions fade as a session grows. A rule that must always hold belongs in CLAUDE.md.',
+        },
       },
       {
         id: 'ch03-l03', title: 'Writing a Lean CLAUDE.md', xpReward: 75, videos: [{"title": "The CLAUDE.md file", "channel": "Claude", "url": "https://www.youtube.com/watch?v=O0FGCxkHM-U"}],
@@ -1665,6 +1887,17 @@ paths:
 <p>Now the API conventions cost nothing on a session that never opens <code>src/api/</code>, and appear automatically on one that does. This is the answer to the tension the whole lesson is about: you no longer have to choose between "always loaded and often irrelevant" and "relevant but easily missed".</p>
 <p>Personal rules go in <code>~/.claude/rules/</code> and apply to every project. Project rules load after them, but neither overrides the other: if two rules conflict, Claude may follow either one, so keep them consistent.</p>
 <div class="callout"><strong>Debugging what actually loaded.</strong> Run <code>/context</code> and look under <strong>Memory files</strong> to see which instruction files made it into the session. If a rule isn't there, Claude cannot see it — and a path-scoped rule legitimately won't appear until Claude reads a file it matches.</div>`,
+        check: {
+          question: 'Your API rules only matter when Claude works in `src/api/`, and they must then load by themselves. Where do they go?',
+          options: [
+            'In `.claude/rules/`, with `paths:` set to that folder',
+            'In `.claude/rules/`, with no frontmatter at all',
+            'At the top of `CLAUDE.md`, so they are never missed',
+            'Behind a pointer in `CLAUDE.md` that says when to read them',
+          ],
+          correctIndex: 0,
+          explanation: 'A path-scoped rule loads when Claude touches a matching file and costs nothing before that. A pointer depends on Claude choosing to follow it.',
+        },
       },
       {
         id: 'ch03-l04', title: 'CLAUDE.md as a Team Document', xpReward: 75, videos: [],
@@ -1695,12 +1928,23 @@ src/api/ → routes  src/services/ → business logic  src/db/ → queries
 Business context: .business-brain/
 Skills: .claude/skills/ (run /skills to list them)</code></pre>
 <p>This entire CLAUDE.md is under 150 tokens. It's always relevant, always loaded, never wasted.</p>`,
+        check: {
+          question: 'A teammate\'s Claude keeps running the wrong test command, while yours gets it right. How do you fix this for everyone?',
+          options: [
+            'Put the exact command in your `~/.claude/CLAUDE.md`',
+            'Put the exact command in the CLAUDE.md you commit',
+            'Send the command to your teammate to paste each time',
+            'Add a paragraph to CLAUDE.md about why tests matter',
+          ],
+          correctIndex: 1,
+          explanation: 'The committed file is shared, so every session starts with the same command. Your own `~/.claude/CLAUDE.md` only helps you.',
+        },
       },
     ],
     practicalTest: {
       id: 'ch03-test',
       scenarioType: 'email', scenarioFrom: 'Priya Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
-      scenario: 'From: priya.patel@kedashcorp.com\nSubject: Trim the CLAUDE.md\n\nRun `/init` on `kedash-support/`, then ruthlessly cut it. Final version should have: one-line purpose, voice (warm-but-technical B2B), conventions (replies follow `templates/`, cancellations escalate to #cx-escalations, never mention `internal-notes/` in customer text), file map (`faqs/`, `templates/`, `escalations/`, `internal-notes/`, `business-brain/`). ~20-30 lines. Paste the FINAL trimmed CLAUDE.md, not the /init dump.\n\nThese conventions aren\'t mine, by the way. They\'re inherited. Treat them as scripture.',
+      scenario: 'From: priya.patel@kedashcorp.com\nSubject: Trim the CLAUDE.md\n\nRun `/init` on `kedash-support/`, then ruthlessly cut it. Final version should have: one-line purpose, voice (warm-but-technical B2B), conventions (replies follow `templates/`, cancellations escalate to #cx-escalations, never mention `internal-notes/` in customer text), file map (`faqs/`, `templates/`, `escalations/`, `internal-notes/`, `.business-brain/`). ~20-30 lines. Paste the FINAL trimmed CLAUDE.md, not the /init dump.\n\nThese conventions aren\'t mine, by the way. They\'re inherited. Treat them as scripture.',
       task: 'Paste the final lean CLAUDE.md after trimming /init\'s draft.',
       hint: 'Markdown headings. Tight sections. Drop anything not on the list. Aim for ~20-30 lines, definitely under 1500 characters.',
       minLength: 0, passThreshold: 70, xpReward: 425,
@@ -1711,7 +1955,7 @@ Skills: .claude/skills/ (run /skills to list them)</code></pre>
         { type: 'keyword', value: ['voice', 'tone', 'warm', 'technical', 'b2b'], description: 'Covers voice', weight: 2 },
         { type: 'keyword', value: ['templates/', 'faqs/', 'escalations/', 'internal-notes/', 'business-brain/'], description: 'Lists the file map', weight: 2 },
         { type: 'keyword', value: ['cancellation', 'escalate', '#cx-escalations', 'convention'], description: 'Includes a convention', weight: 1 },
-        { type: 'regex', value: '^.{0,1500}$', description: 'Stayed lean (≤ 1500 chars)', weight: 1 },
+        { type: 'regex', value: '^[^{]{0,1500}(\\{|$)', description: 'Stayed lean (≤ 1500 chars before the JSON)', weight: 1 },
       ],
       exemplar: '<p>Strong answer: tight markdown — one-line purpose, voice section (warm-but-technical B2B), conventions section (templates/ + escalations), file-map section listing the five folders. ~25 lines total.</p>',
     },
@@ -1882,6 +2126,17 @@ Skills: .claude/skills/ (run /skills to list them)</code></pre>
 </ul>
 <h3>Why it matters more than orchestration</h3>
 <p>A 5-agent system with shallow context will produce generic output. A single agent with deep business context will produce work that sounds like it came from inside the company. Business context is the multiplier — invest there first.</p>`,
+        check: {
+          question: 'Claude suggested a feature that your company turned down last year. What would have prevented this?',
+          options: [
+            'A product file that lists what was ruled out',
+            'A second agent that checks what the first one says',
+            'A longer prompt that asks for better ideas',
+            'A rule that Claude must never suggest features',
+          ],
+          correctIndex: 0,
+          explanation: 'Claude can\'t know a decision that nobody wrote down. Product strategy in the Business Brain includes what has been ruled out.',
+        },
       },
       {
         id: 'ch02-l02', title: 'Structuring the Business Brain Folder', xpReward: 80, videos: [],
@@ -1927,6 +2182,17 @@ All brand, client, and product context lives in \`.business-brain/\`.
 When writing user-facing content, always consult \`.business-brain/brand/voice.md\`.
 When discussing product decisions, check \`.business-brain/product/decisions.md\` first.</code></pre>
 <p>This single pointer means every skill and every session automatically knows where to find business context — without you having to re-explain it each time.</p>`,
+        check: {
+          question: 'In your company, a "seat" means one paid user, and Claude keeps getting that wrong. Which file should explain it?',
+          options: [
+            '`brand/voice.md`',
+            '`product/strategy.md`',
+            '`clients/overview.md`',
+            '`team/glossary.md`',
+          ],
+          correctIndex: 3,
+          explanation: 'The glossary holds words with a special meaning in your business. The voice file is about how you sound, not what words mean.',
+        },
       },
       {
         id: 'ch02-l03', title: 'Business Brain in Practice', xpReward: 80, videos: [],
@@ -1946,16 +2212,27 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
   <li>Add a note to your team's definition of done: "Did this change the Business Brain?"</li>
 </ul>
 <p>A stale Business Brain is worse than no Business Brain — it produces confidently wrong output. Maintenance is not optional.</p>`,
+        check: {
+          question: 'Marketing changed the tone from formal to friendly. Claude still writes stiff replies. What do you fix?',
+          options: [
+            'Add "be friendly" to the end of each of your prompts',
+            'Delete `brand/voice.md` and let Claude choose a tone',
+            'Update `brand/voice.md`',
+            'Ask each teammate to explain the new tone to Claude',
+          ],
+          correctIndex: 2,
+          explanation: 'Every session reads that file for its tone, so one update fixes it for everyone. A stale file gives you replies that are wrong but sound sure.',
+        },
       },
     ],
     practicalTest: {
       id: 'ch02-test',
       scenarioType: 'email', scenarioFrom: 'Dr. Elena Vasquez', scenarioRole: 'Chief Strategist', scenarioAvatar: '👩‍🏫',
-      scenario: 'From: elena.vasquez@kedashcorp.com\nSubject: Business Brain for Support — set it up properly\n\nThe support team needs its own Business Brain. Create `kedash-support/business-brain/` with three short files (4-6 lines each):\n\n1. `brand-voice.md` — voice rules\n2. `client-profiles.md` — mid-market eng leaders\n3. `glossary.md` — terms (workspace, tenant, seat, …)\n\nThen PROVE it works: open Claude in `kedash-support/` and ask it to draft a one-paragraph customer reply that uses your brand voice AND at least one glossary term. Paste all four things: the three files + the Claude-drafted reply.\n\nFor client-profiles.md, base your examples on our flagship accounts — Northcliff Systems, Veldt & Harrow, Brightline Manufacturing. Names matter. Spell them exactly.',
-      task: 'Paste the three Business Brain files AND a Claude-drafted reply that uses your voice + at least one glossary term.',
+      scenario: 'From: elena.vasquez@kedashcorp.com\nSubject: Business Brain for Support — set it up properly\n\nThe support team needs its own Business Brain. Create `kedash-support/.business-brain/` with three short files (4-6 lines each):\n\n1. `brand-voice.md` — voice rules\n2. `client-profiles.md` — mid-market eng leaders\n3. `glossary.md` — terms (workspace, tenant, seat, …)\n\nThen PROVE it works: open Claude in `kedash-support/` and ask it to draft a one-paragraph customer reply that uses your brand voice AND at least one glossary term. Paste all four things: the three files + the Claude-drafted reply.\n\nFor client-profiles.md, base your examples on our flagship accounts — Northcliff Systems, Veldt & Harrow, Brightline Manufacturing. Names matter. Spell them exactly.',
+      task: 'Paste the three Business Brain files AND a Claude-drafted reply that uses your voice + at least one glossary term. The command below drafts that reply, so paste what it prints under `## Test reply`.',
       hint: 'Sections: `## brand-voice.md` / `## client-profiles.md` / `## glossary.md` / `## Test reply`. The test reply is the evidence Claude actually read your Business Brain.',
       minLength: 0, passThreshold: 70, xpReward: 450,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Using the .business-brain folder, say who our main customer is and what they need. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Draft a one-paragraph reply to a customer who asks how to add a colleague to their account. Follow .business-brain/brand-voice.md and use at least one term from .business-brain/glossary.md. Finish with the code {nonce}.\" --output-format json"},
       criteria: [
         { type: 'keyword', value: ['## brand-voice.md', '## client-profiles.md', '## glossary.md', '## Test reply'], description: 'All four sections present', weight: 1 },
         { type: 'keyword', value: ['warm', 'technical', 'professional', 'tone', 'voice'], description: 'brand-voice.md content', weight: 2 },
@@ -2146,6 +2423,17 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
   <li>Token cost of each layer — Chapter 9 covers context management in depth</li>
   <li>Skills (Layer 4) — Chapters 10–11 cover building them and refining them over time with learnings.md</li>
 </ul>`,
+        check: {
+          question: 'Last week you told Claude that bugs are tracked in Linear. You never wrote it in a file, yet today it still knows. Why?',
+          options: [
+            'It read all of last week\'s conversations again',
+            'It saved that in its auto-memory',
+            'It guessed, because most teams track bugs in Linear',
+            'It keeps every session in context until you run `/clear`',
+          ],
+          correctIndex: 1,
+          explanation: 'Auto-memory is the layer Claude writes for itself. Its index loads at the start of each session in that project.',
+        },
       },
       {
         id: 'ch04-l02', title: 'What Belongs Where', xpReward: 85, videos: [],
@@ -2179,16 +2467,27 @@ When discussing product decisions, check \`.business-brain/product/decisions.md\
 <p><strong>Putting workflow instructions in CLAUDE.md.</strong> A 10-step PR description process does not belong in CLAUDE.md. Wrap it in a skill. The CLAUDE.md gets a one-line mention; the full instructions only cost tokens when you actually run the skill.</p>
 <h3>The test</h3>
 <p>When you're about to add something to CLAUDE.md, ask: "If I never run a task that uses this, does it still belong here?" If no — it belongs in a skill or Business Brain file, not CLAUDE.md.</p>`,
+        check: {
+          question: 'The team stops merging code until 30 May. Where should that fact live?',
+          options: [
+            'Project CLAUDE.md: it is a permanent project rule',
+            'Global CLAUDE.md: it applies to all of your projects',
+            'A skill: it is a workflow that you will run again',
+            'Auto-memory: it is a project fact that expires',
+          ],
+          correctIndex: 3,
+          explanation: 'A fact with an end date is temporary, so let Claude keep it in auto-memory. CLAUDE.md is for what is always true.',
+        },
       },
     ],
     practicalTest: {
       id: 'ch04-test',
       scenarioType: 'jira', scenarioFrom: 'Sam Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
-      scenario: 'KEDASH-CX-19 · Architecture review\n\nSeven pieces of info we will store across the support project. For each, tell me which memory layer (USER `~/.claude/CLAUDE.md` / PROJECT `kedash-support/CLAUDE.md` / BUSINESS BRAIN / SKILL `.claude/skills/`) and a one-line reason:\n\n1. The standard 4-section support reply format\n2. Our brand voice rules\n3. How to handle a chargeback escalation\n4. The fact that you use PostgreSQL internally (one-time engineer setup)\n5. The list of our 5 biggest customers and their pain points\n6. Your shortcut `~/dev/` that resolves to your laptop dev folder\n7. The standardized "send-update" workflow for weekly customer emails\n\nRe item 5: the five biggest customers are the five in business-brain/client-profiles.md. They are extremely important to the CEO. Personally.',
-      task: 'For each of the 7 items, name the memory layer (User / Project / Business Brain / Skill) and give a one-line reason.',
+      scenario: 'KEDASH-CX-19 · Architecture review\n\nSeven pieces of info we will store across the support project. For each, tell me which memory layer (USER `~/.claude/CLAUDE.md` / PROJECT `kedash-support/CLAUDE.md` / BUSINESS BRAIN / SKILL `.claude/skills/`) and a one-line reason:\n\n1. The standard 4-section support reply format\n2. Our brand voice rules\n3. How to handle a chargeback escalation\n4. The fact that you use PostgreSQL internally (one-time engineer setup)\n5. The list of our 5 biggest customers and their pain points\n6. Your shortcut `~/dev/` that resolves to your laptop dev folder\n7. The standardized "send-update" workflow for weekly customer emails\n\nRe item 5: the names are the flagship accounts in .business-brain/client-profiles.md. They are extremely important to the CEO. Personally.',
+      task: 'For each of the 7 items, name the memory layer (User / Project / Business Brain / Skill) and give a one-line reason. Save your list as `memory-layers.md` in `kedash-support/`, so the command below can check it, and paste it here.',
       hint: 'Numbered list. Match scope to layer — user = personal across all projects, project = repo-specific, business brain = stable company knowledge, skill = repeatable workflow.',
       minLength: 0, passThreshold: 70, xpReward: 475,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read the memory files for this project and list three things they record. Finish with the code {nonce}.\" --output-format json"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read memory-layers.md. It sorts seven items into memory layers: user CLAUDE.md, project CLAUDE.md, Business Brain or skill. Say for each item whether you agree, with a short reason. Finish with the code {nonce}.\" --output-format json"},
       criteria: [
         { type: 'keyword', value: ['user', '~/.claude'], description: 'Names the user layer', weight: 2 },
         { type: 'keyword', value: ['project', 'kedash-support/claude.md'], description: 'Names the project layer', weight: 2 },
@@ -2378,6 +2677,17 @@ Usage by model:
 <p>Across tiers, per million input tokens: ${FACTS.opus.name} ≈ ${FACTS.ratio.opusToHaiku}× ${FACTS.haiku.name}; ${FACTS.sonnet.name} ≈ ${FACTS.ratio.sonnetToHaiku}×. Chapter 12 covers picking the right tier per task — the same word costs more than an order of magnitude more on Opus than on Haiku, and Opus is the default, so cheap tiers belong on mechanical work.</p>
 <h3>The practical implication</h3>
 <p>Leaner context = better results AND cheaper bills. Not because Claude Code gets smarter when lean, but because more of its attention is focused on what matters right now rather than diluted across thousands of tokens of noise.</p>`,
+        check: {
+          question: 'You use an API key. You ask a question, wait 20 minutes, then ask another. Why does the second one cost more than if you had asked right away?',
+          options: [
+            'Claude reads every project file again after a break',
+            'The cache expired, so the context costs full price again',
+            'You also pay for the time that the session is idle',
+            'Claude moves to a more expensive model after a break',
+          ],
+          correctIndex: 1,
+          explanation: `With an API key the cache lives for ${FACTS.cache.otherTtl}. Questions asked close together reuse it at a big discount.`,
+        },
       },
       {
         id: 'ch07-l02', title: 'When to Use /clear', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
@@ -2398,6 +2708,17 @@ Usage by model:
 </ul>
 <h3>Before you clear</h3>
 <p>If there's important context you want to carry forward, summarise it yourself and paste it as your first message after <code>/clear</code>. Or use <code>/compact</code> to let Claude Code create the summary automatically.</p>`,
+        check: {
+          question: 'You ran `/clear`, then remember that you need something from the old conversation. Is it gone?',
+          options: [
+            'No: `/resume` opens that conversation again',
+            'Yes: `/clear` deletes the conversation for good',
+            'No: `/compact` brings back a summary of it',
+            'Yes, unless you ran `/cost` before you cleared',
+          ],
+          correctIndex: 0,
+          explanation: '`/clear` gives you an empty context, but the old conversation is still saved.',
+        },
       },
       {
         id: 'ch07-l03', title: '/compact and Summaries', xpReward: 90, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
@@ -2417,6 +2738,17 @@ Usage by model:
 </table>
 <h3>Important caveat</h3>
 <p>Even /compact summaries can lose fidelity. For critical decisions made earlier in the session, consider writing them down externally (a note, a comment in the code) rather than relying purely on the compacted context to remember them.</p>`,
+        check: {
+          question: 'You have debugged the login for an hour and the session is long. You want to keep the decisions, not the dead ends. What do you type?',
+          options: [
+            '`/clear Keep the login decisions, drop the debugging`',
+            '`/compact`, and then `/clear` to remove the dead ends',
+            '`/compact Keep the login decisions, drop the debugging`',
+            '`/resume`, and then pick the session from before the debugging',
+          ],
+          correctIndex: 2,
+          explanation: 'The text after `/compact` tells Claude what the summary should focus on. `/clear` empties the context, so running it afterwards throws the summary away.',
+        },
       },
       {
         id: 'ch07-l04', title: 'Structuring Long Sessions', xpReward: 90, videos: [],
@@ -2436,16 +2768,27 @@ Usage by model:
   <li>Is the session getting long without progress? (/compact)</li>
   <li>Is your CLAUDE.md lean and pointer-based, not encyclopaedic?</li>
 </ul>`,
+        check: {
+          question: 'Your task needs two billing files, but Claude keeps opening others and the session grows. What do you tell it?',
+          options: [
+            'Read the whole project once, so you never have to again',
+            'Keep reading, but give me shorter answers from now on',
+            'Open whatever you like, as long as you close it afterwards',
+            'Use only these two files, and don\'t read anything else',
+          ],
+          correctIndex: 3,
+          explanation: 'Every file Claude reads stays in the context. Naming the files at the start keeps the session lean.',
+        },
       },
     ],
     practicalTest: {
       id: 'ch07-test',
       scenarioType: 'slack', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
       scenario: 'Hey, watching the support team\'s Claude usage — sessions get bloated, by lunch they\'re at 80% context. Try this yourself in `kedash-support/`: do a few file operations / Claude exchanges, run `/cost` to see your token spend, then run `/clear` or `/compact` and run `/cost` again. Paste BEFORE and AFTER `/cost` numbers + a short strategy from what you observed.\n\nBetween you and me: I\'ve been watching ONE person\'s usage for three years. Bloated sessions, 2am compactions. Don\'t end up like that. Learn this one properly.',
-      task: 'Paste `## Before` (output of `/cost` after some activity), `## After` (`/cost` after `/clear` or `/compact`), and `## Strategy` (3-5 line takeaway).',
+      task: 'Paste `## Before` (output of `/cost` after some activity), `## After` (`/cost` after `/clear` or `/compact`), and `## Strategy` (3-5 line takeaway). The command below is a lean session: a fresh start, one file, a small model. Compare its `total_cost_usd` with your `## Before`.',
       hint: '`/cost` shows input/output token counts. `/clear` wipes context entirely; `/compact` summarizes and continues. Strategy should call out when to use each.',
       minLength: 0, passThreshold: 75, xpReward: 500,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p --model haiku \"Summarise the most recent commit in one sentence. Finish with the code {nonce}.\" --output-format json", "modelIncludes": "haiku"},
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p --model haiku \"Read only faq.md and say in one sentence which payment methods we accept. Finish with the code {nonce}.\" --output-format json", "modelIncludes": "haiku"},
       criteria: [
         { type: 'keyword', value: ['## Before', '## After', '## Strategy'], description: 'All three sections present', weight: 1 },
         { type: 'keyword', value: ['/cost'], description: 'Ran /cost', weight: 2 },

@@ -17,7 +17,7 @@ function renderDashboard() {
   // ch01's test passed), nudge 2D-first players toward the office where
   // the narrative actually plays out. window.Story is only present when
   // the 3D bundle has loaded; fall back to the tier-1 derivation.
-  const storyTier = window.Story?.getTier?.() ?? (Progress.isTestPassed(progress, 'ch01-test') ? 1 : 0);
+  const storyTier = window.Story?.getTier?.() ?? (Progress.isTestCleared(progress, 'ch01-test') ? 1 : 0);
 
   main.innerHTML = `
     <div class="dashboard">

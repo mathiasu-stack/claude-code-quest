@@ -97,7 +97,9 @@
     if (npc.kind === 'test') {
       // Library: pulled in from -8.5 to clear the lounge couch at z -31.
       const tz = idx === 3 ? centerZ + 8.5 : (idx === 1 ? centerZ - 7 : centerZ - 8.5);
-      return { floor: 1, pos: [centerX, tz], face: idx === 3 ? Math.PI : 0 };
+      // File Workshop: beside the red carpet, not on it in the library doorway.
+      const tx = idx === 2 ? centerX - 3.5 : centerX;
+      return { floor: 1, pos: [tx, tz], face: idx === 3 ? Math.PI : 0 };
     }
     let li = lessonIndex(idx, npc.lessonId);
     if (li < 0) li = 0;

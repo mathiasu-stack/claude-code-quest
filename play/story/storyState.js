@@ -41,7 +41,7 @@ function save(state) {
 let _state = load();
 
 function passed(progress, testId) {
-  return !!(window.Progress && progress && window.Progress.isTestPassed(progress, testId));
+  return !!(window.Progress && progress && window.Progress.isTestCleared(progress, testId));
 }
 
 /**

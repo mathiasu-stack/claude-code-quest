@@ -43,6 +43,8 @@ export class LightingManager {
     this.dir.shadow.camera.near = 0.5;
     this.dir.shadow.camera.far = 60;
     this.dir.shadow.bias = -0.0005;
+    // Stops the fine stripes (shadow acne) on the sunlit lobby floor.
+    this.dir.shadow.normalBias = 0.04;
     this._setShadowBounds(this.dir, 18);
     this._setShadowMapSize(this.dir, 1024);
     this.scene.add(this.dir);

@@ -22,9 +22,11 @@ import { nameTagHeight } from '../ui/nameTags.js';
 const ROUTINES = {
   marcus: {
     waypoints: [
-      { pos: [-6, -3], face: Math.PI / 2, dwell: 18 },   // his desk
-      { pos: [-9.5, -2], face: Math.PI, dwell: 4 },       // water cooler
-      { pos: [-6, -3], face: Math.PI / 2, dwell: 30 },   // back to desk
+      // Inside the IT room: Linda and the hints send the player there. The
+      // old loop kept him in the lobby (playtest, 2026-12-22).
+      { pos: [-15, -8], face: 0, dwell: 24 },             // by his desk
+      { pos: [-13, -9.2], face: Math.PI / 2, dwell: 4 },  // water cooler
+      { pos: [-15, -8], face: 0, dwell: 30 },             // back to desk
     ],
     speed: 1.6,
   },
@@ -193,7 +195,8 @@ export class LiveAgents {
     // Loop inside the library's open south band (z -16.5..-14.5),
     // between the shelf grid (south face ~z -17.8) and the reception
     // desk (z -13.6..-12.4, x -23.8..-20.2).
-    const baseX = -27 + (seed % 3) * 4;
+    // One lane per worker: seed % 3 put the first and fourth on the same spot.
+    const baseX = -28 + (seed % 4) * 3;
     const baseZ = -16.5;
     for (let i = 0; i < 4; i++) {
       wp.push({

@@ -331,6 +331,8 @@ function unveilGltfTier(tier, player) {
 export function unveilForTier(tier, player, audio) {
   // GLTF route — use the simpler scale-in unveil.
   if (player?.userData?.gltfChar) {
+    // Outfits carry the rank on the hero rigs; see addPlayerAccessories.
+    if (player.userData.playerLookRig) return null;
     try {
       unveilGltfTier(tier, player);
     } catch (e) {

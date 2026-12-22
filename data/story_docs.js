@@ -99,7 +99,7 @@ window.STORY_DOCS = {
   },
 
   client_profiles: {
-    title: 'business-brain/client-profiles.md',
+    title: '.business-brain/client-profiles.md',
     unlockTier: 5,
     body: '## Flagship accounts — mid-market eng leaders\n\n- Northcliff Systems — primary contact D. Okonkwo      [c.01 — context]\n- Veldt & Harrow — primary contact T. Reyes            [c.02 — permissions]\n- Brightline Manufacturing — primary contact Y. Ashida [c.03 — token burn]\n- Fenwick Analytics — primary contact C. Andrade       [c.04 — bypass incident]\n- Atlas Provisioning — primary contact J. Baek         [c.05 — never delegated]\n- Cormorant Labs — primary contact M. Fell             [c.06 — disclosure]\n\n(The bracketed annotations are in a second handwriting. It is not yours.)',
   },

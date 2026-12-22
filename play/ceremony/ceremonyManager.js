@@ -97,7 +97,10 @@ export class CeremonyManager {
     this.api.setInputLocked(true);
 
     // Compute new tier from completed chapter count (chapter id like 'ch01' → 1).
-    const chNum = parseInt(chapterId.replace(/\D/g, ''), 10);
+    // Chapters are played in CURRICULUM order, which is not the id order
+    // (ch05 is the second chapter): use the position for tiers and milestones.
+    const chIdx = window.Layout?.indexForChapterId?.(chapterId) ?? -1;
+    const chNum = chIdx >= 0 ? chIdx + 1 : parseInt(chapterId.replace(/\D/g, ''), 10);
     const newTier = Math.min(chNum, 9);
     const newTitle = currentLevelTitle();
     // A chapter pass that doesn't cross a level threshold is not a promotion.
@@ -105,7 +108,7 @@ export class CeremonyManager {
     try { lastTitle = localStorage.getItem(LAST_TITLE_KEY); } catch {}
     const isPromotion = lastTitle !== newTitle && newTitle !== 'New Hire';
     try { localStorage.setItem(LAST_TITLE_KEY, newTitle); } catch {}
-    const isCapstone = chNum === 16;
+    const isCapstone = chapterId === 'ch17';
     const isMilestone = (chNum === 5 || chNum === 10);
 
     const player = this.api.getPlayer();
@@ -125,6 +128,8 @@ export class CeremonyManager {
       scene, npcMeshes: this.api.getNpcMeshes(), playerPos: player.position,
       announceWith: this._announcerForChapter(chapterId),
       isCapstone,
+      promotedTo: isPromotion ? newTitle : null,
+      firstChapter: chapterId === 'ch01',
     });
 
     // ── Step 5: kick off the dance via existing system after a delay ─
@@ -236,7 +241,8 @@ export class CeremonyManager {
     const beam = new THREE.Mesh(
       new THREE.ConeGeometry(1.4, 8, 24, 1, true),
       new THREE.MeshBasicMaterial({
-        color: 0xffe0a0, transparent: true, opacity: 0.32,
+        // 0.32 washed the player out to a white silhouette in the bright lobby.
+        color: 0xffe0a0, transparent: true, opacity: 0.14,
         blending: THREE.AdditiveBlending, depthWrite: false,
         side: THREE.DoubleSide,
       }),
@@ -247,7 +253,7 @@ export class CeremonyManager {
     const halo = new THREE.Mesh(
       new THREE.CircleGeometry(1.6, 32),
       new THREE.MeshBasicMaterial({
-        color: 0xfff5d0, transparent: true, opacity: 0.55,
+        color: 0xfff5d0, transparent: true, opacity: 0.12,
         blending: THREE.AdditiveBlending, depthWrite: false,
       }),
     );
@@ -255,7 +261,7 @@ export class CeremonyManager {
     halo.position.y = 0.02;
     g.add(halo);
     // Top-down point light for actual illumination
-    const pt = new THREE.PointLight(0xffe0a0, 1.6, 8, 1.5);
+    const pt = new THREE.PointLight(0xffe0a0, 0.7, 8, 1.5);
     pt.position.set(0, 6, 0);
     g.add(pt);
     scene.add(g);

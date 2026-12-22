@@ -133,6 +133,10 @@ function _textureReady(tex) {
   if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) {
     return img.width > 0 && img.height > 0;
   }
+  // A canvas is drawn synchronously, so it is always ready. It has no
+  // .complete either: every character carries a name-tag sprite with a canvas
+  // texture, so no portrait was ever rendered (playtest, 2026-12-22).
+  if (typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) return img.width > 0;
   // <img> element
   return !!img.complete && (img.naturalWidth || img.width) > 0;
 }
@@ -143,7 +147,7 @@ function _textureReady(tex) {
 function _pendingTextures(subject) {
   const pending = [];
   subject.traverse((o) => {
-    if (!o.material) return;
+    if (!o.material || o.isSprite) return;   // name tags are hidden in the shot
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
       for (const slot of ['map', 'emissiveMap', 'normalMap']) {
@@ -407,11 +411,12 @@ export function getPortrait(mesh, id, onReady) {
     return res.url;
   }
   if (res && res.deferred) {
-    if (typeof onReady === 'function' && id) {
-      const list = pendingByCacheKey.get(id);
-      if (list) list.push(onReady);
-    }
+    // Schedule first: it creates the callback list the caller joins.
     _scheduleRender(mesh, id, res.pendingTex);
+    if (typeof onReady === 'function' && id) {
+      if (cache.has(id)) return cache.get(id);
+      pendingByCacheKey.get(id)?.push(onReady);
+    }
   }
   return null;
 }

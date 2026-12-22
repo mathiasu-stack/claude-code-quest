@@ -33,6 +33,17 @@ window.CURRICULUM.push({
 <p>You're building the <strong>blueprint + wiring kit</strong>: the flow written down, plus the real artifacts that make it run (a skill or subagent, an <code>.mcp.json</code> or <code>settings.json</code>, a scheduled <code>claude -p</code> line). You adapt the <em>delivery channel</em> to whatever you actually have — Telegram, an email to yourself, a local file. (WhatsApp is the spiky one: it needs the Business API or a bridge, so treat it as an optional stretch, never the default.)</p>
 <p>The honest line: this proves you can <em>assemble a real product</em>, not that it's already running in production. That last mile is yours — but everything that makes it possible, you now have.</p>
 <p>This is also the Maya/Ines payoff: the product is the one unstaged thing you carry out of rented Kedash Corp. It runs without you in the room. Someone else could pick it up.</p>`,
+      check: {
+        question: 'Your build kit is ready: the written flow, a skill and a scheduled `claude -p` line. What have you proved?',
+        options: [
+          'That the product already runs in production',
+          'That it will run without any more setup',
+          'That you can put a real product together',
+          'That it needs WhatsApp to reach people',
+        ],
+        correctIndex: 2,
+        explanation: 'The kit is the blueprint and the wiring. Putting it into daily use is the last mile, and that part is yours.',
+      },
     },
     {
       id: 'ch17-l02', title: 'Anatomy of an Autonomous Agent', xpReward: 150, videos: [],
@@ -48,6 +59,17 @@ window.CURRICULUM.push({
 <h3>The Money Sentinel, mapped</h3>
 <p>The flagship template makes the loop concrete: <em>Trigger</em> = a 7am scheduled <code>claude -p</code>; <em>Fetch</em> = an <code>.mcp.json</code> to your email; <em>Reason</em> = a "statement reader" skill + a triage subagent that flags trials about to auto-charge and odd charges; <em>Act</em> = one short "money heads-up" to Telegram. Five Playbook pieces, one product.</p>
 <p>Every one of the 18 templates is this loop with different beats filled in. When you build, write the four beats down first — that README <em>is</em> the spine of your build kit.</p>`,
+      check: {
+        question: 'Your weather agent starts at 7am and sends a tidy message, but it makes up the forecast. Which beat is missing?',
+        options: [
+          'Trigger',
+          'Fetch',
+          'Reason',
+          'Act',
+        ],
+        correctIndex: 1,
+        explanation: 'It has no source for the facts. Fetch is where they come from, for example an MCP connection to a weather feed.',
+      },
     },
     {
       id: 'ch17-l03', title: 'Guardrails: Shipping Something That Acts For You', xpReward: 150, videos: [],
@@ -61,11 +83,22 @@ window.CURRICULUM.push({
 </ul>
 <h3>Now build it</h3>
 <p>In the practical, you'll pick one of <strong>18 templates</strong> (rated 🟢 Easy / 🟡 Medium / 🔴 Hard) and paste its build kit: the four-beat README plus the real pieces it orchestrates. Build one to finish your training — then keep building the rest at the <strong>Product Lab</strong> in reception, which opens the moment you pass.</p>`,
+      check: {
+        question: 'Your agent writes answers to customer emails. How should they go out?',
+        options: [
+          'Claude sends them, and you read a daily list',
+          'Claude sends the easy ones without asking you',
+          'Claude drafts and sends, and a hook logs it all',
+          'Claude drafts, you approve, then it sends',
+        ],
+        correctIndex: 3,
+        explanation: 'Anything that leaves the building needs a person to see it first. A log only tells you about a mistake after it has gone out.',
+      },
     },
   ],
   practicalTest: {
     id: 'ch17-test',
-    scenarioType: 'slack', scenarioFrom: 'Maya Okonkwo', scenarioRole: 'Founder, Ines & Co.', scenarioAvatar: '👩🏾‍💼',
+    scenarioType: 'slack', scenarioFrom: 'Maya Kedash', scenarioRole: 'CEO', scenarioAvatar: '👩‍💼',
     scenario: "You've built the whole Playbook. Now do the thing it was always for.\n\nPick ONE product from the catalog below — whatever's genuinely useful to you or someone you love — and assemble its build kit. I don't need it running on a server today; I need to see you've put the pieces together into one real thing: the flow written down, plus the actual artifacts that make it work (a skill or subagent, an .mcp.json or settings.json, the scheduled claude -p line).\n\nThis is the one unstaged thing you take out of here. Build it well — someone else should be able to pick it up.",
     task: 'Pick a template below, then paste your build kit: a short README of the four-beat flow (trigger → fetch → reason → act) PLUS the real pieces it orchestrates. Several real shapes, not one description.',
     hint: 'Write the four beats first — that README is the spine. Then paste the real artifacts: a `---` frontmatter skill/subagent, an `.mcp.json` (`mcpServers`) or `settings.json` (`permissions`/`hooks`), and the scheduled `claude -p "…"` line. The grader looks for at least three real shapes, not prose.',

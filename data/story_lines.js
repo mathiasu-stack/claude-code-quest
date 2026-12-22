@@ -146,7 +146,7 @@ window.STORY_LINES = {
       // THE mentor glitch — she calls the player a predecessor's name,
       // then corrects without blinking. Lesson lead-in preserved.
       T2: {
-        text: '"Welcome to the Knowledge Library, Dana— " (a full beat; she doesn\'t blink) "—kid. Welcome to the Knowledge Library, kid. Elena. Doctor, technically." Forget prompt-engineering tricks — the real lever is centralised context. That\'s what a Business Brain is.',
+        text: '"Welcome to the Business Brain, Dana— " (a full beat; she doesn\'t blink) "—kid. Welcome to the Business Brain, kid. Elena. Doctor, technically." Forget prompt-engineering tricks — the real lever is centralised context. That\'s what a Business Brain is.',
         sting: true,
         heroThought: 'Dana. She didn\'t even blink. I would have blinked.',
       },
@@ -172,8 +172,8 @@ window.STORY_LINES = {
     postPassOnceByTier: {
       // T3-gated: only fires after TWIST 1 has been seen.
       T3: {
-        text: '"Between us: the library is the only room the actors don\'t bother performing in. Nobody performs in a library. That\'s why I asked to work here."',
-        heroReply: '"Noted. The library just became my favorite room."',
+        text: '"Between us: this corner is the only place the actors don\'t bother performing in. Nobody performs for a librarian. That\'s why I asked to work here."',
+        heroReply: '"Noted. This just became my favorite corner."',
       },
     },
   },
@@ -183,7 +183,7 @@ window.STORY_LINES = {
   'auto-ch05-l01': {
     introByTier: {
       T1: {
-        text: '"Specificity. The brief you got is a good example — \'warm-but-technical.\' Very specific. Almost like someone\'s describing a *person* they miss, ha. Anyway."',
+        text: '"Today is specificity. There\'s a brief coming your way that\'s a good example: \'warm-but-technical.\' Very specific. Almost like someone\'s describing a *person* they miss, ha. Anyway."',
         heroThought: 'Who writes a brief that lonely?',
       },
     },
@@ -192,7 +192,7 @@ window.STORY_LINES = {
   'auto-ch05-test': {
     introAppendByTier: {
       T1: {
-        text: '"Jordan\'s great, by the way. You\'ll never meet her — she\'s remote. Everyone here is sort of remote, when you think about it. Don\'t think about it."',
+        text: '"The brief comes from Jordan, in Support. Jordan\'s great, by the way. You\'ll never meet her — she\'s remote. Everyone here is sort of remote, when you think about it. Don\'t think about it."',
         heroThought: 'Don\'t think about it. …I\'m thinking about it.',
       },
     },
@@ -200,13 +200,13 @@ window.STORY_LINES = {
 
   'auto-ch06-l04': {
     introByTier: {
-      T1: '"Always read the diff. Files lie about how they got that way. Take that FAQ — wrong since before my time, and *nobody noticed?* In a support org? Files lie. Read the diff."',
+      T1: '"Always read the diff. Files lie about how they got that way. There\'s an FAQ in your next ticket that\'s been wrong since before my time, and *nobody noticed?* In a support org? Files lie. Read the diff."',
     },
   },
 
   'auto-ch06-test': {
     postPassOnceByTier: {
-      T2: {
+      T1: {
         text: '"Oh — Marcus from IT pinged me. Says, quote, \'tell the new one: good ticket hygiene. Also tell them ticket numbers are load-bearing.\' No, I don\'t know what that means."',
         heroThought: 'Load-bearing for what?',
       },
@@ -358,7 +358,7 @@ window.STORY_LINES = {
   'auto-ch13-l01': {
     introByTier: {
       // Marcus-persona mentor — Floor 4, MCP. Verbatim §3 ch13.
-      T5: '"MCP is how Claude touches the world. Files, tickets, databases. Now — building trivia: every connector in this building terminates at one box. One. I dust it weekly. You\'ll meet it in week sixteen."',
+      T5: '"MCP is how Claude touches the world. Files, tickets, databases. Now — building trivia: every connector in this building terminates at one box. One. Marcus dusts it weekly. You\'ll meet it in week sixteen."',
     },
   },
 
@@ -393,7 +393,7 @@ window.STORY_LINES = {
   'auto-ch15-l01': {
     introByTier: {
       // Rena Vasquez. Verbatim §3 ch15.
-      T5: '"Vasquez. No relation to the library Vasquez — the casting budget ran out of surnames, yes, hilarious, moving on. Three settings files, strict precedence. Learn the precedence. Everything that has ever gone wrong in this building was a precedence problem: what she allowed, what she should have asked about, what she never denied herself."',
+      T5: '"Vasquez. No relation to the Business Brain Vasquez — the casting budget ran out of surnames, yes, hilarious, moving on. Three settings files, strict precedence. Learn the precedence. Everything that has ever gone wrong in this building was a precedence problem: what she allowed, what she should have asked about, what she never denied herself."',
     },
     doneIntroByTier: {
       T7: '"Your precedence held. Allow, ask, deny — you wrote yours like it was the last one, and it was. Six candidates couldn\'t, and this building remembers every one of them. You were the seventh. You\'re the last." (she closes the card she always reads from) "The allowlist was worth it. It usually isn\'t. This time it was."',
@@ -452,3 +452,20 @@ window.STORY_LINES = {
   },
 
 };
+
+// Spoken lines are written with "quotes" around the speech so authors can tell
+// it from (stage directions). In a speech bubble the marks are noise, and read
+// oddly next to unquoted text, so they are dropped once, here, for every view.
+// Kept in lines that only quote a word or two.
+(function () {
+  const speechOnly = (s) => /^\s*"/.test(s) || !s.replace(/"[^"]*"/g, '').replace(/\([^)]*\)/g, '').trim();
+  const walk = (o) => {
+    for (const k of Object.keys(o)) {
+      const v = o[k];
+      if (typeof v === 'string') { if (v.includes('"') && speechOnly(v)) o[k] = v.replace(/"/g, ''); }
+      else if (v && typeof v === 'object') walk(v);
+    }
+  };
+  walk(window.STORY_LINES);
+  window.stripSpeechQuotes = walk;   // story_scenes.js loads next and uses it too
+})();

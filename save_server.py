@@ -149,18 +149,39 @@ TTS_TIMEOUT = 15            # seconds for the Azure round-trip
 _TTS_VOICE_RE = re.compile(r'^[a-z]{2}-[A-Z]{2}-[A-Za-z0-9]+Neural$')
 
 
+#
+# Without an Azure key, a LOCAL voice backend can synthesize instead (the
+# Kokoro service in scripts/tts/kokoro_server.py on the dev PC): env
+# CCQ_LOCAL_TTS_URL or tts_config.json { "local_tts_url": "http://127.0.0.1:8941" }.
+# It gets the same {voice, text} at <url>/synth and returns audio/wav or
+# audio/mpeg; cache, public budget and voice validation are unchanged. If it
+# is down, /tts answers 503 and the browser falls back as with no key.
+# The config is re-read on every request, so no restart is needed.
+TTS_LOCAL_TIMEOUT = 20
+_TTS_FORMATS = {'audio/mpeg': '.mp3', 'audio/wav': '.wav'}   # what we cache
+_TTS_EXT_TYPES = {ext: ct for ct, ext in _TTS_FORMATS.items()}
+
+
 def _load_tts_config():
+    """→ (azure_key, azure_region, local_url)."""
     key = os.environ.get('AZURE_SPEECH_KEY', '').strip()
     region = os.environ.get('AZURE_SPEECH_REGION', '').strip()
-    if key and region:
-        return key, region
+    local = os.environ.get('CCQ_LOCAL_TTS_URL', '').strip()
     try:
         with open(os.path.join(PROJECT_ROOT, 'tts_config.json'), encoding='utf-8') as fh:
             cfg = json.load(fh)
-        return (str(cfg.get('azure_speech_key', '')).strip(),
-                str(cfg.get('azure_speech_region', '')).strip())
+        if not isinstance(cfg, dict):
+            cfg = {}
     except (OSError, json.JSONDecodeError, ValueError):
-        return '', ''
+        cfg = {}
+    if not (key and region):
+        key = str(cfg.get('azure_speech_key', '')).strip()
+        region = str(cfg.get('azure_speech_region', '')).strip()
+    if not local:
+        local = str(cfg.get('local_tts_url', '')).strip()
+    if not re.match(r'^https?://[^\s/]+$', local.rstrip('/')):
+        local = ''
+    return key, region, local.rstrip('/')
 
 # Python's mimetypes table predates the gaming/3D extensions we use.
 mimetypes.add_type('model/gltf-binary', '.glb')
@@ -375,9 +396,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self._send_json(200, {'ok': True})
 
     # ── Neural TTS proxy ────────────────────────────────────────────────
-    def _send_audio(self, data):
+    def _send_audio(self, data, ctype='audio/mpeg'):
         self.send_response(200)
-        self.send_header('Content-Type', 'audio/mpeg')
+        self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         self._send_cors()
@@ -413,20 +434,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not _TTS_VOICE_RE.match(voice):
             return self._send_json(400, {'ok': False, 'error': 'bad voice name'})
 
-        key, region = _load_tts_config()
-        if not key or not region:
+        key, region, local_url = _load_tts_config()
+        use_azure = bool(key and region)
+        if not use_azure and not local_url:
             # No credentials → tell the client to use its built-in voices.
             return self._send_json(503, {'ok': False, 'error': 'tts not configured'})
 
-        # Disk cache: one synthesis per unique (voice, text).
+        # Disk cache: one synthesis per unique (voice, text). Azure lines are
+        # .mp3, local-backend lines .wav; either one serves the same key.
         digest = hashlib.sha256((voice + '\n' + text).encode('utf-8')).hexdigest()
-        cache_path = os.path.join(TTS_CACHE_DIR, digest + '.mp3')
-        try:
-            if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
-                with open(cache_path, 'rb') as fh:
-                    return self._send_audio(fh.read())
-        except OSError:
-            pass
+        for ext, ctype in _TTS_EXT_TYPES.items():
+            cached = os.path.join(TTS_CACHE_DIR, digest + ext)
+            try:
+                if os.path.exists(cached) and os.path.getsize(cached) > 0:
+                    with open(cached, 'rb') as fh:
+                        return self._send_audio(fh.read(), ctype)
+            except OSError:
+                pass
 
         # Cache miss. From the internet, synthesis spends a small shared daily
         # budget (cached lines are always free); 503 makes the browser fall
@@ -434,6 +458,44 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self._is_public() and not _spend('tts_chars', len(text), PUBLIC_TTS_DAILY_CHARS):
             return self._send_json(503, {'ok': False, 'error': 'tts budget exhausted'})
 
+        if use_azure:
+            audio, ctype = self._azure_tts(key, region, voice, text)
+        else:
+            audio, ctype = self._local_tts(local_url, voice, text)
+        if isinstance(audio, int):          # an error status, already sent
+            return
+        if not audio or ctype not in _TTS_FORMATS:
+            return self._send_json(502, {'ok': False, 'error': 'empty audio'})
+        cache_path = os.path.join(TTS_CACHE_DIR, digest + _TTS_FORMATS[ctype])
+        try:
+            os.makedirs(TTS_CACHE_DIR, exist_ok=True)
+            if _dir_size(TTS_CACHE_DIR) > TTS_CACHE_MAX_BYTES:
+                return self._send_audio(audio, ctype)   # serve, but stop growing the cache
+            with open(cache_path, 'wb') as fh:
+                fh.write(audio)
+        except OSError:
+            pass  # serving still works even if caching fails
+        return self._send_audio(audio, ctype)
+
+    # Each returns (audio bytes, content type), or (status int, None) after
+    # sending the error response itself.
+    def _local_tts(self, base_url, voice, text):
+        body = json.dumps({'voice': voice, 'text': text}).encode('utf-8')
+        try:
+            lreq = urllib.request.Request(base_url + '/synth', data=body, method='POST',
+                                          headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(lreq, timeout=TTS_LOCAL_TIMEOUT) as resp:
+                ctype = resp.headers.get('Content-Type', '').split(';')[0].strip().lower()
+                return resp.read(), ctype
+        except urllib.error.HTTPError as e:
+            self._send_json(502, {'ok': False, 'error': f'local tts {e.code}'})
+            return e.code, None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            # Backend not running → same as unconfigured: browser voices.
+            self._send_json(503, {'ok': False, 'error': 'local tts unavailable'})
+            return 503, None
+
+    def _azure_tts(self, key, region, voice, text):
         lang = '-'.join(voice.split('-')[:2])  # en-US-GuyNeural → en-US
         ssml = (
             f'<speak version="1.0" xml:lang="{lang}">'
@@ -449,23 +511,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         try:
             azreq = urllib.request.Request(url, data=ssml, headers=headers, method='POST')
             with urllib.request.urlopen(azreq, timeout=TTS_TIMEOUT) as resp:
-                audio = resp.read()
+                return resp.read(), 'audio/mpeg'
         except urllib.error.HTTPError as e:
-            return self._send_json(502, {'ok': False, 'error': f'azure {e.code}'})
+            self._send_json(502, {'ok': False, 'error': f'azure {e.code}'})
+            return 502, None
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            return self._send_json(502, {'ok': False, 'error': f'azure unreachable: {e}'})
-
-        if not audio:
-            return self._send_json(502, {'ok': False, 'error': 'empty audio'})
-        try:
-            os.makedirs(TTS_CACHE_DIR, exist_ok=True)
-            if _dir_size(TTS_CACHE_DIR) > TTS_CACHE_MAX_BYTES:
-                return self._send_audio(audio)   # serve, but stop growing the cache
-            with open(cache_path, 'wb') as fh:
-                fh.write(audio)
-        except OSError:
-            pass  # serving still works even if caching fails
-        return self._send_audio(audio)
+            self._send_json(502, {'ok': False, 'error': f'azure unreachable: {e}'})
+            return 502, None
 
     def log_message(self, fmt, *args):
         # Route through stdout so the nohup log captures it.

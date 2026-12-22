@@ -19,18 +19,18 @@ const TEST_MODE_THEORETICAL = 'theoretical';
 // grade time, so passing means producing a well-formed Claude Code artifact.
 // `kind` matches engine/evaluator.js checkArtifact; `file` is what to paste.
 const CAPSTONE = {
-  ch01: { kind: 'claude-md', piece: 'a starter CLAUDE.md', file: 'a `CLAUDE.md`: a plain text file in your `kedash-support` folder that starts with a `# My Playbook` header, plus a line or two about the project' },
-  ch02: { kind: 'claude-md', piece: 'your "About my work" context', file: 'the `## About my work` section of your `CLAUDE.md`' },
-  ch03: { kind: 'claude-md', piece: 'your conventions', file: 'your lean `CLAUDE.md` (headers + bullet conventions)' },
-  ch04: { kind: 'claude-md', piece: 'your memory map', file: 'a `## Memory` section in `CLAUDE.md` mapping the layers' },
-  ch05: { kind: 'command', piece: 'a reusable command', file: 'a `.claude/commands/<name>.md` (frontmatter with a `description:` + the prompt body)' },
-  ch06: { kind: 'claude-md', piece: 'a safe-edit convention', file: 'a `## Editing` convention block in `CLAUDE.md`' },
-  ch07: { kind: 'claude-md', piece: 'your lean context doc', file: 'your trimmed `CLAUDE.md`' },
+  ch01: { kind: 'claude-md', heading: 'My Playbook', piece: 'a starter CLAUDE.md', file: 'a `CLAUDE.md`: a plain text file in your `kedash-support` folder that starts with a `# My Playbook` header, plus a line or two about the project' },
+  ch02: { kind: 'claude-md', heading: 'About my work', piece: 'your "About my work" context', file: 'the `## About my work` section of your `CLAUDE.md`' },
+  ch03: { kind: 'claude-md', list: true, piece: 'your conventions', file: 'your lean `CLAUDE.md` (headers + bullet conventions)' },
+  ch04: { kind: 'claude-md', heading: 'Memory', piece: 'your memory map', file: 'a `## Memory` section in `CLAUDE.md` mapping the layers' },
+  ch05: { kind: 'command', piece: 'a reusable command', file: 'your prompt saved as a reusable command: a text file `.claude/commands/<name>.md` that starts with a line `---`, then `description: what it does`, then `---`, then the prompt itself' },
+  ch06: { kind: 'claude-md', heading: 'Editing', piece: 'a safe-edit convention', file: 'a `## Editing` convention block in `CLAUDE.md`' },
+  ch07: { kind: 'claude-md', list: true, piece: 'your lean context doc', file: 'your trimmed `CLAUDE.md`' },
   ch08: { kind: 'skill', piece: 'a SKILL', file: 'a `SKILL.md` (`---` frontmatter with a `description:` + a body)' },
   ch09: { kind: 'learnings', piece: 'your learnings loop', file: 'a `learnings.md` (a `##` header + a real bullet you learned)' },
-  ch10: { kind: 'claude-md', piece: 'your model preferences', file: 'a `## Models` block in `CLAUDE.md` (which model for which task)' },
+  ch10: { kind: 'claude-md', heading: 'Models', piece: 'your model preferences', file: 'a `## Models` block in `CLAUDE.md` (which model for which task)' },
   ch11: { kind: 'command', piece: 'a custom slash command', file: 'a `.claude/commands/<name>.md` (frontmatter `description:` + body)' },
-  ch12: { kind: 'claude-md', piece: 'a plan-first rule', file: 'a `## Plan first` convention in `CLAUDE.md`' },
+  ch12: { kind: 'claude-md', heading: 'Plan first', piece: 'a plan-first rule', file: 'a `## Plan first` convention in `CLAUDE.md`' },
   ch13: { kind: 'mcp', piece: 'an MCP connection', file: 'your `.mcp.json` (a `mcpServers` object with one server)' },
   ch14: { kind: 'agent', piece: 'a subagent', file: 'a `.claude/agents/<name>.md` (frontmatter `name:` + `description:` + a body)' },
   ch15: { kind: 'settings', piece: 'your guardrails', file: 'a `settings.json` block (a `permissions` allow/ask/deny and/or a `hooks` object)' },
@@ -40,7 +40,7 @@ const CAPSTONE = {
 function capstoneCriteria(chapterId) {
   const c = CAPSTONE[chapterId];
   return c ? [{
-    type: 'artifact', value: { kind: c.kind }, weight: 3,
+    type: 'artifact', value: { kind: c.kind, heading: c.heading, list: c.list }, weight: 3,
     description: `Real artifact for your Playbook (${c.piece})`,
     improvement: `Include ${c.file} in your answer — paste the real file, not a description of it.`,
   }] : [];
@@ -100,7 +100,7 @@ function buildBrief(test, chapterId, nonce, picker = '') {
       <h2 class="brief-heading">What to send back</h2>
       <ol class="brief-list">
         <li>${inlineMd(test.task)}</li>
-        ${kinds.length ? `<li>${proof}${cmd ? `<pre><code>${cmd}</code></pre>Run it in your terminal, <strong>not inside Claude</strong>. If Claude is open, type <code>/exit</code> first.` : ''}</li>` : ''}
+        ${kinds.length ? `<li>${proof}${cmd ? `<pre><code>${cmd.replace(/--[\w-]+|KDQ-\w+/g, '<span style="white-space:nowrap">$&</span>')}</code></pre>Run it in your terminal, <strong>not inside Claude</strong>. If Claude is open, type <code>/exit</code> first.` : ''}</li>` : ''}
         ${capstone ? `<li>For your Playbook: ${inlineMd(capstone.file)}<br><small class="brief-note">Your Playbook is the set of real Claude Code files you build up, one piece per chapter, and keep after the course. This piece earns extra points; it isn't required to pass.</small></li>` : ''}
       </ol>
     </section>`;
@@ -209,7 +209,7 @@ function storyApi() {
   };
   const sceneSeen = (id) => state.scenesSeen.includes(id);
   const passed = (progress, testId) =>
-    !!(window.Progress && progress && window.Progress.isTestPassed(progress, testId));
+    !!(window.Progress && progress && window.Progress.isTestCleared(progress, testId));
   return {
     getTier() {
       // VERBATIM replica of storyState.js deriveTier(progress).
@@ -732,7 +732,7 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
           <span class="criterion-icon">${c.passed ? '✓' : '✗'}</span>
           <div class="criterion-body">
             <div class="criterion-desc">${c.description}${c.required ? ' <span class="criterion-required">must pass</span>' : ''}</div>
-            ${!c.passed && c.improvement ? `<div class="criterion-improvement">→ ${c.improvement}</div>` : ''}
+            ${!c.passed && c.improvement ? `<div class="criterion-improvement">→ ${inlineMd(c.improvement)}</div>` : ''}
           </div>
           <span class="criterion-weight">${c.weight} pt${c.weight !== 1 ? 's' : ''}</span>
         </div>
@@ -746,7 +746,7 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
       </details>
     ` : ''}
 
-    ${result.passed && !wasAlreadyPassed ? '<div class="unlock-notice">🎉 Next chapter unlocked!</div>' : ''}
+    ${result.passed && !wasAlreadyPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
 
     <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">🎮 ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
   `;
@@ -834,7 +834,7 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
 
     ${!result.passed ? '<div class="mcq-retry-note">A new set of 6 questions will be drawn on your next attempt — switch back to this view to retry.</div>' : ''}
 
-    ${result.passed && !wasAlreadyPassed ? '<div class="unlock-notice">🎉 Next chapter unlocked!</div>' : ''}
+    ${result.passed && !wasAlreadyPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
 
     <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">🎮 ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
   `;
@@ -886,17 +886,10 @@ function bindBackToPlay(passed) {
   };
   const backToPlay = document.getElementById('back-to-play-from-test');
   if (backToPlay) {
+    // No auto-return, pass or fail: a pass used to close itself after 2.6 s,
+    // before anyone could read the breakdown or the colleague's memo, which is
+    // shown only once (playtest, 2026-12-22). The player leaves when ready.
     backToPlay.addEventListener('click', exitToWorld);
-    // Auto-return on PASSED tests so the player isn't stuck on the feedback
-    // page. Failed tests do NOT auto-return — they stay so the player can
-    // read the feedback and retry.
-    if (passed) {
-      setTimeout(() => {
-        if (!backToPlay.isConnected) return;   // already left this test
-        if (window.LessonOverlay?.isOpen?.()) window.LessonOverlay.close();
-        else if (window.App._currentView === 'test') window.App.navigate('play');
-      }, 2600);
-    }
   }
 }
 

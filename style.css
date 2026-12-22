@@ -1868,7 +1868,7 @@ body.in-play #mobile-header { display: none !important; }
 .play-promotion-toast .prom-eyebrow {
   font-size: 12px;
   font-weight: 700;
-  color: var(--gold);
+  color: var(--navy);
   letter-spacing: 0.18em;
   margin-bottom: 8px;
 }
@@ -1881,7 +1881,7 @@ body.in-play #mobile-header { display: none !important; }
 
 .play-congrats-bubble {
   position: absolute;
-  top: 28%;
+  bottom: 14%;   /* below the player: the title card flips above their head */
   left: 50%;
   transform: translate(-50%, 0) scale(0.9);
   z-index: 28;
@@ -3532,7 +3532,10 @@ body.is-admin .lesson-todo-shot {
 .ts-tmuxbar { display: block; margin-top: 10px; padding: 1px 8px; background: #0ca678; color: #04291f; border-radius: 2px; }
 
 /* ── copy-to-clipboard buttons on <pre> blocks ── */
-.lesson-content pre, .test-view pre, .exemplar-body pre { position: relative; padding-right: 64px; }
+.lesson-content pre, .test-view pre, .exemplar-body pre { position: relative; padding-right: 84px; }
+/* Prompts are sentences: wrap them instead of scrolling them under the Copy
+   button. The simulated terminals keep their own layout. */
+.lesson-content pre:not(.term-shot pre), .test-view pre, .exemplar-body pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .copy-code-btn { position: absolute; top: 6px; right: 6px; padding: 3px 10px; font-size: 11px; font-family: var(--font-body); font-weight: 600; color: #cbd5e1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; cursor: pointer; transition: background 0.15s; }
 .copy-code-btn:hover { background: rgba(255,255,255,0.16); color: var(--white); }
 .copy-code-btn.copied { color: #4ade80; border-color: rgba(74,222,128,0.5); }

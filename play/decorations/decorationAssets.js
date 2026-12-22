@@ -63,7 +63,55 @@ function getLoader() {
 //  point light showed as a hard white spot on the floor, plus one under the
 //  player (ch01 playtest, 2026-12-21). A flat 0.55 keeps the marble sheen
 //  without the hot spots.
+//  bookshelf: the generated texture painted the sides, top and back pale grey,
+//  like concrete. Repaint the greys as dark wood; the coloured books stay.
+//  couch: white (chrome) texels bleed onto the leather as smears, on a base so
+//  dark it read as black marble. Paint them leather and lift the colour.
+//  (ch02/ch03 playtest, 2026-12-22)
+function repaintTexture(tex, eachPixel) {
+  const img = tex?.image;
+  if (!img?.width) return tex;
+  const c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, c.width, c.height);
+  const d = data.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const max = Math.max(d[i], d[i + 1], d[i + 2]), min = Math.min(d[i], d[i + 1], d[i + 2]);
+    eachPixel(d, i, max, max ? (max - min) / max : 0);
+  }
+  ctx.putImageData(data, 0, 0);
+  const out = new THREE.CanvasTexture(c);
+  out.flipY = tex.flipY; out.colorSpace = tex.colorSpace;
+  out.wrapS = tex.wrapS; out.wrapT = tex.wrapT; out.anisotropy = tex.anisotropy;
+  return out;
+}
+const REPAINT = {
+  bookshelf: (d, i, max, sat) => {
+    if (max <= 70 || sat >= 0.22) return;
+    const l = max / 255;
+    d[i] = 60 + l * 55; d[i + 1] = 34 + l * 34; d[i + 2] = 24 + l * 22;
+  },
+  couch: (d, i, max, sat) => {
+    if (max <= 80 && sat >= 0.3) return;
+    d[i] = 70; d[i + 1] = 38; d[i + 2] = 29;
+  },
+};
+
 function fixMaterials(id, root) {
+  if (REPAINT[id]) {
+    root.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      for (const m of [].concat(o.material)) {
+        try { if (m.map) m.map = repaintTexture(m.map, REPAINT[id]); }
+        catch (e) { console.warn(`[decorationAssets] ${id} repaint skipped`, e); }
+        if (id === 'couch') { m.roughness = 0.9; m.envMapIntensity = 0.3; m.color.setScalar(3.2); }
+        m.needsUpdate = true;
+      }
+    });
+    return;
+  }
   if (id !== 'floor_tile') return;
   root.traverse((o) => {
     if (!o.isMesh || !o.material) return;

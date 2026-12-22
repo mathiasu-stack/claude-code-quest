@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 
+const _probe = new THREE.Vector3();
 const _state = {
   list: [],
   hovered: null,
@@ -35,10 +36,10 @@ export function clearInteractables() {
 export function registerInteractable({
   mesh, kind, position, radius = 1.6,
   onInteract, getPromptText, glowSize, glowColor = 0xffe0a0,
-  parent,
+  parent, isGoal,   // isGoal(): true while the player's next step is here → wins over neighbours
 }) {
   const it = {
-    mesh, kind, position, radius,
+    mesh, kind, position, radius, isGoal,
     onInteract, getPromptText: getPromptText || (() => `Press E to use ${kind}`),
     glow: null, glowColor,
     isHovered: false,
@@ -81,14 +82,29 @@ export function registerInteractable({
 
 // Find the nearest interactable to the player within its activation
 // radius. Returns null if none.
+function promptOf(it) {
+  try { return it.getPromptText ? it.getPromptText() : 'E'; } catch { return ''; }
+}
+// Floors are 4.5 m apart; anything within a storey of the player's feet counts.
+function onSameFloor(it, playerPos) {
+  if (!Number.isFinite(playerPos.y) || !it.mesh?.getWorldPosition) return true;
+  const y = it.mesh.getWorldPosition(_probe).y;
+  return y > playerPos.y - 1 && y < playerPos.y + 3.9;
+}
+
 export function nearestInteractable(playerPos) {
   let best = null;
   let bestDist = Infinity;
   for (const it of _state.list) {
     const dx = playerPos.x - it.position[0];
     const dz = playerPos.z - it.position[1];
-    const d = Math.hypot(dx, dz);
-    if (d <= it.radius && d < bestDist) {
+    const real = Math.hypot(dx, dz);
+    const d = real - (it.isGoal?.() ? 2.4 : 0);
+    if (real <= it.radius && d < bestDist) {
+      // Objects on the other floors share this x/z, and a locked note has no
+      // prompt text: either one used to take over "Talk to …" and leave E dead
+      // (the ch09 assessor could not be reached; playtest, 2026-12-22).
+      if (!onSameFloor(it, playerPos) || !promptOf(it)) continue;
       best = it;
       bestDist = d;
     }
