@@ -16,7 +16,7 @@ import {
   playClearanceChime, playAnomalySting, playFloorMChime, updateServerHum,
   playElevatorRide,
 } from './audio/procedural.js';
-import { surfaceForZone, musicForZone, procForZone } from './audio/zoneConfig.js';
+import { musicForZone, procForZone } from './audio/zoneConfig.js';
 import { mountAudioSettings, unmountAudioSettings } from './audio/settings.js';
 import { startAmbience, stopAmbience, tickAmbience, applyStoryTierAudio } from './audio/ambience.js';
 import { speakLine, setVoiceEnabled, isVoiceEnabled } from './audio/voice.js';
@@ -37,12 +37,12 @@ import { decorateReception } from './decorations/reception.js';
 import { decorateLibrary, decorateLibraryAnomalies } from './decorations/library.js';
 import { buildReceptionCenterpiece } from './decorations/receptionCenterpiece.js';
 import { buildPosterTexture } from './decorations/shared.js';
-import { preloadDecorations, makeDecoration, hasDecoration, decorationFootprint } from './decorations/decorationAssets.js';
+import { preloadDecorations, makeDecoration, hasDecoration, whenDecoration, decorationFootprint, kitCollider, kitParts } from './decorations/decorationAssets.js';
 import {
   bevelBox, buildChair, contactShadowTexture, addContactShadow, buildDesk, buildMonitor, buildPlant,
-  buildWaterCooler, buildCouch, buildFilingCabinet, buildBookshelf, buildLibraryCounter, buildTable, buildLamp,
+  buildWaterCooler, buildCouch, buildFilingCabinet, buildBookshelf, buildLibraryCounter, buildTable, buildLamp, buildShelving,
 } from './world/furniture.js';
-import { loadRoom, registerRoomBuilder, registerSharedHelpers } from './world/roomsLoader.js';
+import { loadRoom, roomModels, registerRoomBuilder, registerSharedHelpers } from './world/roomsLoader.js';
 import { mountToolbar as mountEditorToolbar, enterEditMode as enterRoomEdit,
          exitEditMode as exitRoomEdit, isEditorActive as isRoomEditorActive,
          isEditorDragging as isRoomEditorDragging,
@@ -50,6 +50,7 @@ import { mountToolbar as mountEditorToolbar, enterEditMode as enterRoomEdit,
          savePermanently as savePermanentlyEdits } from './editor/roomsEditor.js';
 import { SkyDome, getSkyPresetForZone } from './world/sky.js';
 import { buildReceptionCeiling, buildLibraryCeiling, floorPatternTexture } from './world/ceilings.js';
+import { officeSurfaces, preloadSurfaces, dressWestRoom, dressPartitions, surfaceColliders, fadeColumns, dressLobby, buildPlinth, footSurfaceAt } from './world/surfaces.js';
 import { buildAtrium } from './world/atrium.js';
 import { buildElevator } from './world/elevator.js';
 import { buildFloorM, buildCableTrays } from './world/floorM.js';
@@ -334,8 +335,7 @@ function roomZoneBoxes() {
 function zoneIndexAt(z, x) {
   // Callers historically pass only z — default x to the player's
   // current x so the room check works everywhere without touching
-  // every call site. (The footstep callers pass a *candidate* z one
-  // frame ahead; player.x is at most a step behind, which is fine.)
+  // every call site.
   if (x === undefined && player) x = player.position.x;
   if (x !== undefined && currentFloor === 1) {
     for (const b of roomZoneBoxes()) {
@@ -2103,6 +2103,13 @@ function registerRoomBuilders() {
     buildFilingCabinet(pos[0], pos[2], rotY || 0));
   registerRoomBuilder('bookshelf', (pos, rotY, args) =>
     buildBookshelf(pos[0], pos[2], rotY || 0, args.w));
+  registerRoomBuilder('shelving', (pos, rotY, args) =>
+    buildShelving(pos[0], pos[2], rotY || 0, args.seed));
+  registerRoomBuilder('plinth', (pos, rotY, args) => {
+    const g = buildPlinth(args.w, args.h, args.d);
+    g.position.set(pos[0], 0, pos[2]); g.rotation.y = rotY || 0;
+    return g;
+  });
   registerRoomBuilder('library_counter', (pos, rotY) =>
     buildLibraryCounter(pos[0], pos[2], rotY || 0));
   registerRoomBuilder('table', (pos, rotY, args) =>
@@ -2280,6 +2287,8 @@ function registerRoomBuilders() {
   // with the in-game editor.
   registerRoomBuilder('library_floor', (pos, rotY, args) => {
     const w = args.w ?? 22, d = args.d ?? 22;
+    // The arched window hangs on the west wall: leave the wall bare there.
+    if (dressWestRoom(scene, 'ch05', { doors: 's', bare: [{ at: -28, w: 3.5, bottom: 0.4, top: 3.79, bare: true }] })) return null;
     const tex = floorPatternTexture('wood');
     if (tex) tex.repeat.set(w / 4, d / 4);
     const mesh = new THREE.Mesh(
@@ -2558,9 +2567,10 @@ function buildWorld() {
   registerRoomBuilders();
   decoTickers = [];
   readableNotes = [];
-  const ctx = { scene, decoTickers };
+  const ctx = { scene, decoTickers, onLate: latePlaced(scene) };
 
   loadRoom(scene, window.ROOM_BY_ID('reception'), ctx);
+  dressLobby(scene);
 
   // Library moved to the west wing (north of Files). Its gated door
   // is now at the Files-Library boundary (z=-11, centered at x=-22).
@@ -2568,7 +2578,7 @@ function buildWorld() {
   // (from Files) and the door swings into the library to the NORTH.
   // The old door at z=11 (south of reception) was repurposed — that
   // doorway is now the building's outside entrance (no gating, the
-  // door decoration in data/rooms.js fills the gap).
+  // glazed double door is built by dressLobby in world/surfaces.js).
   registerDoor(scene, -11, 'ch01', 'Knowledge Library', -22, Math.PI / 2);
 
   // (The old zone-2 → zone-3 door at z=33 was removed when the
@@ -2589,7 +2599,7 @@ function buildWorld() {
   // 'library_ceiling' builder kit from world/ceilings.js).
   try {
     const libRoom = window.ROOM_BY_ID && window.ROOM_BY_ID('library');
-    if (libRoom) loadRoom(scene, libRoom, { scene, decoTickers });
+    if (libRoom) loadRoom(scene, libRoom, ctx);
   } catch (e) { console.warn('library load failed', e); }
 
   // ─── Interactable objects (Pillar 2) — driven by lessonRegistry ──────────
@@ -2916,6 +2926,12 @@ function tagSceneFloor1() {
 const FLOOR_OFFICE_HALF = 18;   // half-extent of the 36×36 floor
 const FLOOR_OFFICE_WALL_H = 3.8;
 
+// The floor's chapters in room order (Layout.OFFICE_SLOTS).
+function officeChapterIds(floorIdx) {
+  const first = (floorIdx - 1) * CHAPTERS_PER_FLOOR;
+  return (window.CURRICULUM || []).slice(first, first + CHAPTERS_PER_FLOOR).map((c) => c.id);
+}
+
 function buildFloorOffice(floorIdx) {
   const y0 = floorBaseY(floorIdx);
   const wallH = FLOOR_OFFICE_WALL_H;
@@ -2924,22 +2940,26 @@ function buildFloorOffice(floorIdx) {
   const themeIdx = (floorIdx - 1) * CHAPTERS_PER_FLOOR;
   const theme = ZONE_THEMES[themeIdx] || { floor: 0xa1887f, wall: 0xefebe9, accent: '#5d4037', metal: 0.1, title: floorThemeName(floorIdx) };
 
+  // Rooms listed in world/surfaces.js bring their own floor, walls and ceiling;
+  // the plain floor and ceiling below cover what is left of the plate.
+  const surfaces = officeSurfaces(officeChapterIds(floorIdx), H);
+
   // Floor plate — 36×36. Matte-ish; envMapIntensity kept low so the IBL can't
   // turn a low-roughness floor into a mirror that blooms the bright sky to white.
-  const floorMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(FULL, FULL),
-    new THREE.MeshStandardMaterial({
-      // Not metallic: theme.metal (up to 0.75) turned the pastel floors into
-      // dark, saturated colour (playtest, 2026-12-22). Walls keep it.
-      color: officeFloorColor(theme), metalness: 0,
-      roughness: 0.8, envMapIntensity: 0.4,
-    }),
-  );
-  floorMesh.rotation.x = -Math.PI / 2;
-  floorMesh.position.set(0, y0, 0);
-  floorMesh.receiveShadow = true;
-  floorMesh.userData.floor = floorIdx;
-  scene.add(floorMesh);
+  const floorMat = new THREE.MeshStandardMaterial({
+    // Not metallic: theme.metal (up to 0.75) turned the pastel floors into
+    // dark, saturated colour (playtest, 2026-12-22). Walls keep it.
+    color: officeFloorColor(theme), metalness: 0,
+    roughness: 0.8, envMapIntensity: 0.4,
+  });
+  for (const p of surfaces.plates) {
+    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.set(p.x, y0, p.z);
+    floorMesh.receiveShadow = true;
+    floorMesh.userData.floor = floorIdx;
+    scene.add(floorMesh);
+  }
 
   // Ceiling — a suspended acoustic-tile grid (36 m → 0.6 m tiles) instead of
   // a blank white slab. The dropped grid + recessed light panels below read
@@ -2947,15 +2967,16 @@ function buildFloorOffice(floorIdx) {
   const ceilTileTex = ceilingTileTexture().clone();
   ceilTileTex.needsUpdate = true;
   ceilTileTex.wrapS = ceilTileTex.wrapT = THREE.RepeatWrapping;
-  ceilTileTex.repeat.set(FULL / 1.2, FULL / 1.2);   // 2 tiles/cell → 0.6 m tiles
-  const ceilingMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(FULL, FULL),
-    new THREE.MeshStandardMaterial({ color: 0xf2f4f5, map: ceilTileTex, roughness: 0.92 }),
-  );
-  ceilingMesh.rotation.x = Math.PI / 2;
-  ceilingMesh.position.set(0, y0 + wallH - 0.01, 0);
-  ceilingMesh.userData.floor = floorIdx;
-  scene.add(ceilingMesh);
+  const plateSize = surfaces.plates[0]?.size ?? FULL;   // all plates of a floor are the same size
+  ceilTileTex.repeat.set(plateSize / 1.2, plateSize / 1.2);   // 2 tiles/cell → 0.6 m tiles
+  const ceilingMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f5, map: ceilTileTex, roughness: 0.92 });
+  for (const p of surfaces.plates) {
+    const ceilingMesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), ceilingMat);
+    ceilingMesh.rotation.x = Math.PI / 2;
+    ceilingMesh.position.set(p.x, y0 + wallH - 0.01, p.z);
+    ceilingMesh.userData.floor = floorIdx;
+    scene.add(ceilingMesh);
+  }
 
   // Recessed light panels — a 4×4 grid of slightly-dropped emissive troffers.
   // Emissive so the post-fx bloom gives them a soft glow; cheap flat quads.
@@ -2965,6 +2986,7 @@ function buildFloorOffice(floorIdx) {
   const panelGeo = new THREE.PlaneGeometry(1.6, 1.6);
   for (let gx = -1.5; gx <= 1.5; gx++) {
     for (let gz = -1.5; gz <= 1.5; gz++) {
+      if (surfaces.covers(gx, gz)) continue;
       const panel = new THREE.Mesh(panelGeo, panelMat);
       panel.rotation.x = Math.PI / 2;
       panel.position.set(gx * 8.4, y0 + wallH - 0.06, gz * 8.4);
@@ -3069,6 +3091,11 @@ function buildFloorOffice(floorIdx) {
   addBox(0.34, 0.16, span,  coveInset, coveY, 0, coveLipMat);
   addBox(0.12, 0.06, span,  coveInset - 0.02, glowY, 0, coveGlowMat);
 
+  surfaces.dress(scene, {
+    floor: floorIdx, y0, wallH, wallT: WALL_T,
+    windows: WIN_OFFSETS.map((at) => ({ at, w: WIN_W, bottom: SILL_TOP, top: HEAD_BOT, mullion: 0.06 })),
+  });
+
   // Distant skyline so the new windows look onto a city, not the void.
   buildOfficeSkyline(floorIdx);
 
@@ -3078,8 +3105,11 @@ function buildFloorOffice(floorIdx) {
   // while sharing this builder's outer envelope.
 
   // Floor title sign on north wall
-  const sign = makeWallSign(`FLOOR ${floorIdx} — ${(theme.title || '').toUpperCase()}`, 9, 1.4, '#1a2744', theme.accent || '#ffd54f');
-  sign.position.set(0, y0 + 2.6, H - 0.16);
+  // A dressed wall is a little thicker than the bare one, and its sign stays
+  // above the windows.
+  const dressedNorth = surfaces.covers(-1, 1) || surfaces.covers(1, 1);
+  const sign = makeWallSign(`FLOOR ${floorIdx} — ${floorThemeName(floorIdx).toUpperCase()}`, dressedNorth ? 7 : 9, dressedNorth ? 0.55 : 1.4, '#1a2744', theme.accent || '#ffd54f');
+  sign.position.set(0, y0 + (dressedNorth ? 2.86 : 2.6), H - (dressedNorth ? 0.19 : 0.16));
   sign.rotation.y = Math.PI;
   sign.userData.floor = floorIdx;
   scene.add(sign);
@@ -3090,7 +3120,8 @@ function buildFloorOffice(floorIdx) {
   // floor-relative.
   const room = window.ROOM_BY_ID && window.ROOM_BY_ID(`office_floor${floorIdx}`);
   if (room) {
-    loadRoom(scene, room, { scene, decoTickers, yOffset: y0 });
+    loadRoom(scene, room, { scene, decoTickers, yOffset: y0, onLate: latePlaced(scene) });
+    dressPartitions(scene, { chapterId: officeChapterIds(floorIdx)[0], entries: room.objects.filter((o) => o.type === 'wall'), y0, floor: floorIdx });
   }
 
   // Chapter label signs above each desk — theme-coupled (per chapter
@@ -3108,7 +3139,9 @@ function buildFloorOffice(floorIdx) {
     const chTheme = ZONE_THEMES[chapterNum - 1];
     const chTitle = chTheme?.title || (window.CURRICULUM?.[chapterNum - 1]?.title) || `Chapter ${chapterNum}`;
     const chSign = makeWallSign(`CH${String(chapterNum).padStart(2, '0')} — ${chTitle.toUpperCase()}`, 4.5, 0.55, '#1a2744', chTheme?.accent || '#ffd54f');
-    chSign.position.set(slot.x, y0 + 2.4, slot.z);
+    const spot = surfaces.signSpot(s, WALL_T);   // on the wall in a dressed room, else over the desk
+    if (spot) chSign.position.set(spot.x, y0 + spot.y, spot.z);
+    else chSign.position.set(slot.x, y0 + 2.4, slot.z);
     chSign.rotation.y = slot.face;
     chSign.userData.floor = floorIdx;
     scene.add(chSign);
@@ -3176,7 +3209,19 @@ const BUILDER_FOOTPRINTS = {
   bookshelf:            () => decorationFootprint('bookshelf', { height: 2.6 }) ?? { w: 2.2, d: 0.4 },
   water_cooler:         () => ({ w: 0.5, d: 0.5 }),
   library_counter:      () => ({ w: 3.0, d: 0.65 }),
+  shelving:             () => kitCollider('kit_shelving'),
+  plinth:               (args) => ({ w: args?.w ?? 1.1, d: args?.d ?? 0.9 }),
 };
+// Furniture whose model arrived after its room was built (roomsLoader.js):
+// it shows only on its own floor and gets its collider now.
+function latePlaced(target) {
+  return (node) => {
+    if (scene !== target) return;   // the player left the 3D view meanwhile
+    const on = (node.userData.floor || 1) === currentFloor;
+    node.traverse((o) => { o.visible = on; });
+    rebuildColliders();
+  };
+}
 const DECORATION_BLOCKERS = new Set([
   'reception_desk', 'desk', 'table', 'bookshelf', 'couch',
   'filing_cabinet', 'cabinet',
@@ -3201,6 +3246,7 @@ function aabbForRoomEntry(entry, floor) {
     const f = BUILDER_FOOTPRINTS[entry.fn];
     if (f) {
       const dims = f(entry.args || {});
+      if (!dims) return null;
       w = dims.w; d = dims.d;
     } else if (entry.collide === true) {
       w = entry.args?.w ?? 1.0;
@@ -3208,6 +3254,10 @@ function aabbForRoomEntry(entry, floor) {
     } else {
       return null;
     }
+  } else if (entry.type === 'decoration' && /^(kit|lm)_/.test(entry.id)) {
+    const dims = kitCollider(entry.id, entry.size);   // measured on the model; null until it is loaded
+    if (!dims) return null;
+    w = dims.w; d = dims.d;
   } else if (entry.type === 'decoration') {
     const isDefaultBlocker = DECORATION_BLOCKERS.has(entry.id);
     if (!isDefaultBlocker && entry.collide !== true) return null;
@@ -3476,6 +3526,9 @@ function registerStaticColliders() {
   // floor 2 / 3 / 4 don't all look identical). The wall auto-collide
   // branch in aabbForRoomEntry produces colliders for those walls.
 
+  // Columns, planters and screens from the table in world/surfaces.js.
+  colliders.push(...surfaceColliders([2, 3, 4].map((f) => ({ floor: f, chapterIds: officeChapterIds(f) }))));
+
   // ─── Furniture derived from window.ROOMS ─────────────────────────
   // Re-derived from current pos + size, so editor edits (move /
   // resize / paste) take effect immediately when rebuildColliders()
@@ -3483,8 +3536,16 @@ function registerStaticColliders() {
   for (const room of (window.ROOMS || [])) {
     const f = room.floor || 1;
     for (const e of (room.objects || [])) {
-      const c = aabbForRoomEntry(e, f);
-      if (c) colliders.push(c);
+      const c = aabbForRoomEntry(e, f), parts = c && kitParts(e.id);
+      if (parts) {   // a piece you can partly walk into: one box per solid part
+        const co = Math.cos(e.rotY || 0), si = Math.sin(e.rotY || 0);
+        const cx = (c.minX + c.maxX) / 2, cz = (c.minZ + c.maxZ) / 2;
+        for (const [px, pz, w, d] of parts) {
+          const x = cx + px * co + pz * si, z = cz - px * si + pz * co;
+          const hx = (Math.abs(co) * w + Math.abs(si) * d) / 2, hz = (Math.abs(si) * w + Math.abs(co) * d) / 2;
+          addColliderAABB(x - hx, x + hx, z - hz, z + hz, f);
+        }
+      } else if (c) colliders.push(c);
     }
   }
 }
@@ -3554,6 +3615,9 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
   const theme = ZONE_THEMES[idx];
   if (!theme) return;
   const wallH = 3.8;
+  // Listed in world/surfaces.js: it brings floor, ceiling, wall finish and path.
+  const chId = window.CURRICULUM?.[idx]?.id;
+  const dressed = dressWestRoom(scene, chId, { doors: idx === 2 ? 'nse' : 'n' });
 
   // Floor — carpet-ish canvas texture (shared across both west rooms;
   // the theme color does the tinting since the map is drawn neutral).
@@ -3569,7 +3633,7 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(centerX, 0, centerZ);
   floor.receiveShadow = true;
-  scene.add(floor);
+  if (!dressed) scene.add(floor);
 
   // Ceiling — same dimensions as the floor, capping the room. Without
   // this, looking down from outside the building (via fly mode or just
@@ -3583,7 +3647,7 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(centerX, wallH - 0.01, centerZ);
   ceiling.receiveShadow = true;
-  scene.add(ceiling);
+  if (!dressed) scene.add(ceiling);
 
   // Walls — west / north / south are SOLID. East wall has the doorway
   // that connects to atrium (idx=2) or library (idx=3). For idx=2 the
@@ -3630,7 +3694,7 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
 
   // Title sign on the inside of the west wall, facing east.
   const sign = makeWallSign(theme.title.toUpperCase(), 7, 1.4, '#1a2744', theme.accent);
-  sign.position.set(centerX - 10.83, 2.6, centerZ);
+  sign.position.set(centerX - (dressed ? 10.81 : 10.83), dressed ? 2.4 : 2.6, centerZ);
   sign.rotation.y = Math.PI / 2;
   scene.add(sign);
 
@@ -3641,8 +3705,12 @@ function buildFloor1WestRoom(idx, centerX, centerZ) {
   const roomId = idx === 2 ? 'west_files' : (idx === 3 ? 'west_planmode' : null);
   if (roomId && window.ROOM_BY_ID) {
     const room = window.ROOM_BY_ID(roomId);
-    if (room) loadRoom(scene, room, { scene, decoTickers });
+    if (room) {
+      loadRoom(scene, room, { scene, decoTickers, onLate: latePlaced(scene) });
+      if (dressed) dressPartitions(scene, { chapterId: chId, entries: room.objects.filter((o) => o.type === 'wall' && Math.abs(o.pos[0] - (centerX + 11)) > 0.2) });
+    }
   }
+  if (dressed) return;
 
   // Themed accent strip
   const accentColor = parseInt(theme.accent.replace('#',''), 16);
@@ -4431,8 +4499,19 @@ async function _restoreSavedFloor() {
   applyFloorVisibility();
 }
 
-async function loadFloor(f) {
-  if (loadedFloors.has(f)) return loadedFloors;
+// Loading waits for textures, so a second call for the same floor joins the
+// first instead of building the floor twice.
+let _floorLoad = null;   // { scene, floor, promise }
+function loadFloor(f) {
+  if (loadedFloors.has(f)) return Promise.resolve(loadedFloors);
+  if (_floorLoad && _floorLoad.scene === scene && _floorLoad.floor === f) return _floorLoad.promise;
+  const job = { scene, floor: f, promise: null };
+  _floorLoad = job;
+  job.promise = _loadFloor(f).finally(() => { if (_floorLoad === job) _floorLoad = null; });
+  return job.promise;
+}
+async function _loadFloor(f) {
+  const target = scene;
   const overlay = createLoadingOverlay();
   overlay.show(`Building floor ${f}...`);
   try {
@@ -4452,6 +4531,16 @@ async function loadFloor(f) {
       readableNotes.push({ group: frag, docId: 'learnings_fragment_2' });
       rebuildColliders();
     } else {
+      // The furniture is usually here already (it streams in while floor 1 is
+      // played); after 8 s the floor opens anyway and the rest pops in.
+      await Promise.all([
+        preloadSurfaces(officeChapterIds(f)),
+        Promise.race([
+          Promise.all(roomModels(window.ROOM_BY_ID?.(`office_floor${f}`)).map(whenDecoration)),
+          new Promise((r) => setTimeout(r, 8000)),
+        ]),
+      ]);
+      if (scene !== target) return loadedFloors;   // the player left the 3D view meanwhile
       buildFloorOffice(f);
     }
     spawnNPCsForFloor(f);
@@ -4479,7 +4568,7 @@ async function loadFloor(f) {
 //    the next room, looking back through the wall (ch01 back door, 2026-12-21);
 //  - ceiling planes (for the upward ceiling probe).
 function isCameraWall(obj) {
-  if (!obj.isMesh || obj.isSkinnedMesh) return false;
+  if (!obj.isMesh || obj.isSkinnedMesh || obj.userData.noCameraWall) return false;
   const g = obj.geometry;
   if (!g || !g.isBufferGeometry) return false;
   if (!g.boundingBox) g.computeBoundingBox();
@@ -6384,8 +6473,7 @@ function update(dt) {
             if (t < lastT && lastT > half) stepped = true;
           }
           if (stepped) {
-            const idx = zoneIndexAt(nz);
-            playFootstep(surfaceForZone(idx));
+            playFootstep(footSurfaceAt(nx, nz, currentFloor, officeChapterIds(currentFloor)));
           }
           player.userData._lastStepT = t;
         }
@@ -6396,8 +6484,7 @@ function update(dt) {
         footstepAccum += Math.hypot(stepDx, stepDz);
         if (footstepAccum > 1.8) {
           footstepAccum = 0;
-          const idx = zoneIndexAt(nz);
-          playFootstep(surfaceForZone(idx));
+          playFootstep(footSurfaceAt(nx, nz, currentFloor, officeChapterIds(currentFloor)));
         }
       } else {
         footstepAccum = 0;
@@ -6602,6 +6689,7 @@ function update(dt) {
   // above the local ceiling.
   camera.position.y = Math.max(floorY + 0.4, Math.min(ceilCap, rawCamY));
   camera.lookAt(lookX, player.position.y + 1.0, lookZ);
+  fadeColumns(camera, player, currentFloor, dt);
 
   // Animate doors live: color tint, label, AND the hinge swing toward
   // its target rotation (0 = closed, openRot = swung open).
@@ -7127,6 +7215,8 @@ export async function start(host) {
   // silently fall back to procedural — which is exactly the bug this
   // ordering avoids.
   await _preloadDecorationAssets();
+  // Floor 1's rooms are built in one go, so their pictures must be here first.
+  await preloadSurfaces(officeChapterIds(1));
   buildWorld();
   // Preload character GLTF assets BEFORE buildPlayer so the player +
   // NPCs can use them synchronously. Decorations are already cached at
@@ -7224,7 +7314,12 @@ export async function start(host) {
   try {
     if (!isLowGraphics()) {
       if (!_envTexture && renderer) _envTexture = buildSkyEnvTexture(renderer);
-      if (_envTexture) scene.environment = _envTexture;
+      if (_envTexture) {
+        scene.environment = _envTexture;
+        // Reflections only. At full strength the blue sky also lit every floor
+        // and wall: high came out 20-55 levels brighter and bluer than low.
+        scene.environmentIntensity = 0.1;
+      }
     }
   } catch (e) { console.warn('IBL env build failed', e); }
   // Live world: routines for Marcus/Aisha/Linda + a few ambient workers.
@@ -7562,7 +7657,9 @@ async function requestFloorChange(targetFloor) {
   // sees the loading overlay (createLoadingOverlay inside loadFloor)
   // on top of the black fade.
   if (!loadedFloors.has(targetFloor)) {
+    const rideScene = scene;
     await loadFloor(targetFloor);
+    if (scene !== rideScene) return;   // left the 3D view while the floor loaded
   }
   // Rides to/from the mezzanine hold the black a beat longer — the slot
   // below '1' going somewhere should feel like leaving the map.

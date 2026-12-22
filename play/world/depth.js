@@ -165,8 +165,11 @@ function buildExterior(scene) {
   // directly in front of a window opening (windows at z = -3, 0, +3).
   const treeZ = [-32, -23, -14, -7.5, 6, 15.5, 24, 33];
   const treeX = [13.5, 22];
-  for (const z of treeZ) {
+  for (const zRow of treeZ) {
     for (const x of treeX) {
+      // The elevator shaft stands on the sidewalk at z = -8.8 to -6.4: the tree of
+      // this row grew inside the cab (owner, 2026-12-22), so it stands north of it.
+      const z = zRow === -7.5 && x === 13.5 ? -10.7 : zRow;
       const trunk = new THREE.Mesh(
         new THREE.CylinderGeometry(0.18, 0.22, 1.6, 8),
         trunkMat,

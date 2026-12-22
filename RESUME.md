@@ -8,6 +8,46 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## WORLD SURFACES + HIGH-GRAPHICS OUTPUT (2026-12-22)
+
+- **High graphics fixed for the whole game**: `postfx/composer.js` now applies tone mapping and sRGB (it never did), and
+  the sky reflection map is at `scene.environmentIntensity = 0.1`. High matches low plus shadows and bloom. **Judge
+  colours in the real game, never with a second renderer.**
+- **`play/world/surfaces.js`** dresses floors 2-4 and the west wing of floor 1 (library, File Workshop, Plan War Room).
+  One line per room in `ROOM_SURFACES`: floor, accent paint, wall panels, what hangs on the walls, and `zones`.
+  No lights or shadow casters; boxes merged per material; texture coordinates in metres.
+- **Zones** (owner: "avoid large empty areas"): rugs, planters, low partitions, glass screens and columns, listed per
+  room as [kind, u, v, ...]; the comment above the table has the coordinates and spacing rules. Colliders come from the
+  same list (`surfaceColliders`, used by registerStaticColliders). Columns fade when they hide the player
+  (`fadeColumns`). Space is left for the new furniture on the rugs.
+- **Textures**: `play/assets/textures/*.jpg` (11 files, FLUX.1 schnell) from `scripts/textures/make_tileable.py`.
+- Library: herringbone floor, pale coffered ceiling (`libraryCeilingMaterials`). Floor signs name the floor only.
+- Floor M a little brighter (existing lights only). The reception keeps its floor and desk; its walls are panelled
+  by `dressLobby()` (owner approved).
+- `loadFloor` and `start` wait for textures; a second call for the same floor joins the first.
+
+## WORLD FURNITURE (2026-12-22)
+
+- Floors 2-4, File Workshop, IT room and Plan War Room use the walnut kit (`kit_*`), one landmark each (`lm_*`) in ch04, 07, 08,
+  10, 12, 14, 15, 16; two reading tables in the library; cream sofas in the lobby. All plain entries in data/rooms.js.
+- Entry: `{ type: 'decoration', id: 'kit_sofa', pos, rotY }`, no size needed. Builders: `shelving` (with books, `seed`), `plinth`.
+- **Loading**: only `kit_sofa` is in ESSENTIAL_IDS. Other models are placed when they arrive (`whenDecoration`, `latePlaced`);
+  loadFloor waits up to 8 s for its room's models. Colliders come from the model (`kitCollider`, `kitParts` for the gate).
+- Kit pieces share their materials: never tint one instance. Kit lamps have no light; the two west-room table lamps do (keep them).
+- **Placement rules**: 1.5 m from every NPC (1.4 m for the chapter desks), 0.9 m either side of the line elevator -> first
+  colleague. The north rugs and screens in surfaces.js moved off those lines (`zonesNorthWest`, `zonesElevator`).
+- The world audit now sees floating props in panelled rooms (their merged wall finish hid them) and ignores contact shadows.
+- The laptop model carried a real brand's logo: painted out at load (`REPAINT`).
+
+## ELEVATOR, GARDEN DOOR, FOOTSTEPS (2026-12-22)
+
+- **Elevator**: closed walnut car with bronze posts and a sill (`buildElevatorCar` in surfaces.js, `world/elevator.js`);
+  the street tree that stood inside the shaft moved to z -10.7 (`world/depth.js`). No doors yet.
+- **Garden door** fills its gap (`buildGardenDoor`); the old `door` line in data/rooms.js is gone.
+- **Footsteps** follow the floor under the feet: `footSurfaceAt(x, z, floor, chapterIds)` in surfaces.js ->
+  carpet / wood / stone / raised / grass in `audio/procedural.js`. The metal sound is unused. Steps sit ~15 dB under
+  voices; `FOOT_MIN_GAP_MS = 180`. `surfaceForZone` (zoneConfig.js) is removed.
+
 ## OWNER DECISIONS AFTER THE PLAYTHROUGH (2026-12-22, committed 2026-12-22)
 
 - **ch17 has a Quiz** (`ch17-test-mcq`, 14 questions): phone players can finish the game.

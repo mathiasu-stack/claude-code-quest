@@ -269,8 +269,9 @@ export function decorateReception(scene, decoTickers) {
     placeCompoundChild(scene, mesh, OWNER, p.id);
   }
 
-  // Skirting along all four walls (procedural — thin dark trim, anchors
-  // the floor visually).
+  // Skirting along the north and south walls (procedural — thin dark trim).
+  // None on the west and east walls: there it ran inside the wall and only
+  // showed as a black bar across the west doorway and the elevator entrance.
   const skirtMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.7 });
   let skirtIdx = 0;
   function skirting(length, x, z, rotY) {
@@ -280,8 +281,6 @@ export function decorateReception(scene, decoTickers) {
     placeCompoundChild(scene, m, OWNER, `skirting_${skirtIdx++}`);
   }
   skirting(22, 0, -10.95, 0);
-  skirting(22, -10.95, 0, Math.PI / 2);
-  skirting(22, 10.95, 0, Math.PI / 2);
   skirting(8.5, -6.75, 10.95, 0);
   skirting(8.5, 6.75, 10.95, 0);
 }

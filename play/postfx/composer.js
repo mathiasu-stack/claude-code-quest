@@ -61,9 +61,19 @@ const VignetteGrainShader = {
     }
 
     void main() {
-      vec4 c = texture2D(tDiffuse, vUv);
+      // ── output ──
+      // The composer's buffers hold linear light. three.js skips tone mapping
+      // and the sRGB conversion when it draws into a buffer, so they have to
+      // happen here, once, after bloom. (Missing until 2026-12-22: high
+      // graphics was dark with electric floors while low looked right.)
+      // This pass draws to the screen, so both chunks follow the renderer's
+      // toneMapping, exposure and outputColorSpace.
+      gl_FragColor = texture2D(tDiffuse, vUv);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      vec4 c = gl_FragColor;
 
-      // ── colour grade ──
+      // ── colour grade (display-space colour) ──
       // contrast around mid-grey
       c.rgb = (c.rgb - 0.5) * uContrast + 0.5;
       // saturation around luma

@@ -5,8 +5,10 @@
 // code as long as each entry's args match the original call site.
 //
 // Object types:
-//   - 'decoration'  → makeDecoration(id, size) — Meshy GLB; falls back
-//                     to per-id procedural if unavailable.
+//   - 'decoration'  → makeDecoration(id, size): a GLB prop. The furniture kit
+//                     (kit_*) and the landmarks (lm_*) are made in metres,
+//                     front facing +Z, so they need no size. A model that is
+//                     still downloading is placed when it arrives.
 //   - 'builder'     → registered builder fn by name. Builders own their
 //                     own position+rotation+colors+geometry. The loader
 //                     only forwards (pos, rotY, args, ctx).
@@ -32,7 +34,9 @@
 // loader can push them to ctx.decoTickers.
 
 import * as THREE from 'three';
-import { makeDecoration } from '../decorations/decorationAssets.js';
+import { makeDecoration, hasDecoration, whenDecoration, decorationFootprint } from '../decorations/decorationAssets.js';
+import { addContactShadow } from './furniture.js';
+import { isLowGraphics } from '../lighting/quality.js';
 
 const REGISTRY = new Map();
 
@@ -66,16 +70,19 @@ export function registerSharedHelpers({
 // amount AFTER its builder runs. Used by upper-floor rooms (2-4) so the
 // data can declare positions relative to the floor's base (y=0) and the
 // loader translates to floorBaseY(floor) automatically.
+//
+// ctx.onLate(node) is called for each object placed after loadRoom returned,
+// because its model was still downloading.
 export function loadRoom(scene, room, ctx = {}) {
   const tickers = [];
   const yOffset = ctx.yOffset || 0;
-  for (let i = 0; i < (room.objects || []).length; i++) {
+  const place = (i) => {
     const obj = room.objects[i];
     const result = dispatch(obj, scene, ctx);
-    if (!result) continue;
+    if (!result) return null;
     if (Array.isArray(result.tickers)) tickers.push(...result.tickers);
     const node = result.isObject3D ? result : result.root;
-    if (!node) continue;
+    if (!node) return null;
     if (yOffset) node.position.y += yOffset;
     // Editor-set per-entry scale (entry.scale = [sx, sy, sz]). Applied
     // here so EVERY entry type (decoration, builder, wall, …) gets
@@ -106,8 +113,27 @@ export function loadRoom(scene, room, ctx = {}) {
       node.userData._explicitY = true;
     }
     if (!node.parent) scene.add(node);
+    return node;
+  };
+  for (let i = 0; i < (room.objects || []).length; i++) {
+    const obj = room.objects[i], model = modelOf(obj);
+    if (!model || hasDecoration(model)) { place(i); continue; }
+    whenDecoration(model).then((ok) => {
+      const j = ok ? room.objects.indexOf(obj) : -1;   // the editor may have moved or removed it
+      const node = j >= 0 ? place(j) : null;
+      if (node) ctx.onLate?.(node);
+    });
   }
   return tickers;
+}
+
+// The GLB an entry can't be built without (null: it has its own fallback).
+function modelOf(obj) {
+  if (obj.type === 'decoration') return obj.id;
+  return obj.type === 'builder' && obj.fn === 'shelving' ? 'kit_shelving' : null;
+}
+export function roomModels(room) {
+  return [...new Set((room?.objects || []).map(modelOf).filter(Boolean))];
 }
 
 function tagFloor(root, floor) {
@@ -150,6 +176,19 @@ function buildDecorationEntry(obj) {
     node.position.set(obj.pos[0], obj.pos[1] || 0, obj.pos[2] || 0);
   }
   if (typeof obj.rotY === 'number') node.rotation.y = obj.rotY;
+  if (!node.position.y) groundKit(node, obj.id, obj.size);
+  return node;
+}
+
+// Low graphics has no shadows: a soft one under the big kit pieces keeps them on
+// the floor. High graphics skips it (about 80 draw calls a floor, no visible gain).
+const GROUNDED = /^kit_(sofa|armchair|desk|table|credenza|shelving|coffee|palm)|^lm_/;
+export function groundKit(node, id, size) {
+  if (!isLowGraphics() || !GROUNDED.test(id)) return node;
+  const f = id === 'kit_palm' ? { w: 0.5, d: 0.5 } : decorationFootprint(id, size || {});
+  if (!f) return node;
+  addContactShadow(node, f.w + 0.5, f.d + 0.5);
+  node.children[node.children.length - 1].position.y = 0.022;   // above the rugs (0.016)
   return node;
 }
 

@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { placeCompoundChild } from './compoundChildren.js';
+import { surfaceThemeFor, libraryCeilingMaterials } from './surfaces.js';
 
 // Reception ceiling — drop-tile look. Procedural canvas grid texture
 // keeps it cheap and zone-agnostic.
@@ -200,19 +201,25 @@ export function buildLibraryCeiling(scene, opts = {}) {
   const cx = opts.cx ?? -22;
   const cz = opts.cz ?? -22;
   const ceilingY = opts.ceilingY ?? 3.6; // cosier — tucked under the 3.8 wall top
-  const beamTex = woodBeamTexture();
-  beamTex.repeat.set(2, 2);
-  const ceiling = new THREE.Mesh(
-    new THREE.PlaneGeometry(22, 22),
-    new THREE.MeshStandardMaterial({ map: beamTex, roughness: 0.9 }),
-  );
+  const dressed = surfaceThemeFor('ch05') ? libraryCeilingMaterials() : null;
+  let fieldMat = dressed?.field;
+  if (!fieldMat) {
+    const beamTex = woodBeamTexture();
+    beamTex.repeat.set(2, 2);
+    fieldMat = new THREE.MeshStandardMaterial({ map: beamTex, roughness: 0.9 });
+  }
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), fieldMat);
+  if (dressed) {   // the plaster picture covers 3 m
+    const uv = ceiling.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 22 / 3, uv.getY(i) * 22 / 3);
+  }
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(cx, ceilingY, cz);
   placeCompoundChild(scene, ceiling, OWNER, 'ceiling');
 
   // Heavy beams crossing the room (visual only) — the "black bars"
   // the user noticed they couldn't select before this refactor.
-  const beamMat = new THREE.MeshStandardMaterial({ color: 0x2c1810, roughness: 0.6 });
+  const beamMat = dressed?.beam || new THREE.MeshStandardMaterial({ color: 0x2c1810, roughness: 0.6 });
   const beam1 = new THREE.Mesh(new THREE.BoxGeometry(22, 0.18, 0.32), beamMat);
   beam1.position.set(cx, ceilingY - 0.08, cz - 6);
   placeCompoundChild(scene, beam1, OWNER, 'beam_0');
@@ -220,6 +227,20 @@ export function buildLibraryCeiling(scene, opts = {}) {
   placeCompoundChild(scene, beam2, OWNER, 'beam_1');
   const beam3 = beam1.clone(); beam3.position.z = cz + 6;
   placeCompoundChild(scene, beam3, OWNER, 'beam_2');
+  if (dressed) {
+    // Four beams the other way make coffers, with a light panel in every other one.
+    [-8.25, -2.75, 2.75, 8.25].forEach((dx, i) => {
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 22), beamMat);
+      cross.position.set(cx + dx, ceilingY - 0.06, cz);
+      placeCompoundChild(scene, cross, OWNER, `cross_${i}`);
+    });
+    [[-5.5, -3], [5.5, -3], [-5.5, 3], [5.5, 3], [0, -9], [0, 9]].forEach(([dx, dz], i) => {
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), dressed.light);
+      panel.rotation.x = Math.PI / 2;
+      panel.position.set(cx + dx, ceilingY - 0.012, cz + dz);
+      placeCompoundChild(scene, panel, OWNER, `panel_${i}`);
+    });
+  }
 
   // Crown molding (matches the warm-wood feel). The doorway side
   // (south, toward Files) gets the split pair; the other three walls
@@ -230,7 +251,7 @@ export function buildLibraryCeiling(scene, opts = {}) {
     { len: 22,  x: cx, z: cz - 10.95 },
     { len: 22,  x: cx + 10.95, z: cz, ry: Math.PI / 2 },
     { len: 22,  x: cx - 10.95, z: cz, ry: Math.PI / 2 },
-  ], ceilingY, 0x2c1810, OWNER, 'molding');
+  ], ceilingY, dressed ? 0x5a3f2c : 0x2c1810, OWNER, 'molding');
 
   // Hanging warm pendant shades down the room spine — aligned with the
   // three zone-1 pendant accents in zone-presets.js (z = cz∓6, cz).

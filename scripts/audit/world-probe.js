@@ -66,6 +66,7 @@ window.__worldProbe = async function worldProbe(opts = {}) {
       // anything that spans this floor's 0.3–1.8 m band (a shaft running through all floors counts)
       if (b.max.y < y0 + 0.3 || b.min.y > y0 + 1.8 || b.max.x - b.min.x > 100) return;
       all.push(o);
+      if (o.userData.surfaceTrim) return;                    // floor/wall/ceiling finish merged per room (world/surfaces.js)
       const s = b.getSize(new THREE.Vector3());
       const flat = s.y < 0.06 && s.x * s.z > 4;              // floor plate / rug / ceiling
       const wall = Math.min(s.x, s.z) <= 0.5 && s.y >= 2.2;
@@ -86,7 +87,12 @@ window.__worldProbe = async function worldProbe(opts = {}) {
         if (Math.max(ps.x, ps.z) > 4 || ps.y > 3.2) break;
         root = root.parent;
       }
-      if (!props.has(root)) props.set(root, { root, meshes: [], box: worldBox(root).clone() });
+      if (o.userData._contactShadow) return;                 // the soft shadow quad is wider than its furniture
+      if (!props.has(root)) {
+        const box = new THREE.Box3();
+        root.traverse((m) => { if (m.isMesh && !m.userData._contactShadow) box.union(worldBox(m)); });
+        props.set(root, { root, meshes: [], box });
+      }
       props.get(root).meshes.push(o);
     });
     const propList = [...props.values()].filter((p) => {
@@ -95,7 +101,8 @@ window.__worldProbe = async function worldProbe(opts = {}) {
     });
     const wallHung = (p) => { const own = new Set(p.meshes), bx = p.box.clone().expandByScalar(0.15);
       return walls.some((w) => bx.intersectsBox(w))
-        || all.some((m) => !own.has(m) && worldBox(m).getSize(new THREE.Vector3()).y >= 2 && bx.intersectsBox(worldBox(m))); };
+        // (not the merged wall finish: its box spans the whole room)
+        || all.some((m) => !own.has(m) && !m.userData.surfaceTrim && worldBox(m).getSize(new THREE.Vector3()).y >= 2 && bx.intersectsBox(worldBox(m))); };
     const floorCols = colliders.filter((c) => (c.floor ?? 1) === f);
     const solidAt = (x, z, skip) => {               // highest visible surface between 5 cm and 1.9 m, or null
       ray.set(new THREE.Vector3(x, y0 + 1.9, z), DOWN); ray.far = 1.85;

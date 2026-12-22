@@ -12,10 +12,8 @@
 //   elev.summon(targetFloor); // animate cab to a specific floor
 
 import * as THREE from 'three';
-import {
-  brushedSilver, polishedChrome, glassClear,
-  marbleDarkGreen, brass,
-} from '../materials/modernLibrary.js';
+import { brushedSilver, glassClear } from '../materials/modernLibrary.js';
+import { buildElevatorCar, bronze } from './surfaces.js';
 import { placeCompoundChild } from './compoundChildren.js';
 
 const OWNER = 'elevator';
@@ -45,7 +43,7 @@ export function buildElevator(scene, opts = {}) {
   // ── 1. Shaft — glass tube ──────────────────────────────────────────
   // 4 glass walls (plus a frame) running floor to ceiling+more.
   const glassMat = glassClear({ mobile, tint: 0xeef6ff });
-  const frame = brushedSilver();
+  const frame = bronze();
 
   const shaftWalls = [
     // (w, h, d, x, y, z, ry)
@@ -67,7 +65,7 @@ export function buildElevator(scene, opts = {}) {
     shaftGroup.add(m);
   }
 
-  // Vertical chrome corner posts — thickened from 0.08m so the shaft
+  // Vertical bronze corner posts — thickened from 0.08m so the shaft
   // reads as architecture, not "thin floating bars".
   for (const [x, z] of [[-SHAFT_W/2, -SHAFT_D/2], [SHAFT_W/2, -SHAFT_D/2],
                          [-SHAFT_W/2,  SHAFT_D/2], [SHAFT_W/2,  SHAFT_D/2]]) {
@@ -98,58 +96,32 @@ export function buildElevator(scene, opts = {}) {
     shaftGroup.add(jamb);
   }
 
-  // Floor markers — thin chrome bands at each floor level
+  // Floor markers — thin metal bands at each floor level
   for (let f = 1; f <= FLOOR_COUNT; f++) {
     const y = f * FLOOR_HEIGHT;
     const band = new THREE.Mesh(
       new THREE.BoxGeometry(SHAFT_W, 0.06, SHAFT_D),
-      polishedChrome(),
+      frame,
     );
     band.position.set(0, y, 0);
     shaftGroup.add(band);
   }
 
+  // Sill across the wall opening: without it a strip of garden grass showed
+  // between the lobby floor and the cab.
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(SHAFT_W, 0.05, 0.40), frame);
+  sill.position.set(0, -0.013, SHAFT_D / 2 + 0.07);
+  shaftGroup.add(sill);
+
   // ── 2. Elevator cab ────────────────────────────────────────────────
-  // A box slightly smaller than the shaft, with a marble floor and
-  // a tiny floor indicator panel inside.
+  // A closed car slightly smaller than the shaft (built in surfaces.js), open
+  // towards the lobby. Its walls were clear glass, and with the garden behind
+  // them the doorway looked like a hole with a tree in it (owner, 2026-12-22).
   const cab = new THREE.Group();
   shaftGroup.add(cab);
 
-  const cabFloor = new THREE.Mesh(
-    new THREE.BoxGeometry(SHAFT_W - 0.2, 0.1, SHAFT_D - 0.2),
-    marbleDarkGreen(),
-  );
-  cabFloor.position.y = 0.05;
-  cab.add(cabFloor);
-  const cabCeiling = new THREE.Mesh(
-    new THREE.BoxGeometry(SHAFT_W - 0.2, 0.06, SHAFT_D - 0.2),
-    brushedSilver(),
-  );
-  cabCeiling.position.y = 2.4;
-  cab.add(cabCeiling);
-  // 4 transparent walls so you can see through; they read as the cab.
-  const cabWallMat = glassClear({ mobile, tint: 0xfff8e1 });
-  // Back wall
-  const backW = new THREE.Mesh(new THREE.PlaneGeometry(SHAFT_W - 0.2, 2.4), cabWallMat);
-  backW.position.set(0, 1.2, -(SHAFT_D / 2) + 0.12);
-  cab.add(backW);
-  // Side walls
-  const sideMat = brushedSilver();
-  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.4, SHAFT_D - 0.24), sideMat);
-  sideL.position.set(-(SHAFT_W / 2) + 0.12, 1.2, 0);
-  cab.add(sideL);
-  const sideR = sideL.clone(); sideR.position.x = (SHAFT_W / 2) - 0.12;
-  cab.add(sideR);
-  // Glowing ceiling light
-  const cabLight = new THREE.Mesh(
-    new THREE.PlaneGeometry(SHAFT_W - 0.4, SHAFT_D - 0.4),
-    new THREE.MeshBasicMaterial({
-      color: 0xfff5d0, transparent: true, opacity: 0.85,
-    }),
-  );
-  cabLight.rotation.x = Math.PI / 2;
-  cabLight.position.y = 2.36;
-  cab.add(cabLight);
+  const car = buildElevatorCar(SHAFT_W - 0.2, SHAFT_D - 0.2, 2.4);
+  cab.add(car);
   const cabPoint = new THREE.PointLight(0xfff5d0, 0.8, 4, 1.5);
   cabPoint.position.y = 1.5;
   cab.add(cabPoint);
@@ -166,16 +138,20 @@ export function buildElevator(scene, opts = {}) {
     ctx.fillStyle = '#ffd54f';
     ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(`F${floor}`, indCanvas.width / 2, indCanvas.height / 2);
+    ctx.fillText(floor > 4 ? 'M' : `F${floor}`, indCanvas.width / 2, indCanvas.height / 2);
     indTex.needsUpdate = true;
   }
   paintIndicator(1);
+  const indFrame = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.27, 0.02), frame);
+  indFrame.position.set(0, 1.72, -(SHAFT_D / 2) + 0.17);
+  car.userData.back.add(indFrame);
   const indPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.5, 0.18),
+    new THREE.PlaneGeometry(0.58, 0.21),
     new THREE.MeshBasicMaterial({ map: indTex, transparent: true }),
   );
-  indPlane.position.set(0, 2.0, -(SHAFT_D / 2) + 0.13);
-  cab.add(indPlane);
+  // Low enough to see under the door header from the chase camera.
+  indPlane.position.set(0, 1.72, -(SHAFT_D / 2) + 0.185);
+  car.userData.back.add(indPlane);
 
   // Cab starts at ground floor and stays there (was randomly cycling
   // floors before — now static; only snapCabToFloor moves it when the

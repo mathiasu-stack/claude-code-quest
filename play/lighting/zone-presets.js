@@ -329,8 +329,8 @@ const FLOOR4_PRESET = {
 const FLOORM_PRESET = {
   ambient: {
     skyColor: 0xf2e3ca,
-    groundColor: 0x342a1e,
-    intensity: 0.70,
+    groundColor: 0x5c4c3a,
+    intensity: 1.35,
   },
   directional: {
     color: 0xffdcae,

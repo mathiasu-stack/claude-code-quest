@@ -403,7 +403,7 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
   ceiling.position.set(CX, WALL_H - 0.01, CZ);
   group.add(ceiling);
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x2b3442, roughness: 0.8 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x3d495c, roughness: 0.8 });
   function addWallMesh(w, d, x, z) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_H, d), wallMat);
     m.position.set(x, WALL_H / 2, z);
@@ -476,7 +476,7 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
   // east and look across the loft. Makes her the clear focal point of the
   // reveal against the room's cool screen-spill. Additive; story-critical so
   // not mobile-gated (one light, brief Floor-M visit).
-  const mayaKey = new THREE.PointLight(0xffc89c, 0.85, 9);
+  const mayaKey = new THREE.PointLight(0xffc89c, 1.6, 10);
   mayaKey.position.set(4.3, 2.7, -7.0);
   group.add(mayaKey);
 
@@ -609,10 +609,10 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
   // No ceiling wash. The integrator may additionally dim the global
   // ambient while currentFloor === floorIndex; these lights toggle with
   // the group's visibility automatically.
-  const bedLight = new THREE.PointLight(0xffc98a, 0.9, 6);
+  const bedLight = new THREE.PointLight(0xffc98a, 1.5, 7);
   bedLight.position.set(-2.0, 2.1, -6.2);
   group.add(bedLight);
-  const deskLight = new THREE.PointLight(0xffd9a0, 0.7, 7);
+  const deskLight = new THREE.PointLight(0xffd9a0, 1.3, 8);
   deskLight.position.set(4.5, 2.4, Z_MAX - 1.4);
   group.add(deskLight);
   const doorLight = new THREE.PointLight(0xffe2b8, 0.5, 5);
@@ -679,7 +679,7 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
 // the floor base (roomsLoader applies yOffset).
 export function buildCableTrays() {
   const group = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x23282e, roughness: 0.85, metalness: 0.25 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x7d786e, roughness: 0.75, metalness: 0.15 });
   const TRAY_Y = 3.55;                 // just under the 3.8 wall top
   const HUB = { x: 12.3, z: -7.6 };    // elevator shaft centerline
 

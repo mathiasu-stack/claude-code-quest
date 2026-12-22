@@ -347,6 +347,66 @@ export function buildLibraryCounter(x, z, ry = 0) {
   return g;
 }
 
+// The kit's shelving unit with books, binders and boxes in its compartments:
+// one extra mesh (and one shared material) per unit. `seed` picks the filling.
+let _bookMat = null;
+const BOOK_COLORS = [0x2c3a56, 0x7a3b32, 0xd8c9a6, 0x4d6a5c, 0x8a6a45, 0x3a3f4a, 0xb08d4a, 0xe9e0cf, 0x5c4a66];
+// [left, right, bottom, height] of each compartment, measured on the model
+const SHELF_BAYS = [[-0.73, -0.05, 1.245, 0.50], [0.05, 0.73, 1.245, 0.50],
+  [-0.73, -0.43, 0.690, 0.48], [-0.34, 0.34, 0.690, 0.48], [0.43, 0.73, 0.690, 0.48],
+  [-0.73, -0.05, 0.165, 0.45], [0.05, 0.73, 0.165, 0.45]];
+export function buildShelving(x, z, ry = 0, seed = 1) {
+  const g = makeDecoration('kit_shelving');
+  if (!g) return null;
+  let s = (seed * 7919 + 13) % 2147483647;
+  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const pos = [], nor = [], col = [], c = new THREE.Color();
+  const box = (w, h, d, cx, y, cz, hex, lean = 0) => {
+    const b = new THREE.BoxGeometry(w, h, d).toNonIndexed();
+    if (lean) b.rotateZ(lean);
+    b.translate(cx, y + h / 2, cz);
+    pos.push(...b.attributes.position.array); nor.push(...b.attributes.normal.array);
+    c.set(hex);
+    for (let i = 0; i < b.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+    b.dispose();
+  };
+  const pick = () => BOOK_COLORS[Math.floor(rnd() * BOOK_COLORS.length)];
+  for (const [l, r, y, h] of SHELF_BAYS) {
+    const kind = rnd();
+    if (kind < 0.18 && r - l < 0.5) {                 // storage box with a label
+      box(r - l - 0.05, h * 0.55, 0.24, (l + r) / 2, y, -0.02, 0xb9a888);
+      box(0.10, 0.05, 0.004, (l + r) / 2, y + h * 0.25, 0.102, 0xf3ecdc);
+      continue;
+    }
+    if (kind > 0.88) {                                // a few books lying flat, a brass bowl on top
+      let top = y;
+      for (let i = 0; i < 4; i++) { const t = 0.03 + rnd() * 0.02; box(0.24 + rnd() * 0.04, t, 0.18, l + 0.17 + rnd() * 0.02, top, -0.02, pick()); top += t; }
+      box(0.09, 0.07, 0.09, l + 0.17, top, -0.02, 0xb08d4a);
+      if (r - l > 0.5) box(0.2, h * 0.5, 0.2, r - 0.14, y, -0.02, 0xb9a888);
+      continue;
+    }
+    const until = l + (r - l) * (0.62 + rnd() * 0.36);   // rarely full
+    const binders = rnd() < 0.3, one = pick();
+    let at = l + 0.01;
+    while (true) {
+      const t = binders ? 0.055 : 0.022 + rnd() * 0.03, bh = binders ? h * 0.66 : h * (0.46 + rnd() * 0.26);
+      if (at + t > until) break;
+      box(t - 0.002, bh, binders ? 0.24 : 0.16 + rnd() * 0.05, at + t / 2, y, -0.02, binders ? one : pick());
+      at += t;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  _bookMat ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+  const books = new THREE.Mesh(geo, _bookMat);
+  books.receiveShadow = true;
+  g.add(books);
+  g.position.set(x, 0, z); g.rotation.y = ry;
+  return isLowGraphics() ? addContactShadow(g, 2.1, 0.9) : g;
+}
+
 export function buildTable(x, z, ry = 0, w = 2.2) {
   const glb = makeDecoration('table', { width: w, depth: 1.2, height: 0.78 });
   if (glb) {

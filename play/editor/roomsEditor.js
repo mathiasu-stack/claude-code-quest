@@ -730,7 +730,7 @@ function refreshPanel() {
 // the panel to show whether a checkbox state is the default or an
 // override. Keep in sync with play.js if either list changes.
 const _DEFAULT_BLOCKING_BUILDERS = new Set([
-  'desk', 'table', 'couch', 'filing_cabinet', 'bookshelf', 'water_cooler',
+  'desk', 'table', 'couch', 'filing_cabinet', 'bookshelf', 'water_cooler', 'shelving', 'plinth',
 ]);
 const _DEFAULT_BLOCKING_DECOS = new Set([
   'reception_desk', 'desk', 'table', 'bookshelf', 'couch',
@@ -739,7 +739,7 @@ const _DEFAULT_BLOCKING_DECOS = new Set([
 function _defaultBlocksByEntry(entry) {
   if (!entry) return false;
   if (entry.type === 'builder')    return _DEFAULT_BLOCKING_BUILDERS.has(entry.fn);
-  if (entry.type === 'decoration') return _DEFAULT_BLOCKING_DECOS.has(entry.id);
+  if (entry.type === 'decoration') return _DEFAULT_BLOCKING_DECOS.has(entry.id) || /^(kit|lm)_/.test(entry.id);
   return false;
 }
 
@@ -1823,6 +1823,32 @@ const LIBRARY_CATALOG = {
     { label: 'Water cooler',   template: { type: 'builder', fn: 'water_cooler' } },
     { label: 'Filing cabinet', template: { type: 'builder', fn: 'filing_cabinet' } },
     { label: 'Bookshelf',      template: { type: 'builder', fn: 'bookshelf' } },
+  ],
+  'Furniture kit (walnut, real sizes)': [
+    { label: 'Shelving with books', template: { type: 'builder', fn: 'shelving', args: { seed: 1 } } },
+    { label: 'Executive desk', template: { type: 'decoration', id: 'kit_desk_exec' } },
+    { label: 'Standing desk', template: { type: 'decoration', id: 'kit_desk_standing' } },
+    { label: 'Office chair', template: { type: 'decoration', id: 'kit_chair_office' } },
+    { label: 'Meeting table', template: { type: 'decoration', id: 'kit_table_meeting' } },
+    { label: 'Armchair', template: { type: 'decoration', id: 'kit_armchair' } },
+    { label: 'Sofa', template: { type: 'decoration', id: 'kit_sofa' } },
+    { label: 'Shelving (empty)', template: { type: 'decoration', id: 'kit_shelving' } },
+    { label: 'Credenza', template: { type: 'decoration', id: 'kit_credenza' } },
+    { label: 'Palm', template: { type: 'decoration', id: 'kit_palm' } },
+    { label: 'Floor lamp (no light)', template: { type: 'decoration', id: 'kit_lamp_floor' } },
+    { label: 'Coffee station', template: { type: 'decoration', id: 'kit_coffee_station' } },
+    { label: 'Printer', template: { type: 'decoration', id: 'kit_printer' } },
+  ],
+  Landmarks: [
+    { label: 'Vault door', template: { type: 'decoration', id: 'lm_vault_door' } },
+    { label: 'Workbench', template: { type: 'decoration', id: 'lm_workbench' } },
+    { label: 'Engine', template: { type: 'decoration', id: 'lm_engine' } },
+    { label: 'Server rack', template: { type: 'decoration', id: 'lm_server_rack' } },
+    { label: 'Dispatch console', template: { type: 'decoration', id: 'lm_dispatch_console' } },
+    { label: 'Guardrail gate', template: { type: 'decoration', id: 'lm_guardrail_gate' } },
+    { label: 'Planning table', template: { type: 'decoration', id: 'lm_planning_table' } },
+    { label: 'Token machine', template: { type: 'decoration', id: 'lm_token_machine' } },
+    { label: 'Plinth', template: { type: 'builder', fn: 'plinth', args: { w: 1.1, h: 0.45, d: 0.9 } } },
   ],
   Decorations: [
     { label: 'Desk (Meshy)',         template: { type: 'decoration', id: 'desk',           size: { width: 1.6, depth: 0.8, height: 0.78 } } },

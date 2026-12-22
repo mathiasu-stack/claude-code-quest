@@ -44,6 +44,8 @@ window.COMPOUND_OVERRIDES = {
     'poster_stay': { hidden: true },
     'pillow_R_b': { hidden: true },
     'pillow_R_a': { hidden: true },
+    'pillow_L_b': { hidden: true },
+    'pillow_L_a': { hidden: true },
   },
   'atrium': {
     'mullion_h_0': { hidden: true },

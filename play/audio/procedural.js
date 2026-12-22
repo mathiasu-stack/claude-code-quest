@@ -61,63 +61,94 @@ function scheduleStop(ctx, nodes, atSec, onStop) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Footsteps. Surface: 'carpet' | 'wood' | 'metal' | 'tile'
-// Each step layers two ingredients so it sounds like an actual footfall
-// rather than a single noise click:
-//   • thump  — low-freq sine (60–130Hz) sweeping down, soft attack;
-//              this is the body-weight impact you feel more than hear.
-//   • swish  — bandpass-filtered noise at mid frequency for the
-//              shoe-sole rustle; low peak so it doesn't dominate.
-// Per-call jitter on pitch/duration keeps consecutive steps distinct.
+// Footsteps. Surface: 'carpet' | 'wood' | 'stone' | 'raised' | 'grass', as
+// returned by footSurfaceAt() in world/surfaces.js.
+//
+// Real recordings (CC-BY 3.0, see play/assets/audio/sfx/footsteps/CREDITS.md),
+// one or two layers per surface, each { set, gain, hp, lp, rate }: folder,
+// level, high-pass and low-pass in Hz, playback speed. The levels were set by
+// measurement: about 14 dB (A-weighted) under a voice line at default volumes,
+// and equal across surfaces within 3 dB. Keep that when changing them.
+// The 'metal' folder (boots on an aluminium ladder) is not used on purpose: it
+// rang like a big metal lid (owner, 2026-12-22).
 // ─────────────────────────────────────────────────────────────────────────────
-const SURFACE_PROFILES = {
-  carpet: { thumpHz:  75, thumpPeak: 0.34, swishFreq:  700, swishQ: 0.7, swishPeak: 0.05, dur: 0.18, jitter: 0.4  },
-  wood:   { thumpHz:  95, thumpPeak: 0.30, swishFreq: 1100, swishQ: 1.0, swishPeak: 0.10, dur: 0.16, jitter: 0.35 },
-  tile:   { thumpHz: 110, thumpPeak: 0.26, swishFreq: 1800, swishQ: 1.8, swishPeak: 0.14, dur: 0.14, jitter: 0.3  },
-  metal:  { thumpHz: 130, thumpPeak: 0.26, swishFreq: 2400, swishQ: 2.2, swishPeak: 0.18, dur: 0.13, jitter: 0.3  },
+const FOOT_RECIPES = {
+  carpet: [{ set: 'carpet', gain: 0.07, hp: 150, lp: 900 }],
+  // The wood recording is a rumble below 60 Hz plus a dull body: the high-pass
+  // takes the rumble out, a muffled hard step adds the heel.
+  wood:   [{ set: 'wood', gain: 0.20, hp: 190, lp: 3000 }, { set: 'tile', gain: 0.065, hp: 200, lp: 1100 }],
+  stone:  [{ set: 'tile', gain: 0.062, hp: 90, lp: 3000 }],
+  raised: [{ set: 'tile', gain: 0.095, hp: 140, lp: 800, rate: 0.88 }],   // server rooms: a muted, lower hard floor
+  grass:  [{ set: 'carpet', gain: 0.062, hp: 140, lp: 450, rate: 0.8 }],
 };
-
-// ── Real recorded footstep samples (CC-BY 3.0 — see
-// play/assets/audio/sfx/footsteps/CREDITS.md). We prefer real recordings and
-// keep the synth below as a fallback: samples decode lazily on first need per
-// surface, so until they're ready (or if a file is missing / offline) the
-// procedural step plays instead. Never silent.
 const FOOT_BASE = 'play/assets/audio/sfx/footsteps';
 const FOOT_VARIANTS = 5;
-// Per-surface playback gain — recordings differ in level, and carpet should
-// read softer than tile/metal. Tuned to sit near the old synth loudness.
-const FOOT_GAIN = { carpet: 0.5, wood: 0.62, tile: 0.6, metal: 0.62 };
-const _footBuffers = {};   // surface -> [AudioBuffer, ...] (only successes)
-const _footRequested = {}; // surface -> true once loading kicked off
+const FOOT_MIN_GAP_MS = 180;   // a slow frame or a change of clip can't stack steps
+const _footBuffers = {};       // set -> [AudioBuffer, ...] (only successes)
+let _lastFootstep = -Infinity;
 
-function ensureFootstepSamples(surface) {
-  if (_footRequested[surface]) return;
-  _footRequested[surface] = true;
-  _footBuffers[surface] = [];
-  for (let i = 0; i < FOOT_VARIANTS; i++) {
-    const url = `${FOOT_BASE}/${surface}/${i}.mp3`;
-    audio.loadBuffer(url)
-      .then((buf) => { if (buf) _footBuffers[surface].push(buf); })
-      .catch(() => {});
+// All sets load on the first step (15 files, about 35 KB).
+function loadFootstepSets() {
+  for (const { set } of Object.values(FOOT_RECIPES).flat()) {
+    if (_footBuffers[set]) continue;
+    _footBuffers[set] = [];
+    for (let i = 0; i < FOOT_VARIANTS; i++) {
+      audio.loadBuffer(`${FOOT_BASE}/${set}/${i}.mp3`)
+        .then((buf) => { if (buf) _footBuffers[set].push(buf); })
+        .catch(() => {});
+    }
   }
 }
 
-// Returns true if a real recorded step was played for this surface.
-function playFootstepSample(surface) {
-  const bank = _footBuffers[surface];
-  if (!bank || bank.length === 0) return false;
-  const buf = bank[(Math.random() * bank.length) | 0];
-  const gain = (FOOT_GAIN[surface] || 0.6) * (0.85 + Math.random() * 0.3);
-  const rate = 0.92 + Math.random() * 0.16; // ±8% pitch per step → no machine-gun
-  return !!audio.playBuffer('sfx', buf, { gain, rate });
+export function playFootstep(surface = 'carpet') {
+  const now = performance.now();
+  if (now - _lastFootstep < FOOT_MIN_GAP_MS) return;
+  _lastFootstep = now;
+  loadFootstepSets();
+  const name = FOOT_RECIPES[surface] ? surface : 'carpet';
+  const layers = FOOT_RECIPES[name];
+  // Until the recordings are decoded, or when one is missing: synthesized.
+  if (layers.some((l) => !_footBuffers[l.set].length)) return playSynthFootstep(name);
+  const level = 0.9 + Math.random() * 0.2;
+  const speed = 0.92 + Math.random() * 0.16;   // ±8% pitch per step → no machine-gun
+  audio.play('sfx', (ctx, output) => {
+    const nodes = [], sources = [];
+    let dur = 0;
+    for (const l of layers) {
+      const bank = _footBuffers[l.set];
+      const src = ctx.createBufferSource();
+      src.buffer = bank[(Math.random() * bank.length) | 0];
+      src.playbackRate.value = speed * (l.rate || 1);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = l.hp;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = l.lp;
+      const g = ctx.createGain();
+      g.gain.value = l.gain * level;
+      src.connect(hp).connect(lp).connect(g).connect(output);
+      src.start();
+      sources.push(src);
+      nodes.push(src, hp, lp, g);
+      dur = Math.max(dur, src.buffer.duration / src.playbackRate.value);
+    }
+    scheduleStop(ctx, nodes, dur + 0.05);
+    return { stop: () => sources.forEach((n) => safeStop(n)) };
+  }, { expectedDuration: 0.3 });
 }
 
-export function playFootstep(surface = 'carpet') {
-  ensureFootstepSamples(surface);
-  if (playFootstepSample(surface)) return; // real recording when decoded
-  // Fallback: synthesized footfall (also covers the first few steps before
-  // the samples finish decoding, and any missing-file / offline case).
-  const prof = SURFACE_PROFILES[surface] || SURFACE_PROFILES.carpet;
+// The fallback layers two ingredients:
+//   • thump  — low-freq sine sweeping down, soft attack: the body weight;
+//   • swish  — bandpass-filtered noise: the shoe sole.
+const SURFACE_PROFILES = {
+  carpet: { thumpHz:  75, thumpPeak: 0.055, swishFreq:  700, swishQ: 0.7, swishPeak: 0.11, dur: 0.18, jitter: 0.4  },
+  wood:   { thumpHz:  95, thumpPeak: 0.055, swishFreq: 1100, swishQ: 1.0, swishPeak: 0.11, dur: 0.16, jitter: 0.35 },
+  stone:  { thumpHz: 110, thumpPeak: 0.050, swishFreq: 1800, swishQ: 1.8, swishPeak: 0.10, dur: 0.14, jitter: 0.3  },
+  raised: { thumpHz: 100, thumpPeak: 0.055, swishFreq:  900, swishQ: 1.2, swishPeak: 0.11, dur: 0.15, jitter: 0.3  },
+  grass:  { thumpHz:  65, thumpPeak: 0.050, swishFreq:  600, swishQ: 0.6, swishPeak: 0.10, dur: 0.20, jitter: 0.4  },
+};
+
+function playSynthFootstep(surface) {
+  const prof = SURFACE_PROFILES[surface];
   audio.play('sfx', (ctx, output) => {
     const dur = prof.dur * (1 - prof.jitter * 0.5 + Math.random() * prof.jitter);
     const t0 = ctx.currentTime;
