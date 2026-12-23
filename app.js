@@ -4,8 +4,11 @@ const App = {
   _currentParams: {},
 
   init() {
-    maybeApplyFinaleDryRun();
+    AdminGate.sync();
+    AdminGate.maybeApplyFinaleDryRun();
     this.progress = Progress.load();
+    this._applyMotion();
+    this._watchToasts();
     this.boot();
   },
 
@@ -21,21 +24,163 @@ const App = {
 
   boot() {
     this.touchActivity();
+    this._announced = this._progressMarks();
     this.renderSidebar();
     this.setupMobileNav();
     this._applyAdminBodyClass();
     this.navigate('landing');
   },
 
-  // Stamps body.is-admin when the admin passcode was previously entered
-  // this session. Used by CSS to reveal author-facing scaffolding (the
-  // .lesson-todo-shot screenshot placeholders) without leaking it to
-  // regular players.
+  // Stamps body.is-admin when the admin passcode was entered this session.
+  // Used by CSS to reveal author-facing scaffolding (the .lesson-todo-shot
+  // screenshot placeholders) without leaking it to regular players.
   _applyAdminBodyClass() {
+    document.body.classList.toggle('is-admin', AdminGate.isAdmin());
+  },
+
+  // True only after the real passcode was entered (see AdminGate).
+  isAdmin() { return AdminGate.isAdmin(); },
+
+  // ── Reduced motion ──────────────────────────────────────────────────────
+  // True when the computer asks for less motion, or the player ticked "Reduce
+  // motion" in the menu (localStorage ccq_motion = 'reduce'). The 3D game may
+  // read this at any time; `ccq-motion-change` fires on window when it changes.
+  reducedMotion() {
+    try { if (localStorage.getItem('ccq_motion') === 'reduce') return true; } catch {}
+    return !!motionQuery?.matches;
+  },
+
+  setReducedMotion(on) {
     try {
-      const isAdmin = sessionStorage.getItem('ccq_admin') === '1';
-      document.body.classList.toggle('is-admin', isAdmin);
+      if (on) localStorage.setItem('ccq_motion', 'reduce');
+      else localStorage.removeItem('ccq_motion');
     } catch {}
+    this._applyMotion();
+  },
+
+  _applyMotion() {
+    const reduced = this.reducedMotion();
+    document.documentElement.classList.toggle('reduce-motion', reduced);
+    window.dispatchEvent(new CustomEvent('ccq-motion-change', { detail: { reduced } }));
+  },
+
+  // ── Screen-reader announcements and short on-screen messages ────────────
+  // One polite live region (#live-region in index.html). Messages that arrive
+  // together are read as one sentence list instead of cutting each other off.
+  announce(text) {
+    if (!text) return;
+    (this._announceQueue ||= []).push(String(text).trim());
+    clearTimeout(this._announceTimer);
+    this._announceTimer = setTimeout(() => {
+      const region = document.getElementById('live-region');
+      const message = this._announceQueue.map(t => /[.!?]$/.test(t) ? t : t + '.').join(' ');
+      this._announceQueue = [];
+      if (!region) return;
+      region.textContent = '';
+      setTimeout(() => { region.textContent = message; }, 40);
+    }, 150);
+  },
+
+  // A plain message at the bottom of the screen, also read aloud.
+  notice(text) {
+    document.querySelector('.app-notice')?.remove();
+    const el = document.createElement('div');
+    el.className = 'app-notice';
+    el.textContent = text;
+    document.body.appendChild(el);
+    this.announce(text);
+    setTimeout(() => el.remove(), 7000);
+  },
+
+  _progressMarks() {
+    const p = this.progress;
+    return {
+      pp: p.totalXP || 0,
+      level: Scoring.getLevelLabel(p.totalXP || 0),
+      chapters: [...(p.unlockedChapters || [])],
+    };
+  },
+
+  // Every progress change ends in refreshSidebar(), so PP gains, level-ups and
+  // newly opened chapters are announced from there.
+  _announceProgress() {
+    const before = this._announced;
+    const now = this._announced = this._progressMarks();
+    if (!before) return;
+    if (now.pp > before.pp) this.announce(`You earned ${now.pp - before.pp} Performance Points. Total ${now.pp}.`);
+    if (now.level !== before.level) this.announce(`Your new level: ${now.level}.`);
+    for (const id of now.chapters.filter(c => !before.chapters.includes(c))) {
+      const ch = CURRICULUM.find(c => c.id === id);
+      if (ch) this.announce(`New chapter open: ${ch.title}.`);
+    }
+  },
+
+  // Achievement toasts are drawn by engine/achievements.js.
+  _watchToasts() {
+    new MutationObserver(records => {
+      for (const r of records) for (const n of r.addedNodes) {
+        if (!n.classList?.contains('achievement-toast')) continue;
+        const label = n.querySelector('.ach-toast-label')?.textContent;
+        const desc = n.querySelector('.ach-toast-desc')?.textContent;
+        this.announce(`Achievement unlocked: ${label}. ${desc || ''}`);
+      }
+    }).observe(document.body, { childList: true });
+  },
+
+  // ── Modal windows ───────────────────────────────────────────────────────
+  // The one way to open a 2D modal: role=dialog, focus moved in and kept in,
+  // the page behind it inert, Escape / backdrop closes, focus returned.
+  // Returns { overlay, close }. `initialFocus` is a selector or element.
+  openModal(html, { className = '', labelledBy, describedBy, initialFocus, onClose } = {}) {
+    const returnTo = document.activeElement;
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `<div class="modal ${className}" role="dialog" aria-modal="true" tabindex="-1"
+      ${labelledBy ? `aria-labelledby="${labelledBy}"` : ''} ${describedBy ? `aria-describedby="${describedBy}"` : ''}>${html}</div>`;
+    const behind = [...document.body.children].filter(el =>
+      !el.inert && el.id !== 'live-region' && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName));
+    behind.forEach(el => { el.inert = true; });
+    document.body.appendChild(overlay);
+
+    const focusable = () => [...overlay.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex="0"]')]
+      .filter(el => !el.disabled && el.offsetParent !== null);
+    const onKeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) { e.preventDefault(); return; }
+      const at = items.indexOf(document.activeElement);
+      const inside = overlay.contains(document.activeElement);
+      if (e.shiftKey ? at <= 0 : (at === items.length - 1 || !inside)) {
+        e.preventDefault();
+        items[e.shiftKey ? items.length - 1 : 0].focus();
+      }
+    };
+    const close = ({ restoreFocus = true } = {}) => {
+      if (!overlay.isConnected) return;
+      overlay.remove();
+      document.removeEventListener('keydown', onKeydown, true);
+      behind.forEach(el => { el.inert = false; });
+      if (restoreFocus && returnTo?.isConnected) returnTo.focus();
+      onClose?.();
+    };
+    document.addEventListener('keydown', onKeydown, true);
+    overlay.addEventListener('mousedown', e => { if (e.target === overlay) close(); });
+
+    const target = (typeof initialFocus === 'string' ? overlay.querySelector(initialFocus) : initialFocus)
+      || overlay.querySelector('.modal');
+    target.focus({ preventScroll: target.classList.contains('modal') });
+    return { overlay, close };
+  },
+
+  // What the game is, who made the tool it teaches, and what it takes.
+  showAbout() {
+    const { overlay, close } = this.openModal(`
+      <h2 id="about-title">About this game and what you need</h2>
+      ${doorFactsHtml()}
+      <button class="btn-primary modal-btn" id="about-close-btn">Close</button>
+    `, { className: 'modal-wide', labelledBy: 'about-title' });
+    overlay.querySelector('#about-close-btn').addEventListener('click', () => close());
   },
 
   // Name capture happens lazily — the landing page renders first (cold
@@ -48,26 +193,40 @@ const App = {
     // changed; their look then follows the level (play/characters/lookLadder.js).
     const needName = !this.progress.playerName;
     const needChar = !['hero', 'heroine'].includes(this.progress.playerCharacter);
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
-    overlay.innerHTML = `
-      <div class="modal">
-        <div class="modal-logo">🏢</div>
-        <h2>Welcome to Kedash Corp</h2>
-        <p>You've been enrolled in the <strong>Claude Code Quest</strong> training programme.${needName ? ' Before we begin, what should we call you?' : ''}</p>
-        ${needName ? '<input type="text" id="name-input" class="modal-input" placeholder="Your first name" maxlength="40" autofocus aria-describedby="name-hint"><p class="modal-hint" id="name-hint" hidden>Please type your first name.</p>' : ''}
-        ${needChar ? `
-        <p class="char-pick-title">Who are you playing? <span class="char-pick-note">You choose once; your look changes as you level up.</span></p>
-        <div class="char-pick" role="radiogroup" aria-label="Your character">
-          <button type="button" class="char-card" role="radio" aria-checked="false" data-char="hero">
-            <img src="play/assets/characters/portraits/hero.jpg" alt="" width="120" height="160"><span>Hero</span></button>
-          <button type="button" class="char-card" role="radio" aria-checked="false" data-char="heroine">
-            <img src="play/assets/characters/portraits/heroine.jpg" alt="" width="120" height="160"><span>Heroine</span></button>
-        </div>` : ''}
-        <button class="btn-primary modal-btn" id="start-btn">Continue →</button>
-      </div>
-    `;
-    document.body.appendChild(overlay);
+    // A brand-new player also reads what the game is and what it needs, before
+    // anything starts. On a phone the long text waits behind "Read more", so the
+    // name, the character and Continue are on the first screen; focus starts on
+    // the window itself, because the keyboard would cover half of it.
+    const showDoor = needName;
+    const narrow = window.matchMedia('(max-width: 820px)').matches;
+    const { overlay, close } = this.openModal(`
+        <div class="${showDoor ? 'welcome-cols' : ''}">
+          <div class="welcome-form">
+            <div class="modal-logo" aria-hidden="true">🏢</div>
+            <h2 id="welcome-title">Welcome to Kedash Corp</h2>
+            <p>You've been enrolled in the <strong>Claude Code Quest</strong> training programme.${needName ? ' Before we begin, what should we call you?' : ''}</p>
+            ${needName ? '<input type="text" id="name-input" class="modal-input" placeholder="Your first name" aria-label="Your first name" maxlength="40" aria-describedby="name-hint"><p class="modal-hint" id="name-hint" role="alert" hidden>Please type your first name.</p>' : ''}
+            ${needChar ? `
+            <p class="char-pick-title" id="char-pick-title">Who are you playing? <span class="char-pick-note">You choose once; your look changes as you level up.</span></p>
+            <div class="char-pick" role="group" aria-labelledby="char-pick-title">
+              <button type="button" class="char-card" aria-pressed="false" data-char="hero">
+                <img src="play/assets/characters/portraits/hero.jpg" alt="" width="120" height="160"><span>Hero</span></button>
+              <button type="button" class="char-card" aria-pressed="false" data-char="heroine">
+                <img src="play/assets/characters/portraits/heroine.jpg" alt="" width="120" height="160"><span>Heroine</span></button>
+            </div>` : ''}
+            <button class="btn-primary modal-btn" id="start-btn">Continue →</button>
+          </div>
+          ${showDoor ? `<section class="welcome-door" aria-labelledby="door-title">
+            <h3 id="door-title">Before you start</h3>
+            ${narrow ? `<p class="door-short"><strong>Unofficial training game, not affiliated with or endorsed by Anthropic.</strong> Lessons and quizzes work on any device. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit.</p>
+            <details class="door-more"><summary>Read more</summary>${doorFactsHtml()}</details>` : doorFactsHtml()}
+          </section>` : ''}
+        </div>
+    `, {
+      className: showDoor ? 'modal-wide modal-welcome' : '',
+      labelledBy: 'welcome-title',
+      initialFocus: showDoor && narrow ? null : (needName ? '#name-input' : '.char-card'),
+    });
 
     const input = overlay.querySelector('#name-input');
     const btn = overlay.querySelector('#start-btn');
@@ -79,7 +238,7 @@ const App = {
         overlay.querySelectorAll('.char-card').forEach(c => {
           const on = c === card;
           c.classList.toggle('active', on);
-          c.setAttribute('aria-checked', on ? 'true' : 'false');
+          c.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
       });
     });
@@ -90,22 +249,19 @@ const App = {
       const hint = overlay.querySelector('#name-hint');
       if (hint) hint.hidden = !!name;
       input?.classList.toggle('modal-input-missing', !name);
-      if (!chosen) overlay.querySelector('.char-pick')?.classList.add('char-pick-missing');
+      if (!chosen) {
+        overlay.querySelector('.char-pick')?.classList.add('char-pick-missing');
+        this.announce('Pick Hero or Heroine.');
+      }
       if (!name) { input.focus(); return; }
-      if (!chosen) return;
+      if (!chosen) { overlay.querySelector('.char-card').focus(); return; }
       this.progress.playerName = name;
       this.progress.playerCharacter = chosen;
       Progress.save(this.progress);
-      overlay.remove();
-      document.removeEventListener('keydown', onKeydown);
+      close({ restoreFocus: false });
       this.refreshSidebar();
       onDone();
     };
-    const dismiss = () => {
-      overlay.remove();
-      document.removeEventListener('keydown', onKeydown);
-    };
-    const onKeydown = e => { if (e.key === 'Escape') dismiss(); };
 
     btn.addEventListener('click', submit);
     input?.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
@@ -114,10 +270,6 @@ const App = {
       input.classList.remove('modal-input-missing');
       const hint = overlay.querySelector('#name-hint'); if (hint) hint.hidden = true;
     });
-    // Backdrop click (not clicks inside the modal card) dismisses.
-    overlay.addEventListener('click', e => { if (e.target === overlay) dismiss(); });
-    document.addEventListener('keydown', onKeydown);
-    setTimeout(() => (input || overlay.querySelector('.char-card'))?.focus(), 100);
   },
 
   // Runs `then` immediately when the player already has a name and a
@@ -128,11 +280,41 @@ const App = {
     this.showNameModal(then);
   },
 
+  // May the player open this page now? { ok } or { ok: false, reason, fallback }.
+  // The 2D pages, the menu and a typed App.navigate() all go through this.
+  canOpen(view, params = {}) {
+    if (!['chapter', 'lesson', 'test'].includes(view)) return { ok: true };
+    const no = (reason, fallback = 'dashboard') => ({ ok: false, reason, fallback });
+    const ch = CURRICULUM.find(c => c.id === params.chapterId);
+    if (!ch) return no('That page does not exist. Here is your dashboard instead.');
+    if (!Progress.isChapterUnlocked(this.progress, ch.id)) {
+      return no(`“${ch.title}” is still locked. ${Dashboard.lockReason(ch)}`);
+    }
+    if (view === 'lesson' && !ch.lessons.some(l => l.id === params.lessonId)) {
+      return no('That lesson does not exist. Here is your dashboard instead.');
+    }
+    if (view === 'test' && !Progress.isChapterTestPassed(this.progress, ch)) {
+      const left = ch.lessons.filter(l => !Progress.isLessonComplete(this.progress, l.id)).length;
+      if (left) return no(`Finish the lessons of “${ch.title}” first. ${left} still to do.`, 'chapter');
+    }
+    return { ok: true };
+  },
+
   navigate(view, params = {}) {
+    AdminGate.sync();
+    document.querySelector('.app-notice')?.remove();
+    const gate = this.canOpen(view, params);
+    if (!gate.ok) {
+      view = gate.fallback;
+      params = view === 'chapter' ? { chapterId: params.chapterId } : {};
+      this.notice(gate.reason);
+    }
     if (this._currentView === 'play' && view !== 'play' && window.Play) {
       window.Play.stop();
     }
     document.body.classList.toggle('in-play', view === 'play');
+    document.body.classList.toggle('on-landing', view === 'landing');
+    if (view !== 'landing') document.getElementById('sidebar')?.classList.remove('hidden-on-landing');
     this._currentView = view;
     this._currentParams = params;
     switch (view) {
@@ -162,6 +344,24 @@ const App = {
         Dashboard.renderDashboard();
     }
     this.updateSidebarActive(view, params);
+    this._arriveOn(view);
+  },
+
+  // After a page change: name the page in the tab and to screen readers, and
+  // put the keyboard at the top of the new page instead of nowhere.
+  _arriveOn(view) {
+    const main = document.getElementById('main-content');
+    const heading = main.querySelector('h1');
+    const pageTitle = view === 'play' ? 'The 3D office' : view === 'landing' ? '' :
+      view === 'dashboard' ? 'Dashboard' : (heading?.textContent || '').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
+    document.title = (pageTitle ? pageTitle + ' · ' : '') + 'Claude Code Quest (unofficial training game)';
+    if (view === 'landing') return;
+    main.scrollTop = 0;
+    if (view !== 'play' && heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    this.announce(pageTitle);
   },
 
   renderLanding() {
@@ -227,17 +427,19 @@ const App = {
         </div>
 
         <div class="landing-content">
-          <div class="landing-logo">🏢</div>
+          <div class="landing-logo" aria-hidden="true">🏢</div>
           <h1 class="landing-title">CLAUDE CODE<br>QUEST</h1>
           <div class="landing-subtitle">Kedash Corp · Training Programme</div>
           <p class="landing-flavor">${subline}</p>
           <button class="landing-play-btn" id="landing-play-btn">
-            <span class="landing-play-icon">▶</span>
+            <span class="landing-play-icon" aria-hidden="true">▶</span>
             <span class="landing-play-label">${ctaLabel}</span>
           </button>
           <button class="landing-secondary-btn" id="landing-dashboard-btn">
             View dashboard
           </button>
+          <p class="landing-unofficial">Unofficial training game. Not affiliated with or endorsed by Anthropic.
+            <button type="button" class="landing-about-btn" id="landing-about-btn">About and what you need</button></p>
           ${isReturning ? `
             <div class="landing-stats">
               <span>Level: <strong>${escHtml(this.getCurrentTierLabel())}</strong></span>
@@ -250,15 +452,14 @@ const App = {
       </div>
     `;
 
+    document.getElementById('landing-about-btn').addEventListener('click', () => this.showAbout());
     document.getElementById('landing-play-btn').addEventListener('click', () => {
       this._ensureName(() => {
-        if (sidebar) sidebar.classList.remove('hidden-on-landing');
         this.navigate('play');
       });
     });
     document.getElementById('landing-dashboard-btn').addEventListener('click', () => {
       this._ensureName(() => {
-        if (sidebar) sidebar.classList.remove('hidden-on-landing');
         this.navigate('dashboard');
       });
     });
@@ -286,11 +487,13 @@ const App = {
     const playerName = escHtml(this.progress?.playerName || 'New Hire');
     main.innerHTML = `
       <div class="play-view">
-        <div class="play-canvas-host" id="play-canvas-host"></div>
+        <h1 class="sr-only">The 3D office</h1>
+        <p class="sr-only">This is a 3D office you walk through. Every lesson and quiz is also on the dashboard, which works with a keyboard and a screen reader.</p>
+        <div class="play-canvas-host" id="play-canvas-host" role="group" aria-label="3D view of the Kedash Corp office"></div>
         <button class="play-back-btn" id="play-back-btn">← Dashboard</button>
         <div class="play-tier-badge" id="play-tier-badge">Level: ${this.getCurrentTierLabel()}</div>
         <div class="play-help">WASD or arrows to walk · Shift to run · Q / E turn the view · E next to someone to talk</div>
-        <div class="play-badge-hud" id="play-badge-hud" title="Corporate badge — elevator access">
+        <div class="play-badge-hud" id="play-badge-hud" title="Your badge: the floors you may visit">
           <span class="badge-icon">🪪</span>
           <span class="badge-label">F<span id="play-badge-level">1</span></span>
         </div>
@@ -303,13 +506,13 @@ const App = {
         <div class="play-elevator-modal" id="play-elevator-modal">
           <div class="elev-panel">
             <div class="elev-title">Elevator</div>
-            <div class="elev-badge-line">Badge: floors 1–<span id="elev-badge-cap">1</span></div>
+            <div class="elev-badge-line">Badge: floors 1 to <span id="elev-badge-cap">1</span></div>
             <div class="elev-floors" id="elev-floors"></div>
             <button class="btn-secondary elev-cancel" id="elev-cancel">Cancel</button>
           </div>
         </div>
         <div class="play-fade" id="play-fade"></div>
-        <div class="play-prompt" id="play-prompt"></div>
+        <div class="play-prompt" id="play-prompt" role="status"></div>
         <div class="play-joystick" id="play-joystick">
           <div class="play-joystick-thumb" id="play-joystick-thumb"></div>
         </div>
@@ -317,17 +520,18 @@ const App = {
         <button class="play-jump-btn" id="play-jump-btn" aria-label="Jump">↑</button>
 
         <div class="play-intro-overlay" id="play-intro-overlay">
-          <div class="intro-card">
-            <div class="intro-eyebrow">DAY 1 — KEDASH CORP HQ</div>
-            <h2>Welcome, <span class="intro-name">${playerName}</span>.</h2>
-            <p>You've just been hired. The reception floor is buzzing — this is where every Kedash engineer learns the ropes of working with Claude Code.</p>
+          <div class="intro-card" role="dialog" aria-labelledby="intro-title">
+            <div class="intro-eyebrow">DAY 1 · KEDASH CORP HQ</div>
+            <h2 id="intro-title">Welcome, <span class="intro-name">${playerName}</span>.</h2>
+            <p>You've just been hired. The reception floor is buzzing: this is where everyone at Kedash learns to work with Claude Code.</p>
             <p>Walk around with <strong>WASD</strong> (or the on-screen joystick on mobile). Approach a colleague and press <strong>E</strong> (or tap <strong>Talk</strong>) to learn what they teach. Each colleague will point you to the next.</p>
             <p><strong>Start with Linda</strong> at the reception desk, at the far end of the lobby past the gold K. The compass at the top of the screen always points to your next colleague.</p>
-            <button class="btn-primary intro-btn">Got it — let's go →</button>
+            <p class="intro-unofficial">Unofficial training game, not affiliated with or endorsed by Anthropic. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit. Quizzes need none of that. More under About on the dashboard.</p>
+            <button class="btn-primary intro-btn">Got it, let's go →</button>
           </div>
         </div>
 
-        <div class="play-dialogue" id="play-dialogue"></div>
+        <div class="play-dialogue" id="play-dialogue" role="region" aria-label="Conversation"></div>
       </div>
     `;
     const tryStart = (attempts = 0) => {
@@ -340,7 +544,7 @@ const App = {
       } else {
         host.innerHTML = `
           <div class="play-load-fail">
-            <p>The 3D engine hasn't loaded yet — this usually means a slow connection still fetching the play module.</p>
+            <p>The 3D office has not loaded yet. Usually that means a slow connection. Give it a moment, then try again.</p>
             <button class="btn-primary" id="play-retry-btn">Try again</button>
             <button class="btn-secondary" id="play-reload-btn">Reload page</button>
           </div>
@@ -368,91 +572,94 @@ const App = {
     const progress = this.progress;
     const level = Scoring.getLevel(progress.totalXP);
 
+    // A redraw must not throw the keyboard back to the top of the page.
+    const active = sidebar.contains(document.activeElement) ? document.activeElement : null;
+    const hadFocus = !active ? '' : active.id ? '#' + active.id
+      : active.dataset.chapter ? `[data-chapter="${active.dataset.chapter}"]`
+      : active.dataset.nav ? `[data-nav="${active.dataset.nav}"]` : '';
+
     sidebar.innerHTML = `
       <div class="sidebar-brand">
-        <div class="brand-logo">🏢</div>
+        <div class="brand-logo" aria-hidden="true">🏢</div>
         <div>
           <div class="brand-name">Kedash Corp</div>
           <div class="brand-sub">Claude Code Quest</div>
         </div>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close menu">×</button>
       </div>
 
       <div class="sidebar-player" id="sidebar-player-info">
         <div class="player-name">${escHtml(progress.playerName || 'New Hire')}</div>
-        <div class="player-level">${level.label}</div>
+        <div class="player-level">${level.label}${verifiedNote(progress)}</div>
         <div class="player-xp">${Scoring.formatXP(progress.totalXP)}</div>
-        <div class="player-pp-hint">PP = Performance Points, earned from lessons &amp; tests — your PP total sets your level.</div>
+        <div class="player-pp-hint">PP = Performance Points. You earn them for lessons, practice and tests, and they raise your level.</div>
         <div class="level-bar">
           <div class="level-fill" style="width:${level.progressToNext}%"></div>
         </div>
         ${level.next ? `<div class="level-next">Next: ${level.next.label}</div>` : '<div class="level-next">Max Level!</div>'}
-        ${Progress.getCurrentStreak(progress) > 0 ? `<div class="player-streak" title="Current daily streak"><span class="streak-flame">🔥</span> ${Progress.getCurrentStreak(progress)}-day streak</div>` : ''}
+        ${Progress.getCurrentStreak(progress) > 0 ? `<div class="player-streak" title="Current daily streak"><span class="streak-flame" aria-hidden="true">🔥</span> ${Progress.getCurrentStreak(progress)}-day streak</div>` : ''}
       </div>
 
-      <nav class="sidebar-nav" id="sidebar-nav">
-        <div class="nav-item ${isActive('dashboard')}" data-nav="dashboard">
-          <span class="nav-icon">🏠</span><span>Dashboard</span>
-        </div>
-        <div class="nav-item ${isActive('shop')}" data-nav="shop">
-          <span class="nav-icon">🛍️</span><span>Desk Shop</span>
-        </div>
-        ${CURRICULUM.filter(ch => !Progress.isSideQuestChapter(ch)).map(ch => {
-          const unlocked = Progress.isChapterUnlocked(progress, ch.id);
-          const passed = Progress.isChapterTestPassed(progress, ch);
-          return `
-            <div class="nav-item chapter-nav ${unlocked ? '' : 'nav-locked'} ${passed ? 'nav-complete' : ''} ${isActive('chapter', ch.id)}"
-                 data-nav="chapter" data-chapter="${ch.id}">
-              <span class="nav-icon">${unlocked ? ch.icon : '🔒'}</span>
-              <span class="nav-chapter-title">${ch.title}</span>
-              ${passed ? '<span class="nav-tick">✓</span>' : ''}
-            </div>
-          `;
-        }).join('')}
+      <nav class="sidebar-nav" id="sidebar-nav" aria-label="Pages and chapters">
+        <button type="button" class="nav-item" data-nav="dashboard">
+          <span class="nav-icon" aria-hidden="true">🏠</span><span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="shop">
+          <span class="nav-icon" aria-hidden="true">🛍️</span><span>Desk Shop</span>
+        </button>
+        ${CURRICULUM.filter(ch => !Progress.isSideQuestChapter(ch)).map(navChapter).join('')}
         ${CURRICULUM.some(ch => Progress.isSideQuestChapter(ch)) ? `
-          <div class="nav-side-quest-header">★ Side Quests</div>
-          ${CURRICULUM.filter(ch => Progress.isSideQuestChapter(ch)).map(ch => {
-            const unlocked = Progress.isChapterUnlocked(progress, ch.id);
-            const passed = Progress.isChapterTestPassed(progress, ch);
-            return `
-              <div class="nav-item chapter-nav nav-side-quest ${unlocked ? '' : 'nav-locked'} ${passed ? 'nav-complete' : ''} ${isActive('chapter', ch.id)}"
-                   data-nav="chapter" data-chapter="${ch.id}">
-                <span class="nav-icon">${unlocked ? ch.icon : '🔒'}</span>
-                <span class="nav-chapter-title">${ch.title}</span>
-                ${passed ? '<span class="nav-tick">✓</span>' : ''}
-              </div>
-            `;
-          }).join('')}
+          <div class="nav-side-quest-header"><span aria-hidden="true">★</span> Side Quests</div>
+          ${CURRICULUM.filter(ch => Progress.isSideQuestChapter(ch)).map(navChapter).join('')}
         ` : ''}
       </nav>
 
       <div class="sidebar-reset">
+        <button type="button" class="reset-btn backup-btn about-btn" id="about-btn">About and requirements</button>
+        <label class="motion-toggle"><input type="checkbox" id="reduce-motion-toggle" ${App.reducedMotion() ? 'checked' : ''}> Reduce motion</label>
         <a class="reset-btn backup-btn" id="download-offline-btn" href="/downloads/claude-code-quest-offline.zip" download>Download for offline play</a>
-        <button class="reset-btn backup-btn" id="export-progress-btn">Export progress</button>
-        <button class="reset-btn backup-btn" id="import-progress-btn">Import progress</button>
+        <button type="button" class="reset-btn backup-btn" id="export-progress-btn">Export progress</button>
+        <button type="button" class="reset-btn backup-btn" id="import-progress-btn">Import progress</button>
         <input type="file" id="import-progress-file" accept=".json,application/json" style="display:none">
-        <button class="reset-btn" id="reset-progress-btn">Reset Progress</button>
+        <button type="button" class="reset-btn" id="reset-progress-btn">Reset Progress</button>
+        <p class="sidebar-unofficial">Unofficial. Not affiliated with or endorsed by Anthropic.</p>
       </div>
     `;
+    if (hadFocus) sidebar.querySelector(hadFocus)?.focus();
+    this.updateSidebarActive(this._currentView, this._currentParams);
 
-    function isActive(navType, chapterId = null) {
-      const v = App._currentView;
-      const p = App._currentParams;
-      if (navType === 'dashboard') return v === 'dashboard' ? 'active' : '';
-      if (navType === 'shop') return v === 'shop' ? 'active' : '';
-      if (navType === 'chapter') return p.chapterId === chapterId ? 'active' : '';
-      return '';
+    function navChapter(ch) {
+      const unlocked = Progress.isChapterUnlocked(progress, ch.id);
+      const passed = Progress.isChapterTestPassed(progress, ch);
+      return `
+        <button type="button" class="nav-item chapter-nav ${Progress.isSideQuestChapter(ch) ? 'nav-side-quest' : ''} ${unlocked ? '' : 'nav-locked'} ${passed ? 'nav-complete' : ''}"
+             data-nav="chapter" data-chapter="${ch.id}" ${unlocked ? '' : `aria-disabled="true" title="${escHtml(Dashboard.lockReason(ch))}"`}>
+          <span class="nav-icon" aria-hidden="true">${unlocked ? ch.icon : '🔒'}</span>
+          <span class="nav-chapter-title">${ch.title}</span>
+          ${unlocked ? '' : '<span class="sr-only">, locked</span>'}
+          ${passed ? '<span class="nav-tick" aria-hidden="true">✓</span><span class="sr-only">, passed</span>' : ''}
+        </button>`;
     }
 
-    sidebar.querySelectorAll('.nav-item[data-nav="dashboard"]').forEach(el => {
-      el.addEventListener('click', () => { App.navigate('dashboard'); App.closeSidebar(); });
+    document.getElementById('sidebar-close-btn').addEventListener('click', () => App.closeSidebar());
+    document.getElementById('about-btn').addEventListener('click', () => { App.closeSidebar(); App.showAbout(); });
+    document.getElementById('reduce-motion-toggle').addEventListener('change', e => {
+      App.setReducedMotion(e.target.checked);
+      if (!e.target.checked && App.reducedMotion()) {
+        e.target.checked = true;
+        App.notice('Your computer itself asks for reduced motion, so it stays on here.');
+      }
     });
 
-    sidebar.querySelectorAll('.nav-item[data-nav="shop"]').forEach(el => {
-      el.addEventListener('click', () => { App.navigate('shop'); App.closeSidebar(); });
-    });
-
-    sidebar.querySelectorAll('.nav-item.chapter-nav:not(.nav-locked)').forEach(el => {
-      el.addEventListener('click', () => { App.navigate('chapter', { chapterId: el.dataset.chapter }); App.closeSidebar(); });
+    sidebar.querySelectorAll('.nav-item').forEach(el => {
+      el.addEventListener('click', () => {
+        if (el.classList.contains('nav-locked')) {
+          App.notice(Dashboard.lockReason(CURRICULUM.find(c => c.id === el.dataset.chapter)));
+          return;
+        }
+        App.closeSidebar({ returnFocus: false });
+        App.navigate(el.dataset.nav, el.dataset.chapter ? { chapterId: el.dataset.chapter } : {});
+      });
     });
 
     document.getElementById('export-progress-btn').addEventListener('click', () => {
@@ -489,7 +696,7 @@ const App = {
             window.alert('That file isn\'t a Claude Code Quest backup.');
           }
         } catch {
-          window.alert('Couldn\'t read that file — it isn\'t valid backup JSON.');
+          window.alert('Couldn\'t read that file. It is not a backup of this game.');
         }
       };
       reader.onerror = () => window.alert('Couldn\'t read that file.');
@@ -520,20 +727,15 @@ const App = {
   // Confirmation modal for the destructive reset — requires typing RESET
   // so a stray click can't wipe a save; points at Export as the backup.
   showResetModal() {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
-    overlay.innerHTML = `
-      <div class="modal">
-        <div class="modal-logo">⚠️</div>
-        <h2>Reset all progress?</h2>
-        <p>This wipes <strong>everything</strong> — PP, completed lessons, test results, story progress, purchases. It cannot be undone.</p>
+    const { overlay, close } = this.openModal(`
+        <div class="modal-logo" aria-hidden="true">⚠️</div>
+        <h2 id="reset-title">Reset all progress?</h2>
+        <p id="reset-desc">This wipes <strong>everything</strong>: PP, completed lessons, test results, story progress, purchases. It cannot be undone.</p>
         <p>Want a safety net? Use <strong>Export progress</strong> first to download a backup you can import later.</p>
-        <input type="text" id="reset-confirm-input" class="modal-input" placeholder="Type RESET to confirm" autocomplete="off">
+        <input type="text" id="reset-confirm-input" class="modal-input" placeholder="Type RESET to confirm" aria-label="Type RESET to confirm" autocomplete="off">
         <button class="modal-danger-btn" id="reset-confirm-btn" disabled>Reset everything</button>
         <button class="btn-secondary modal-cancel-btn" id="reset-cancel-btn">Cancel</button>
-      </div>
-    `;
-    document.body.appendChild(overlay);
+    `, { labelledBy: 'reset-title', describedBy: 'reset-desc', initialFocus: '#reset-confirm-input' });
 
     const input = overlay.querySelector('#reset-confirm-input');
     const confirmBtn = overlay.querySelector('#reset-confirm-btn');
@@ -545,24 +747,14 @@ const App = {
       Progress.reset();
       window.location.reload();
     });
-    overlay.querySelector('#reset-cancel-btn').addEventListener('click', () => overlay.remove());
-    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
-    setTimeout(() => input.focus(), 100);
+    overlay.querySelector('#reset-cancel-btn').addEventListener('click', () => close());
   },
 
-  // Admin unlock, reached only via the hidden brand-logo trigger. The
-  // passcode is checked against a SHA-256 hash so the plaintext never
-  // appears in shipped source; the entered plaintext is still stored in
-  // sessionStorage because the room editor's "Save Permanently" needs it
-  // to authenticate to the save server.
+  // Admin unlock, reached only via the hidden brand-logo trigger.
   promptAdmin() {
     const entered = window.prompt('Enter admin passcode:');
     if (entered === null) return; // user cancelled
-    if (sha256Hex(entered) === ADMIN_PASS_HASH) {
-      try {
-        sessionStorage.setItem('ccq_admin', '1');
-        sessionStorage.setItem('ccq_admin_pass', entered);
-      } catch {}
+    if (AdminGate.enter(entered)) {
       this._applyAdminBodyClass();
       this.unlockEverything();
     } else {
@@ -570,44 +762,13 @@ const App = {
     }
   },
 
-  // Admin-only "unlock everything" — gated by the hidden admin passcode
-  // prompt. Marks every chapter unlocked, every lesson complete, every
-  // practical test passed, and lets applyBadgeBumpsIfDue push the badge
-  // up to floor 4. Progress.* functions are idempotent and won't
-  // double-award XP, so XP earned legitimately is preserved.
-  unlockEverything() {
-    if (!window.CURRICULUM) return;
-    let progress = this.progress;
-    for (const ch of window.CURRICULUM) {
-      progress = Progress.unlockChapter(progress, ch.id);
-      for (const l of ch.lessons || []) {
-        progress = Progress.markLessonComplete(progress, l.id, l.xpReward || 0);
-      }
-      if (ch.practicalTest) {
-        progress = Progress.recordTestResult(
-          progress,
-          ch.practicalTest.id,
-          { passed: true, score: 100 },
-          ch.practicalTest.xpReward || 0,
-        );
-        progress = Progress.recordTestResult(
-          progress,
-          ch.id + '_chapter_bonus',
-          { passed: true, score: 100 },
-          ch.xpReward || 0,
-        );
-      }
-    }
-    progress = Progress.applyBadgeBumpsIfDue(progress);
-    Progress.save(progress);
-    this.progress = progress;
-    window.alert('Admin mode: all chapters, lessons, and tests unlocked. Reloading…');
-    window.location.reload();
-  },
+  // Admin-only: refuses unless the passcode was entered in this session.
+  unlockEverything() { return AdminGate.unlockEverything(); },
 
   refreshSidebar() {
     this.renderSidebar();
     this.refreshTierBadge();
+    this._announceProgress();
   },
 
   // The 3D view's "Level:" badge is drawn once by renderPlayView; every
@@ -617,30 +778,49 @@ const App = {
     if (el) el.textContent = `Level: ${this.getCurrentTierLabel()}`;
   },
 
+  // The phone menu. While it is open the page behind it is inert.
   openSidebar() {
     document.getElementById('sidebar').classList.add('open');
     document.getElementById('sidebar-backdrop').classList.add('visible');
+    document.getElementById('hamburger-btn')?.setAttribute('aria-expanded', 'true');
+    for (const id of ['skip-link', 'main-content', 'mobile-header']) document.getElementById(id).inert = true;
+    document.getElementById('sidebar-close-btn')?.focus();
   },
 
-  closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
+  closeSidebar({ returnFocus = true } = {}) {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar.classList.contains('open')) return;
+    sidebar.classList.remove('open');
     document.getElementById('sidebar-backdrop').classList.remove('visible');
+    const burger = document.getElementById('hamburger-btn');
+    burger?.setAttribute('aria-expanded', 'false');
+    for (const id of ['skip-link', 'main-content', 'mobile-header']) document.getElementById(id).inert = false;
+    if (returnFocus) burger?.focus();
   },
 
   setupMobileNav() {
     document.getElementById('hamburger-btn')?.addEventListener('click', () => this.openSidebar());
     document.getElementById('sidebar-backdrop')?.addEventListener('click', () => this.closeSidebar());
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.querySelector('.modal-overlay')) this.closeSidebar();
+    });
+    document.getElementById('skip-link')?.addEventListener('click', e => {
+      e.preventDefault();
+      const main = document.getElementById('main-content');
+      (main.querySelector('h1') || main).focus();
+    });
   },
 
-  updateSidebarActive(view, params) {
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    if (view === 'dashboard') {
-      document.querySelector('[data-nav="dashboard"]')?.classList.add('active');
-    } else if (view === 'shop') {
-      document.querySelector('[data-nav="shop"]')?.classList.add('active');
-    } else if (params.chapterId) {
-      document.querySelector(`[data-chapter="${params.chapterId}"]`)?.classList.add('active');
-    }
+  updateSidebarActive(view, params = {}) {
+    const current = view === 'dashboard' ? '[data-nav="dashboard"]'
+      : view === 'shop' ? '[data-nav="shop"]'
+      : params.chapterId ? `[data-chapter="${params.chapterId}"]` : null;
+    document.querySelectorAll('#sidebar .nav-item').forEach(el => {
+      const on = !!current && el.matches(current);
+      el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    });
   },
 };
 
@@ -648,9 +828,112 @@ function escHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
-// SHA-256 of the admin passcode. The plaintext deliberately does not
-// appear in source — enter it once and it's kept for the session only.
+// ── What a new player must know before starting ────────────────────────────
+// Shown in the welcome window and under "About and requirements". Counts and
+// reading time come from the curriculum, so they stay right when it changes.
+function doorFactsHtml() {
+  const lessons = CURRICULUM.flatMap(ch => ch.lessons);
+  const words = lessons.reduce((n, l) => n + String(l.content || '').replace(/<[^>]+>/g, ' ').split(/\s+/).length, 0);
+  const hours = Math.max(1, Math.round(words / 200 / 60 * 2) / 2);
+  return `
+    <dl class="door-facts">
+      <div><dt>What this is</dt>
+        <dd>A story game that teaches you to use Claude Code, a tool that does computer work when you ask it in plain words. You read short lessons, take quizzes and do real tasks.</dd></div>
+      <div><dt>Unofficial</dt>
+        <dd>This is an <strong>unofficial training game</strong>. It is <strong>not affiliated with or endorsed by Anthropic</strong>. “Claude” and “Claude Code” are Anthropic's names and products.</dd></div>
+      <div><dt>What the hands-on tests need</dt>
+        <dd>A computer with a terminal (a window where you type commands; Windows, Mac and Linux all have one), Claude Code installed on it, and a <strong>paid Claude plan or API credit</strong>. You pay Anthropic for that, separately from this game. Chapter 1 shows you how to install it.</dd></div>
+      <div><dt>On a phone</dt>
+        <dd>Lessons and quizzes work. Hands-on tests do not: they need a computer. You can finish by quizzes alone, but then you have not practised with the real tool.</dd></div>
+      <div><dt>How long it takes</dt>
+        <dd>${CURRICULUM.length} chapters and ${lessons.length} lessons: about ${hours} hours of reading. The hands-on tests come on top. Our estimate is 20 to 40 minutes for each one.</dd></div>
+      <div><dt>The free alternative</dt>
+        <dd>Anthropic's own documentation is free at <a href="https://code.claude.com/docs" target="_blank" rel="noopener noreferrer">code.claude.com/docs<span class="sr-only"> (opens a new tab)</span></a>. This game adds practice and a story on top.</dd></div>
+    </dl>`;
+}
+
+// "3 runs checked by the game", next to the level. Nothing to say = nothing said.
+function verifiedNote(progress) {
+  const n = Dashboard.verifiedSummary(progress)?.verified;
+  return n ? ` <span class="verified-note">· ${n} ${n === 1 ? 'run' : 'runs'} checked by the game</span>` : '';
+}
+
+const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+motionQuery?.addEventListener?.('change', () => App._applyMotion());
+
+// Pages ask for smooth scrolling from JavaScript, which CSS cannot switch off.
+const nativeScrollIntoView = Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView = function (arg) {
+  const instant = arg && arg.behavior === 'smooth' && App.reducedMotion();
+  return nativeScrollIntoView.call(this, instant ? { ...arg, behavior: 'auto' } : arg);
+};
+
+// ── Admin gate ────────────────────────────────────────────────────────────
+// Everything admin-only lives in this closure, so none of it can be called
+// from the console without the passcode. The check is a SHA-256 comparison:
+// the plaintext never appears in shipped source. After a correct entry the
+// plaintext stays in sessionStorage, because the room editor's "Save
+// Permanently" sends it to the save server; it is also what proves admin after
+// a reload. `ccq_admin = '1'` on its own proves nothing and is removed.
+//
+// This guards the game's own shortcuts. It cannot stop a player from editing
+// their own save in their own browser; nothing client-side can.
+const AdminGate = (() => {
 const ADMIN_PASS_HASH = '9c9b0a28f8b739f13e77432f5d06038778f8651c07217b82ea9f645e5633571b';
+let verified = false;
+
+function enter(passcode) {
+  if (sha256Hex(passcode) !== ADMIN_PASS_HASH) return false;
+  verified = true;
+  try { sessionStorage.setItem('ccq_admin_pass', passcode); } catch {}
+  sync();
+  return true;
+}
+
+function isAdmin() {
+  if (verified) return true;
+  let pass = null;
+  try { pass = sessionStorage.getItem('ccq_admin_pass'); } catch {}
+  if (pass && sha256Hex(pass) === ADMIN_PASS_HASH) verified = true;
+  return verified;
+}
+
+// play/editor/roomsEditor.js reads the `ccq_admin` flag: keep it honest.
+function sync() {
+  try {
+    if (isAdmin()) sessionStorage.setItem('ccq_admin', '1');
+    else sessionStorage.removeItem('ccq_admin');
+  } catch {}
+}
+
+// Marks every chapter unlocked, every lesson complete and every practical test
+// passed, and lets applyBadgeBumpsIfDue push the badge up to floor 4.
+// Progress.* functions are idempotent, so PP already earned is kept.
+function unlockEverything() {
+  if (!isAdmin()) {
+    console.warn('unlockEverything: enter the admin passcode first.');
+    return false;
+  }
+  let progress = App.progress;
+  for (const ch of window.CURRICULUM || []) {
+    progress = Progress.unlockChapter(progress, ch.id);
+    for (const l of ch.lessons || []) {
+      progress = Progress.markLessonComplete(progress, l.id, l.xpReward || 0);
+    }
+    if (ch.practicalTest) {
+      progress = Progress.recordTestResult(progress, ch.practicalTest.id,
+        { passed: true, score: 100 }, ch.practicalTest.xpReward || 0);
+      progress = Progress.recordTestResult(progress, ch.id + '_chapter_bonus',
+        { passed: true, score: 100 }, ch.xpReward || 0);
+    }
+  }
+  progress = Progress.applyBadgeBumpsIfDue(progress);
+  Progress.save(progress);
+  App.progress = progress;
+  window.alert('Admin mode: all chapters, lessons, and tests unlocked. Reloading…');
+  window.location.reload();
+  return true;
+}
 
 // Compact synchronous SHA-256 (FIPS 180-4, public-domain K constants),
 // UTF-8 encoding the input. crypto.subtle is unavailable on this
@@ -726,7 +1009,7 @@ function sha256Hex(str) {
 function maybeApplyFinaleDryRun() {
   let q; try { q = new URLSearchParams(location.search); } catch { return; }
   if (q.get('finaledry') !== '1') return;
-  if (sessionStorage.getItem('ccq_admin') !== '1') {
+  if (!isAdmin()) {
     alert('finaledry: unlock admin first, then reload with ?finaledry=1'); return;
   }
   buildFinaleDrySave();
@@ -810,6 +1093,9 @@ function buildFinaleDrySave() {
     localStorage.setItem('ccq_story', JSON.stringify(story));
   }
 }
+
+return Object.freeze({ enter, isAdmin, sync, unlockEverything, maybeApplyFinaleDryRun });
+})();
 
 window.App = App;
 document.addEventListener('DOMContentLoaded', () => App.init());

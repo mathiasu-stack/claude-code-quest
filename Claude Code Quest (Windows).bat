@@ -1,8 +1,7 @@
 @echo off
 REM Double-click this file to play Claude Code Quest offline.
 REM
-REM Starts the local game server on this computer only (nothing leaves
-REM your machine) and opens it in your default browser. Your progress is
+REM Starts the local game server on this computer only and opens it in your default browser. Your progress is
 REM saved in that browser via localStorage, tied to this launcher's port -
 REM always start the game from this file so your save is where you left it.
 
@@ -61,8 +60,8 @@ if %errorlevel% equ 0 (
 )
 
 REM No Python: fall back to the bundled PowerShell server, which every
-REM Windows has out of the box. Read-only (no room editor, no cloud
-REM narration) but it serves the whole game.
+REM Windows has out of the box. No room editor and no cloud narration,
+REM but it serves the whole game.
 if not exist "offline_server.ps1" goto :noserver
 where powershell >nul 2>nul
 if errorlevel 1 goto :noserver
@@ -118,6 +117,8 @@ echo   Starting Claude Code Quest...
 echo   If your browser doesn't open by itself, go to:  http://localhost:%PORT%/
 echo.
 echo   Keep this window open while you play. Close it when you're done.
+echo   Hands-on tests have a "Run it for me and verify" button. It starts
+echo   Claude Code on this computer, and only when you press it.
 echo.
 if defined PYCMD (
   %PYCMD% save_server.py %PORT% 127.0.0.1

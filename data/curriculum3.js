@@ -18,23 +18,35 @@
 window.CURRICULUM.push({
   id: 'ch17',
   title: 'Build Your First Product',
-  subtitle: 'Capstone — Point your Playbook at one real thing and ship it',
+  subtitle: 'Capstone: Point your Playbook at one real thing and ship it',
   icon: '🚀',
   xpReward: 600,
   capstone: true,
   lessons: [
     {
       id: 'ch17-l01', title: 'From Competence to Product', xpReward: 150, videos: [],
-      lastVerified: '2026-12-03', verifiedAgainstVersion: 'v2.1.335',
-      content: `<h2>The Playbook was the means. This is the end.</h2>
-<p>Across sixteen chapters you built a real, portable <code>.claude/</code> <strong>Playbook</strong> — a CLAUDE.md, skills, a slash command, a subagent, a permissions profile, a scheduled job, a learnings loop. Useful, hand-off-able. But a toolkit that never touches a real job is just a toolkit.</p>
-<p>This chapter is the first time you <em>assemble</em> the pieces instead of producing them one at a time. You pick <strong>one real thing</strong> — something useful to an actual person (you, a parent, a student, a retiree) — and you point the whole Playbook at it until it ships.</p>
-<h3>What "ship" means here</h3>
-<p>You're building the <strong>blueprint + wiring kit</strong>: the flow written down, plus the real artifacts that make it run (a skill or subagent, an <code>.mcp.json</code> or <code>settings.json</code>, a scheduled <code>claude -p</code> line). You adapt the <em>delivery channel</em> to whatever you actually have — Telegram, an email to yourself, a local file. (WhatsApp is the spiky one: it needs the Business API or a bridge, so treat it as an optional stretch, never the default.)</p>
-<p>The honest line: this proves you can <em>assemble a real product</em>, not that it's already running in production. That last mile is yours — but everything that makes it possible, you now have.</p>
-<p>This is also the Maya/Ines payoff: the product is the one unstaged thing you carry out of rented Kedash Corp. It runs without you in the room. Someone else could pick it up.</p>`,
+      lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
+      content: `<h2>A Toolbox Is Not a House</h2>
+<p>In sixteen chapters you filled a toolbox: a CLAUDE.md, a skill, a subagent, rules, a command that runs by itself. The course calls it your <strong>Playbook</strong>. But a toolbox that never builds anything is just heavy.</p>
+<p>Now you build <strong>one real thing</strong> with it. Something small that helps a real person: you, your mother, a colleague, the football club.</p>
+<h3>What a "product" is here</h3>
+<p>Not an app with a logo. A folder that does one job, again and again. An example, the shopping helper:</p>
+<ul>
+  <li><strong>The plan</strong> (<code>my-product.md</code>): what starts it, what it reads, what it decides, and what comes out</li>
+  <li><strong>The skill</strong>: how to turn "pasta, something with fish, 60 euros" into a list, sorted by shelf</li>
+  <li><strong>The rules</strong> (<code>.claude/settings.json</code>): what it may read, and what it must leave alone</li>
+  <li><strong>The start line</strong>: <code>claude -p "Use the shopping skill on this week's wishes"</code></li>
+</ul>
+<p>Together these pieces are called the <strong>build kit</strong>. Somebody else could take the folder and use it. That is the test of a good one. (On a new computer, start <code>claude</code> in the folder once and trust it, before the start line runs by itself.)</p>
+<h3>How the result reaches you</h3>
+<p>Use what you have. The easiest way is a file in the folder. An email to yourself or a Telegram message is the next step. WhatsApp is the hard one, because it needs a business access and more setup. Leave it for later.</p>
+<h3>What you have proved, and what not</h3>
+<p>With the kit you show that you can put a real product together. You don't show that it already runs every day. That last mile, with a clock, a login and a few bad mornings, comes after the course.</p>
+<div class="callout"><strong>Common mistake.</strong> Starting too big. "An assistant for my whole life" will never be finished. "Tells me on Sunday which bills are due" is finished today. You can always add a second job.</div>
+<p><strong>When not to build something:</strong> if the job comes up twice a year. Then just ask Claude when you need it.</p>
+<p>Kedash Corp gave you practice files and invented customers. This one is yours. Take it with you when you leave.</p>`,
       check: {
-        question: 'Your build kit is ready: the written flow, a skill and a scheduled `claude -p` line. What have you proved?',
+        question: 'Your build kit is ready: the written plan, a skill and a scheduled `claude -p` line. What have you proved?',
         options: [
           'That the product already runs in production',
           'That it will run without any more setup',
@@ -47,18 +59,36 @@ window.CURRICULUM.push({
     },
     {
       id: 'ch17-l02', title: 'Anatomy of an Autonomous Agent', xpReward: 150, videos: [],
-      lastVerified: '2026-12-03', verifiedAgainstVersion: 'v2.1.335',
-      content: `<h2>Trigger → Fetch → Reason → Act</h2>
-<p>Almost every useful everyday product is the same four-beat loop. Name the beats and the build falls out of them:</p>
+      lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
+      content: `<h2>Trigger, Fetch, Reason, Act</h2>
+<p>An <strong>autonomous agent</strong> is a helper that does a whole job by itself, from the start signal to the result. That sounds big. But nearly all of them have the same four beats. (The names are the Kedash method. They describe ordinary Claude Code pieces that you know.)</p>
 <ol>
-<li><strong>Trigger</strong> — what starts it. A schedule (<code>claude -p</code> on a cron/timer/Task Scheduler) for "every morning" jobs, or a click for a browser add-on.</li>
-<li><strong>Fetch</strong> — where the facts come from. An <strong>MCP</strong> connection (<code>.mcp.json</code>) to email, a calendar, a weather feed; or a local notes file; or the page you're on.</li>
-<li><strong>Reason</strong> — the judgment. A <strong>skill</strong> that knows how to do the task your way, often with a <strong>subagent</strong> for a focused sub-job (triage, grading, list-building) so the main flow stays clean.</li>
-<li><strong>Act</strong> — the visible result. A message to your phone, a written file, a draft for you to approve.</li>
+  <li><strong>Trigger: what starts it?</strong> A clock that runs a <code>claude -p</code> line, or a person who clicks.</li>
+  <li><strong>Fetch: where do the facts come from?</strong> A file in the folder, or a connection (MCP) to your email, a calendar or a weather service.</li>
+  <li><strong>Reason: what has to be decided?</strong> A skill holds your way of doing it. For one focused part, a subagent can help.</li>
+  <li><strong>Act: what do you get?</strong> A file, a message, or a draft that you approve.</li>
 </ol>
-<h3>The Money Sentinel, mapped</h3>
-<p>The flagship template makes the loop concrete: <em>Trigger</em> = a 7am scheduled <code>claude -p</code>; <em>Fetch</em> = an <code>.mcp.json</code> to your email; <em>Reason</em> = a "statement reader" skill + a triage subagent that flags trials about to auto-charge and odd charges; <em>Act</em> = one short "money heads-up" to Telegram. Five Playbook pieces, one product.</p>
-<p>Every one of the 18 templates is this loop with different beats filled in. When you build, write the four beats down first — that README <em>is</em> the spine of your build kit.</p>`,
+<h3>An example: the Money Sentinel</h3>
+<table>
+  <thead><tr><th>Beat</th><th>In this product</th><th>Which piece</th></tr></thead>
+  <tbody>
+    <tr><td>Trigger</td><td>Every day at 7:00</td><td>A schedule with <code>claude -p</code></td></tr>
+    <tr><td>Fetch</td><td>Bills and receipts in your email</td><td>A connection in <code>.mcp.json</code></td></tr>
+    <tr><td>Reason</td><td>Which free trial is about to cost money? Which charge looks odd?</td><td>A skill, and a subagent that sorts</td></tr>
+    <tr><td>Act</td><td>"Your music trial ends tomorrow: 11 euros."</td><td>A short message</td></tr>
+  </tbody>
+</table>
+<h3>Find the weak beat</h3>
+<p>The four beats also help when something goes wrong:</p>
+<ul>
+  <li>It never starts: the <strong>trigger</strong></li>
+  <li>It invents facts: the <strong>fetch</strong>. Without a source, Claude may fill the gap with a guess.</li>
+  <li>It says the right things in the wrong way, or judges badly: the <strong>reason</strong> part, so your skill</li>
+  <li>You never see anything: the <strong>act</strong></li>
+</ul>
+<p>So write the four beats down first, one line each. Ask Claude: <code>Here is my idea: ... Write it as Trigger, Fetch, Reason and Act, one line each. Ask me about anything that is missing.</code> That page is the backbone of your build kit. All 18 templates in this chapter follow the same pattern.</p>
+<div class="callout"><strong>Common mistake.</strong> Beginning with the connection to your email, because it sounds exciting. Begin with a <em>file</em> as the source: one real bill, copied into the folder. If the skill works with that, add the connection.</div>
+<p><strong>When you don't need four beats:</strong> if you want to be there and decide at each step. Then a skill in a normal session is enough.</p>`,
       check: {
         question: 'Your weather agent starts at 7am and sends a tidy message, but it makes up the forecast. Which beat is missing?',
         options: [
@@ -73,23 +103,39 @@ window.CURRICULUM.push({
     },
     {
       id: 'ch17-l03', title: 'Guardrails: Shipping Something That Acts For You', xpReward: 150, videos: [],
-      lastVerified: '2026-12-03', verifiedAgainstVersion: 'v2.1.335',
-      content: `<h2>An agent that acts on your behalf needs a leash</h2>
-<p>The moment a product reads your email or spends near your money, "move fast" stops being free. Three guardrails, all built from pieces you already have:</p>
-<ul>
-<li><strong>Least privilege</strong> — a <code>settings.json</code> <code>permissions</code> block that <em>allows</em> the safe reads, <em>asks</em> before anything that acts, and <em>denies</em> the rest. The Money Sentinel is strictly read-only; it never moves money.</li>
-<li><strong>A human gate</strong> — anything outward-facing (a message, a posted reply) is <em>drafted</em> for you to approve, not auto-sent. Auto-draft → human approve → auto-distribute. Never auto-distribute something unseen.</li>
-<li><strong>Hooks for the reflexes</strong> — a <code>hooks</code> entry that, say, logs every run or blocks a forbidden action, so the rules hold even when you're not watching.</li>
-</ul>
+      lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
+      content: `<h2>Something That Acts for You Needs Limits</h2>
+<p>A helper that reads your email or looks at your money can do damage, even with the best intentions. And nobody is watching at seven in the morning. You need three guardrails. You know all of them already.</p>
+<h3>1. Only the rights it needs</h3>
+<p>This is called <strong>least privilege</strong>: allow the safe reading, ask before anything that acts, and forbid the rest. For the Money Sentinel, in <code>.claude/settings.json</code>:</p>
+<pre><code>{
+  "permissions": {
+    "allow": ["Read(./bills/**)"],
+    "ask": ["Edit(./summary.md)"],
+    "deny": ["Edit(./bills/**)", "WebFetch"]
+  }
+}</code></pre>
+<p>It reads the bills and tells you what it saw. Its editing tools can't touch them, and it has nothing to pay with. You decide. (When the clock runs it, nobody can answer an "ask". It is refused then. That is on purpose.)</p>
+<p>One condition: start <code>claude</code> once by hand in the folder and say that you trust it. Before that, a <code>claude -p</code> run ignores the <code>allow</code> rules. The <code>deny</code> rules always count.</p>
+<h3>2. A person at the gate</h3>
+<p>What goes out to others is a <strong>draft</strong> first. You read it and say yes. Then it is sent. Never send something that nobody has seen, not even the easy ones: the embarrassing mistake is always in an easy one.</p>
+<h3>3. Hooks for what must always happen</h3>
+<p>A hook runs every time, without Claude having to think of it. It can write each run into a log, or stop a forbidden action with <code>exit 2</code>. So the rule also holds when you are not there.</p>
+<h3>Test the limits</h3>
+<p>Before you trust it, try to break it. Ask it to do the forbidden thing:</p>
+<pre><code>Change the amount in bills/march.md to 0.</code></pre>
+<p>If it is stopped, good. If not, you have found the hole before somebody else did.</p>
+<div class="callout"><strong>Common mistake.</strong> Taking a bigger model instead of a limit. A better model makes fewer mistakes, but not none. A log doesn't replace a limit either: it only tells you afterwards.</div>
+<p><strong>When this is too much:</strong> for a helper that only reads one harmless file and answers you directly. Then the first guardrail is enough.</p>
 <h3>Now build it</h3>
-<p>In the practical, you'll pick one of <strong>18 templates</strong> (rated 🟢 Easy / 🟡 Medium / 🔴 Hard) and paste its build kit: the four-beat README plus the real pieces it orchestrates. Build one to finish your training — then keep building the rest at the <strong>Product Lab</strong> in reception, which opens the moment you pass.</p>`,
+<p>In the Hands-on test you pick one of <strong>18 templates</strong>, from easy to hard, and build it in your folder. One is enough to finish your training. After that the <strong>Product Lab</strong> in reception opens, and you can build the others whenever you like.</p>`,
       check: {
         question: 'Your agent writes answers to customer emails. How should they go out?',
         options: [
           'Claude sends them, and you read a daily list',
           'Claude sends the easy ones without asking you',
           'Claude drafts and sends, and a hook logs it all',
-          'Claude drafts, you approve, then it sends',
+          'Claude drafts, and sends after you approve it',
         ],
         correctIndex: 3,
         explanation: 'Anything that leaves the building needs a person to see it first. A log only tells you about a mistake after it has gone out.',
@@ -99,19 +145,26 @@ window.CURRICULUM.push({
   practicalTest: {
     id: 'ch17-test',
     scenarioType: 'slack', scenarioFrom: 'Maya Kedash', scenarioRole: 'CEO', scenarioAvatar: '👩‍💼',
-    scenario: "You know how to build every piece of a Playbook. Now do the thing it was always for.\n\nPick ONE product from the catalog below — whatever's genuinely useful to you or someone you love — and assemble its build kit. I don't need it running on a server today; I need to see you've put the pieces together into one real thing: the flow written down, plus the actual artifacts that make it work (a skill or subagent, an .mcp.json or settings.json, the scheduled claude -p line).\n\nThis is the one unstaged thing you take out of here. Build it well — someone else should be able to pick it up.",
-    task: 'Pick a template below, then paste your build kit: a short README of the four-beat flow (trigger → fetch → reason → act) PLUS the real pieces it orchestrates. Several real shapes, not one description.',
-    hint: 'Write the four beats first — that README is the spine. Then paste the real artifacts: a `---` frontmatter skill/subagent, an `.mcp.json` (`mcpServers`) or `settings.json` (`permissions`/`hooks`), and the scheduled `claude -p "…"` line. The grader looks for at least three real shapes, not prose.',
-    minLength: 150, passThreshold: 70, xpReward: 600,
-    evidence: {"accept": ["skill-md", "headless-run"], "prompt": "claude -p \"Run my product's main skill on one sample input. Finish with the code {nonce}.\" --output-format json"},
-    criteria: [
-      { type: 'structure', value: 'numbered-steps', description: 'A written flow (numbered beats / steps)', weight: 1, improvement: 'Add the four-beat flow as a numbered list: 1. Trigger 2. Fetch 3. Reason 4. Act.' },
-      { type: 'keyword', value: ['skill', 'subagent', 'agent', 'mcpServers', '.mcp.json', 'permissions', 'settings.json', 'claude -p', 'cron', 'schedule'], description: 'Names the real Playbook pieces it orchestrates', weight: 1, improvement: 'Reference the actual pieces — a skill/subagent, an .mcp.json or settings.json, the scheduled claude -p line.' },
-      // The composite `product` artifact criterion (kind:'product', weight 3) is
-      // appended automatically by capstoneCriteria() in ui/test.js — it requires
-      // at least three real artifact shapes in the pasted kit.
+    scenario: "You know how to build every piece of a Playbook. Now do the thing it was always for.\n\nPick ONE product from the catalog below, whatever is really useful to you or someone you love, and build it. It does not have to run every day yet. I need to see one real thing that works: the plan written down, the skill that does the work, the rules it follows, and the line that starts it.\n\nThis is the one unstaged thing you take out of here. Build it well. Someone else should be able to pick it up.",
+    task: 'Build the product in your folder. The command tries it on one sample.',
+    steps: [
+      'Pick a product from the list above. Think of one sample: a real bill, a real shopping list, a real letter.',
+      'Write the plan. The product you picked above is already filled in. Ask Claude: `Create my-product.md, one page, for my product: (your product). Give it four numbered steps: Trigger (what starts it), Fetch (what it reads), Reason (what it decides) and Act (what it makes). Say which skill does the work, that .claude/settings.json holds the rules for what it may do, which claude -p line starts it and at what time it should run, and what a person has to approve first. Decide the details yourself and leave nothing open. Everything for this product stays in this folder.`',
+      'Build the skill. Ask Claude: `Now create the skill that my-product.md names, in .claude/skills in this folder. Start it with a name and a description, then clear steps.`',
+      'Set the rules. Ask Claude: `Make sure .claude/settings.json in this folder allows what this product needs to read, and forbids what it must never touch. Keep the rules that are already there.`',
+      'Try it. Ask Claude: `Use the skill on this sample:` and then your sample. Improve the skill until you would use the result yourself.',
     ],
-    exemplar: '<p>Strong answer: a short README with a numbered <em>trigger → fetch → reason → act</em> flow, then the real pieces pasted in — a <code>---</code> frontmatter skill or subagent, an <code>.mcp.json</code> with an <code>mcpServers</code> object (or a <code>settings.json</code> <code>permissions</code>/<code>hooks</code> block), and the scheduled <code>claude -p "…"</code> line. Three or more real shapes assembled into one product — not a paragraph describing the idea.</p>',
+    hint: 'Keep it small. One skill that does one useful thing is better than a big plan. Stuck? Ask Claude: `Read my-product.md and tell me what is still missing in this folder.`',
+    minLength: 0, passThreshold: 80, xpReward: 600,
+    evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read my-product.md in this folder. Use the skill or subagent it names on one short sample input and show the result. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: my-product.md has four numbered steps: Trigger, Fetch, Reason and Act. Check 2: the skill or subagent it names really exists in .claude/skills or .claude/agents. Check 3: this folder has a .mcp.json or a .claude/settings.json, and my-product.md says what it is for. Check 4: my-product.md has a claude -p line that starts the product, and says when it should run. It does not have to be scheduled yet. Check 5: my-product.md says what a person has to approve. End with the code {nonce}.\" --output-format json"},
+    criteria: [
+      { type: 'check', value: 1, description: 'The plan has four steps: Trigger, Fetch, Reason, Act', weight: 2 },
+      { type: 'check', value: 2, description: 'The skill or subagent it names is really there', weight: 3 },
+      { type: 'check', value: 3, description: 'The rules file is there, and the plan says what it is for', weight: 2 },
+      { type: 'check', value: 4, description: 'The plan has the line that starts it, and says when it should run', weight: 1 },
+      { type: 'check', value: 5, description: 'The plan says what a person approves', weight: 2 },
+    ],
+    exemplar: '<p>Claude runs your skill on a sample and shows a result you would use, then answers <code>YES</code> to all five checks.</p>',
   },
   // Owner, 2026-12-22: phone players had no way to finish the game.
   theoreticalTest: {
@@ -147,13 +200,13 @@ window.CURRICULUM.push({
         id: 'ch17-q04', type: 'multi',
         prompt: 'Which of these can be the trigger of a product?',
         options: [
-          'A cron line on a server',
+          'A fixed time every morning',
+          'A line in a skill that says what it does',
           'A task in Windows Task Scheduler',
+          'A list of things that are not allowed',
           'A click on a browser add-on',
-          'A <code>description:</code> line in a skill',
-          'A <code>deny</code> list in the permissions',
         ],
-        correctIndexes: [0, 1, 2],
+        correctIndexes: [0, 2, 4],
         explanation: 'Lesson "Anatomy of an Autonomous Agent": a schedule or a click starts the run. A skill holds the know-how, and permissions set the limits.',
       },
       {
@@ -166,20 +219,20 @@ window.CURRICULUM.push({
           'Give that part to a subagent of its own',
         ],
         correctIndexes: [3],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": a subagent takes a focused sub-job, such as triage, so the main flow stays clean.',
+        explanation: 'Lesson "Anatomy of an Autonomous Agent": a subagent takes a focused part of the job, such as sorting, so the main flow stays clean.',
       },
       {
         id: 'ch17-q06', type: 'multi',
         prompt: 'Which of these are guardrails for an agent that acts for you?',
         options: [
+          'A bigger model, so that it makes no mistakes',
           'Permissions that allow only what it needs',
           'A person approves messages before they go out',
-          'A hook that blocks a forbidden action',
-          'A bigger model, so that it makes no mistakes',
           'Sending first and reading the log afterwards',
+          'A hook that blocks a forbidden action',
         ],
-        correctIndexes: [0, 1, 2],
-        explanation: 'Lesson "Guardrails": least privilege, a human gate, and hooks. A bigger model still makes mistakes, and a log only shows them afterwards.',
+        correctIndexes: [1, 2, 4],
+        explanation: 'Lesson "Guardrails: Shipping Something That Acts For You": allow only what it needs, let a person approve, and use hooks. A bigger model still makes mistakes, and a log only shows them afterwards.',
       },
       {
         id: 'ch17-q07', type: 'single',
@@ -191,26 +244,26 @@ window.CURRICULUM.push({
           'It blocks your bank card',
         ],
         correctIndexes: [1],
-        explanation: 'Lesson "Guardrails": the Money Sentinel only reads. It tells you, and you decide.',
+        explanation: 'Lesson "Guardrails: Shipping Something That Acts For You": the Money Sentinel only reads. It tells you, and you decide.',
       },
       {
         id: 'ch17-q08', type: 'single',
         prompt: 'Your agent may read your calendar, but it must check with you before it adds an event. In which permission list does "add an event" go?',
         options: ['<code>allow</code>', '<code>deny</code>', '<code>ask</code>', '<code>hooks</code>'],
         correctIndexes: [2],
-        explanation: 'Lesson "Guardrails": allow the safe reads, ask before anything that acts, deny the rest.',
+        explanation: 'Lesson "Guardrails: Shipping Something That Acts For You": allow the safe reads, ask before anything that acts, deny the rest.',
       },
       {
         id: 'ch17-q09', type: 'multi',
         prompt: 'Which of these belong in your build kit?',
         options: [
-          'A README with the four beats',
+          'A plan with the four beats',
+          'Proof that people use it every day',
           'A skill or a subagent',
-          'An <code>.mcp.json</code> or a <code>settings.json</code>',
           'The scheduled <code>claude -p</code> line',
-          'Proof that it already runs in production',
+          'A price list for your customers',
         ],
-        correctIndexes: [0, 1, 2, 3],
+        correctIndexes: [0, 2, 3],
         explanation: 'Lesson "From Competence to Product": the kit is the blueprint and the wiring. Running it every day is the last mile, and that comes later.',
       },
       {
@@ -220,7 +273,7 @@ window.CURRICULUM.push({
           'It cannot show text written by an agent',
           'It only works while your laptop is open',
           'It costs more than running Claude does',
-          'It needs the Business API or a bridge',
+          'It needs business access and more setup',
         ],
         correctIndexes: [3],
         explanation: 'Lesson "From Competence to Product": Telegram, an email to yourself or a local file are much easier to set up.',
@@ -229,7 +282,7 @@ window.CURRICULUM.push({
         id: 'ch17-q11', type: 'single',
         prompt: 'You have picked a product to build. What do you write first?',
         options: [
-          'The four beats, in a short README',
+          'The four beats, in a short plan',
           'The hook that logs every run',
           'The schedule for the 7am job',
           'The message it sends at the end',
@@ -240,21 +293,21 @@ window.CURRICULUM.push({
       {
         id: 'ch17-q12', type: 'single',
         prompt: 'You want every run to be logged, even when nobody is watching. Which piece does that?',
-        options: ['A longer prompt', 'A hook', 'A second README', 'A slash command'],
+        options: ['A longer prompt', 'A hook', 'A second plan', 'A slash command'],
         correctIndexes: [1],
-        explanation: 'Lesson "Guardrails": a hook runs every time, so the rule holds when you are not there.',
+        explanation: 'Lesson "Guardrails: Shipping Something That Acts For You": a hook runs every time, so the rule holds when you are not there.',
       },
       {
         id: 'ch17-q13', type: 'multi',
         prompt: 'Where can an agent fetch its facts from?',
         options: [
           'An MCP connection to a calendar',
-          'A local file with your notes',
-          'The web page you are looking at',
           'The message it sends to your phone',
+          'A local file with your notes',
+          'The clock that starts it at 7am',
         ],
-        correctIndexes: [0, 1, 2],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": all three bring facts in. The message to your phone is the Act beat.',
+        correctIndexes: [0, 2],
+        explanation: 'Lesson "Anatomy of an Autonomous Agent": a calendar and your notes contain facts. The message is the Act beat, and the clock is the Trigger.',
       },
       {
         id: 'ch17-q14', type: 'single',

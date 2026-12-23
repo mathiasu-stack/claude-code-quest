@@ -24,6 +24,7 @@
 //   cer.dispose();
 
 import * as THREE from 'three';
+import { reducedMotion } from '../ui/motion.js';
 import { unveilForTier } from './accessoryUnveil.js';
 import { animateTitleTransition } from './titleTransition.js';
 import { spawnNpcReactions, clearNpcReactions } from './npcReactions.js';
@@ -236,7 +237,7 @@ export class CeremonyManager {
 
   _spawnSpotlight(scene, position) {
     const g = new THREE.Group();
-    g.position.set(position.x, 0, position.z);
+    g.position.set(position.x, position.y, position.z);   // y: the floor the player is on
     // Cone of warm light — additive blend reads as a beam.
     const beam = new THREE.Mesh(
       new THREE.ConeGeometry(1.4, 8, 24, 1, true),
@@ -311,7 +312,7 @@ export class CeremonyManager {
         }
       });
       // Slight rotation of the cone for kinetic feel
-      this.spotlight.rotation.y = t * 0.4;
+      if (!reducedMotion()) this.spotlight.rotation.y = t * 0.4;
     }
     if (this.npcReactionState) {
       // npcReactions module ticks itself when given dt

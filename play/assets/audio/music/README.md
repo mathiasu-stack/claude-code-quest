@@ -26,7 +26,6 @@ Engineering knobs:
 | `mission.mp3` | Hybrid orchestral / synth, "control room" | 100–115 BPM | 100 s | Operational, watchful |
 | `studio.mp3` | Acoustic guitar + soft horn | 80 BPM | 90 s | Senior-craft, polished |
 | `server-room.mp3` | Deep ambient drone + ticking subtle rhythm | 60 BPM | 120 s | Capstone, late-night ops |
-| `celebration.mp3` | Short victory stinger — orchestral hit + chord swell | 120 BPM | **15 s one-shot** | Triumphant; doesn't loop, played once over the post-test dance |
 | `menu.mp3` | (optional) Title-screen loop | 80 BPM | 60 s | Welcoming brand cue |
 
 ## Suggested Suno prompts (free tier, no login required for inference)
@@ -45,9 +44,6 @@ Forge:
 
 Server Room (capstone):
 > "Deep ambient drone in C minor, faint clock-tick percussion, very low BPM, late-night data center, dark and peaceful, seamless loop"
-
-Celebration stinger (one-shot, not loop):
-> "Triumphant 15-second orchestral stinger, brass fanfare, descending cymbal swell, percussive hits, no vocals"
 
 ## Free-source alternatives
 

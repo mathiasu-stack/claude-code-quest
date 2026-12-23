@@ -8,6 +8,53 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## CRITIC FIXES (2026-12-22/23) — answer to "Employee of the Cycle" (D:\AI\game\review\article.md, ledger.md)
+
+Agent reports, scripts and screenshots: `D:\AI\game\review\fix\<agent>\`. Asset backups: `fix\loading\backup\`.
+
+- **Tests** (ui/test.js, engine/evaluator.js): every hands-on test is graded only on the `result` of a real
+  `claude -p ... --output-format json` run that repeats the attempt's code; new criterion type `check` (Claude
+  answers CHECK n YES/NO about the practice folder `~/kedash-support`). Brief, command, hint and criteria ask
+  for the same thing; an honest run scores 100 on all 17 (played with real sessions in PowerShell 5.1).
+  Commands have no `&&`. Briefs say "the CLAUDE.md in this folder, leave my personal one alone".
+- **Quiz**: blank submit refused, no answer key after a fail, wait 30 s / 2 min / 5 min, new draw each attempt.
+  Questions rewritten: audits `data::2.15-2.17` fail when the correct option is the longest (or one position)
+  in more than 35 %.
+- **Verified runs**: `/verify-run` + `/verify-receipt` in save_server.py AND offline_server.ps1, only when the
+  server is bound to loopback (launchers). Prompts/flags only from `data/verify_prompts.json`; HMAC receipts,
+  key in `~/.claude-code-quest/verify.key`. Passes are "verified" or "self-reported"
+  (`Progress.testProof/chapterProof/isVerified`, `Scoring.getTitleProof`). A hands-on pass adds the Playbook
+  piece by itself.
+- **Two tabs** merge progress (`storage` event + merge before save). Admin helpers need the passcode;
+  `App.navigate` refuses locked chapters (test scripts must seed the save first).
+- **Practice terminal**: `ui/practice.js` + `data/practice1-4.js` (one per floor, keyed by lesson id), all 75
+  lessons, optional, 5 PP once. Guide: `docs/practice-authoring.md`. Audit: `scripts/audit/practice.cjs`
+  (in run-all.sh).
+- **Lessons** rewritten for non-developers, facts checked 2026-12-22 against the docs and CLI 2.1.355
+  (`fix\lessons\fact-check.md`); house method labelled "the Kedash method".
+- **2D shell**: "Before you start" card + "About and requirements" (unofficial, what you need), keyboard and
+  screen-reader support, contrast fixed, reduced motion (`App.reducedMotion()`, `ccq_motion`).
+- **3D**: spawn faces Linda; E/Enter talk, Q/R turn, left-drag look, rebinding (`play/ui/controls.js`,
+  `ccq_controls`); Escape closes panels; stage directions staged (`play/story/staging.js`), not printed;
+  procedural celebration cue; HUD (`play/ui/hud.js`); reload returns to the same spot.
+- **Prompt Garden** (front door): `play/world/garden*.js`, assets `play/assets/garden/`. 17 jobs, one per
+  chapter (data in `gardenRounds.js`); Sprout does the built instruction literally. Progress in
+  `progress.knowledgeChecks['garden-<chapter>']`, 10 PP once.
+- **Loading**: `play/loadQueue.js`. Lobby playable after 11-17 MB (was ~50). Only the current look, the first
+  colleague and nearby people block; the rest streams; next unlocked floor prefetches when idle. 22 asset files
+  recompressed. `ESSENTIAL_IDS` note below is out of date.
+- **After changing dialogue**: rebuild the voice pack (done 2026-12-23 for the 271 changed lines).
+- **Names and points**: "Quiz" and "Hands-on test", together "the chapter test"; proof words "self-reported" /
+  "checked by the game". A chapter pays its test reward once (first test passed; reward + chapter bonus shown
+  as one number, ch1 = 500); practice 5 PP once per lesson; garden job 10 PP once.
+- **Lesson props** (`play/world/lessonRegistry.js`): `useAt` + `useRadius` = where the player stands to use
+  one, `solid: [w, d]` = its collider. Props on floors 2-4 were invisible before this pass.
+- **Not done / not tested**: the "Run it for me and verify" button in a browser by a player; real phone, screen
+  reader, Mac; ch15 Windows deny-rule hint (`PowerShell(rm -rf *)` protects little); lesson knowledge checks
+  still allow unlimited retries; ~170 requests to the lobby (needs bundling). A real old output with the new
+  code swapped in still passes as "self-reported" (inherent). Proposed text for CLAUDE.md (verified-run
+  security, `check` criterion): `D:\AI\game\review\fix\tests\claude-md-proposal.txt`, not applied.
+
 ## WORLD SURFACES + HIGH-GRAPHICS OUTPUT (2026-12-22)
 
 - **High graphics fixed for the whole game**: `postfx/composer.js` now applies tone mapping and sRGB (it never did), and

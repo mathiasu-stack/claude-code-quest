@@ -49,6 +49,7 @@ window.__worldProbe = async function worldProbe(opts = {}) {
 
   for (const f of floors) {
     await W.showFloor(f);
+    if (f === 1) await W.garden?.showAll?.();    // it normally loads when the player comes near the door
     await sleep(settle);                         // GLB props finish loading
     scene.updateMatrixWorld(true);
     const y0 = W.floorBaseY(f), yTop = y0 + FLOOR_HEIGHT_Y - 0.05;

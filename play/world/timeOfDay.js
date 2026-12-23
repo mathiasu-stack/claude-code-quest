@@ -24,36 +24,36 @@ import * as THREE from 'three';
 //   directionalIntensityScale: multiplier on the zone preset's directional.
 //   ambientIntensityScale: multiplier on hemisphere intensity.
 //   exposure: replaces tone-mapping exposure on the renderer.
-//   nightWindowGlow: 0–1, fades up the lit-window planes on the skyline.
+
 const ANCHORS = [
   // 0:00 — deep night
   { hour: 0,  skyTint: 0x0a0a18, ambientTint: 0x222244,
     directionalIntensityScale: 0.25, ambientIntensityScale: 0.55,
-    sunOpacity: 0.0, sunDirY: 0.05, exposure: 0.85, nightWindowGlow: 1.0 },
+    sunOpacity: 0.0, sunDirY: 0.05, exposure: 0.85 },
   // 5:00 — dawn
   { hour: 5,  skyTint: 0x2a3a5a, ambientTint: 0x3a4060,
     directionalIntensityScale: 0.45, ambientIntensityScale: 0.7,
-    sunOpacity: 0.4, sunDirY: 0.12, exposure: 0.9, nightWindowGlow: 0.8 },
+    sunOpacity: 0.4, sunDirY: 0.12, exposure: 0.9 },
   // 7:00 — sunrise
   { hour: 7,  skyTint: 0xfdb072, ambientTint: 0xffd9b5,
     directionalIntensityScale: 0.95, ambientIntensityScale: 0.95,
-    sunOpacity: 0.85, sunDirY: 0.25, exposure: 1.05, nightWindowGlow: 0.4 },
+    sunOpacity: 0.85, sunDirY: 0.25, exposure: 1.05 },
   // 12:00 — midday
   { hour: 12, skyTint: 0xffffff, ambientTint: 0xffffff,
     directionalIntensityScale: 1.15, ambientIntensityScale: 1.0,
-    sunOpacity: 0.9, sunDirY: 0.85, exposure: 1.1, nightWindowGlow: 0.0 },
+    sunOpacity: 0.9, sunDirY: 0.85, exposure: 1.1 },
   // 17:00 — golden hour
   { hour: 17, skyTint: 0xffaa68, ambientTint: 0xffdbaf,
     directionalIntensityScale: 1.05, ambientIntensityScale: 0.95,
-    sunOpacity: 0.95, sunDirY: 0.30, exposure: 1.1, nightWindowGlow: 0.2 },
+    sunOpacity: 0.95, sunDirY: 0.30, exposure: 1.1 },
   // 20:00 — blue hour
   { hour: 20, skyTint: 0x506590, ambientTint: 0x6c7da3,
     directionalIntensityScale: 0.55, ambientIntensityScale: 0.8,
-    sunOpacity: 0.4, sunDirY: 0.10, exposure: 1.0, nightWindowGlow: 0.7 },
+    sunOpacity: 0.4, sunDirY: 0.10, exposure: 1.0 },
   // 22:00 — night
   { hour: 22, skyTint: 0x1a223a, ambientTint: 0x2a3050,
     directionalIntensityScale: 0.30, ambientIntensityScale: 0.6,
-    sunOpacity: 0.05, sunDirY: 0.07, exposure: 0.9, nightWindowGlow: 1.0 },
+    sunOpacity: 0.05, sunDirY: 0.07, exposure: 0.9 },
 ];
 
 function lerpHexColor(a, b, t) {
@@ -92,7 +92,7 @@ function modifierForHour(hour) {
     sunOpacity: lerp(lo.sunOpacity, hi.sunOpacity, t),
     sunDirY: lerp(lo.sunDirY, hi.sunDirY, t),
     exposure: lerp(lo.exposure, hi.exposure, t),
-    nightWindowGlow: lerp(lo.nightWindowGlow, hi.nightWindowGlow, t),
+
   };
 }
 
@@ -161,12 +161,6 @@ export class TimeOfDay {
       this.skyDome.sun.material.opacity = m.sunOpacity;
     }
 
-    // City window glow at night
-    if (this.receptionWindows?._cityWindowPlanes) {
-      for (const p of this.receptionWindows._cityWindowPlanes) {
-        if (p.material) p.material.opacity = m.nightWindowGlow;
-      }
-    }
   }
 
   // Look up the lighting preset object for a zone idx — duplicated logic

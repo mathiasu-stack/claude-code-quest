@@ -9,6 +9,7 @@
 // (they were already earned).
 
 import * as THREE from 'three';
+import { reducedMotion } from '../ui/motion.js';
 
 // Lerp helper with easing.
 function easeOutBack(t) {
@@ -31,6 +32,7 @@ function animate(durationMs, onTick) {
 
 // Sparkle puff at a world position — quick burst of small bright planes.
 function sparkleBurst(parent, localPos, color = 0xfff1c5) {
+  if (reducedMotion()) return;
   const group = new THREE.Group();
   group.position.copy(localPos);
   parent.add(group);

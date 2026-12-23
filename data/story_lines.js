@@ -25,6 +25,12 @@
 // Keep hero lines SHORT (one sentence, two max) and keyed to the same tier
 // as the NPC line they answer — never spoil ahead of the player's tier.
 //
+// STAGE CUES: never write what a character does into the text ("(beat)", "(she
+// nods)"): it would be printed. Write a cue in curly brackets where it happens and
+// the 3D view acts it out: {pause} {nod} {lookdown} {turn:cooler} ... The list is in
+// play/story/staging.js. The cues are taken out of the text at the end of this
+// file. Round brackets are ordinary text a character says.
+//
 // Story copy lives here so play/play.js stays narrative-agnostic.
 
 window.STORY_LINES = {
@@ -34,7 +40,7 @@ window.STORY_LINES = {
   linda: {
     introAppendByTier: {
       T0: {
-        text: '"Your badge is ready — here. Oh, don\'t look so surprised. We print them when we\'re *confident*." (beat) "HR joke. We\'re famous for them."',
+        text: '"Your badge is ready — here. Oh, don\'t look so surprised. We print them when we\'re *confident*." {pause} "HR joke. We\'re famous for them."',
         heroReply: '"Ha! Good one. …It is a joke, right?"',
       },
     },
@@ -46,7 +52,7 @@ window.STORY_LINES = {
       T0: '"Settling in, sweetheart? Don\'t forget — first lesson done, hundreds of small wins ahead. Drop by anytime you need the company line."',
       T2: '"Three weeks in and not one of your colleagues has remembered to thank me for the badge. I keep score, you know."',
       T6: '"You\'re showing me you\'re different. I like that. Don\'t change."',
-      T7: '"I printed your very first badge. I\'d like to reprint this one myself — \'VP of AI\' is a lot of letters, but I\'ll make them fit." (and for once she isn\'t joking) "I knew the day the ink dried, sweetheart. Knowing is the entire job."',
+      T7: '"I printed your very first badge. I\'d like to reprint this one myself — \'VP of AI\' is a lot of letters, but I\'ll make them fit." {pause}{nod} "I knew the day the ink dried, sweetheart. Knowing is the entire job."',
     },
   },
 
@@ -58,21 +64,21 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T0: '"You got the tour down. Cool. Cool cool cool." (he\'s tapping a rhythm I haven\'t heard before.)',
-      T3: '"You\'ve been asking the right questions. Most people don\'t. Or they ask once and stop." (the tapping stops.)',
-      T7: '"You went all the way to the top. And you came back down to the IT bench to say hi to me." (the tapping stops for good) "Nobody who made it ever did that. That\'s how I knew it was finally gonna be you."',
+      T0: '"You got the tour down. Cool. Cool cool cool." {tap}',
+      T3: '{tap}"You\'ve been asking the right questions. Most people don\'t. {pause}Or they ask once and stop."',
+      T7: '"You went all the way to the top. And you came back down to the IT bench to say hi to me." {pause}{nod} "Nobody who made it ever did that. That\'s how I knew it was finally gonna be you."',
     },
   },
 
   sarah: {
     postPassOnceByTier: {
       T1: {
-        text: '"You did better than the last one." (she straightens, badge catching the light) "Don\'t mention this. To anyone. Especially not to me."',
+        text: '"You did better than the last one." {pause}{shake} "Don\'t mention this. To anyone. Especially not to me."',
         heroThought: 'The last one. People here keep almost saying a name.',
       },
     },
     doneIntroByTier: {
-      T7: '"I told you never to mention the \'last one.\' I can finally say it: there was one. Six, actually. You\'re the one who stayed long enough to be the last." (she lets herself smile, fully, for the first time) "Better than all of them. I can say that part out loud now too."',
+      T7: '"I told you never to mention the \'last one.\' I can finally say it: there was one. Six, actually. You\'re the one who stayed long enough to be the last." {pause}{nod} "Better than all of them. I can say that part out loud now too."',
     },
   },
 
@@ -82,8 +88,8 @@ window.STORY_LINES = {
       // talk via pendingSceneFor → inesAnticipates. After it, this line
       // is the regular T0-T1 intro.
       T0: {
-        text: '"You\'re the new one. You smell like the badge ink." (she\'s coloring something — looks like a building floorplan, but the rooms are labeled with names of people.)',
-        heroThought: 'Wait, she\'s drawing the floor I\'m on.',
+        text: '"You\'re the new one. {pause}You smell like the badge ink." {lookdown}',
+        heroThought: 'She\'s coloring a floor plan. It\'s the floor I\'m on, and every room has a person\'s name on it.',
       },
       // Pre-TWIST 1 (T2): plants the clap count. Once ch04-test passes,
       // talking to her runs STORY_SCENES.twist1 instead of this intro;
@@ -96,7 +102,7 @@ window.STORY_LINES = {
       T3: '"Conversation Bingo. Wanna play? You always win now, it\'s less fun. It\'s still pretty fun."',
       // Post-pass idle swaps (COPY-04): the trial-of-trust pass (T6) and
       // the epilogue (T7, verbatim §5.5).
-      T6: '"You keep going up and you keep coming back down. That\'s new. Nobody else came back down this many times." (she spins the chair, once) "I think you\'re almost done. Don\'t mess it up."',
+      T6: '"You keep going up and you keep coming back down. That\'s new. Nobody else came back down this many times." {spin} "I think you\'re almost done. Don\'t mess it up."',
       T7: {
         text: '"Mom\'s downstairs now. We\'re getting a real fish tank. With REAL fish, I checked."',
         heroReply: '"Count them for me when they arrive. You\'re the best counter in this building."',
@@ -114,9 +120,9 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T0: '"You\'ve got the basics down. The fancy stuff is just more of the basics, stacked." (she pats the monitor like it\'s a horse.)',
+      T0: '"You\'ve got the basics down. The fancy stuff is just more of the basics, stacked." {nod}',
       T2: '"You\'re using shortcuts I haven\'t shown you yet. That\'s either talent or familiarity. I love talent."',
-      T7: '"The keybindings you inherited pre-worn? They\'re yours now — worn in by you. Leave them strange for whoever sits here next." (a pause, a real smile) "...if there\'s a next. Feels like maybe there doesn\'t have to be one anymore."',
+      T7: '"The keybindings you inherited pre-worn? They\'re yours now — worn in by you. Leave them strange for whoever sits here next." {pause:900} "...if there\'s a next. Feels like maybe there doesn\'t have to be one anymore."',
     },
   },
 
@@ -146,16 +152,16 @@ window.STORY_LINES = {
       // THE mentor glitch — she calls the player a predecessor's name,
       // then corrects without blinking. Lesson lead-in preserved.
       T2: {
-        text: '"Welcome to the Business Brain, Dana— " (a full beat; she doesn\'t blink) "—kid. Welcome to the Business Brain, kid. Elena. Doctor, technically." Forget prompt-engineering tricks — the real lever is centralised context. That\'s what a Business Brain is.',
+        text: '"Welcome to the Business Brain, Dana— {pause:1200}kid. Welcome to the Business Brain, kid. Elena. Doctor, technically." Forget prompt-engineering tricks — the real lever is centralised context. That\'s what a Business Brain is.',
         sting: true,
         heroThought: 'Dana. She didn\'t even blink. I would have blinked.',
       },
     },
     nextHintByTier: {
-      T2: '"Did I call you something? I teach the same chapter to a lot of bright young people. The names compost. The *material* keeps."',
+      T2: '"Did I call you something? I teach the same chapter to a lot of bright young people. The names compost. The material keeps."',
     },
     doneIntroByTier: {
-      T7: '"I called you Dana, that first day. I remember your real name now." (a beat — no glitch this time) "Everyone\'s, actually. The names stopped composting the moment you fixed what this place was doing to them."',
+      T7: '"I called you Dana, that first day. I remember your real name now." {pause} "Everyone\'s, actually. The names stopped composting the moment you fixed what this place was doing to them."',
     },
   },
 
@@ -215,7 +221,7 @@ window.STORY_LINES = {
 
   'auto-ch12-l03': {
     introByTier: {
-      T1: '"Rule of thumb: the bigger the blast radius, the more you plan. Upstairs—" (stops) "—management feels strongly about people who execute before they\'re trusted to."',
+      T1: '"Rule of thumb: the bigger the blast radius, the more you plan. Upstairs— {pause}management feels strongly about people who execute before they\'re trusted to."',
     },
   },
 
@@ -295,7 +301,7 @@ window.STORY_LINES = {
 
   'auto-ch08-l01': {
     introAppendByTier: {
-      T3: '"A skill is a person\'s competence with the person removed. Write enough of them and technically you never have to come to work again." (looks at nothing) "Technically."',
+      T3: '"A skill is a person\'s competence with the person removed. Write enough of them and technically you never have to come to work again." {look:away}{pause} "Technically."',
     },
   },
 
@@ -337,7 +343,7 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T7: '"You knew when to spend Opus and when Haiku would do. That was the whole interview, and you passed it cheaply — exactly as instructed. The founder only ever wanted the one who\'d be boring on purpose. Congratulations, VP." (the smallest nod) "Now be boring for a very long time."',
+      T7: '"You knew when to spend Opus and when Haiku would do. That was the whole interview, and you passed it cheaply — exactly as instructed. The founder only ever wanted the one who\'d be boring on purpose. Congratulations, VP." {nod} "Now be boring for a very long time."',
     },
   },
 
@@ -380,7 +386,7 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T7: '"Forty people lived on that board once; one woman wrote them all down and vanished into the result. You\'re the first who learned to delegate without disappearing into it. The hidden dependency isn\'t hidden anymore — it\'s you, and you keep showing up." (he moves a card to DONE) "That\'s the whole thesis. Well done, VP."',
+      T7: '"Forty people lived on that board once; one woman wrote them all down and vanished into the result. You\'re the first who learned to delegate without disappearing into it. The hidden dependency isn\'t hidden anymore — it\'s you, and you keep showing up." {nod} "That\'s the whole thesis. Well done, VP."',
     },
   },
 
@@ -396,7 +402,7 @@ window.STORY_LINES = {
       T5: '"Vasquez. No relation to the Business Brain Vasquez — the casting budget ran out of surnames, yes, hilarious, moving on. Three settings files, strict precedence. Learn the precedence. Everything that has ever gone wrong in this building was a precedence problem: what she allowed, what she should have asked about, what she never denied herself."',
     },
     doneIntroByTier: {
-      T7: '"Your precedence held. Allow, ask, deny — you wrote yours like it was the last one, and it was. Six candidates couldn\'t, and this building remembers every one of them. You were the seventh. You\'re the last." (she closes the card she always reads from) "The allowlist was worth it. It usually isn\'t. This time it was."',
+      T7: '"Your precedence held. Allow, ask, deny — you wrote yours like it was the last one, and it was. Six candidates couldn\'t, and this building remembers every one of them. You were the seventh. You\'re the last." {pause} "The allowlist was worth it. It usually isn\'t. This time it was."',
     },
   },
 
@@ -416,7 +422,7 @@ window.STORY_LINES = {
       // talk (same timing the old auto-ch09-test T4 reveal used before it
       // became the STORY_SCENES.seventh scene).
       T6: {
-        text: '"Your settings parse. Your deny rules would have stopped Cycle 04 cold. So — formal notification, I\'m required to phrase it exactly like this:" (reads from a card) "\'Your permission tier has been updated by the building owner. The building owner thanks you for your patience.\'" (lowers card) "She\'s upstairs. She\'s been upstairs the whole time. One chapter left. Don\'t make me regret the allowlist."',
+        text: '"Your settings parse. Your deny rules would have stopped Cycle 04 cold. So — formal notification, I\'m required to phrase it exactly like this:" {lookdown} "\'Your permission tier has been updated by the building owner. The building owner thanks you for your patience.\'" {back}{pause} "She\'s upstairs. She\'s been upstairs the whole time. One chapter left. Don\'t make me regret the allowlist."',
         speakerName: 'Rena Vasquez',
         speakerRole: 'Platform Engineer, InfoSec',
         speakerPortrait: '👩‍🔧',
@@ -440,32 +446,63 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T7: '"We wrote one nobody has to find — and somebody will, in three years, and it\'ll still be true. That\'s the job now." (he means the whole job.) "Go on, VP. The NAS\'ll keep the lights on while you sleep. First time that\'s been true for anyone here."',
+      T7: '"We wrote one nobody has to find — and somebody will, in three years, and it\'ll still be true. That\'s the job now." {pause} "Go on, VP. The NAS\'ll keep the lights on while you sleep. First time that\'s been true for anyone here."',
     },
   },
 
   // ——— Reception IT bench (Marcus) — post-finale only ———
   marcus: {
     doneIntroByTier: {
-      T7: '"That box in the corner I dust every week? It outlived everyone who said it wouldn\'t. So will the letter you wrote it in week sixteen." (he almost smiles) "VP of AI — and you still know the server by name. That\'s the part that actually matters, kid."',
+      T7: '"That box in the corner I dust every week? It outlived everyone who said it wouldn\'t. So will the letter you wrote it in week sixteen." {nod} "VP of AI — and you still know the server by name. That\'s the part that actually matters, kid."',
     },
   },
 
 };
 
-// Spoken lines are written with "quotes" around the speech so authors can tell
-// it from (stage directions). In a speech bubble the marks are noise, and read
-// oddly next to unquoted text, so they are dropped once, here, for every view.
-// Kept in lines that only quote a word or two.
+// Stage cues (see the top of this file). parse() splits a written line into the
+// text people read and hear, and the cues with their place in it. cued() gives
+// the written line back for a text that contains one, for the 3D view.
+window.StoryCues = {
+  written: {},   // clean text -> the line as written, with its cues
+  parse(raw) {
+    const cues = [];
+    let text = '', last = 0;
+    const s = String(raw == null ? '' : raw);
+    const add = (part) => { text += /(^|\s)$/.test(text) ? part.replace(/^\s+/, '') : part; };
+    for (const m of s.matchAll(/\{(pause|watch|turn|look|lookdown|back|nod|shake|tap|wave|spin|point|offer)(?::([\w-]+))?(?::(\d+))?\}/g)) {
+      add(s.slice(last, m.index));
+      cues.push({ at: text.length, name: m[1], a: m[2], b: m[3] });
+      last = m.index + m[0].length;
+    }
+    add(s.slice(last));
+    return cues.length ? { text: text.trimEnd(), cues } : { text: s, cues };
+  },
+  cued(text) {
+    let s = String(text == null ? '' : text);
+    // A line may stand inside a longer one (intro + extra). Short ones ("Bingo.") must match whole.
+    for (const [clean, line] of Object.entries(this.written)) {
+      if (s === clean || (clean.length > 40 && s.includes(clean))) s = s.replace(clean, () => line);
+    }
+    return s;
+  },
+};
+
+// Spoken lines are written with "quotes" around the speech. In a speech bubble
+// the marks are noise, and read oddly next to unquoted text, so they are dropped
+// once, here, for every view. Kept in lines that only quote a word or two.
 (function () {
-  const speechOnly = (s) => /^\s*"/.test(s) || !s.replace(/"[^"]*"/g, '').replace(/\([^)]*\)/g, '').trim();
+  const speechOnly = (s) => /^\s*"/.test(s) || !s.replace(/"[^"]*"/g, '').trim();
   const walk = (o) => {
     for (const k of Object.keys(o)) {
-      const v = o[k];
-      if (typeof v === 'string') { if (v.includes('"') && speechOnly(v)) o[k] = v.replace(/"/g, ''); }
-      else if (v && typeof v === 'object') walk(v);
+      let v = o[k];
+      if (v && typeof v === 'object') { walk(v); continue; }
+      if (typeof v !== 'string') continue;
+      if (v.includes('"') && speechOnly(window.StoryCues.parse(v).text)) v = v.replace(/"/g, '');
+      const { text, cues } = window.StoryCues.parse(v);
+      if (cues.length && text) window.StoryCues.written[text] = v;
+      o[k] = text;
     }
   };
   walk(window.STORY_LINES);
-  window.stripSpeechQuotes = walk;   // story_scenes.js loads next and uses it too
+  window.stripSpeechQuotes = walk;   // story_scenes.js and story_ambient.js load next and use it too
 })();

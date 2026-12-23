@@ -116,10 +116,11 @@ export function loadRoom(scene, room, ctx = {}) {
     return node;
   };
   for (let i = 0; i < (room.objects || []).length; i++) {
-    const obj = room.objects[i], model = modelOf(obj);
+    const obj = room.objects[i], model = modelOf(obj, room);
     if (!model || hasDecoration(model)) { place(i); continue; }
     whenDecoration(model).then((ok) => {
-      const j = ok ? room.objects.indexOf(obj) : -1;   // the editor may have moved or removed it
+      // The editor may have moved or removed it. A builder has its own plain version when the model fails.
+      const j = ok || obj.type === 'builder' ? room.objects.indexOf(obj) : -1;
       const node = j >= 0 ? place(j) : null;
       if (node) ctx.onLate?.(node);
     });
@@ -127,13 +128,17 @@ export function loadRoom(scene, room, ctx = {}) {
   return tickers;
 }
 
-// The GLB an entry can't be built without (null: it has its own fallback).
-function modelOf(obj) {
+// The GLB an entry waits for (null: it is built at once). Floor 1 keeps its
+// plain water coolers: its builders have always run before that model was here.
+const BUILDER_MODEL = { shelving: 'kit_shelving', bookshelf: 'bookshelf', couch: 'couch', chair: 'chair', filing_cabinet: 'cabinet' };
+function modelOf(obj, room) {
   if (obj.type === 'decoration') return obj.id;
-  return obj.type === 'builder' && obj.fn === 'shelving' ? 'kit_shelving' : null;
+  if (obj.type !== 'builder') return null;
+  if (obj.fn === 'water_cooler') return (room?.floor || 1) > 1 ? 'water_cooler' : null;
+  return BUILDER_MODEL[obj.fn] || null;
 }
 export function roomModels(room) {
-  return [...new Set((room?.objects || []).map(modelOf).filter(Boolean))];
+  return [...new Set((room?.objects || []).map((o) => modelOf(o, room)).filter(Boolean))];
 }
 
 function tagFloor(root, floor) {

@@ -399,7 +399,7 @@ export function renderToCanvas(mesh, canvas, onReady) {
 // emoji for the real face without waiting for the player to reopen).
 export function getPortrait(mesh, id, onReady) {
   if (id && cache.has(id)) return cache.get(id);
-  if (!mesh || !ensureStudio()) return null;
+  if (!mesh || mesh.userData?.rigPending || !ensureStudio()) return null;   // still downloading: no picture of the stand-in
   let res = null;
   try {
     res = renderPortrait(mesh);

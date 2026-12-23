@@ -34,7 +34,7 @@ function ensureOverlay() {
         <button class="doc-viewer-close" aria-label="Close">×</button>
       </div>
       <pre class="doc-viewer-body"></pre>
-      <div class="doc-viewer-hint">Esc / E or click outside — close</div>
+      <div class="doc-viewer-hint">Esc or a click outside closes this</div>
     </div>`;
   overlayEl.addEventListener('click', (e) => {
     if (e.target === overlayEl) closeDocument();

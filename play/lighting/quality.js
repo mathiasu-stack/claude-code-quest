@@ -143,6 +143,16 @@ let _firstSampleAt = 0;
 let _frames = 0;
 let _badFrames = 0;
 let _fired = false;
+let _quietUntil = 0;
+
+// A colleague or a piece of furniture that arrives while you play costs a few
+// slow frames (decoding, upload). Those say nothing about the machine: drop the
+// window they fell in and look again a moment later.
+export function noteLoadHitch(nowMs = performance.now()) {
+  _quietUntil = nowMs + 1000;
+  _frames = 0;
+  _badFrames = 0;
+}
 
 // Returns true exactly once, on the frame the verdict flips to low, so the
 // caller can apply the parts of the tier that are safe to change live.
@@ -153,7 +163,7 @@ export function noteFrameTime(frameMs, nowMs) {
   if (getGraphicsMode() !== 'auto' || isMobile()) return false;
 
   if (!_firstSampleAt) _firstSampleAt = nowMs;
-  if (nowMs - _firstSampleAt < WARMUP_MS) return false;
+  if (nowMs - _firstSampleAt < WARMUP_MS || nowMs < _quietUntil) return false;
 
   _frames++;
   if (frameMs > BAD_FRAME_MS) _badFrames++;
@@ -176,4 +186,5 @@ export function resetSampler() {
   _frames = 0;
   _badFrames = 0;
   _fired = false;
+  _quietUntil = 0;
 }

@@ -12,6 +12,9 @@ function checkCriterion(type, value, submission, context) {
       const nonce = context?.nonce;
       return !!nonce && lower.includes(String(nonce).toLowerCase());
     }
+    case 'check':
+      // Claude looked at the player's folder and answered check number `value`.
+      return !!_checkAnswer(submission, value)?.yes;
     case 'regex': {
       try {
         return new RegExp(value, 'i').test(submission);
@@ -33,15 +36,6 @@ function checkCriterion(type, value, submission, context) {
       // session produced it. value = { kind: 'skill'|'agent'|'command'|
       // 'claude-md'|'learnings'|'settings'|'hook'|'mcp'|'cron' }.
       return checkArtifact(value, submission, context);
-    }
-    case 'evidence': {
-      // Practical-test evidence gate (owner decision 2026-11-25: a pass must
-      // rest on real Claude Code output — a `claude -p --output-format json`
-      // result or a SKILL.md). value = test.evidence = { accept: [...kinds],
-      // mustMention?, modelIncludes?, minSubagents? }. Passes if ANY accepted
-      // kind validates.
-      const kinds = (value && value.accept) || ['headless-run'];
-      return kinds.some(kind => checkArtifact({ ...value, kind }, submission, context));
     }
     default:
       return false;
@@ -113,45 +107,54 @@ function _allJsonObjects(s) {
 
 const _UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function _mentionsAny(text, words) {
-  if (!Array.isArray(words) || words.length === 0) return true;
-  const t = String(text || '').toLowerCase();
-  return words.some(w => t.includes(String(w).toLowerCase()));
-}
-
-// A real `claude -p … --output-format json` result (shape verified against
-// Claude Code v2.1.332): type "result", is_error false, a UUID session_id,
-// numeric total_cost_usd, a modelUsage map and the model's text in `result`.
-// The current verification code must appear in `result`, i.e. the model was
-// asked to say it during THIS attempt. Shape-only by design: a determined
-// learner could hand-write this JSON, but it can no longer be passed by
-// keyword stuffing, and an honest run is the easy path.
-function _isHeadlessRun(o, spec, context) {
-  if (!o || typeof o !== 'object') return false;
-  if (o.type !== 'result' || o.is_error !== false) return false;
-  if (typeof o.result !== 'string' || !_UUID_RE.test(String(o.session_id || ''))) return false;
-  if (typeof o.total_cost_usd !== 'number') return false;
-  if (!o.modelUsage || typeof o.modelUsage !== 'object' || Object.keys(o.modelUsage).length === 0) return false;
-  const nonce = context && context.nonce;
-  if (nonce && !o.result.toLowerCase().includes(String(nonce).toLowerCase())) return false;
-  if (spec.modelIncludes && !Object.keys(o.modelUsage).some(m => m.toLowerCase().includes(String(spec.modelIncludes).toLowerCase()))) return false;
-  if (spec.minSubagents && !((o.subagent_stats && o.subagent_stats.spawned) >= spec.minSubagents)) return false;
-  return _mentionsAny(o.result, spec.mustMention);
-}
-
-// A SKILL.md: frontmatter with a description, then real instructions.
-// Scans every frontmatter block so a paste can hold several files.
-function _hasSkillMd(s, spec) {
-  const re = /(?:^|\n)---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/g;
-  let m;
-  while ((m = re.exec(s))) {
-    const fm = m[1];
-    const rest = s.slice(re.lastIndex);
-    const next = rest.search(/(?:^|\n)(?:---[ \t]*\r?\n|```)/);
-    const body = (next >= 0 ? rest.slice(0, next) : rest).trim();
-    if (_fmHasKey(fm, 'description') && body.length >= 40 && _mentionsAny(fm + '\n' + body, spec.mustMention)) return true;
+// Is this object the result of a real `claude -p … --output-format json` run for
+// THIS attempt? Returns null when it is, else a short reason (shown to the
+// player in words by ui/test.js). Shape verified against Claude Code v2.1.355.
+// A determined person can still write such an object by hand; that is what
+// verified runs (POST /verify-run) are for.
+function _runProblem(o, spec, context) {
+  if (typeof o.result !== 'string' || o.is_error !== false) return 'error-run';
+  const real = _UUID_RE.test(String(o.session_id || '')) && o.duration_ms > 0 && o.num_turns >= 1
+    && typeof o.total_cost_usd === 'number' && o.usage?.output_tokens > 0
+    && o.modelUsage && typeof o.modelUsage === 'object' && Object.keys(o.modelUsage).length > 0;
+  if (!real) return 'incomplete';
+  const nonce = context?.nonce;
+  if (!nonce || !o.result.toLowerCase().includes(String(nonce).toLowerCase())) {
+    return /KDQ-[0-9A-Z]{4}/i.test(o.result) ? 'old-code' : 'no-code';
   }
-  return false;
+  // One run answers one test: usedSessions = { session_id: testId } of earlier passes.
+  if (context?.usedSessions?.[o.session_id]) return 'reused';
+  if (spec.modelIncludes && !Object.keys(o.modelUsage).some(m => m.toLowerCase().includes(String(spec.modelIncludes).toLowerCase()))) return 'wrong-model';
+  if (spec.minSubagents && !(o.subagent_stats?.spawned >= spec.minSubagents)) return 'few-subagents';
+  return null;
+}
+
+// Finds the run in a paste → { run } or { problem } (the most helpful reason).
+function findRun(submission, spec = {}, context = {}) {
+  const s = String(submission || '');
+  const runs = _allJsonObjects(s).filter(o => o && typeof o === 'object' && o.type === 'result');
+  const problems = [];
+  for (const o of runs) {
+    const problem = _runProblem(o, spec, context);
+    if (!problem) return { run: o };
+    problems.push(problem);
+  }
+  if (problems.length) return { problem: problems[problems.length - 1] };
+  if (/\+\d+ lines|"type"\s*:\s*"result"|"session_id"/.test(s)) return { problem: 'cut-short' };
+  return { problem: s.trim() ? 'no-run' : 'empty' };
+}
+
+// "CHECK 2: YES. reason" → { yes, reason }. Tolerates bold, dashes and dots.
+// If Claude answered a check twice, one NO is enough to fail it.
+function _checkAnswer(text, n) {
+  // After YES or NO only the separator goes: the reason may start with a name
+  // such as `.mcp.json` or .claude/settings.json, and must keep its first characters.
+  const gap = '(?:[ \\t,:;)*_\\u2013\\u2014]|\\.(?![A-Za-z])|-+(?![\\w-]))*';
+  const re = new RegExp('CHECK\\W*' + Number(n) + '\\b[^A-Za-z0-9\\n]*(YES|NO)\\b' + gap + '([^\\n]*)', 'gi');
+  const all = [...String(text || '').matchAll(re)];
+  if (!all.length) return null;
+  const no = all.find(m => m[1].toUpperCase() === 'NO');
+  return { yes: !no, reason: (no || all[0])[2].trim() };
 }
 
 function checkArtifact(spec, submission, context = {}) {
@@ -160,9 +163,7 @@ function checkArtifact(spec, submission, context = {}) {
   if (s.length < 15) return false;
   switch (kind) {
     case 'headless-run':
-      return _allJsonObjects(s).some(o => _isHeadlessRun(o, spec || {}, context));
-    case 'skill-md':
-      return _hasSkillMd(s, spec || {});
+      return !!findRun(s, spec || {}, context).run;
     case 'skill':
     case 'command': {
       const fb = _frontmatterBody(s);
@@ -261,23 +262,32 @@ function evaluate(submission, criteria, minLength, passThreshold, context = {}) 
     };
   }
 
+  // A test with evidence is graded on what Claude said in the real run, never on
+  // words typed around it. No valid run → there is nothing to grade.
+  const evidence = criteria.find(c => c.type === 'evidence');
+  const found = evidence ? findRun(trimmed, evidence.value, context) : null;
+  const graded = found ? (found.run?.result || '') : trimmed;
+
   let totalWeight = 0;
   let earnedWeight = 0;
 
   let missingRequired = false;
   const criteriaResults = criteria.map(c => {
-    const passed = checkCriterion(c.type, c.value, trimmed, context);
+    const passed = c.type === 'evidence' ? !!found.run : checkCriterion(c.type, c.value, graded, context);
+    // Every check is a must: a pass means Claude found all of it.
+    const required = !!c.required || c.type === 'check';
+    const note = c.type === 'check' ? _checkAnswer(graded, c.value)?.reason : '';
     totalWeight += c.weight;
     if (passed) earnedWeight += c.weight;
-    if (c.required && !passed) missingRequired = true;
-    return { description: c.description, improvement: c.improvement, passed, weight: c.weight, required: !!c.required };
+    if (required && !passed) missingRequired = true;
+    return { description: c.description, improvement: c.improvement, passed, weight: c.weight, required, note };
   });
 
   const score = totalWeight === 0 ? 100 : Math.round((earnedWeight / totalWeight) * 100);
   // A `required` criterion gates the pass regardless of score.
   const passed = score >= passThreshold && !missingRequired;
 
-  return { passed, score, tooShort: false, missingRequired, criteriaResults };
+  return { passed, score, tooShort: false, missingRequired, criteriaResults, run: found?.run || null, problem: found?.problem || null };
 }
 
 // ── MCQ evaluation (theoretical test track) ─────────────────────────────
@@ -321,4 +331,4 @@ function evaluateMcq(attempt, theoreticalTest, drawnQuestions) {
   return { passed, score, correctCount, total, perQuestion };
 }
 
-window.Evaluator = { evaluate, evaluateMcq, checkArtifact };
+window.Evaluator = { evaluate, evaluateMcq, checkArtifact, findRun };

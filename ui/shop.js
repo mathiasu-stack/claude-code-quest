@@ -47,7 +47,7 @@ function renderShop() {
       <div class="shop-header">
         <div>
           <div class="shop-eyebrow">KEDASH CORP · DESK PERSONALIZATION</div>
-          <h1 class="shop-title">🛍️ Desk Shop</h1>
+          <h1 class="shop-title"><span aria-hidden="true">🛍️</span> Desk Shop</h1>
           <p class="shop-sub">Personalize ${playerName}'s desk with PP earned in training.</p>
         </div>
         <div class="shop-pp-card">
@@ -57,15 +57,15 @@ function renderShop() {
         </div>
       </div>
 
-      <section class="my-desk-panel" aria-label="My Desk">
+      <section class="my-desk-panel" aria-labelledby="my-desk-title">
         <div class="my-desk-head">
-          <span class="my-desk-title">My Desk</span>
+          <h2 class="my-desk-title" id="my-desk-title">My Desk</h2>
           <span class="my-desk-count" id="my-desk-count">${owned.size}/${SHOP_ITEMS.length} placed</span>
         </div>
         <div class="my-desk-surface" id="my-desk-surface">
           ${renderDeskSlots(owned)}
           <div class="my-desk-back"></div>
-          <div class="my-desk-monitor">▭</div>
+          <div class="my-desk-monitor" aria-hidden="true">▭</div>
           <div class="my-desk-top"></div>
           <div class="my-desk-front"></div>
         </div>
@@ -74,7 +74,8 @@ function renderShop() {
           : ''}
       </section>
 
-      <section class="shop-grid" id="shop-grid">
+      <h2 class="section-title" id="shop-list-title">For sale</h2>
+      <section class="shop-grid" id="shop-grid" aria-labelledby="shop-list-title">
         ${SHOP_ITEMS.map(item => renderShopCard(item, owned.has(item.id), spend)).join('')}
       </section>
     </div>
@@ -93,7 +94,7 @@ function renderDeskSlots(ownedSet) {
     return `
       <div class="desk-slot desk-slot--${row} desk-slot--col${col}" data-slot="${item.id}">
         ${placed
-          ? `<span class="desk-slot-emoji" title="${escHtmlShop(item.name)}">${item.emoji}</span>`
+          ? `<span class="desk-slot-emoji" role="img" aria-label="${escHtmlShop(item.name)}" title="${escHtmlShop(item.name)}">${item.emoji}</span>`
           : `<span class="desk-slot-ghost"></span>`}
       </div>
     `;
@@ -109,17 +110,17 @@ function renderShopCard(item, ownedFlag, spend) {
   ].filter(Boolean).join(' ');
   const btn = ownedFlag
     ? `<span class="shop-owned-badge">OWNED</span>`
-    : `<button class="btn-primary shop-buy-btn" data-buy="${item.id}" ${affordable ? '' : 'disabled'}>
-         ${affordable ? `Buy · ${item.cost} PP` : `Need ${item.cost} PP`}
+    : `<button class="btn-primary shop-buy-btn" data-buy="${item.id}" ${affordable ? '' : 'aria-disabled="true"'}>
+         ${affordable ? `Buy · ${item.cost} PP` : `Need ${item.cost} PP`}<span class="sr-only"> for ${escHtmlShop(item.name)}</span>
        </button>`;
   return `
-    <article class="${cls}" data-item="${item.id}">
-      <div class="shop-card-icon">${item.emoji}</div>
+    <article class="${cls}" data-item="${item.id}" tabindex="-1" aria-labelledby="shop-name-${item.id}">
+      <div class="shop-card-icon" aria-hidden="true">${item.emoji}</div>
       <div class="shop-card-body">
-        <div class="shop-card-name">${escHtmlShop(item.name)}</div>
+        <h3 class="shop-card-name" id="shop-name-${item.id}">${escHtmlShop(item.name)}</h3>
         <div class="shop-card-desc">${escHtmlShop(item.desc)}</div>
         <div class="shop-card-foot">
-          <span class="shop-card-cost">${item.cost} PP</span>
+          ${ownedFlag ? `<span class="shop-card-cost">${item.cost} PP</span>` : ''}
           ${btn}
         </div>
       </div>
@@ -140,11 +141,14 @@ function onBuy(itemId) {
   const item = SHOP_ITEMS.find(i => i.id === itemId);
   if (!item) return;
   const before = window.App.progress;
+  const have = window.Progress.getSpendablePP(before);
+  if (have < item.cost && !window.Progress.ownsItem(before, itemId)) {
+    window.App.notice(`${item.name} costs ${item.cost} PP. You have ${have} PP to spend. Finish lessons to earn more.`);
+    return;
+  }
   const after = window.Progress.purchaseItem(before, item.id, item.cost);
   if (after === before) {
-    // Rejected — double-purchase guard or insufficient funds. Either
-    // way the UI was already showing OWNED or disabled, so the click
-    // shouldn't have fired. Just re-render and bail.
+    // Rejected by the double-purchase guard (the UI was out of date).
     renderShop();
     return;
   }
@@ -154,6 +158,9 @@ function onBuy(itemId) {
   // we add spendable PP there later this keeps the contract simple).
   if (window.App.refreshSidebar) window.App.refreshSidebar();
   renderShop();
+  // The Buy button is gone now: keep the keyboard on the item just bought.
+  document.querySelector(`.shop-card[data-item="${item.id}"]`)?.focus();
+  window.App.announce?.(`Bought ${item.name}. ${window.Progress.getSpendablePP(after)} PP left to spend.`);
 }
 
 window.Shop = {

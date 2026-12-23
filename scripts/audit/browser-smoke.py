@@ -29,6 +29,8 @@ async def two_d(browser):
     await page.evaluate("() => { try { App.navigate('dashboard'); } catch (e) {} }")
     await page.wait_for_timeout(800)
     await page.screenshot(path=str(OUT / '2d-dashboard.png'))
+    # The router refuses locked chapters, so open everything for this visit only.
+    await page.evaluate("() => { App.progress = { ...App.progress, unlockedChapters: CURRICULUM.map(c => c.id), completedLessons: CURRICULUM.flatMap(c => c.lessons.map(l => l.id)) }; }")
     await page.evaluate("() => App.navigate('lesson', { chapterId: 'ch10', lessonId: 'ch10-l03' })")
     await page.wait_for_timeout(600)
     txt = await page.inner_text('#main-content')

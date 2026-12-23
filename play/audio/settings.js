@@ -11,6 +11,7 @@
 import { audio } from './AudioManager.js';
 import { stopAmbience } from './ambience.js';
 import { isVoiceEnabled, setVoiceEnabled, isCloudVoiceEnabled, setCloudVoiceEnabled } from './voice.js';
+import { openControls } from '../ui/controls.js';
 import { getGraphicsMode, setGraphicsMode, isLowGraphics, isAutoDowngraded } from '../lighting/quality.js';
 
 const PANEL_ID = 'play-audio-panel';
@@ -90,6 +91,7 @@ function choiceRow(labelText, options, current, onPick) {
   ]);
 }
 
+let _onOutside = null;
 export function mountAudioSettings(parent) {
   if (!parent) parent = document.body;
   if (document.getElementById(PANEL_ID) || document.getElementById(BUTTON_ID)) return;
@@ -97,7 +99,7 @@ export function mountAudioSettings(parent) {
   const prefs = audio.getPrefs();
 
   // Floating gear button
-  const gear = el('button', { id: BUTTON_ID, class: 'play-audio-gear', type: 'button', 'aria-label': 'Audio settings' });
+  const gear = el('button', { id: BUTTON_ID, class: 'play-audio-gear', type: 'button', 'aria-label': 'Settings: controls, sound and graphics' });
   gear.textContent = '⚙';
   parent.appendChild(gear);
 
@@ -108,6 +110,9 @@ export function mountAudioSettings(parent) {
   function rebuild() {
     panel.innerHTML = '';
     const p = audio.getPrefs();
+    const keys = el('button', { class: 'aud-controls-btn', type: 'button' }, ['Controls: see or change the keys']);
+    keys.addEventListener('click', () => { panel.classList.add('hidden'); openControls(parent); });
+    panel.appendChild(keys);
     panel.appendChild(el('div', { class: 'aud-title' }, ['Audio']));
 
     panel.appendChild(row(
@@ -170,6 +175,13 @@ export function mountAudioSettings(parent) {
       gfxNote, ' ', el('em', {}, ['Takes full effect next time you enter the office.']),
     ]));
 
+    const about = el('button', { class: 'aud-controls-btn aud-about-btn', type: 'button' }, ['About and what you need']);
+    about.addEventListener('click', () => { panel.classList.add('hidden'); window.App?.showAbout?.(); });
+    if (window.App?.showAbout) panel.appendChild(about);
+    panel.appendChild(el('div', { class: 'aud-credits' }, [
+      'Unofficial training game. Not affiliated with or endorsed by Anthropic. “Claude” and “Claude Code” are Anthropic\'s names and products.',
+    ]));
+
     // Instrument samples attribution (CC BY / CC BY-SA 3.0 require a visible credit).
     panel.appendChild(el('div', { class: 'aud-credits' }, [
       'Music samples: cello from FluidR3_GM (Frank Wen, CC BY 3.0); piano from Musyng Kite (CC BY-SA 3.0); both via ',
@@ -198,7 +210,8 @@ export function mountAudioSettings(parent) {
   });
 
   // Click outside closes
-  document.addEventListener('pointerdown', (e) => {
+  if (_onOutside) document.removeEventListener('pointerdown', _onOutside);
+  document.addEventListener('pointerdown', _onOutside = (e) => {
     if (panel.classList.contains('hidden')) return;
     if (panel.contains(e.target) || gear.contains(e.target)) return;
     panel.classList.add('hidden');

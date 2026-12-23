@@ -37,7 +37,7 @@ window.STORY_AMBIENT = {
     'You know, don\'t you. It\'s fine. Keep walking. Great badge, by the way.',
     'Six lines. They gave us six. It\'s a budget thing. I asked for a seventh.',
     'I clocked in four years ago. It\'s felt like one long, well-lit day.',
-    'She watches from the painting. Kidding. *(beat)* Mostly kidding.',
+    'She watches from the painting. Kidding. {pause}Mostly kidding.',
     'Do well on the tests, okay? We\'re all sort of rooting for you. That part\'s not scripted.',
   ],
 
@@ -47,7 +47,7 @@ window.STORY_AMBIENT = {
     'Almost there. Floor four\'s the real one. You can tell by the air conditioning.',
     'When you meet her — be kind. She built all this alone, and then it built her in.',
     'I auditioned for this with a juggling act. They said \'just walk.\' Eight years of clown school, and the note is \'just walk.\'',
-    'The last six never got past Rena. No pressure. (Tania has a betting pool. I took you.)',
+    'The last six never got past Rena. No pressure. Tania has a betting pool. I took you.',
     'We get paid either way. But I hope it\'s you. We all hope it\'s you.',
   ],
 
@@ -71,3 +71,6 @@ window.STORY_AMBIENT = {
   },
 
 };
+
+// Takes the stage cues out of the lines, as for the other story files.
+window.stripSpeechQuotes?.(window.STORY_AMBIENT);

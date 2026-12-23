@@ -58,26 +58,42 @@ function makeWindowGlass(width, height) {
   );
 }
 
-// Build a procedural city skyline as a single Group of boxes. Each
-// building has a tinted "window glow" texture stripe so the skyline
-// reads as inhabited at a glance.
+// The city outside. The sky is a day sky at every hour, so the towers are pale
+// and hazy with dark glass, never lit windows on black (playtest 2026-12-23).
+// One picture and four tints, shared by this skyline and the one around the
+// office floors (play.js buildOfficeSkyline).
+let _towerMats = null;
+export function daytimeTowerMaterials() {
+  if (_towerMats) return _towerMats;
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 256);
+  for (let r = 0; r < 14; r++) {
+    for (let k = 0; k < 7; k++) {
+      g.fillStyle = ['#8fa3b3', '#9db0bd', '#a9bac5'][(r * 5 + k * 3) % 3];
+      g.fillRect(8 + k * 17, 10 + r * 17.5, 10, 10);
+    }
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  _towerMats = [0xc3ccd3, 0xd6d1c6, 0xb4c0c9, 0xddd9cf].map((color) => new THREE.MeshStandardMaterial({
+    color, map, roughness: 0.9, metalness: 0,
+    emissive: color, emissiveMap: map, emissiveIntensity: 0.22,   // distant haze, also in the evening
+  }));
+  return _towerMats;
+}
+
 function buildSkylineGroup(opts = {}) {
   const g = new THREE.Group();
   const count = opts.count ?? 15;
-  const colors = [0x2c3e50, 0x34495e, 0x1a2533, 0x3d4d5d, 0x2e3b48];
+  const mats = daytimeTowerMaterials();
   for (let i = 0; i < count; i++) {
     const w = 0.6 + Math.random() * 1.4;
     const h = 1.5 + Math.random() * 4.5;
     const d = 0.8 + Math.random() * 1.0;
-    // Slight self-emissive so the buildings catch light through the
-    // transmission curtain wall — without this they read as solid black
-    // silhouettes regardless of time of day.
-    const baseColor = colors[i % colors.length];
-    const mat = new THREE.MeshStandardMaterial({
-      color: baseColor, roughness: 0.7, metalness: 0.2,
-      emissive: baseColor, emissiveIntensity: 0.18,
-    });
-    const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats[i % mats.length]);
     // Spread along X across a wide span, with random Z for layered depth.
     box.position.set(
       (i / count) * 28 - 14 + (Math.random() - 0.5) * 1.0,
@@ -85,31 +101,6 @@ function buildSkylineGroup(opts = {}) {
       -2 - Math.random() * 4,
     );
     g.add(box);
-
-    // Tiny "window dot" texture on the side — canvas-generated.
-    const winC = document.createElement('canvas');
-    winC.width = 64; winC.height = 128;
-    const ctx = winC.getContext('2d');
-    ctx.fillStyle = '#1a1d2a'; ctx.fillRect(0, 0, winC.width, winC.height);
-    for (let r = 1; r < 12; r++) {
-      for (let c = 1; c < 6; c++) {
-        const lit = Math.random() < 0.45;
-        ctx.fillStyle = lit
-          ? `rgba(${230 + Math.random() * 25 | 0},${200 + Math.random() * 40 | 0},${130},${0.7 + Math.random() * 0.3})`
-          : 'rgba(0,0,0,0)';
-        ctx.fillRect(c * 9 - 3, r * 9 - 3, 5, 5);
-      }
-    }
-    const tex = new THREE.CanvasTexture(winC);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const facePlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(w * 0.9, h * 0.9),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true }),
-    );
-    facePlane.position.set(box.position.x, box.position.y, box.position.z + d / 2 + 0.001);
-    g.add(facePlane);
-    // Stash the lit-window plane for time-of-day fading.
-    facePlane.userData._isCityWindow = true;
   }
   return g;
 }
@@ -122,36 +113,28 @@ function buildSkylineGroup(opts = {}) {
 function buildExterior(scene) {
   const out = { clouds: [] };
 
-  // Grass ground plate covering the area between the building and the road.
-  const grassMat = new THREE.MeshStandardMaterial({ color: 0x6aa05a, roughness: 0.95 });
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(60, 80), grassMat);
-  grass.rotation.x = -Math.PI / 2;
-  grass.position.set(35, -0.005, 0);          // east of the building
-  grass.receiveShadow = true;
-  scene.add(grass);
+  // The grass under all this is garden.js's (the land around the building).
 
   // Sidewalk strip immediately outside the east wall (x = 11.15 to 14).
   const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xb5b1a8, roughness: 0.9 });
-  const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(3, 80), sidewalkMat);
+  const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(3, 170), sidewalkMat);   // runs on into the haze
   sidewalk.rotation.x = -Math.PI / 2;
   sidewalk.position.set(12.65, 0.001, 0);
   scene.add(sidewalk);
 
   // Asphalt road further out, parallel to the building.
   const roadMat = new THREE.MeshStandardMaterial({ color: 0x2c2e35, roughness: 0.85 });
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(7, 80), roadMat);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(7, 170), roadMat);
   road.rotation.x = -Math.PI / 2;
   road.position.set(18, 0.002, 0);
   scene.add(road);
 
   // Yellow centerline on the road — dashed via two thin emissive boxes.
   const lineMat = new THREE.MeshBasicMaterial({ color: 0xf2c84b });
-  for (let i = -36; i <= 36; i += 6) {
-    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 2.5), lineMat);
-    dash.rotation.x = -Math.PI / 2;
-    dash.position.set(18, 0.003, i);
-    scene.add(dash);
-  }
+  const dashes = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.15, 2.5).rotateX(-Math.PI / 2), lineMat, 27);
+  for (let i = 0; i < 27; i++) dashes.setMatrixAt(i, new THREE.Matrix4().makeTranslation(18, 0.003, (i - 13) * 6));
+  dashes.frustumCulled = false;
+  scene.add(dashes);
 
   // Procedural trees along the sidewalk strip. Each tree is a brown
   // trunk cylinder + green sphere foliage.
@@ -167,6 +150,7 @@ function buildExterior(scene) {
   const treeX = [13.5, 22];
   for (const zRow of treeZ) {
     for (const x of treeX) {
+      if (x === 13.5 && zRow > 11) continue;   // right behind the garden's hedge, in the camera's way
       // The elevator shaft stands on the sidewalk at z = -8.8 to -6.4: the tree of
       // this row grew inside the cab (owner, 2026-12-22), so it stands north of it.
       const z = zRow === -7.5 && x === 13.5 ? -10.7 : zRow;
@@ -269,11 +253,6 @@ export function buildReceptionWindows(scene) {
   scene.add(skyline);
   out.skyline = skyline;
 
-  // Stash references for parallax + time-of-day window-glow toggle.
-  out._cityWindowPlanes = [];
-  skyline.traverse(o => {
-    if (o.userData?._isCityWindow) out._cityWindowPlanes.push(o);
-  });
 
   out.update = (dt, now, playerPos) => {
     // Drift the clouds even when the player is still.

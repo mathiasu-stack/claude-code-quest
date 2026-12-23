@@ -93,5 +93,4 @@ export function ambienceBedForZone(idx) {
   return audioConfigForZone(idx).bed || 'office';
 }
 
-export const CELEBRATION_MUSIC_URL = 'play/assets/audio/music/celebration.mp3';
 export const MENU_MUSIC_URL        = 'play/assets/audio/music/menu.mp3';

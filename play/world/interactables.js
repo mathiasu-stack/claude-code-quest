@@ -12,7 +12,7 @@
 
 import * as THREE from 'three';
 
-const _probe = new THREE.Vector3();
+const _probe = new THREE.Vector3(), _front = new THREE.Vector3(), _turn = new THREE.Quaternion();
 const _state = {
   list: [],
   hovered: null,
@@ -61,8 +61,9 @@ export function registerInteractable({
   });
   const ring = new THREE.Mesh(ringGeom, ringMat);
   ring.rotation.x = -Math.PI / 2;
-  // The ring lives in world space at the mesh's footprint.
-  ring.position.set(position[0], 0.02, position[1]);
+  // The ring lies on the floor under the mesh (storeys are 4.5 m apart).
+  mesh.getWorldPosition(_probe);
+  ring.position.set(position[0], Math.floor((_probe.y + 0.1) / 4.5) * 4.5 + 0.02, position[1]);
   it.glow = ring;
   if (parent) parent.add(ring); else mesh.parent?.add?.(ring);
 
@@ -92,7 +93,16 @@ function onSameFloor(it, playerPos) {
   return y > playerPos.y - 1 && y < playerPos.y + 3.9;
 }
 
-export function nearestInteractable(playerPos) {
+// Where someone using it stands: things on a wall sit inside the wall's box, so
+// the sight line ends half a metre in front of them (they all face their own +Z).
+function frontOf(it) {
+  it.mesh.getWorldQuaternion(_turn);
+  _front.set(0, 0, 1).applyQuaternion(_turn);
+  return [it.position[0] + _front.x * 0.5, it.position[1] + _front.z * 0.5];
+}
+
+// canSee(x, z): no wall in between. Asked only for things already in reach.
+export function nearestInteractable(playerPos, canSee) {
   let best = null;
   let bestDist = Infinity;
   for (const it of _state.list) {
@@ -105,6 +115,7 @@ export function nearestInteractable(playerPos) {
       // prompt text: either one used to take over "Talk to …" and leave E dead
       // (the ch09 assessor could not be reached; playtest, 2026-12-22).
       if (!onSameFloor(it, playerPos) || !promptOf(it)) continue;
+      if (canSee && !canSee(it.position[0], it.position[1]) && !canSee(...frontOf(it))) continue;
       best = it;
       bestDist = d;
     }
@@ -114,8 +125,8 @@ export function nearestInteractable(playerPos) {
 
 // Per-frame tick — pulses the hover ring + manages the hovered state
 // transitions. Pass the current player position (Vector3-like).
-export function updateInteractables(dt, now, playerPos) {
-  const hover = nearestInteractable(playerPos);
+export function updateInteractables(dt, now, playerPos, canSee) {
+  const hover = nearestInteractable(playerPos, canSee);
   if (hover !== _state.hovered) {
     _state.hovered = hover;
   }

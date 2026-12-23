@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Double-click this file to play Claude Code Quest offline.
 #
-# Starts the local game server on this computer only (nothing leaves
-# your machine) and opens it in your default browser. Your progress is
+# Starts the local game server on this computer only and opens it in your default browser. Your progress is
 # saved in that browser via localStorage, tied to this launcher's port —
 # always start the game from this file so your save is where you left it.
 
@@ -79,5 +78,7 @@ echo "  Claude Code Quest is running at $URL"
 echo "  If your browser didn't open by itself, go to that address."
 echo ""
 echo "  Keep this window open while you play. Close it (or press Ctrl+C) when you're done."
+echo "  Hands-on tests have a 'Run it for me and verify' button. It starts Claude Code"
+echo "  on this computer, and only when you press it."
 echo ""
 wait "$SERVER_PID"

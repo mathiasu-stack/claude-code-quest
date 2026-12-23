@@ -9,7 +9,7 @@ export function buildWhiteboardObject({
   scene, position, lookAt = 0, chapterId, lessonId, onInteract,
 }) {
   const g = new THREE.Group();
-  g.position.set(position[0], 0, position[2]);
+  g.position.set(position[0], position[1] ?? 0, position[2]);   // [1] carries the floor height
   g.rotation.y = lookAt;
   scene.add(g);
 
@@ -55,11 +55,11 @@ export function buildWhiteboardObject({
     g.add(marker);
   });
 
-  registerInteractable({
+  const it = registerInteractable({
     mesh: g,
     kind: 'Whiteboard',
     position: [position[0], position[2]],
-    radius: 1.8,
+    radius: 2.4,
     glowSize: 2.4,
     glowColor: 0xb6e0ff,
     parent: scene,
@@ -71,6 +71,7 @@ export function buildWhiteboardObject({
 
   return {
     group: g,
+    interactable: it,
     update(dt, hovered) {
       const target = hovered ? 0.65 : 0.20;
       surfMat.emissiveIntensity += (target - surfMat.emissiveIntensity) * (1 - Math.exp(-dt * 5));

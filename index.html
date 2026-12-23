@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Claude Code Quest — Kedash Corp Training</title>
-  <link rel="stylesheet" href="style.css?v=20261203a">
+  <title>Claude Code Quest (unofficial training game)</title>
+  <meta name="description" content="An unofficial story game that teaches Claude Code. Not affiliated with or endorsed by Anthropic.">
+  <link rel="stylesheet" href="style.css?v=20261222a">
+  <link rel="stylesheet" href="ui/practice.css?v=20261222a">
 </head>
 <body>
 
@@ -41,17 +43,21 @@
     })();
   </script>
 
+  <a class="skip-link" id="skip-link" href="#main-content">Skip to the page</a>
+  <!-- Read aloud by screen readers: App.announce() writes here. -->
+  <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
   <header id="mobile-header" class="mobile-header">
     <div class="mobile-header-brand">
-      <span>🏢</span>
+      <span aria-hidden="true">🏢</span>
       <span>Claude Code Quest</span>
     </div>
-    <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
+    <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">☰</button>
   </header>
   <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
-  <aside id="sidebar"></aside>
-  <main id="main-content"></main>
+  <aside id="sidebar" aria-label="Menu and your progress"></aside>
+  <main id="main-content" tabindex="-1"></main>
 
   <!-- Engine -->
   <script src="engine/layout.js?v=20261125a"></script>
@@ -64,6 +70,11 @@
   <script src="data/curriculum.js?v=20261203b"></script>
   <script src="data/curriculum2.js?v=20261203a"></script>
   <script src="data/curriculum3.js?v=20261203a"></script>
+  <!-- "Try it" practice exercises, one file per floor (docs/practice-authoring.md) -->
+  <script src="data/practice1.js?v=20261222a"></script>
+  <script src="data/practice2.js?v=20261222a"></script>
+  <script src="data/practice3.js?v=20261222a"></script>
+  <script src="data/practice4.js?v=20261222a"></script>
   <script src="data/productTemplates.js?v=20260620a"></script>
   <!--
     Editor-writable data files — loaded with a per-page-load timestamp
@@ -98,10 +109,11 @@
   <script src="engine/achievements.js?v=20260614a"></script>
 
   <!-- UI -->
-  <script src="ui/dashboard.js?v=20260702a"></script>
-  <script src="ui/lesson.js?v=20261203a"></script>
+  <script src="ui/dashboard.js?v=20261222a"></script>
+  <script src="ui/practice.js?v=20261222a"></script>
+  <script src="ui/lesson.js?v=20261222a"></script>
   <script src="ui/test.js?v=20261203b"></script>
-  <script src="ui/shop.js?v=20260702a"></script>
+  <script src="ui/shop.js?v=20261222a"></script>
 
   <!-- 3D Play Mode (Three.js, ES module via importmap) -->
   <!-- Vendored three.js 0.169 — no CDN dependency, no offline failure mode.
@@ -120,7 +132,7 @@
   <script type="module" src="play/play.js?v=20261203a"></script>
 
   <!-- App Bootstrap -->
-  <script src="app.js?v=20261203a"></script>
+  <script src="app.js?v=20261222a"></script>
 
 </body>
 </html>

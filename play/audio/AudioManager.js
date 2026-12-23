@@ -34,7 +34,7 @@
 //   • Music files load with credentials:'omit' to be safe.
 
 import { isMobile } from '../lighting/mobile.js';
-import { createPianoPlayer } from './proceduralMusic.js';
+import { createPianoPlayer, createCelebrationCue } from './proceduralMusic.js';
 
 const PREFS_KEY = 'ccq_audio_prefs';
 const CHANNEL_NAMES = ['music', 'sfx', 'ui', 'voice', 'ambience'];
@@ -476,6 +476,22 @@ export class AudioManager {
     player.start(fadeMs);
     this.music.current = { proc: player, procName: name, name };
     this.music.lastUrl = null;
+  }
+
+  // The nine-second cue for a passed chapter or a promotion. The office music
+  // steps aside for it and comes back afterwards. Silent when music is off.
+  playCelebration() {
+    if (!this.unlocked) { this._buildContext(); }
+    if (!this.ctx || this.getMusicMode() === 'off') return;
+    this.stopMusic(500);
+    const cue = createCelebrationCue(this.ctx, this.channels.music.gain, () => {
+      if (this.music.current?.proc !== cue) return;   // the player walked into another zone
+      this.music.current = null;
+      const last = this._lastProc;
+      if (last) this.startProceduralMusic(last.name, last.spec, 3000);
+    });
+    this.music.current = { proc: cue, procName: 'celebration', name: 'celebration' };
+    cue.start();
   }
 
   // Music mode from the ⚙ panel: restarts the current zone track in the new mode.

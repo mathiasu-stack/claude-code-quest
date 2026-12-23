@@ -24,10 +24,10 @@ function cardLabelTexture(text, fg = '#e8f5e9', bg = '#1b2430') {
 }
 
 export function buildDispatchBoard({
-  scene, position, lookAt = 0, chapterId, lessonId, onInteract,
+  scene, position, lookAt = 0, chapterId, lessonId, onInteract, useAt, useRadius,
 }) {
   const g = new THREE.Group();
-  g.position.set(position[0], 0, position[2]);
+  g.position.set(position[0], position[1] ?? 0, position[2]);   // [1] carries the floor height
   g.rotation.y = lookAt;
   scene.add(g);
 
@@ -146,12 +146,12 @@ export function buildDispatchBoard({
   led.position.set(1.30, 2.45, 0.04);
   g.add(led);
 
-  registerInteractable({
+  const it = registerInteractable({
     mesh: g,
     kind: 'Dispatch Board',
-    position: [position[0], position[2]],
-    radius: 2.0,
-    glowSize: 2.6,
+    position: useAt || [position[0], position[2]],
+    radius: useRadius || 2.0,
+    glowSize: useAt ? 3.6 : 2.6,
     glowColor: 0xff7043,
     parent: scene,
     getPromptText: () => 'Press E to read the board',
@@ -163,6 +163,7 @@ export function buildDispatchBoard({
   let _t = 0;
   return {
     group: g,
+    interactable: it,
     update(dt, hovered) {
       _t += dt;
       const k = 1 - Math.exp(-dt * 5);

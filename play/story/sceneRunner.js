@@ -18,8 +18,11 @@
 //     past — closing early never burns the scene
 //
 // Beat shape: { speaker?: {name, role, portrait}, text, choices?: [..],
-//               action?: 'handlerName' }
+//               action?: 'handlerName', thought?: true (italic, the player
+//               thinking), paper?: 'text on a sheet shown on the card' }
 // Scene shape: { id, promptLabel?, speaker: {..}, beats: [..], endLabel? }
+// What characters do during a line is written into the text as cues, see
+// staging.js and the top of data/story_lines.js.
 
 let ctx = null;          // injected by play.js (initSceneRunner)
 const actions = {};      // name → fn, registered by play.js
@@ -124,7 +127,8 @@ function _renderBeat() {
           <div class="dlg-role">${_esc(sp.role || '')}</div>
         </div>
       </div>
-      <div class="dlg-body" data-typewriter></div>
+      <div class="dlg-body${beat.thought ? ' dlg-thought' : ''}" data-typewriter></div>
+      ${beat.paper ? `<div class="dlg-paper">${_esc(beat.paper)}</div>` : ''}
       <div class="dlg-actions">${buttonsHtml}</div>
     </div>
   `;

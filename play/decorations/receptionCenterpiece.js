@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { placeCompoundChild } from '../world/compoundChildren.js';
+import { reducedMotion } from '../ui/motion.js';
 
 const OWNER = 'reception_centerpiece';
 
@@ -121,10 +122,13 @@ export function buildReceptionCenterpiece(scene, decoTickers) {
   plate.position.set(0, 0.52, 0.94);
   group.add(plate);
 
+  // The chase camera stays out of this cylinder (play.js propOccluder).
+  group.userData.cameraSolid = { r: 1.0, h: 2.6 };
+
   placeCompoundChild(scene, group, OWNER, 'k_sculpture');
 
   decoTickers.push((dt, now) => {
-    kPivot.rotation.y = now * 0.0005;
+    if (!reducedMotion()) kPivot.rotation.y = now * 0.0005;
   });
 
   return group;

@@ -32,6 +32,7 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { dispatchEntry } from '../world/roomsLoader.js';
+import { loadAllDecorations } from '../decorations/decorationAssets.js';
 import { setAllGlowsVisible, syncGlowToMesh } from '../world/interactables.js';
 
 // ── Public API ───────────────────────────────────────────────────────
@@ -83,8 +84,11 @@ export function isEditorDragging() {
 
 // Returns true if admin mode is enabled for this browser session.
 export function isAdminEnabled() {
-  try { return sessionStorage.getItem('ccq_admin') === '1'; }
-  catch { return false; }
+  try {
+    // app.js keeps the real answer; the session flag is only a copy of it.
+    if (typeof window.App?.isAdmin === 'function') return !!window.App.isAdmin();
+    return sessionStorage.getItem('ccq_admin') === '1';
+  } catch { return false; }
 }
 
 // Build the toolbar (Edit Rooms toggle + Export + Cancel buttons).
@@ -220,6 +224,7 @@ export function enterEditMode({ scene, camera, renderer, container, suspendGameI
     return;
   }
   isActive = true;
+  loadAllDecorations();   // any piece can be added from the palette
   _ctx = { scene, camera, renderer, container };
 
   setToolbarMode(true);
@@ -925,7 +930,8 @@ function syncDataEntryFromSelection() {
         ...existing,
         position: [
           +_selected.position.x.toFixed(4),
-          +_selected.position.y.toFixed(4),
+          // stored relative to the floor: play.js adds the floor height
+          +(_selected.position.y - ((_selected.userData.floor || 1) - 1) * 4.5).toFixed(4),
           +_selected.position.z.toFixed(4),
         ],
       };

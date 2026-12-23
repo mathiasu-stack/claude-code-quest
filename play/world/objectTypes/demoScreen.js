@@ -8,7 +8,7 @@ export function buildDemoScreenObject({
   scene, position, lookAt = 0, chapterId, lessonId, onInteract,
 }) {
   const g = new THREE.Group();
-  g.position.set(position[0], 0, position[2]);
+  g.position.set(position[0], position[1] ?? 0, position[2]);   // [1] carries the floor height
   g.rotation.y = lookAt;
   scene.add(g);
 

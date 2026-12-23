@@ -1,14 +1,14 @@
 const ACHIEVEMENTS = [
   { id: 'first-lesson', icon: '🌱', label: 'First Day on the Job', description: 'Complete your first lesson.' },
   { id: 'quiz-ace', icon: '🎯', label: 'Quick Study', description: 'Get a knowledge check right on the first try.' },
-  { id: 'first-test-pass', icon: '🏅', label: 'Probation Cleared', description: 'Pass your first practical assessment.' },
-  { id: 'first-try', icon: '⚡', label: 'Nailed It', description: 'Pass an assessment on your first attempt.' },
-  { id: 'perfectionist', icon: '💎', label: 'Perfectionist', description: 'Score 100% on a practical assessment.' },
-  { id: 'chapter-clear', icon: '📚', label: 'Module Complete', description: 'Finish every lesson and test in a chapter.' },
+  { id: 'first-test-pass', icon: '🏅', label: 'Probation Cleared', description: 'Pass your first chapter test.' },
+  { id: 'first-try', icon: '⚡', label: 'Nailed It', description: 'Pass a chapter test on your first try.' },
+  { id: 'perfectionist', icon: '💎', label: 'Perfectionist', description: 'Score 100% on a chapter test.' },
+  { id: 'chapter-clear', icon: '📚', label: 'Module Complete', description: 'Finish all lessons and the test of a chapter.' },
   { id: 'streak-3', icon: '🔥', label: 'Warming Up', description: '3-day learning streak.' },
   { id: 'streak-7', icon: '🔥', label: 'On a Roll', description: '7-day learning streak.' },
   { id: 'streak-30', icon: '🌋', label: 'Unstoppable', description: '30-day learning streak.' },
-  { id: 'graduated', icon: '🎓', label: 'VP of AI', description: 'Pass every practical assessment in the curriculum.' },
+  { id: 'graduated', icon: '🎓', label: 'VP of AI', description: 'Pass every chapter test.' },
 ];
 
 const ACHIEVEMENT_BY_ID = ACHIEVEMENTS.reduce((m, a) => { m[a.id] = a; return m; }, {});

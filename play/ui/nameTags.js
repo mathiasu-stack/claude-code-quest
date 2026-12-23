@@ -24,7 +24,8 @@ export class NameTagSystem {
     this._tmpTarget = new THREE.Vector3();
   }
 
-  update() {
+  // keepOut: screen rectangles (the touch buttons) no tag may be drawn over.
+  update(keepOut = [], view = null) {
     if (!this.camera || !this.npcMeshes?.length) return;
     const cam = this.camera;
     let closest = null;
@@ -70,6 +71,18 @@ export class NameTagSystem {
 
       // Emphasize the closest NPC.
       if (m === closest && alpha > 0) alpha = Math.min(1, alpha + EMPHASIS_BUMP);
+
+      // A tag right in front of the camera fills the screen; one under a touch
+      // button hides its label.
+      if (d < 2.2) alpha *= Math.max(0, (d - 1.4) / 0.8);
+      if (alpha > 0 && view && keepOut.length && m.visible) {
+        const v = tag.getWorldPosition(this._tmpTarget).project(cam);
+        const x = view.left + (v.x + 1) / 2 * view.width, y = view.top + (1 - v.y) / 2 * view.height;
+        // Half the tag's size on screen.
+        const px = view.height / (2 * Math.tan(cam.fov * Math.PI / 360) * d);
+        const w = tag.scale.x * px / 2, h = tag.scale.y * px / 2;
+        if (keepOut.some((r) => x + w > r.left && x - w < r.right && y + h > r.top && y - h < r.bottom)) alpha = 0;
+      }
 
       // Apply
       if (tag.material && tag.material.opacity !== alpha) {

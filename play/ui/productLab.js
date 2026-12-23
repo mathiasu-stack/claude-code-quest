@@ -19,9 +19,9 @@
 
 const BADGE = { easy: '🟢 Easy', medium: '🟡 Medium', hard: '🔴 Hard' };
 const GROUPS = [
-  { key: 'easy',   title: '🟢 Easy — just a laptop, no accounts or host' },
-  { key: 'medium', title: '🟡 Medium — one external piece, no sensitive data' },
-  { key: 'hard',   title: '🔴 Hard — full orchestration, real guardrails' },
+  { key: 'easy',   title: '🟢 Easy: just a laptop, no accounts or host' },
+  { key: 'medium', title: '🟡 Medium: one external piece, no sensitive data' },
+  { key: 'hard',   title: '🔴 Hard: many steps, with real guardrails' },
 ];
 
 // The composite criterion — identical to what ch17's test appends.
@@ -142,8 +142,8 @@ export function openProductLab({ getProgress, onBuilt, onClose } = {}) {
       _overlay.querySelector('.product-lab-card').innerHTML = `
         <div class="plab-success">
           <div class="plab-success-trophy">🏆</div>
-          <h2 class="plab-title">${esc(t.name)} — shipped</h2>
-          <p class="plab-blurb">${wasBuilt ? 'Rebuilt — nicely done. (No additional PP for a product you\'ve already shipped.)' : 'Built for the first time. <strong>+75 PP.</strong> It runs without you in the room.'}</p>
+          <h2 class="plab-title">${esc(t.name)}: shipped</h2>
+          <p class="plab-blurb">${wasBuilt ? 'Rebuilt. Nicely done. (No additional PP for a product you\'ve already shipped.)' : 'Built for the first time. <strong>+75 PP.</strong> It runs without you in the room.'}</p>
           <button class="btn-primary plab-done" data-back>← Build another</button>
         </div>`;
       _overlay.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { active = null; renderCatalog(); }));

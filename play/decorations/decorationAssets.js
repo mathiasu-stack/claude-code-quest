@@ -1,7 +1,8 @@
 // decorationAssets.js — loads + caches the 12 Meshy-generated office props.
 //
 // Public API:
-//   await preloadDecorations(onProgress);
+//   await preloadDecorations();              // the reception's pieces
+//   await whenDecoration('kit_sofa');        // one piece, on demand
 //   const node = makeDecoration('desk', { width: 1.6, depth: 0.8 });
 //
 // Each asset is cloned per call so multiple instances can be placed in
@@ -12,6 +13,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadModel, raise, PRIO } from '../loadQueue.js';
 
 const ASSET_DIR = 'play/assets/decorations/';
 const CACHE_BUST = '?v=20260528j';
@@ -87,7 +89,10 @@ function getLoader() {
 //  floor_tile: its roughness map has near-mirror patches, so each ceiling
 //  point light showed as a hard white spot on the floor, plus one under the
 //  player (ch01 playtest, 2026-12-21). A flat 0.55 keeps the marble sheen
-//  without the hot spots.
+//  without the hot spots. Its thin slab is drawn squashed to 5 mm, so the
+//  double-sided underside fought with the top as black dashes along every
+//  relief (playtest 2026-12-23): only the top is drawn, and the few corners
+//  whose normal points down (black chips) are turned up.
 //  bookshelf: the generated texture painted the sides, top and back pale grey,
 //  like concrete. Repaint the greys as dark wood; the coloured books stay.
 //  laptop: the generated lid carries a real company's logo (pale blue); paint it
@@ -149,135 +154,49 @@ function fixMaterials(id, root) {
   if (id !== 'floor_tile') return;
   root.traverse((o) => {
     if (!o.isMesh || !o.material) return;
+    const n = o.geometry.attributes.normal;
+    for (let i = 0; i < n.count; i++) if (n.getY(i) < 0) n.setY(i, -n.getY(i));
+    n.needsUpdate = true;
     for (const m of [].concat(o.material)) {
       m.roughnessMap = null;
       m.roughness = 0.55;
+      m.side = THREE.FrontSide;
       m.needsUpdate = true;
     }
   });
 }
 
-// Code waiting for one asset (whenDecoration): id -> callbacks.
-const _waiting = new Map();
-let _preloading = false;
-function loadOne(id, retryOnError = true) {
-  return _fetchOne(id, retryOnError).then((entry) => {
-    for (const done of _waiting.get(id) || []) done(!!entry);
-    _waiting.delete(id);
-    return entry;
-  });
-}
 // Resolves true once the asset can be cloned, false if it can't be loaded.
-// Furniture that is not in ESSENTIAL_IDS is placed through this, so it never
-// holds up the start of the game (roomsLoader.js, play.js loadFloor).
-export function whenDecoration(id) {
+// Furniture that is not in LOBBY_IDS is placed through this, so it never holds
+// up the start of the game (roomsLoader.js, play.js loadFloor). Every model is
+// downloaded once, and only when a room (or the next floor) asks for it.
+const _asked = new Map();   // id -> Promise<boolean>
+export function whenDecoration(id, prio = PRIO.FLOOR) {
   if (_cache.has(id)) return Promise.resolve(true);
   if (!FILES[id]) return Promise.resolve(false);
-  const queued = _preloading || _waiting.has(id);   // its download is already on the way
-  const p = new Promise((resolve) => _waiting.set(id, [...(_waiting.get(id) || []), resolve]));
-  if (!queued) loadOne(id);
+  const url = ASSET_DIR + FILES[id] + CACHE_BUST;
+  if (_asked.has(id)) { raise(url, prio); return _asked.get(id); }
+  const p = loadModel(getLoader(), url, prio).then((gltf) => {
+    if (!gltf) { _asked.delete(id); return false; }   // the next one to ask tries again
+    fixMaterials(id, gltf.scene);
+    _cache.set(id, { gltf, bbox: new THREE.Box3().setFromObject(gltf.scene) });
+    return true;
+  });
+  _asked.set(id, p);
   return p;
 }
 
-function _fetchOne(id, retryOnError = true) {
-  return new Promise((resolve) => {
-    const url = ASSET_DIR + FILES[id] + CACHE_BUST;
-    // 12 s — decorations are 150–1300 KB each; 30 s was Meshy-era
-    // pessimism. If a connection truly stalls past this we give up
-    // (a single retry path catches the transient case).
-    const timer = setTimeout(() => {
-      console.warn(`[decorationAssets] ${id} timeout — skipping`);
-      resolve(null);
-    }, 12000);
-    getLoader().load(
-      url,
-      (gltf) => {
-        clearTimeout(timer);
-        fixMaterials(id, gltf.scene);
-        const bbox = new THREE.Box3().setFromObject(gltf.scene);
-        _cache.set(id, { gltf, bbox });
-        resolve({ gltf, bbox });
-      },
-      undefined,
-      (err) => {
-        clearTimeout(timer);
-        if (retryOnError) {
-          // Transient failures (chunked response interrupted, etc.) are
-          // common on mobile Tailscale; one retry catches them cheaply.
-          _fetchOne(id, false).then(resolve);
-        } else {
-          console.warn(`[decorationAssets] ${id} failed:`, err?.message || err);
-          resolve(null);
-        }
-      },
-    );
-  });
+// What the reception's builders need before they run: models in view during
+// the first second, which their builder cannot place later. Everything else in
+// the building is placed when it arrives.
+const LOBBY_IDS = ['reception_desk', 'plant', 'door', 'floor_tile', 'window', 'kit_sofa'];
+export function preloadDecorations() {
+  return Promise.all(LOBBY_IDS.map((id) => whenDecoration(id, PRIO.START)));
 }
 
-// Run a list of async tasks with a fixed concurrency cap. Browsers limit
-// connections per origin (Chrome ≈ 6), so firing 24 in parallel just
-// queues 18 behind the first 6 — and a stalled fetch blocks the rest.
-// Bounded concurrency keeps the pipeline saturated without queueing.
-async function _runPool(items, concurrency, worker) {
-  let i = 0;
-  const lanes = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
-    while (i < items.length) {
-      const idx = i++;
-      await worker(items[idx], idx);
-    }
-  });
-  await Promise.all(lanes);
-}
-
-// First-floor essentials — anything visible in reception/atrium during
-// the first second of the world. We block start() on these; everything
-// else streams in the background after start() returns and the player
-// is already moving.
-const ESSENTIAL_IDS = [
-  'desk', 'chair', 'reception_desk', 'table', 'plant', 'door',
-  'monitor', 'floor_tile', 'window',
-  // kit_sofa: the lobby's sofas are in view at spawn. The rest of the kit
-  // streams in later and is placed when it arrives (whenDecoration).
-  'kit_sofa',
-  // couch: the library's; streaming it late left the procedural brown box
-  // for the whole session.
-  'couch',
-  // bookshelf: its collider is sized from the GLB (play.js BUILDER_FOOTPRINTS),
-  // so it must be loaded before any floor is built, or the procedural 2.2 m
-  // shelf and the GLB-sized collider disagree.
-  'bookshelf',
-];
-
-// Two-phase preload: ESSENTIALS block, the REST stream in the background.
-// onProgress reports overall (loaded, total) including both phases — so
-// the loading overlay shrinks to the fraction of essentials being blocked,
-// and the rest of the bar progresses while the player walks around.
-export async function preloadDecorations(onProgress) {
-  const ids = Object.keys(FILES);
-  const essentials = ids.filter(id => ESSENTIAL_IDS.includes(id));
-  const rest = ids.filter(id => !ESSENTIAL_IDS.includes(id));
-  const total = ids.length;
-  let loaded = 0;
-  const tick = () => { loaded += 1; onProgress?.(loaded, total); };
-
-  _preloading = true;
-  // Phase 1: blocking essentials at concurrency 4 (a couple of slow ones
-  // can't stall the whole lane).
-  await _runPool(essentials, 4, async (id) => { await loadOne(id); tick(); });
-
-  // Phase 2: rest stream in background — start() does NOT await this.
-  // Callers (makeDecoration) gracefully fall back to procedural for any
-  // decoration not yet in cache, so an item arriving 2 s into play is
-  // simply used the next time it's instanced (e.g. couches in the
-  // library lounge or props on upper floors loaded by elevator).
-  _runPool(rest, 4, async (id) => { await loadOne(id); tick(); })
-    .catch((e) => console.warn('[decorationAssets] background preload error:', e))
-    .finally(() => {
-      _preloading = false;
-      for (const id of [..._waiting.keys()]) loadOne(id);   // failed before anyone waited: one more try
-    });
-
-  return _cache.size;
+// The room editor can add any piece, so it asks for all of them.
+export function loadAllDecorations() {
+  return Promise.all(Object.keys(FILES).map((id) => whenDecoration(id)));
 }
 
 // Clone the cached scene tree (decorations are non-skinned so a plain

@@ -16,6 +16,11 @@
 //   2.8  Test criterion `type` values are valid evaluator types
 //   2.9  Regex criteria compile
 //   2.12 Knowledge-check correctIndex in range
+//   2.13 data/facts.js re-verified within 35 days
+//   2.14 Lesson video links well-formed
+//   2.15 Quiz pools: answer length and position don't give the answer away
+//   2.16 Knowledge checks: the same
+//   2.17 No question has duplicate options
 
 const { loadCurriculum, loadFacts, loadNpcsHandBuilt, generateAutoNpcs } = require('./lib/extract.cjs');
 
@@ -24,7 +29,7 @@ const PLAYER_RANKS = [
   'Lead', 'Principal', 'Director',
 ];
 
-const EVALUATOR_TYPES = new Set(['keyword', 'regex', 'length', 'structure', 'nonce']);
+const EVALUATOR_TYPES = new Set(['keyword', 'regex', 'length', 'structure', 'nonce', 'check']);
 const STRUCTURE_NAMES = new Set(['numbered-steps', 'question-mark', 'code-block']);
 
 const findings = [];
@@ -51,6 +56,9 @@ function main() {
   audit_2_12_knowledge_check_index(curriculum);
   audit_2_13_facts_fresh(curriculum);
   audit_2_14_video_links(curriculum);
+  audit_answer_tells('2.15', 'Quiz pools', quizQuestions(curriculum).filter(q => q.correct.length === 1));
+  audit_answer_tells('2.16', 'Knowledge checks', knowledgeChecks(curriculum));
+  audit_2_17_duplicate_options([...quizQuestions(curriculum), ...knowledgeChecks(curriculum)]);
 
   report();
 }
@@ -282,6 +290,62 @@ function audit_2_14_video_links(curriculum) {
   }
   if (bad.length) fail('2.14', `${bad.length} malformed lesson video entr(ies) — expected { title, channel, url }`, bad);
   else pass('2.14', `All ${n} lesson video links well-formed`);
+}
+
+// ── 2.15–2.17 A player can't guess the answer from its looks ──────────────
+// In a fair four-option question the correct option is the longest (or the
+// shortest) about 25 % of the time. Ties count as longest/shortest.
+const MAX_TELL_SHARE = 0.35;
+const MAX_CHAPTER_LONGEST_SHARE = 0.5; // a chapter has only 6–11 single-answer questions
+
+function quizQuestions(curriculum) {
+  return curriculum.flatMap(c => (c.theoreticalTest?.questionPool || []).map(q => ({
+    id: q.id, chapter: c.id, options: q.options, correct: q.correctIndexes,
+  })));
+}
+
+function knowledgeChecks(curriculum) {
+  return curriculum.flatMap(c => (c.lessons || []).filter(l => l.check).map(l => ({
+    id: `${l.id} check`, chapter: c.id, options: l.check.options, correct: [l.check.correctIndex],
+  })));
+}
+
+// The option as the player sees it: no tags, no backticks, one char per entity.
+const visibleText = s => String(s).replace(/<[^>]+>/g, '').replace(/`/g, '').replace(/&#?\w+;/g, 'x').trim();
+
+function audit_answer_tells(id, label, questions) {
+  const isExtreme = pick => q => {
+    const lengths = q.options.map(o => visibleText(o).length);
+    return lengths[q.correct[0]] === pick(...lengths);
+  };
+  const n = questions.length;
+  const pct = k => `${Math.round(k / n * 100)}%`;
+  const longest = questions.filter(isExtreme(Math.max));
+  const shortest = questions.filter(isExtreme(Math.min));
+  const positions = [];
+  for (const q of questions) positions[q.correct[0]] = (positions[q.correct[0]] || 0) + 1;
+  const letters = Array.from(positions, (k, i) => `${'ABCDEF'[i]} ${pct(k || 0)}`).join(', ');
+
+  const bad = [];
+  if (n === 0) bad.push('no single-answer questions found');
+  if (longest.length > n * MAX_TELL_SHARE) bad.push(`correct option is the longest in ${longest.length}/${n} (${pct(longest.length)}, max 35%): ${longest.map(q => q.id).join(' ')}`);
+  if (shortest.length > n * MAX_TELL_SHARE) bad.push(`correct option is the shortest in ${shortest.length}/${n} (${pct(shortest.length)}, max 35%): ${shortest.map(q => q.id).join(' ')}`);
+  Array.from(positions, (k, i) => {
+    if ((k || 0) > n * MAX_TELL_SHARE) bad.push(`option ${'ABCDEF'[i]} is correct in ${k}/${n} (${pct(k)}, max 35%)`);
+  });
+  for (const ch of new Set(questions.map(q => q.chapter))) {
+    const all = questions.filter(q => q.chapter === ch).length;
+    const long = longest.filter(q => q.chapter === ch);
+    if (all >= 6 && long.length > all * MAX_CHAPTER_LONGEST_SHARE) bad.push(`${ch}: correct option is the longest in ${long.length}/${all} (max 50% per chapter)`);
+  }
+  if (bad.length) fail(id, `${label}: the look of an option gives the answer away`, bad);
+  else pass(id, `${label}: no length or position tell (${n} questions; correct is longest ${pct(longest.length)}, shortest ${pct(shortest.length)}; ${letters})`);
+}
+
+function audit_2_17_duplicate_options(questions) {
+  const bad = questions.filter(q => new Set(q.options.map(o => visibleText(o).toLowerCase())).size !== q.options.length);
+  if (bad.length) fail('2.17', `${bad.length} question(s) with duplicate options`, bad.map(q => q.id));
+  else pass('2.17', `No duplicate options (${questions.length} questions)`);
 }
 
 main();

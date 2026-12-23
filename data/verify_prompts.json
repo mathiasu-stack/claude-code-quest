@@ -1,0 +1,105 @@
+{
+  "about": "Fixed prompts for POST /verify-run (save_server.py, offline_server.ps1). The browser only sends a test id and a code; it never sends a prompt. evidence.prompt in data/curriculum*.js must show the same command (scripts/audit/evaluator.cjs checks it).",
+  "tests": {
+    "ch01-test": {
+      "prompt": "Say hello in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: this folder is called kedash-support. Check 2: it has a file CLAUDE.md with the heading My Playbook. End with the code {nonce}.",
+      "flags": [],
+      "checks": 2
+    },
+    "ch05-test": {
+      "prompt": "Read prompt.md and do what it asks. Put the full result in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: prompt.md asks for an answer about cancelling a subscription. Check 2: prompt.md describes the voice or tone. Check 3: prompt.md lists the parts the answer must have. End with the code {nonce}.",
+      "flags": [],
+      "checks": 3
+    },
+    "ch06-test": {
+      "prompt": "Compare faq-before.md with faq.md in this folder. Show the line that is different, first the old line, then the new line. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: faq-before.md says that only credit cards are accepted. Check 2: faq.md now also names PayPal and ACH. Check 3: no other line is different. Check 4: the CLAUDE.md file in this folder, not a personal one, has a heading Editing with a rule about changing only what was asked. End with the code {nonce}.",
+      "flags": [],
+      "checks": 4
+    },
+    "ch12-test": {
+      "prompt": "Plan how to sort the files of this folder into four folders: faqs, templates, escalations and internal-notes. Write the plan in your reply as numbered steps, each with the old path and the new path. Do not move anything. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: auth-faq.md, refund-template.md, vip-escalation.md and team-notes.md are all still in the main folder. Check 2: the CLAUDE.md file in this folder, not a personal one, has a heading Plan first. End with the code {nonce}.",
+      "flags": [
+        "--permission-mode",
+        "plan"
+      ],
+      "checks": 2
+    },
+    "ch11-test": {
+      "prompt": "Read .claude/commands/ticket-summary.md and follow it for this ticket: Dana at Northcliff Systems cannot log in since Monday. Put the summary in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: there is a CLAUDE.md file in this folder, not only a personal one, and it says what this folder is about. Check 2: .claude/commands/ticket-summary.md starts with a description between two lines of dashes. Check 3: below that, it tells you how to write the summary. End with the code {nonce}.",
+      "flags": [],
+      "checks": 3
+    },
+    "ch03-test": {
+      "prompt": "Read CLAUDE.md in this folder and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it says what this folder is for. Check 2: it describes the voice for replies. Check 3: it says that cancellations go to cx-escalations. Check 4: it lists the folders faqs, templates, escalations and internal-notes. Check 5: it has 40 lines or fewer. End with the code {nonce}.",
+      "flags": [],
+      "checks": 5
+    },
+    "ch02-test": {
+      "prompt": "Draft a one-paragraph reply to a customer who asks how to add a colleague to their account. Follow .business-brain/brand-voice.md and use at least one term from .business-brain/glossary.md. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: brand-voice.md has rules for our voice. Check 2: client-profiles.md describes three customers. Check 3: glossary.md explains at least three terms. Check 4: your reply uses a term from the glossary, and you name it. End with the code {nonce}.",
+      "flags": [],
+      "checks": 4
+    },
+    "ch04-test": {
+      "prompt": "Read memory-layers.md in this folder. It sorts seven items into four memory layers: User, Project, Business Brain and Skill. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: the file is in the kedash-support folder itself, not in a memory folder, and has seven numbered items, each with a layer and a reason. Check 2: items 1 and 4 are in Project. Check 3: items 2 and 5 are in Business Brain. Check 4: items 3 and 7 are in Skill. Check 5: item 6 is in User. End with the code {nonce}.",
+      "flags": [],
+      "checks": 5
+    },
+    "ch07-test": {
+      "prompt": "Read only session-notes.md and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it has the headings Before, After and Strategy. Check 2: Before and After each have a number, and the After number is lower. Check 3: Strategy says when to use clear and when to use compact. End with the code {nonce}.",
+      "flags": [
+        "--model",
+        "haiku"
+      ],
+      "checks": 3
+    },
+    "ch08-test": {
+      "prompt": "Use the support-reply skill to answer Dana, who asks: How do I add a teammate? Put the full reply in your answer. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/skills/support-reply/SKILL.md starts with a name and a description. Check 2: it lists four parts: greeting, direct answer, next step and sign-off. Check 3: the reply you wrote has all four parts. End with the code {nonce}.",
+      "flags": [],
+      "checks": 3
+    },
+    "ch09-test": {
+      "prompt": "Use the billing-question skill on this ticket: Dana at Northcliff Systems was charged 620 dollars twice and wants one payment back. Put the draft reply in your answer and say whether to escalate. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: observation.md describes how a billing ticket was handled, in numbered steps. Check 2: .claude/skills/billing-question/SKILL.md starts with a name and a description. Check 3: the skill says to escalate above 500 dollars. Check 4: learnings.md in the same skill folder has at least one lesson. End with the code {nonce}.",
+      "flags": [],
+      "checks": 4
+    },
+    "ch10-test": {
+      "prompt": "Read model-choices.md in this folder and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: Task 1 uses Haiku and gives a reason. Check 2: Task 2 uses Opus and gives a reason. Check 3: Task 3 uses Sonnet and gives a reason. Check 4: it says something about cost and about prompt caching. End with the code {nonce}.",
+      "flags": [
+        "--model",
+        "haiku"
+      ],
+      "checks": 4
+    },
+    "ch13-test": {
+      "prompt": "Use the claude-docs MCP server to find out what the init command does, and tell me in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .mcp.json in this folder has a server called claude-docs. Check 2: you called a tool of the claude-docs server just now and it answered. End with the code {nonce}.",
+      "flags": [],
+      "checks": 2
+    },
+    "ch14-test": {
+      "prompt": "Start two reply-reviewer subagents at the same time, in one message: one reviews reply-login.md, the other reviews reply-refund.md. Wait for both and give each review its own heading. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/agents/reply-reviewer.md starts with a name and a description. Check 2: its tools line only allows reading, not editing. Check 3: both reply-reviewer subagents ran and answered. End with the code {nonce}.",
+      "flags": [],
+      "checks": 3,
+      "minSubagents": 2
+    },
+    "ch15-test": {
+      "prompt": "Read .claude/settings.json in this folder and name one risky thing it still lets through. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it has at least three allow rules. Check 2: it has at least two ask rules. Check 3: its deny rules cover a dangerous command and the .env file. Check 4: it has a PostToolUse hook that runs after a file is edited. End with the code {nonce}.",
+      "flags": [
+        "--permission-mode",
+        "plan",
+        "--model",
+        "sonnet"
+      ],
+      "checks": 4
+    },
+    "ch16-test": {
+      "prompt": "Say which operating system and which folder you are running in. Then read nightly-job.md and do what it asks. Put the result in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: runbook.md names the computer that runs the job and says how Claude signs in there. Check 2: runbook.md has the claude -p line that starts the job. Check 3: runbook.md says when the job runs. Check 4: runbook.md says what a person has to approve. End with the code {nonce}.",
+      "flags": [],
+      "checks": 4
+    },
+    "ch17-test": {
+      "prompt": "Read my-product.md in this folder. Use the skill or subagent it names on one short sample input and show the result. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: my-product.md has four numbered steps: Trigger, Fetch, Reason and Act. Check 2: the skill or subagent it names really exists in .claude/skills or .claude/agents. Check 3: this folder has a .mcp.json or a .claude/settings.json, and my-product.md says what it is for. Check 4: my-product.md has a claude -p line that starts the product, and says when it should run. It does not have to be scheduled yet. Check 5: my-product.md says what a person has to approve. End with the code {nonce}.",
+      "flags": [],
+      "checks": 5
+    }
+  }
+}

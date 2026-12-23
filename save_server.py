@@ -48,6 +48,10 @@ Security model (2026-11-25, after docs/review-2026-11.md):
       CCQ_ADMIN_PASS or the gitignored admin_config.json
       ({"admin_passcode": "..."}). Unset → /save is disabled outright
       (that's the state of every offline-zip copy).
+    • /verify-run starts Claude Code on this machine. It exists only when
+      the server was started on a loopback host (the offline launchers) and
+      only for the game's own page on this computer; the prompt is fixed on
+      the server side. See "Verified runs" below.
 """
 
 import hashlib
@@ -58,6 +62,9 @@ import json
 import mimetypes
 import os
 import re
+import secrets
+import signal
+import subprocess
 import sys
 import threading
 import time
@@ -187,6 +194,154 @@ def _load_tts_config():
         local = ''
     return key, region, local.rstrip('/')
 
+
+# ── Verified runs ─────────────────────────────────────────────────────────
+# The hands-on tests ask the player to run one `claude -p` command. When the
+# game is served from the player's own computer, the page can ask this server
+# to run that command itself, so nothing is pasted, and to sign a receipt.
+#
+#   GET  /verify-run      → { available, folder }           (is the button shown?)
+#   POST /verify-run      { testId, code } → { ok, run, receipt } | { ok: false, reason }
+#   POST /verify-receipt  { receipts: [...] } → { ok, valid: [sig, ...] }
+#
+# Starting a program for a web page is dangerous, so (see CLAUDE.md, "Server
+# security model"):
+#   • The three endpoints exist only if the server was bound to a loopback host
+#     (VERIFY_PORT is set in main). On the NAS (0.0.0.0) they are a 404.
+#   • The request must come from this computer, be addressed to
+#     localhost/127.0.0.1 (stops DNS rebinding) and, for a POST, carry the
+#     game's own Origin and application/json (stops other websites).
+#   • The client sends a test id and a short code, never a prompt or a path.
+#     Prompts and flags come from data/verify_prompts.json.
+#   • No shell, no permission-skipping flags, a fixed working folder, a
+#     timeout, one run at a time and an hourly cap.
+VERIFY_PORT = None                  # set by main() when bound to loopback
+VERIFY_LOOPBACK = frozenset({'127.0.0.1', 'localhost', '::1'})
+VERIFY_PROMPTS = os.path.join(DATA_DIR, 'verify_prompts.json')
+VERIFY_CODE_RE = re.compile(r'KDQ-[0-9A-Z]{4,8}')
+VERIFY_TIMEOUT = 180                # seconds for one run
+VERIFY_PER_HOUR = 20
+VERIFY_MAX_OUTPUT = 4 * 1024 * 1024
+_verify_lock = threading.Lock()     # one run at a time
+_verify_starts = []                 # start times of the last hour
+
+
+def _practice_dir():
+    """The player's practice folder. Never taken from a request."""
+    return os.environ.get('CCQ_PRACTICE_DIR', '').strip() \
+        or os.path.join(os.path.expanduser('~'), 'kedash-support')
+
+
+def _verify_key():
+    """This installation's signing key: in the user's own folder, outside the
+    game folder, so it is never served and survives a new download."""
+    folder = os.environ.get('CCQ_KEY_DIR', '').strip() \
+        or os.path.join(os.path.expanduser('~'), '.claude-code-quest')
+    path = os.path.join(folder, 'verify.key')
+    for _ in range(2):
+        try:
+            with open(path, encoding='ascii') as fh:
+                key = fh.read().strip()
+            if re.fullmatch(r'[0-9a-f]{64}', key):
+                return key.encode('ascii')
+            os.replace(path, path + '.bad')
+        except FileNotFoundError:
+            pass
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            continue
+        with os.fdopen(fd, 'w', encoding='ascii') as fh:
+            fh.write(secrets.token_hex(32))
+    raise OSError('cannot create the verify key')
+
+
+def _receipt_sig(r):
+    text = f"ccq1|{r['testId']}|{r['code']}|{r['ts']}|{r['hash']}"
+    return hmac.new(_verify_key(), text.encode('utf-8'), hashlib.sha256).hexdigest()
+
+
+def _receipt_valid(r):
+    if not isinstance(r, dict) or not all(isinstance(r.get(k), str) and len(r[k]) <= 100
+                                          for k in ('testId', 'code', 'hash', 'sig')) \
+            or type(r.get('ts')) is not int:
+        return False
+    return hmac.compare_digest(_receipt_sig(r).encode('ascii'), r['sig'].encode('utf-8'))
+
+
+def _find_claude():
+    exts = ('.exe', '.cmd') if os.name == 'nt' else ('',)
+    home = os.path.expanduser('~')
+    # PATH first, never the current folder. Then the usual install places: a
+    # server started by double-click can have an older PATH than the terminal.
+    folders = [d.strip('"') for d in os.environ.get('PATH', '').split(os.pathsep)]
+    folders += [os.path.join(home, '.local', 'bin'), os.path.join(home, '.claude', 'local'),
+                os.path.join(os.environ.get('APPDATA', home), 'npm'),
+                '/opt/homebrew/bin', '/usr/local/bin']
+    for d in folders:
+        if not os.path.isabs(d):
+            continue
+        for ext in exts:
+            path = os.path.join(d, 'claude' + ext)
+            if os.path.isfile(path) and (os.name == 'nt' or os.access(path, os.X_OK)):
+                return path
+    return None
+
+
+def _run_claude(exe, test, code):
+    """Run the fixed command for one test. → (result object, None) or (None, reason)."""
+    folder = _practice_dir()
+    os.makedirs(folder, exist_ok=True)
+    args = [exe, '-p', test['prompt'].replace('{nonce}', code), *test['flags'], '--output-format', 'json']
+    windows = os.name == 'nt'
+    proc = subprocess.Popen(args, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, start_new_session=not windows,
+                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    try:
+        out, err = proc.communicate(timeout=VERIFY_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        # The whole tree: an npm install is a .cmd that starts node.
+        if windows:
+            subprocess.run(['taskkill', '/T', '/F', '/PID', str(proc.pid)], capture_output=True)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        return None, 'timeout'
+    text = out.decode('utf-8', 'replace')
+    run = None
+    if len(out) <= VERIFY_MAX_OUTPUT:
+        try:
+            run = json.loads(text)
+        except json.JSONDecodeError:
+            pass
+    if isinstance(run, list):       # "verbose" in the player's settings: a list of events
+        run = next((e for e in reversed(run) if isinstance(e, dict) and e.get('type') == 'result'), None)
+    if isinstance(run, dict) and run.get('type') == 'result' and run.get('is_error') is False \
+            and isinstance(run.get('result'), str):
+        return run, None
+    said = (str(run.get('result', '')) if isinstance(run, dict) else text) + err.decode('utf-8', 'replace')
+    if re.search(r'/login|not logged in|api key|authenticat|oauth', said, re.I):
+        return None, 'not-signed-in'
+    if re.search(r'usage limit|limit reached|hit your .{0,20}limit|rate.?limit|credit balance', said, re.I):
+        return None, 'limit'
+    return None, 'failed'
+
+
+def _answer_ok(test, run, code):
+    """Sign only a run that really answers this test: the code is in it, and
+    Claude said YES to every check. Same rule as engine/evaluator.js."""
+    text = run['result']
+    if code.lower() not in text.lower():
+        return False
+    for n in range(1, test['checks'] + 1):
+        said = re.findall(r'CHECK\W*%d\b[^A-Za-z0-9\n]*(YES|NO)\b' % n, text, re.I)
+        if not said or any(a.upper() != 'YES' for a in said):
+            return False
+    spawned = (run.get('subagent_stats') or {}).get('spawned') or 0
+    return spawned >= test.get('minSubagents', 0)
+
+
 # Python's mimetypes table predates the gaming/3D extensions we use.
 mimetypes.add_type('model/gltf-binary', '.glb')
 mimetypes.add_type('model/gltf+json',   '.gltf')
@@ -227,11 +382,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     # Allowlist check on the path the parent class would actually open.
     def _servable(self):
-        fs_path = os.path.realpath(self.translate_path(self.path))
-        root = os.path.realpath(PROJECT_ROOT)
-        if fs_path == root:
-            return True                      # "/" → index.html
-        rel = os.path.relpath(fs_path, root)
+        try:
+            fs_path = os.path.realpath(self.translate_path(self.path))
+            if '\0' in fs_path:
+                return False
+            root = os.path.realpath(PROJECT_ROOT)
+            if fs_path == root:
+                return True                  # "/" → index.html
+            rel = os.path.relpath(fs_path, root)
+        except (ValueError, OSError):
+            # A name Windows reads as another drive or can't resolve
+            # ("/data/....//x", NUL bytes): not ours, so not served.
+            return False
         if rel.startswith('..') or os.path.isabs(rel):
             return False
         parts = rel.split(os.sep)
@@ -284,6 +446,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
+        if self.path == '/verify-run' and self._is_own_page():
+            return self._send_json(200, {'available': True, 'folder': _practice_dir()})
         if self.path == '/save' or self.path == '/save/':
             return self._send_json(405, {'ok': False, 'error': 'POST only'})
         if not self._servable():
@@ -302,6 +466,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._handle_errlog()
         if self.path in ('/tts', '/tts/'):
             return self._handle_tts()
+        if self.path in ('/verify-run', '/verify-receipt') and self._is_own_page():
+            return self._handle_verify()
         if self.path not in ('/save', '/save/'):
             return self._send_json(404, {'ok': False, 'error': 'unknown path'})
         # The editor is tailnet/LAN-only. From the internet /save does not
@@ -360,6 +526,88 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             written.append(f'data/{f["name"]}')
 
         return self._send_json(200, {'ok': True, 'written': written})
+
+    # ── Verified runs ───────────────────────────────────────────────────
+    # True only for the game's own page, opened on this computer, on a server
+    # that was started for this computer alone. Everything else gets the same
+    # 404 as a path that does not exist.
+    def _is_own_page(self):
+        if VERIFY_PORT is None or self._is_public():
+            return False
+        try:
+            if not ipaddress.ip_address(self.client_address[0]).is_loopback:
+                return False
+        except ValueError:
+            return False
+        h = self.headers
+        hosts = {f'localhost:{VERIFY_PORT}', f'127.0.0.1:{VERIFY_PORT}'}
+        host = (h.get('Host') or '').lower()
+        if host not in hosts or h.get('Sec-Fetch-Site', 'same-origin') != 'same-origin':
+            return False
+        if self.command != 'POST':
+            return True
+        return (h.get('Origin') or '').lower() == 'http://' + host \
+            and (h.get('Content-Type') or '').split(';')[0].strip().lower() == 'application/json'
+
+    def _handle_verify(self):
+        try:
+            n = int(self.headers.get('Content-Length', '0') or '0')
+        except ValueError:
+            n = 0
+        if n <= 0 or n > 64 * 1024:
+            return self._send_json(400, {'ok': False, 'error': 'invalid body size'})
+        try:
+            body = json.loads(self.rfile.read(n).decode('utf-8'))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return self._send_json(400, {'ok': False, 'error': 'invalid JSON'})
+        if not isinstance(body, dict):
+            return self._send_json(400, {'ok': False, 'error': 'body must be object'})
+
+        if self.path == '/verify-receipt':
+            given = body.get('receipts')
+            if not isinstance(given, list) or len(given) > 100:
+                return self._send_json(400, {'ok': False, 'error': 'receipts array required'})
+            try:
+                return self._send_json(200, {'ok': True, 'valid': [r['sig'] for r in given if _receipt_valid(r)]})
+            except OSError:
+                return self._send_json(200, {'ok': True, 'valid': []})
+
+        test_id, code = body.get('testId'), body.get('code')
+        if not isinstance(code, str) or not VERIFY_CODE_RE.fullmatch(code):
+            return self._send_json(400, {'ok': False, 'error': 'bad code'})
+        try:
+            with open(VERIFY_PROMPTS, encoding='utf-8') as fh:
+                test = json.load(fh)['tests'].get(test_id if isinstance(test_id, str) else '')
+        except (OSError, ValueError, KeyError):
+            return self._send_json(200, {'ok': False, 'reason': 'failed'})
+        if not test:
+            return self._send_json(400, {'ok': False, 'error': 'unknown test'})
+        exe = _find_claude()
+        if not exe:
+            return self._send_json(200, {'ok': False, 'reason': 'no-claude'})
+
+        if not _verify_lock.acquire(blocking=False):
+            return self._send_json(429, {'ok': False, 'reason': 'busy'})
+        try:
+            now = time.time()
+            _verify_starts[:] = [t for t in _verify_starts if now - t < 3600]
+            if len(_verify_starts) >= VERIFY_PER_HOUR:
+                return self._send_json(429, {'ok': False, 'reason': 'hourly-limit'})
+            _verify_starts.append(now)
+            run, reason = _run_claude(exe, test, code)
+            receipt = None
+            if run and _answer_ok(test, run, code):
+                receipt = {'testId': test_id, 'code': code, 'ts': int(time.time()),
+                           'hash': hashlib.sha256(run['result'].encode('utf-8')).hexdigest()}
+                receipt['sig'] = _receipt_sig(receipt)
+        except OSError as e:
+            print(f'[save_server] verify-run: {e}', flush=True)
+            run, reason = None, 'failed'
+        finally:
+            _verify_lock.release()
+        if not run:
+            return self._send_json(200, {'ok': False, 'reason': reason})
+        return self._send_json(200, {'ok': True, 'run': run, 'receipt': receipt})
 
     # Client error telemetry — unauthenticated by design (any player's
     # browser reports), so it is strictly bounded: 8 KB per report,
@@ -548,6 +796,9 @@ def main():
         except ValueError:
             print(f'[save_server] bad port arg: {sys.argv[1]!r}, using {port}', flush=True)
     host = sys.argv[2] if len(sys.argv) > 2 else '0.0.0.0'
+    if host in VERIFY_LOOPBACK:
+        global VERIFY_PORT
+        VERIFY_PORT = port
     # `directory` is honored by SimpleHTTPRequestHandler for GET/HEAD.
     handler_factory = lambda *a, **kw: Handler(*a, directory=PROJECT_ROOT, **kw)
     print(f'[save_server] listening on {host}:{port} | static root: {PROJECT_ROOT} | writes: {DATA_DIR}', flush=True)

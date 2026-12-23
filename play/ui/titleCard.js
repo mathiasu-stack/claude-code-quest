@@ -18,6 +18,8 @@
 // Calling again while a card is visible replaces it (previous onDone is NOT
 // fired — the new card owns the screen).
 
+import { reducedMotion } from './motion.js';
+
 let _stylesInjected = false;
 function injectStylesOnce() {
   if (_stylesInjected) return;
@@ -71,6 +73,8 @@ function injectStylesOnce() {
       background: linear-gradient(90deg,
         rgba(201,164,76,0) 0%, rgba(201,164,76,0.7) 50%, rgba(201,164,76,0) 100%);
     }
+    .ccq-titlecard.ccq-tc-calm, .ccq-titlecard.ccq-tc-calm.ccq-tc-leaving { transition-duration: 200ms; }
+    .ccq-tc-calm .ccq-titlecard-text { animation: none; }
     @keyframes ccq-tc-tracking {
       from { letter-spacing: 0.18em; padding-left: 0.18em; }
       to   { letter-spacing: 0.34em; padding-left: 0.34em; }
@@ -98,7 +102,8 @@ export function showTitleCard({
   _teardown(_active);
 
   const el = document.createElement('div');
-  el.className = 'ccq-titlecard';
+  const calm = reducedMotion();
+  el.className = 'ccq-titlecard' + (calm ? ' ccq-tc-calm' : '');
   el.setAttribute('aria-hidden', 'true');
 
   const title = document.createElement('div');
@@ -122,7 +127,7 @@ export function showTitleCard({
   const card = { el, timers: [] };
   _active = card;
 
-  const FADE_IN = 1200, FADE_OUT = 1400;
+  const FADE_IN = calm ? 200 : 1200, FADE_OUT = calm ? 200 : 1400;
   // Double-rAF so the initial opacity:0 is committed before the
   // transition class lands — otherwise the fade-in is skipped.
   requestAnimationFrame(() => requestAnimationFrame(() => {

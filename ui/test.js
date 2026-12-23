@@ -1,72 +1,68 @@
 // ── Dual-track test view ─────────────────────────────────────────────────
 // Each chapter exposes two evaluation paths:
-//   • Practical  — the original hands-on scenario with a KDQ nonce that
-//                  proves a live session ran.
-//   • Theoretical — a 6-question MCQ drawn from a 10-12 question pool.
-//                   Identical XP, no penalty for picking this track.
-// Either passing path counts as "chapter passed" for unlock + badge logic
-// (see Progress.isChapterTestPassed). The mode preference persists per
+//   • Hands-on test: the player builds something in their practice folder and
+//                  runs one command; Claude looks at it and answers fixed
+//                  checks plus this attempt's code. Graded on that answer only.
+//                  Pasted = "self-reported"; run by the local server = "verified".
+//   • Quiz: 6 multiple-choice questions drawn from the chapter's pool. A failed
+//                  try means a short wait and other questions.
+// These two names are the only ones the player sees; both together are "the
+// chapter test". (In the code they are still practicalTest / theoreticalTest.)
+// Either one passes the chapter (Progress.isChapterTestPassed), and the points
+// are paid once per chapter, for whichever is passed first. The mode preference persists per
 // chapter in localStorage so the player's choice sticks across reloads.
 
 const TEST_MODE_KEY_PREFIX = 'ccq_test_mode_';
 const TEST_MODE_PRACTICAL = 'practical';
 const TEST_MODE_THEORETICAL = 'theoretical';
 
-// ── Capstone "Your Own Playbook" ─────────────────────────────────────────────
-// Each chapter's practical test also adds one REAL piece to the player's
-// portable .claude/ Playbook. Threaded here (not by editing 16 curriculum
-// blocks): a per-chapter framing banner + an `artifact` criterion appended at
-// grade time, so passing means producing a well-formed Claude Code artifact.
-// `kind` matches engine/evaluator.js checkArtifact; `file` is what to paste.
-const CAPSTONE = {
-  ch01: { kind: 'claude-md', heading: 'My Playbook', piece: 'a starter CLAUDE.md', file: 'a `CLAUDE.md`: a plain text file in your `kedash-support` folder that starts with a `# My Playbook` header, plus a line or two about the project' },
-  ch02: { kind: 'claude-md', heading: 'About my work', piece: 'your "About my work" context', file: 'the `## About my work` section of your `CLAUDE.md`' },
-  ch03: { kind: 'claude-md', list: true, piece: 'your conventions', file: 'your lean `CLAUDE.md` (headers + bullet conventions)' },
-  ch04: { kind: 'claude-md', heading: 'Memory', piece: 'your memory map', file: 'a `## Memory` section in `CLAUDE.md` mapping the layers' },
-  ch05: { kind: 'command', piece: 'a reusable command', file: 'your prompt saved as a reusable command: a text file `.claude/commands/<name>.md` that starts with a line `---`, then `description: what it does`, then `---`, then the prompt itself' },
-  ch06: { kind: 'claude-md', heading: 'Editing', piece: 'a safe-edit convention', file: 'a `## Editing` convention block in `CLAUDE.md`' },
-  ch07: { kind: 'claude-md', list: true, piece: 'your lean context doc', file: 'your trimmed `CLAUDE.md`' },
-  ch08: { kind: 'skill', piece: 'a SKILL', file: 'a `SKILL.md` (`---` frontmatter with a `description:` + a body)' },
-  ch09: { kind: 'learnings', piece: 'your learnings loop', file: 'a `learnings.md` (a `##` header + a real bullet you learned)' },
-  ch10: { kind: 'claude-md', heading: 'Models', piece: 'your model preferences', file: 'a `## Models` block in `CLAUDE.md` (which model for which task)' },
-  ch11: { kind: 'command', piece: 'a custom slash command', file: 'a `.claude/commands/<name>.md` (frontmatter `description:` + body)' },
-  ch12: { kind: 'claude-md', heading: 'Plan first', piece: 'a plan-first rule', file: 'a `## Plan first` convention in `CLAUDE.md`' },
-  ch13: { kind: 'mcp', piece: 'an MCP connection', file: 'your `.mcp.json` (a `mcpServers` object with one server)' },
-  ch14: { kind: 'agent', piece: 'a subagent', file: 'a `.claude/agents/<name>.md` (frontmatter `name:` + `description:` + a body)' },
-  ch15: { kind: 'settings', piece: 'your guardrails', file: 'a `settings.json` block (a `permissions` allow/ask/deny and/or a `hooks` object)' },
-  ch16: { kind: 'cron', piece: 'a scheduled job', file: 'a scheduled `claude -p "…"` command (or a cron line that runs it)' },
-  ch17: { kind: 'product', piece: 'your first real product', file: 'your build kit — a short README of the flow PLUS the real pieces it orchestrates (a skill/subagent, an `.mcp.json` or `settings.json`, the scheduled `claude -p` line, etc.). Several real shapes, not one.' },
+// ── Your Own Playbook ────────────────────────────────────────────────────────
+// Each hands-on test makes one REAL file in the player's practice folder. The
+// run that passes the test has read that file, so the pass is the proof.
+const PLAYBOOK_PIECES = {
+  ch01: 'a starter CLAUDE.md',
+  ch02: 'your Business Brain',
+  ch03: 'a short, sharp CLAUDE.md',
+  ch04: 'your memory map',
+  ch05: 'your first saved prompt',
+  ch06: 'a rule for safe edits',
+  ch07: 'your session habits',
+  ch08: 'your first skill',
+  ch09: 'a skill that learns',
+  ch10: 'your model choices',
+  ch11: 'your own slash command',
+  ch12: 'a plan-first rule',
+  ch13: 'an MCP connection',
+  ch14: 'a subagent',
+  ch15: 'your guardrails',
+  ch16: 'a job that runs by itself',
 };
-function capstoneCriteria(chapterId) {
-  const c = CAPSTONE[chapterId];
-  return c ? [{
-    type: 'artifact', value: { kind: c.kind, heading: c.heading, list: c.list }, weight: 3,
-    description: `Real artifact for your Playbook (${c.piece})`,
-    improvement: `Include ${c.file} in your answer — paste the real file, not a description of it.`,
+
+// Every test needs one real `claude -p … --output-format json` run with this
+// attempt's code in it (test.evidence in the curriculum). It is a must-pass item.
+function evidenceCriteria(test) {
+  return test.evidence ? [{
+    type: 'evidence', value: test.evidence, weight: 3, required: true,
+    description: 'A real Claude Code run with your code in it',
   }] : [];
 }
 
-// Evidence gate (owner decision 2026-11-25): every practical test declares
-// `evidence` in the curriculum; it becomes a REQUIRED criterion, so no score
-// passes without real Claude Code output — a `claude -p --output-format json`
-// result that repeats this attempt's verification code, or a SKILL.md.
-function evidenceCriteria(test) {
-  const ev = test.evidence;
-  if (!ev) return [];
-  const kinds = ev.accept || ['headless-run'];
-  const what = kinds.map(k => k === 'skill-md' ? 'a SKILL.md (frontmatter with a description, then instructions)'
-    : 'the JSON from a real <code>claude -p … --output-format json</code> run whose reply includes your verification code').join(' or ');
-  return [{
-    type: 'evidence', value: ev, weight: 3, required: true,
-    description: 'Required: real Claude Code evidence',
-    improvement: `Paste ${what}.` + (kinds.includes('headless-run') ? ' If yours says “+99 lines (ctrl+o to expand)”, the output was cut short: run the command in your terminal, not inside Claude.' : '') + (ev.modelIncludes ? ` The run must use ${ev.modelIncludes}.` : '')
-      + (ev.minSubagents ? ' The run must dispatch at least one subagent.' : ''),
-  }];
-}
+// Why a paste holds no usable run (Evaluator.findRun), in plain words.
+const RUN_PROBLEMS = {
+  'empty': 'The answer box is empty. Run the command, copy everything it prints, and paste it here.',
+  'no-run': 'This is not what the command prints. The output is one long block that starts with `{` and has the word `session_id` in it. Copy all of it.',
+  'cut-short': 'The output was cut short. Run the command in your terminal, not inside Claude, and copy everything from the first `{` to the last `}`.',
+  'error-run': 'Claude Code stopped with an error. Read what it says in the output, fix that, and run the command again.',
+  'incomplete': 'Parts of the output are missing. Copy everything from the first `{` to the last `}`.',
+  'no-code': 'Your code is not in Claude\'s answer. Copy the command from this page again, with the code at the end.',
+  'old-code': 'This run has an older code in it. Copy the command from this page again and run it once more.',
+  'reused': 'You already used this run for another test. Every test needs its own run: use the command on this page.',
+  'wrong-model': 'This run used a different model. Copy the whole command: the part with `--model` picks the right one.',
+  'few-subagents': 'Not enough subagents ran. Check that your subagent file is in place, close Claude with `/exit`, and run the command again.',
+};
 
 function needsNonce(test) {
-  return test.criteria.some(c => c.type === 'nonce')
-    || !!(test.evidence && (test.evidence.accept || ['headless-run']).includes('headless-run'));
+  return !!test.evidence;
 }
 
 // Curriculum text uses `code` and **bold**. `<name>` placeholders inside code
@@ -77,18 +73,37 @@ function inlineMd(text) {
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
 }
 
-// The one card above the answer box: who is asking, what they want, and the
-// short list of things to paste. Anything explanatory goes in buildHelp().
-function buildBrief(test, chapterId, nonce, picker = '') {
-  const kinds = test.evidence?.accept || [];
-  const run = kinds.includes('headless-run');
-  const skill = kinds.includes('skill-md');
-  const cmd = run && test.evidence.prompt
-    ? test.evidence.prompt.replace(/\{nonce\}/g, nonce || 'YOUR-CODE').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    : '';
-  const proof = skill && run ? 'Your full <code>SKILL.md</code>, <strong>or</strong> everything this command prints:'
-    : run ? 'Everything this command prints:' : 'Your full <code>SKILL.md</code>.';
-  const capstone = CAPSTONE[chapterId];
+// A long line for the player to send is shown as a block with a Copy button.
+// Every `code` pair is matched in order, short ones too: looking for long ones
+// only paired the end of one with the start of the next (chapter 13, 2026-12-22).
+function stepHtml(text) {
+  const blocks = [];
+  const out = inlineMd(String(text).replace(/`([^`\n]+)`/g, (all, c) => {
+    if (c.length < 60) return all;
+    blocks.push(c);
+    return `\u0001${blocks.length - 1}\u0001`;
+  }));
+  return out.replace(/\u0001(\d+)\u0001/g, (_, i) => `<pre class="brief-say"><code>${_storyEscapeHtml(blocks[i])
+    .replace(PRODUCT_SLOT, `<span class="brief-product">${PRODUCT_SLOT}</span>`)}</code></pre>`);
+}
+// Chapter 17 fills this in with the product the player picks.
+const PRODUCT_SLOT = '(your product)';
+
+// What Claude wrote in the run: escape everything, show `code`, drop stray marks.
+function claudeText(text) {
+  return _storyEscapeHtml(text).split(/(`[^`]+`)/).map((part, i) => i % 2
+    ? `<code>${part.slice(1, -1)}</code>`
+    : part.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`/g, '')).join('');
+}
+
+// The one card above the answer box: who is asking, what they want, what to
+// do step by step, and the one command whose output is the answer.
+function buildBrief(test, nonce, picker = '') {
+  const cmd = _storyEscapeHtml(String(test.evidence?.prompt || '').replace(/\{nonce\}/g, nonce || 'YOUR-CODE'));
+  const steps = [
+    ...(test.ownStart ? [] : ['Open a terminal, go to your practice folder with `cd kedash-support`, and type `claude`.']),
+    ...(test.steps || []),
+  ];
   return `
     <section class="brief">
       <div class="brief-from">
@@ -97,11 +112,12 @@ function buildBrief(test, chapterId, nonce, picker = '') {
       </div>
       <div class="brief-text">${inlineMd(test.scenario)}</div>
       ${picker}
-      <h2 class="brief-heading">What to send back</h2>
+      <h2 class="brief-heading">What to do</h2>
       <ol class="brief-list">
-        <li>${inlineMd(test.task)}</li>
-        ${kinds.length ? `<li>${proof}${cmd ? `<pre><code>${cmd.replace(/--[\w-]+|KDQ-\w+/g, '<span style="white-space:nowrap">$&</span>')}</code></pre>Run it in your terminal, <strong>not inside Claude</strong>. If Claude is open, type <code>/exit</code> first.` : ''}</li>` : ''}
-        ${capstone ? `<li>For your Playbook: ${inlineMd(capstone.file)}<br><small class="brief-note">Your Playbook is the set of real Claude Code files you build up, one piece per chapter, and keep after the course. This piece earns extra points; it isn't required to pass.</small></li>` : ''}
+        ${steps.map(s => `<li>${stepHtml(s)}</li>`).join('')}
+        <li>Show that it works. Close Claude with <code>/exit</code>, so you are back in the terminal, still in <code>kedash-support</code>. Then run this:
+          <pre class="brief-command"><code>${cmd.replace(/--[\w-]+|KDQ-\w+/g, '<span style="white-space:nowrap">$&</span>')}</code></pre>
+          Claude looks at your work and answers each check. The code at the end is only for this try.</li>
       </ol>
     </section>`;
 }
@@ -114,8 +130,9 @@ function buildHelp(test, nonce) {
       <summary>Need a hand?</summary>
       <ul>
         <li>${inlineMd(test.hint)}</li>
-        <li>Run commands in a terminal on your computer, inside your project folder. Keep this tab open, then copy the output and paste it here.</li>
-        ${nonce ? `<li>Your code is <code>${nonce}</code>. Claude has to repeat it in a reply you paste, which shows you really ran it. The command above already asks for it.${badge}</li>` : ''}
+        <li>If the terminal says it can't find the file or folder, you are probably in the wrong place. Open a new terminal window and type <code>cd kedash-support</code>.</li>
+        <li>Claude says NO to a check? Open Claude, tell it what is missing, and run the command again. You can try as often as you like.</li>
+        ${nonce ? `<li>Your code is <code>${nonce}</code>. It is already in the command.${badge}</li>` : ''}
       </ul>
     </details>`;
 }
@@ -133,8 +150,8 @@ function setStoredTestMode(chapterId, mode) {
 }
 
 // ── Mobile practical banner ──────────────────────────────────────────────
-// Practical tests need a real terminal on a computer. On a phone, offer the
-// MCQ track up front instead of letting the player hit a wall.
+// Hands-on tests need a real terminal on a computer. On a phone, offer the
+// Quiz up front instead of letting the player hit a wall.
 const MOBILE_NOTE_KEY = 'ccq_mobile_practical_note';
 
 function isProbablyMobile() {
@@ -257,7 +274,7 @@ function appendStoryMemo(feedbackEl, ch) {
   const v = pp.value;
   const text = typeof v === 'string' ? v : (v.text || '');
   if (!text) return;
-  const fallback = _STORY_MEMO_SPEAKERS[ch.id] || { name: `Assessor — ${ch.title}`, role: 'Kedash Corp', portrait: '🧑‍💼' };
+  const fallback = _STORY_MEMO_SPEAKERS[ch.id] || { name: 'Your assessor', role: `Kedash Corp, ${ch.title}`, portrait: '🧑‍💼' };
   const name = (typeof v === 'object' && v.speakerName) || fallback.name;
   const role = (typeof v === 'object' && v.speakerRole) || fallback.role;
   const portrait = (typeof v === 'object' && v.speakerPortrait) || fallback.portrait;
@@ -267,7 +284,7 @@ function appendStoryMemo(feedbackEl, ch) {
   const memo = document.createElement('div');
   memo.className = 'story-memo';
   memo.innerHTML = `
-    <div class="story-memo-eyebrow">📎 Internal — Kedash Corp</div>
+    <div class="story-memo-eyebrow">📎 Internal · Kedash Corp</div>
     <div class="story-memo-head">
       <span class="story-memo-avatar">${portrait}</span>
       <div class="story-memo-who">
@@ -277,7 +294,7 @@ function appendStoryMemo(feedbackEl, ch) {
     </div>
     <div class="story-memo-body">${_storyEscapeHtml(text)}</div>
     ${heroText ? `<div class="story-memo-hero ${heroIsThought ? 'is-thought' : ''}">${_storyEscapeHtml(heroText)}</div>` : ''}
-    <div class="story-memo-foot">Your colleagues have more to say — find them in the 3D office.</div>
+    <div class="story-memo-foot">Your colleagues have more to say. Find them in the 3D office.</div>
   `;
   feedbackEl.appendChild(memo);
 }
@@ -299,11 +316,15 @@ function _mcqShuffleIndexes(n) {
 // handler can grade against ORIGINAL correctIndexes without re-shuffling.
 const _mcqAttempts = new Map();
 
-function buildMcqAttempt(theoreticalTest) {
+function buildMcqAttempt(theoreticalTest, seen = []) {
   const pool = Array.isArray(theoreticalTest?.questionPool) ? theoreticalTest.questionPool : [];
   const drawCount = Math.min(Number(theoreticalTest?.drawCount || 6), pool.length);
-  const order = _mcqShuffleIndexes(pool.length).slice(0, drawCount);
-  const drawn = order.map(i => pool[i]);
+  // Questions the player has not answered yet come first, then the ones they
+  // answered longest ago. (The pool holds 11 to 14, so a second quiz can need one
+  // or two again.) Shuffled at the end: the place must not tell old from new.
+  const age = (i) => seen.indexOf(pool[i].id);
+  const picked = _mcqShuffleIndexes(pool.length).sort((a, b) => age(a) - age(b)).slice(0, drawCount);
+  const drawn = _mcqShuffleIndexes(picked.length).map(k => pool[picked[k]]);
   // Per-question display order — array of original option indexes in the
   // position they're rendered. options[origIdx] is what the player sees,
   // they click → handler reads dataset.origIdx (already the original idx),
@@ -348,6 +369,8 @@ function renderTest(chapterId, targetEl = null) {
   if (mode === TEST_MODE_THEORETICAL && !theoreticalTest) mode = TEST_MODE_PRACTICAL;
 
   const fromPlay = !!window.App._currentParams?.fromPlay;
+  const chapterPaid = Progress.isChapterTestPassed(progress, ch);
+  const chapterPP = Progress.chapterPoints(ch).test;
 
   // Leaving the test: when the in-world overlay is open, CLOSE it (the play
   // scene is alive behind it) instead of navigating away. Otherwise fall
@@ -359,13 +382,13 @@ function renderTest(chapterId, targetEl = null) {
     else window.App.navigate('chapter', { chapterId });
   };
 
-  function header(eyebrowSuffix, prevResult, scoreLabel = 'Score') {
+  function header(name, prevResult, testId) {
     return `
       <div class="test-header">
-        <div class="test-eyebrow">${ch.icon} ${ch.title} — ${eyebrowSuffix}</div>
-        <h1 class="test-title">Final Task</h1>
+        <div class="test-eyebrow">${ch.icon} ${ch.title} · Chapter test</div>
+        <h1 class="test-title">${name}</h1>
         ${prevResult ? `<div class="prev-result ${prevResult.passed ? 'pass' : 'fail'}">
-          Previous attempt — ${scoreLabel}: ${prevResult.score}% — ${prevResult.passed ? 'Passed ✓' : 'Not yet passed'}
+          ${prevResult.passed ? 'You passed this ✓' : 'Last try: not passed yet'} · Score: ${prevResult.score}%${prevResult.passed && PROOF_LABELS[Progress.testProof(testId, progress)] ? ` · ${PROOF_LABELS[Progress.testProof(testId, progress)]}` : ''}
         </div>` : ''}
       </div>
     `;
@@ -374,23 +397,25 @@ function renderTest(chapterId, targetEl = null) {
   function toggle() {
     if (!theoreticalTest) return '';
     return `
-      <div class="test-mode-toggle" role="tablist" aria-label="Test format">
+      <div class="test-mode-toggle" role="tablist" aria-label="Quiz or Hands-on test">
         <button class="test-mode-btn ${mode === TEST_MODE_PRACTICAL ? 'active' : ''}" data-mode="${TEST_MODE_PRACTICAL}" role="tab" aria-selected="${mode === TEST_MODE_PRACTICAL}">
-          🛠 Hands-on
+          🛠 Hands-on test
         </button>
         <button class="test-mode-btn ${mode === TEST_MODE_THEORETICAL ? 'active' : ''}" data-mode="${TEST_MODE_THEORETICAL}" role="tab" aria-selected="${mode === TEST_MODE_THEORETICAL}">
           📝 Quiz
         </button>
       </div>
-      <p class="test-mode-help">Pick one. Either earns the full ${test.xpReward} PP and ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'finishes your training' : 'unlocks the next chapter'}.${ch.capstone ? '' : ' Only Hands-on adds the file to your Playbook.'}</p>
+      <p class="test-mode-help">${chapterPaid
+        ? `You passed this chapter, and its ${chapterPP} PP are yours. You can still do the other test: it gives no more PP, but it is good practice.`
+        : `Pick one. The first one you pass earns ${chapterPP} PP and ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'finishes your training' : 'unlocks the next chapter'}.`}${ch.capstone ? '' : ' Only the Hands-on test adds a real file to your Playbook.'}</p>
     `;
   }
 
-  function renderShell(innerHtml, eyebrowSuffix, prevResult, scoreLabel) {
+  function renderShell(innerHtml, name, prevResult, testId) {
     main.innerHTML = `
       <div class="test-view">
         <button class="back-btn" id="back-to-chapter">← ${fromPlay ? 'Back to the office' : ch.title}</button>
-        ${header(eyebrowSuffix, prevResult, scoreLabel)}
+        ${header(name, prevResult, testId)}
         ${toggle()}
         ${innerHtml}
         <div id="test-feedback" class="test-feedback hidden"></div>
@@ -423,22 +448,25 @@ function renderTest(chapterId, targetEl = null) {
       <div class="mobile-practical-note">
         <span class="mpn-icon">📱</span>
         <div class="mpn-body">
-          <strong>On a phone?</strong> Practical tests need a computer running Claude Code in a real terminal. You can take the written (MCQ) track right now — it awards the same PP and unlocks the chapter — and do the practical later from a computer.
-          <button class="btn-primary mpn-switch" id="mpn-switch">📝 Switch to the written test</button>
+          <strong>On a phone?</strong> The Hands-on test needs a computer with Claude Code. The Quiz works right here. It gives the same PP and opens the next chapter. You can do the Hands-on test later, on a computer.
+          <button class="btn-primary mpn-switch" id="mpn-switch">📝 Take the Quiz</button>
         </div>
         <button class="mpn-dismiss" id="mpn-dismiss" aria-label="Dismiss">✕</button>
       </div>` : ''}
-      ${buildBrief(test, ch.id, nonce, buildTemplatePicker())}
+      ${buildBrief(test, nonce, buildTemplatePicker())}
+      <section class="verify-box" id="verify-box" hidden></section>
 
       <label class="answer-label" for="test-submission">Your answer</label>
-      <textarea id="test-submission" class="test-textarea" placeholder="Paste everything here, one after the other" rows="7"></textarea>
+      <p class="answer-help">Copy everything the command printed, from the first <code>{</code> to the last <code>}</code>, and paste it here.</p>
+      <textarea id="test-submission" class="test-textarea" placeholder="Paste the output of the command here" rows="7"></textarea>
       ${buildHelp(test, nonce)}
 
-      <button class="btn-primary submit-btn" id="submit-test">Submit for review →</button>
+      <button class="btn-primary submit-btn" id="submit-test">Hand in →</button>
     `;
-    renderShell(innerHtml, 'Practical Assessment', prevPracticalResult, 'Structural score');
+    renderShell(innerHtml, 'Hands-on test', prevPracticalResult, test.id);
+    offerVerifiedRun(ch, test, nonce);
 
-    // Mobile banner wiring — switch hops to the MCQ track via the real
+    // Mobile banner wiring: the switch hops to the Quiz via the real
     // mode-toggle button; dismiss persists so the note doesn't nag.
     const mpnSwitch = document.getElementById('mpn-switch');
     if (mpnSwitch) mpnSwitch.addEventListener('click', () => {
@@ -450,15 +478,20 @@ function renderTest(chapterId, targetEl = null) {
       document.querySelector('.mobile-practical-note')?.remove();
     });
 
-    // ch17 template picker — keep the "what to paste" hint in sync with the
-    // chosen product. Grading stays the generic composite, so the pick is
-    // framing only (no per-template criteria).
+    // ch17 template picker: shows what the chosen product is made of. The pick is
+    // framing only; the same five checks grade every product.
     if (ch.id === 'ch17' && Array.isArray(window.PRODUCT_TEMPLATES)) {
       const kitEl = document.getElementById('ptpl-kit');
       const paint = () => {
         const idx = parseInt(document.querySelector('input[name="product-template"]:checked')?.value || '0', 10);
         const t = window.PRODUCT_TEMPLATES[idx];
-        if (t && kitEl) kitEl.innerHTML = `📦 <strong>${t.name}</strong> — paste ${t.kit}.`;
+        if (t && kitEl) kitEl.innerHTML = `📦 <strong>${t.name}</strong> is made of ${t.kit}.`;
+        // The message to copy names the picked product, so it can be sent as it is.
+        main.querySelectorAll('.brief-product').forEach(el => {
+          el.textContent = t ? t.name : PRODUCT_SLOT;
+          const pre = el.closest('pre');
+          pre._ccqCopyText = pre.querySelector('code').textContent;
+        });
       };
       document.querySelectorAll('input[name="product-template"]').forEach(r => r.addEventListener('change', paint));
       paint();
@@ -485,7 +518,7 @@ function renderTest(chapterId, targetEl = null) {
     return `
       <div class="test-template-picker">
         <div class="task-label">Pick a product to build</div>
-        <p class="ptpl-intro">Choose the one that fits your life and the tools you actually have — you'll build its <strong>blueprint + wiring kit</strong>, and you can build the other 17 later at the Product Lab in reception. (WhatsApp is an optional stretch; Telegram / email-to-self / a local file are fine.)</p>
+        <p class="ptpl-intro">Choose the one that fits your life and the tools you have. The simplest version, one that only reads and writes files in your folder, is fine. You can build the others later at the Product Lab in reception.</p>
         <div class="ptpl-list">${items}</div>
         <div class="ptpl-kit" id="ptpl-kit"></div>
       </div>`;
@@ -497,9 +530,14 @@ function renderTest(chapterId, targetEl = null) {
     // Fresh draw per render (each toggle to theoretical starts a new
     // attempt). The drawn set persists for THIS render only — clicks on
     // option buttons mutate the local selection state below.
+    if (Progress.quizWaitMs(Progress.load(), theoreticalTest.id) > 0) {
+      renderShell('<div id="quiz-wait"></div>', 'Quiz', prevTheoryResult, theoreticalTest.id);
+      showQuizWait(document.getElementById('quiz-wait'), ch, theoreticalTest);
+      return;
+    }
     let attempt = _mcqAttempts.get(chapterId);
     if (!attempt) {
-      attempt = buildMcqAttempt(theoreticalTest);
+      attempt = buildMcqAttempt(theoreticalTest, Progress.load().quizSeen?.[theoreticalTest.id]);
       // Per-question selected ORIGINAL option indexes. single → length 0/1,
       // multi → length 0..n.
       attempt.selections = attempt.drawn.map(() => []);
@@ -508,7 +546,7 @@ function renderTest(chapterId, targetEl = null) {
 
     const { drawn, displayOrders, selections } = attempt;
     const drawCount = drawn.length;
-    const threshold = theoreticalTest.passThreshold || 80;
+    const needed = Math.ceil(drawCount * (theoreticalTest.passThreshold || 80) / 100);
 
     const questionsHtml = drawn.map((q, qi) => {
       const order = displayOrders[qi];
@@ -539,12 +577,13 @@ function renderTest(chapterId, targetEl = null) {
 
     const innerHtml = `
       <div class="mcq-intro">
-        <p>${drawCount} random questions. You need ${threshold}% to pass, and some have more than one right answer.</p>
+        <p>${drawCount} questions from this chapter. You need ${needed} right to pass, and some have more than one right answer. Answer all of them. If you don't pass, you can try again after a short wait. You then get other questions first; one or two may come back.</p>
       </div>
       ${questionsHtml}
-      <button class="btn-primary submit-btn" id="submit-mcq">Submit Answers →</button>
+      <p class="mcq-open-note" id="mcq-open-note" role="alert" hidden></p>
+      <button class="btn-primary submit-btn" id="submit-mcq">Hand in →</button>
     `;
-    renderShell(innerHtml, 'Theoretical Assessment', prevTheoryResult);
+    renderShell(innerHtml, 'Quiz', prevTheoryResult, theoreticalTest.id);
 
     // Wire option clicks. The whole row is clickable; the inner input is
     // the source of truth (and gets toggled by the label's native behavior).
@@ -571,43 +610,96 @@ function renderTest(chapterId, targetEl = null) {
     });
   }
 
+  // Opening the test always starts a new attempt.
+  _mcqAttempts.delete(chapterId);
   if (mode === TEST_MODE_THEORETICAL && theoreticalTest) renderTheoretical();
   else                                                   renderPractical();
 }
 
-function handleTestSubmit(ch, test) {
-  const textarea = document.getElementById('test-submission');
-  const submission = textarea.value;
+// How sure is a pass? (Progress.testProof)
+const PROOF_LABELS = { verified: 'Checked by the game', unchecked: 'Checked on another computer', 'self-reported': 'Self-reported' };
+
+// ── Verified runs ────────────────────────────────────────────────────────
+// Only the player's own local server offers this (save_server.py started by the
+// launcher, or offline_server.ps1). It runs the fixed command for this test and
+// signs a receipt. Anywhere else GET /verify-run is a 404 and nothing is shown.
+const VERIFY_PROBLEMS = {
+  'no-claude': 'The game can\'t find Claude Code on this computer. Install it first (chapter 1 shows how), then start the game again.',
+  'not-signed-in': 'Claude Code is not signed in yet. Open a terminal, type `claude`, sign in, and come back.',
+  'limit': 'Your Claude account has reached its limit for now. Try again later.',
+  'busy': 'A run is already going. Wait until it is done.',
+  'hourly-limit': 'You did many runs in one hour. Take a break, or paste the output yourself.',
+  'timeout': 'Claude took too long, so the game stopped the run. Try again, or run the command yourself and paste the output.',
+  'failed': 'The run did not work. Run the command yourself to see what happens, and paste the output.',
+};
+
+async function offerVerifiedRun(ch, test, code) {
+  let info = null;
+  try {
+    const res = await fetch('/verify-run', { cache: 'no-store' });
+    if (res.ok) info = await res.json();
+  } catch { /* no local server */ }
+  const box = document.getElementById('verify-box');
+  if (!info?.available || !box) return;
+  box.innerHTML = `
+    <h2 class="brief-heading">Or let the game run it for you</h2>
+    <p>The game runs on your own computer, so it can do the last step itself. It starts Claude Code in <code>${_storyEscapeHtml(info.folder || 'kedash-support')}</code> with the command above and reads the answer. Nothing to paste, and your pass is marked <strong>checked by the game</strong>. It uses your own Claude account, like any run.</p>
+    <button class="btn-primary" id="verify-run">Run it for me</button>
+    <div class="verify-status" id="verify-status" role="status"></div>`;
+  box.hidden = false;
+  Array.from(document.querySelectorAll('.answer-label')).forEach(l => { l.textContent = 'Or paste your answer'; });
+  const btn = document.getElementById('verify-run');
+  const status = document.getElementById('verify-status');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const t0 = Date.now();
+    const tick = () => { status.textContent = `Claude is looking at your folder. This can take a minute or two. Stay on this page. (${Math.round((Date.now() - t0) / 1000)} s)`; };
+    tick();
+    const timer = setInterval(tick, 1000);
+    let out = null;
+    try {
+      const res = await fetch('/verify-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testId: test.id, code }) });
+      out = await res.json();
+    } catch { /* server stopped */ }
+    clearInterval(timer);
+    if (!box.isConnected) return;
+    btn.disabled = false;
+    status.textContent = '';
+    if (out?.ok) handleTestSubmit(ch, test, out);
+    else status.innerHTML = inlineMd(VERIFY_PROBLEMS[out?.reason] || VERIFY_PROBLEMS.failed);
+  });
+}
+
+// `served` = { run, receipt } from the local server; without it the player pasted.
+function handleTestSubmit(ch, test, served = null) {
+  const submission = served ? JSON.stringify(served.run) : document.getElementById('test-submission').value;
   let progress = window.App.progress;
-  // Capstone: append the chapter's artifact criterion so passing requires a
-  // real Playbook piece (threaded here, not in the 16 curriculum blocks).
-  const gradedCriteria = test.criteria.concat(capstoneCriteria(ch.id), evidenceCriteria(test));
+  const gradedCriteria = test.criteria.concat(evidenceCriteria(test));
   const result = Evaluator.evaluate(submission, gradedCriteria, test.minLength, test.passThreshold, {
     nonce: Progress.getTestNonce(progress, test.id),
+    usedSessions: Progress.usedSessions(progress, test.id),
   });
 
   const levelBefore = window.Scoring ? Scoring.getLevel(progress.totalXP).label : null;
   const wasAlreadyPassed = Progress.isTestPassed(progress, test.id);
+  result.chapterWasPassed = Progress.isChapterTestPassed(progress, ch);
   const attemptsBefore = progress.testResults[test.id]?.attempts || 0;
   progress = Progress.recordTestResult(progress, test.id, result, test.xpReward);
 
   if (result.passed) {
     // Rotate the compliance code: a passed submission can't be replayed.
     progress = Progress.clearTestNonce(progress, test.id);
+    progress = Progress.recordUsedRun(progress, test.id, result.run?.session_id);
+    if (served?.receipt) progress = Progress.recordReceipt(progress, served.receipt);
   }
 
   progress = applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed);
 
-  // The Playbook board lights only for a real file in the answer. Once the
-  // chapter is cleared (either track) pasting just the file is enough.
-  const piece = !ch.capstone && CAPSTONE[ch.id];
-  if (piece) {
-    const inAnswer = !result.tooShort && !!result.criteriaResults[test.criteria.length]?.passed;
-    const added = inAnswer && Progress.isChapterTestPassed(progress, ch);
-    const had = Progress.hasPlaybookPiece(progress, ch.id);
-    if (added) progress = Progress.recordPlaybookPiece(progress, ch.id);
-    if (added && !had) result.playbookNote = `📦 Added to your Playbook: ${piece.piece}.`;
-    else if (result.passed && !had) result.playbookNote = `📦 Not in your Playbook yet: ${piece.piece}. Paste ${piece.file} here any time to add it.`;
+  // The run read the real file in the practice folder, so a pass adds the piece.
+  const piece = PLAYBOOK_PIECES[ch.id];
+  if (piece && result.passed && !Progress.hasPlaybookPiece(progress, ch.id)) {
+    progress = Progress.recordPlaybookPiece(progress, ch.id);
+    result.playbookNote = `📦 Added to your Playbook: ${piece}.`;
   }
 
   const streakBefore = progress.currentStreak || 0;
@@ -629,14 +721,35 @@ function handleTestSubmit(ch, test) {
 // MCQ submit mirrors handleTestSubmit closely, but reads selections from
 // the in-memory attempt and grades via Evaluator.evaluateMcq.
 function handleMcqSubmit(ch, theoreticalTest, attempt) {
+  // One form, one try: a form that was already handed in is dead.
+  if (_mcqAttempts.get(ch.id) !== attempt) return;
   let progress = window.App.progress;
   const selections = attempt.selections || attempt.drawn.map(() => []);
+
+  // Handing in with open questions is refused. Nothing is graded or given away,
+  // so the player keeps the answers they already picked.
+  const open = selections.map((sel, i) => (sel.length ? -1 : i)).filter(i => i >= 0);
+  document.querySelectorAll('.mcq-question').forEach((el, i) => el.classList.toggle('mcq-open', open.includes(i)));
+  const openNote = document.getElementById('mcq-open-note');
+  openNote.hidden = !open.length;
+  if (open.length) {
+    openNote.textContent = open.length === 1 ? `Question ${open[0] + 1} still needs an answer.`
+      : `Questions ${open.slice(0, -1).map(i => i + 1).join(', ')} and ${open[open.length - 1] + 1} still need an answer.`;
+    document.querySelectorAll('.mcq-question')[open[0]]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  // Another tab may have failed this quiz a moment ago.
+  if (Progress.quizWaitMs(Progress.load(), theoreticalTest.id) > 0) { renderTest(ch.id, document.querySelector('.test-view')?.parentElement); return; }
+  _mcqAttempts.delete(ch.id);
   const result = Evaluator.evaluateMcq(selections, theoreticalTest, attempt.drawn);
 
   const levelBefore = window.Scoring ? Scoring.getLevel(progress.totalXP).label : null;
   const wasAlreadyPassed = Progress.isTestPassed(progress, theoreticalTest.id);
+  result.chapterWasPassed = Progress.isChapterTestPassed(progress, ch);
   const attemptsBefore = progress.testResults[theoreticalTest.id]?.attempts || 0;
   progress = Progress.recordTestResult(progress, theoreticalTest.id, result, theoreticalTest.xpReward);
+  progress = Progress.recordQuizTry(progress, theoreticalTest.id, result.passed);
+  progress = Progress.recordQuizSeen(progress, theoreticalTest.id, attempt.drawn.map(q => q.id));
 
   progress = applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed);
 
@@ -661,19 +774,8 @@ function handleMcqSubmit(ch, theoreticalTest, attempt) {
 // chapter-bonus XP, badge floor recompute, promotion ceremony flag.
 function applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed) {
   if (!result.passed) return progress;
-  // Was the CHAPTER already cleared (via the OTHER track)? If so, no
-  // unlock/bonus side-effects fire — same idempotency the practical path had.
-  const chapterAlreadyDone = Progress.isChapterTestPassed(progress, ch) && (
-    // Either-side passed BEFORE this attempt counts as already done. We
-    // can't introspect pre-attempt state here, so we recompute from
-    // testResults: if any OTHER track was already passed, the chapter
-    // bonus was already awarded.
-    (ch.theoreticalTest?.id && Progress.isTestPassed(progress, ch.theoreticalTest.id) && Progress.isTestPassed(progress, ch.practicalTest.id) && wasAlreadyPassed) ||
-    (Progress.isTestPassed(progress, ch.practicalTest.id) && wasAlreadyPassed)
-  );
-  // Simpler rule: the chapter bonus is keyed by `${ch.id}_chapter_bonus`,
-  // and recordTestResult is idempotent on XP (no double-credit). So we can
-  // just call it unconditionally on first pass.
+  // The chapter bonus is keyed by `${ch.id}_chapter_bonus` and recordTestResult
+  // pays each key once, so passing the second test of a chapter adds nothing.
   if (!wasAlreadyPassed) {
     const chIdx = CURRICULUM.findIndex(c => c.id === ch.id);
     const nextCh = CURRICULUM[chIdx + 1];
@@ -686,6 +788,14 @@ function applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed) {
     progress = Progress.applyBadgeBumpsIfDue(progress);
   }
   return progress;
+}
+
+// One reward per chapter: the test plus the chapter bonus, for the first pass.
+const passPP = (result, ch) => (result.passed && !result.chapterWasPassed ? Progress.chapterPoints(ch).test : 0);
+function pointsText(result, ch) {
+  if (!result.passed) return result.chapterWasPassed ? 'Your earlier pass of this chapter still counts.' : 'No PP this time. You can try again.';
+  const pp = passPP(result, ch);
+  return pp ? `+${pp} PP` : 'This chapter\'s PP were already paid, so there are no more. Your pass is saved.';
 }
 
 function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
@@ -706,8 +816,8 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
   }
 
   const passClass = result.passed ? 'pass' : 'fail';
-  const passText = result.passed ? '✓ Assessment Passed!' : '✗ Not Yet Passing';
-  const xpText = result.passed && !wasAlreadyPassed ? `+${test.xpReward} PP awarded!` : (wasAlreadyPassed ? 'Already passed — no additional PP' : 'No PP awarded this attempt');
+  const passText = result.passed ? '✓ Hands-on test passed!' : 'Not passed yet';
+  const xpText = pointsText(result, ch);
 
   const nextHint = result.passed ? window.PlayHints?.getNextHintForTest?.(test.id) : null;
   // In the 3D world the assessor says this themselves once the window closes.
@@ -718,12 +828,13 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
   feedbackEl.innerHTML = `
     <div class="feedback-banner ${passClass}">
       <div class="feedback-title">${passText}</div>
-      <div class="feedback-score">Structural score: ${result.score}% (pass threshold: ${test.passThreshold}%)</div>
-      ${result.missingRequired ? '<div class="feedback-required">A required item is missing — see the breakdown below.</div>' : ''}
+      <div class="feedback-score">Score: ${result.score}%</div>
+      ${result.problem ? `<div class="feedback-required">${inlineMd(RUN_PROBLEMS[result.problem])}</div>`
+        : result.missingRequired ? '<div class="feedback-required">Claude did not say YES to every check. Fix what is missing below, and run the command again.</div>' : ''}
       <div class="feedback-xp">${xpText}</div>
     </div>
     ${result.playbookNote ? `<div class="next-hint-banner">${inlineMd(result.playbookNote)}</div>` : ''}
-    <div class="score-honesty">ℹ️ Automated structural check of your pasted evidence — it verifies the shape of what you submitted (keywords, sections, artifacts), not mastery.</div>
+    ${result.passed ? proofCard(test.id) : ''}
     ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
 
     <div class="score-bar-container">
@@ -738,14 +849,15 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
       </div>
     </div>
 
-    <div class="criteria-feedback">
-      <h3>Evaluation Breakdown</h3>
+    <div class="criteria-feedback" ${result.problem ? 'hidden' : ''}>
+      <h3>What Claude found</h3>
       ${result.criteriaResults.map(c => `
         <div class="criterion-row ${c.passed ? 'pass' : 'fail'}">
           <span class="criterion-icon">${c.passed ? '✓' : '✗'}</span>
           <div class="criterion-body">
             <div class="criterion-desc">${c.description}${c.required ? ' <span class="criterion-required">must pass</span>' : ''}</div>
-            ${!c.passed && c.improvement ? `<div class="criterion-improvement">→ ${inlineMd(c.improvement)}</div>` : ''}
+            ${c.note ? `<div class="criterion-note">Claude says: ${claudeText(c.note)}</div>` : ''}
+            ${!c.passed && c.improvement && !result.problem ? `<div class="criterion-improvement">→ ${inlineMd(c.improvement)}</div>` : ''}
           </div>
           <span class="criterion-weight">${c.weight} pt${c.weight !== 1 ? 's' : ''}</span>
         </div>
@@ -754,15 +866,18 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
 
     ${!result.passed && test.exemplar ? `
       <details class="exemplar-reveal">
-        <summary>💡 Show what a strong answer includes</summary>
+        <summary>💡 Show what a good result looks like</summary>
         <div class="exemplar-body">${test.exemplar}</div>
       </details>
     ` : ''}
 
-    ${result.passed && !wasAlreadyPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
+    ${result.passed && !result.chapterWasPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
 
     <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">🎮 ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
   `;
+
+  // This try is over: its code is used up. Opening the test again starts a new one.
+  if (result.passed) document.querySelectorAll('#test-submission, #submit-test, #verify-box, .answer-label, .answer-help, .brief-help').forEach(el => el.remove());
 
   // Story memo BEFORE the scroll target settles: practical track only, and
   // only on a pass (Progress.save already ran in handleTestSubmit, so the
@@ -773,8 +888,45 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
 
   feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  applyPassSideEffectsUi(result.passed, wasAlreadyPassed, test, ch, levelBefore);
+  applyPassSideEffectsUi(result, test, ch, levelBefore);
   bindBackToPlay(result.passed);
+}
+
+// What this pass is worth, said plainly.
+function proofCard(testId) {
+  const ok = Progress.isVerified(testId);
+  return `<div class="proof-card ${ok ? 'is-verified' : ''}"><strong>${ok ? '🛡️ Checked by the game.' : '👏 You did a real run.'}</strong> ${ok
+    ? 'The game ran Claude Code on this computer and read the answer itself.'
+    : 'You ran Claude Code yourself and pasted its answer. The game cannot see your terminal, so it marks this pass "self-reported". It counts in full. (The downloaded game can also run this check by itself.)'}</div>`;
+}
+
+const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+// The friendly pause after a failed quiz: a countdown, then new questions.
+function showQuizWait(el, ch, theoreticalTest) {
+  if (!el) return;
+  el.innerHTML = `
+    <div class="quiz-wait">
+      <strong id="quiz-wait-title"></strong>
+      <p>You get other questions first; one or two may come back. This is a good moment to look at the lessons again.</p>
+      <div class="quiz-wait-lessons">${ch.lessons.map(l => `<button class="btn-secondary" data-lesson="${l.id}">${l.title}</button>`).join('')}</div>
+      <button class="btn-primary" id="quiz-again">Try again →</button>
+    </div>`;
+  el.querySelectorAll('[data-lesson]').forEach(b => b.addEventListener('click', () => window.App.navigate('lesson', { chapterId: ch.id, lessonId: b.dataset.lesson })));
+  const btn = el.querySelector('#quiz-again');
+  const title = el.querySelector('#quiz-wait-title');
+  const host = document.querySelector('.test-view')?.parentElement;
+  btn.addEventListener('click', () => { _mcqAttempts.delete(ch.id); renderTest(ch.id, host); (host || document.body).scrollIntoView({ block: 'start' }); });
+  let timer = null;
+  const tick = () => {
+    if (!el.isConnected) { clearInterval(timer); return; }
+    const left = Progress.quizWaitMs(window.App.progress, theoreticalTest.id);
+    btn.disabled = left > 0;
+    title.textContent = left > 0 ? `Take a breath. Next try in ${mmss(left)}` : 'Ready when you are.';
+    if (left <= 0) clearInterval(timer);
+  };
+  tick();
+  timer = setInterval(tick, 500);
 }
 
 // MCQ feedback: per-question correct/incorrect + chosen/expected + lesson
@@ -786,36 +938,41 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
   feedbackEl.classList.remove('hidden');
 
   const passClass = result.passed ? 'pass' : 'fail';
-  const passText = result.passed ? '✓ Assessment Passed!' : '✗ Not Yet Passing';
-  const xpText = result.passed && !wasAlreadyPassed ? `+${theoreticalTest.xpReward} PP awarded!` : (wasAlreadyPassed ? 'Already passed — no additional PP' : 'No PP awarded this attempt');
+  const passText = result.passed ? '✓ Quiz passed!' : 'Not passed yet';
+  const xpText = pointsText(result, ch);
 
   const nextHint = result.passed ? window.PlayHints?.getNextHintForTest?.(theoreticalTest.id) || window.PlayHints?.getNextHintForTest?.(ch.practicalTest.id) : null;
   if (nextHint) {
     try { sessionStorage.setItem('ccq_next_stop', JSON.stringify({ testId: ch.practicalTest.id })); } catch {}
   }
 
+  // A failed try never gives the answers away (they used to be printed here and
+  // could be ticked in the same form): it names the lesson to read instead.
+  const lessonPointer = (explanation) => {
+    const m = String(explanation || '').match(/^Lessons? "([^"]+)"/);
+    return m ? `The answer is in the lesson "${m[1]}".` : 'The answer is in the lessons of this chapter.';
+  };
   const perQuestionHtml = result.perQuestion.map((pq, qi) => {
     const q = attempt.drawn[qi];
-    const order = attempt.displayOrders[qi];
-    const letterFor = (origIdx) => {
-      const di = order.indexOf(origIdx);
-      return di >= 0 ? String.fromCharCode(65 + di) : '?';
-    };
-    const chosenStr = pq.selected.length
-      ? pq.selected.map(letterFor).join(', ')
-      : '(no answer)';
-    const expectedStr = pq.expected.map(letterFor).join(', ');
+    const show = (idxs) => `<ul class="mcq-picks">${attempt.displayOrders[qi].filter(i => idxs.includes(i))
+      .map(i => `<li>${(window.kcInline || String)(q.options[i])}</li>`).join('')}</ul>`;
+    // "Select all": say only that the set is not right. Marking each pick would
+    // give half of the answer away.
+    const verdict = pq.correct ? 'Your answer, right:'
+      : pq.selected.length > 1 || q.type === 'multi' ? 'Your answer, not the right combination:' : 'Your answer, not right:';
     return `
-      <div class="mcq-result ${pq.correct ? 'correct' : 'wrong'}">
+      <div class="mcq-result ${pq.correct ? 'correct' : 'wrong'}" data-qi="${qi}">
         <div class="mcq-result-header">
           <span class="mcq-result-icon">${pq.correct ? '✓' : '✗'}</span>
           <span class="mcq-result-num">Question ${qi + 1}</span>
-          <span class="mcq-result-tag">${pq.correct ? 'Correct' : 'Incorrect'}</span>
+          <span class="mcq-result-tag">${pq.correct ? 'Right' : 'Not right'}</span>
         </div>
         <div class="mcq-result-prompt">${(window.kcInline || String)(q.prompt)}</div>
-        <div class="mcq-result-row"><strong>Your answer:</strong> ${chosenStr}</div>
-        ${!pq.correct ? `<div class="mcq-result-row"><strong>Correct:</strong> ${expectedStr}</div>` : ''}
-        ${pq.explanation ? `<div class="mcq-explanation">💡 ${(window.kcInline || String)(pq.explanation)}</div>` : ''}
+        <div class="mcq-result-row"><strong>${verdict}</strong>${show(pq.selected)}</div>
+        ${result.passed ? `
+        ${!pq.correct ? `<div class="mcq-result-row"><strong>The right answer:</strong>${show(pq.expected)}</div>` : ''}
+        ${pq.explanation ? `<div class="mcq-explanation">💡 ${(window.kcInline || String)(pq.explanation)}</div>` : ''}`
+        : !pq.correct ? `<div class="mcq-explanation">📖 ${lessonPointer(pq.explanation)}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -823,7 +980,7 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
   feedbackEl.innerHTML = `
     <div class="feedback-banner ${passClass}">
       <div class="feedback-title">${passText}</div>
-      <div class="feedback-score">Score: ${result.score}% — ${result.correctCount}/${result.total} correct (pass threshold: ${theoreticalTest.passThreshold}%)</div>
+      <div class="feedback-score">${result.correctCount} of ${result.total} right. You need ${Math.ceil(result.total * theoreticalTest.passThreshold / 100)}.</div>
       <div class="feedback-xp">${xpText}</div>
     </div>
     ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
@@ -841,34 +998,39 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
     </div>
 
     <div class="mcq-results-list">
-      <h3>Question-by-Question Breakdown</h3>
+      <h3>Your answers</h3>
       ${perQuestionHtml}
     </div>
 
-    ${!result.passed ? '<div class="mcq-retry-note">A new set of 6 questions will be drawn on your next attempt — switch back to this view to retry.</div>' : ''}
+    ${!result.passed ? '<div id="quiz-wait"></div>' : ''}
 
-    ${result.passed && !wasAlreadyPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
+    ${result.passed && !result.chapterWasPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
 
     <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">🎮 ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
   `;
+
+  // The form is used up. After a pass it stays readable next to the answers.
+  document.getElementById('submit-mcq')?.remove();
+  if (result.passed) document.querySelectorAll('.mcq-option input').forEach(i => { i.disabled = true; });
+  else {
+    document.querySelectorAll('.mcq-question, .mcq-intro').forEach(el => el.remove());
+    showQuizWait(document.getElementById('quiz-wait'), ch, theoreticalTest);
+  }
 
   Lesson.injectCopyButtons(feedbackEl);
 
   feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  applyPassSideEffectsUi(result.passed, wasAlreadyPassed, theoreticalTest, ch, levelBefore);
+  applyPassSideEffectsUi(result, theoreticalTest, ch, levelBefore);
   bindBackToPlay(result.passed);
-
-  // After a passing MCQ submission, drop the attempt so the next visit re-draws.
-  if (result.passed) _mcqAttempts.delete(ch.id);
 }
 
-// Audio + ceremony flag + xp toast — shared between practical and MCQ pass
-// paths so passing either track triggers the SAME promotion flow.
-function applyPassSideEffectsUi(passed, wasAlreadyPassed, test, ch, levelBefore) {
-  if (passed) {
-    Lesson.showXpToast(wasAlreadyPassed ? 0 : test.xpReward);
-    if (!wasAlreadyPassed) {
+// Audio, ceremony flag and points message, shared by both tests: the first pass
+// of the chapter starts the promotion, the second test of it does not.
+function applyPassSideEffectsUi(result, test, ch, levelBefore) {
+  if (result.passed) {
+    Lesson.showXpToast(passPP(result, ch));
+    if (!result.chapterWasPassed) {
       try {
         sessionStorage.setItem('ccq_dance_for', test.id);
         // Promotion flag — read once on entry to play, kicks off the
@@ -906,4 +1068,4 @@ function bindBackToPlay(passed) {
   }
 }
 
-window.TestView = { renderTest };
+window.TestView = { renderTest, stepHtml, claudeText };

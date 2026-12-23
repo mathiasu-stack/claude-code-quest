@@ -535,3 +535,60 @@ export function createPianoPlayer(ctx, destination, spec, opts = {}) {
     },
   };
 }
+
+// ── The celebration cue ──────────────────────────────────────────────────────
+// Played once when the player passes a chapter or is promoted: about nine
+// seconds, same piano and cello as the office music, in D major like its lobby
+// theme ('atrium', whose first notes it lifts). A run up, the theme over three
+// chords, and one wide D chord that rings out.
+const CUE_BPM = 112;
+// [beat, note, length in beats, loudness]
+const CUE_PIANO = [
+  [0, 'D3', 1, 0.3], [0, 'A3', 0.5, 0.24], [0.5, 'D4', 0.5, 0.26], [1, 'F#4', 0.5, 0.28], [1.5, 'A4', 0.5, 0.3],
+  [2, 'D3', 2, 0.3], [2, 'D4', 2, 0.24], [2, 'F#5', 1.5, 0.4], [3.5, 'A5', 0.5, 0.36],
+  [4, 'G2', 2, 0.32], [4, 'B3', 2, 0.22], [4, 'D4', 2, 0.22], [4, 'B5', 1.5, 0.42], [5.5, 'A5', 0.5, 0.34],
+  [6, 'A2', 2, 0.32], [6, 'C#4', 2, 0.22], [6, 'E4', 2, 0.22], [6, 'G5', 1, 0.38], [7, 'E5', 0.5, 0.34], [7.5, 'A5', 0.5, 0.38],
+  [8, 'D2', 6, 0.36], [8, 'D3', 6, 0.3], [8, 'A3', 6, 0.24], [8.12, 'D4', 6, 0.26], [8.24, 'F#4', 6, 0.28], [8.36, 'A4', 6, 0.3], [8.48, 'D5', 6, 0.42],
+  [10, 'F#5', 0.5, 0.26], [10.5, 'A5', 0.5, 0.26], [11, 'D5', 3, 0.24],
+];
+const CUE_CELLO = [
+  [2, 'D3', 1.9, 0.18], [4, 'G3', 1.9, 0.2], [6, 'A3', 1.9, 0.22], [8, 'D3', 4, 0.24], [8, 'A3', 4, 0.18],
+];
+export function createCelebrationCue(ctx, destination, onEnd) {
+  const out = ctx.createGain();
+  out.gain.value = 1;
+  const wet = ctx.createGain(); wet.gain.value = 0.35;
+  out.connect(destination);
+  try {
+    const verb = ctx.createConvolver();
+    verb.buffer = roomImpulse(ctx);
+    out.connect(verb).connect(wet).connect(destination);
+  } catch {}
+  let timer = null, over = false;
+  const finish = () => { if (over) return; over = true; clearTimeout(timer); try { out.disconnect(); wet.disconnect(); } catch {} };
+  return {
+    name: 'celebration',
+    start() {
+      try { loadInstrumentBank(ctx); } catch {}
+      const beat = 60 / CUE_BPM, t0 = ctx.currentTime + 1.9;   // the level-up fanfare (in C) goes first
+      for (const [b, note, len, vel] of CUE_PIANO) {
+        const midi = noteToMidi(note), when = t0 + b * beat, dur = len * beat;
+        if (_bank?.piano) playSampleNote(ctx, out, _bank.piano, SAMPLE_GAIN.piano, midi, when, dur, vel, 0.6);
+        else playPianoNote(ctx, out, mtof(midi), when, dur, vel);
+      }
+      for (const [b, note, len, vel] of CUE_CELLO) {
+        const midi = noteToMidi(note), when = t0 + b * beat, dur = Math.min(len * beat, 2.3);
+        if (_bank?.cello) playSampleNote(ctx, out, _bank.cello, SAMPLE_GAIN.cello, midi, when, dur, vel, SAMPLE_RELEASE.cello);
+        else playCelloNote(ctx, out, mtof(midi), when, dur, vel);
+      }
+      timer = setTimeout(() => { finish(); try { onEnd?.(); } catch {} }, 11200);
+    },
+    stop(fadeMs = 800) {
+      if (over) return;
+      const now = ctx.currentTime;
+      try { out.gain.setValueAtTime(1, now); out.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.1, fadeMs / 1000)); } catch {}
+      clearTimeout(timer);
+      timer = setTimeout(finish, fadeMs + 200);
+    },
+  };
+}

@@ -58,11 +58,9 @@ export function buildServerRack({
       if (onInteract) onInteract({ kind: 'server', chapterId, lessonId });
     },
   });
-  // Glow ring defaults to y=0.02 (floor 1) — lift it to this rack's floor.
-  it.glow.position.y = (position[1] ?? 0) + 0.02;
-
   return {
     group: g,
+    interactable: it,
     update(dt, hovered, now) {
       const t = (now ?? performance.now()) * 0.002;
       // LEDs flicker alternately

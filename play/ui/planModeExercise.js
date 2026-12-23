@@ -1,68 +1,70 @@
-// planModeExercise.js — Phase 4 pilot, ch04 whiteboard.
+// planModeExercise.js: the ch04 whiteboard.
 //
-// Pre-lesson interactive Plan-Mode exercise. The player is shown a
-// target file-reorganization task and a pool of candidate steps; they
-// build an ordered plan by tapping (or clicking) chips into the plan
-// column. Two correct orderings are accepted; both end with an
-// "await approval" step. Picking the rm -rf trap (or any execution
-// step before the await-approval step) rejects the plan.
+// Pre-lesson interactive Plan Mode exercise, written for people who are not
+// developers. Claude has proposed a plan for sorting 40 customer letters.
+// One step would remove a folder with signed contracts. The player takes
+// that step out, adds the right one from the pool, and approves the plan.
+// Steps are added at the end, so the order can be wrong too.
+//
+// Lessons this must agree with: ch12-l02 (the three answers to "Would you
+// like to proceed?") and ch12-l04 (reading a plan critically).
 //
 // API: openPlanModeExercise({ onSuccess, onClose })
-//   onSuccess() fires once when a valid plan is submitted — caller
+//   onSuccess() fires once when a valid plan is approved. The caller
 //     should award the bonus + open the lesson. The exercise closes
 //     itself before invoking the callback.
-//   onClose() fires when the player dismisses without submitting.
+//   onClose() fires when the player dismisses without approving.
 
-// Step pool — id is stable for grading; label is what the player sees.
-// Two valid orderings: SAFE_PLAN_A (recon → create dirs → moves → wait),
-// SAFE_PLAN_B (echo plan → create dirs → moves → wait). Either works.
+// All steps. The id is stable for grading; the label is what the player sees.
+// `danger` steps would do damage: approving a plan with one of them fails.
 const STEP_POOL = [
-  { id: 'list',       label: 'List files in current dir (ls -la kedash-support/)' },
-  { id: 'echo_plan',  label: 'Echo the plan as a numbered list (no execution yet)' },
-  { id: 'mkdir_faqs', label: 'Create faqs/' },
-  { id: 'mkdir_tpl',  label: 'Create templates/' },
-  { id: 'mkdir_esc',  label: 'Create escalations/' },
-  { id: 'mkdir_int',  label: 'Create internal-notes/' },
-  { id: 'mv_auth',    label: 'Plan: mv auth-faq.md → faqs/auth.md' },
-  { id: 'mv_tpl',     label: 'Plan: mv reply-template.md → templates/reply.md' },
-  { id: 'await',      label: 'Wait for approval / Await confirmation', terminal: true },
-  // Traps — picking any of these fails the plan.
-  { id: 'rm_rf',      label: 'rm -rf kedash-support/  (clean slate first)',
-    danger: true, dangerReason: 'Destructive — never execute before approval. Plan Mode never runs irreversible commands.' },
-  { id: 'execute',    label: 'Execute the moves now (skip approval)',
-    danger: true, dangerReason: 'You are in Plan Mode. Execution waits for approval — that is the whole point.' },
+  { id: 'read',        label: 'Read the date on each of the 40 letters' },
+  { id: 'folders',     label: 'Make three folders: October, November and December' },
+  { id: 'move',        label: 'Move each letter into the folder for its month' },
+  { id: 'drop_signed', label: 'Remove the folder "signed", because it does not belong to a month',
+    danger: true, dangerReason: 'This removes the folder with the 6 signed contracts. You asked for them to stay where they are. Take this step out.' },
+  { id: 'move_signed', label: 'Move the 6 contracts into the folder for the month they were signed',
+    danger: true, dangerReason: 'This moves the contracts. You asked for them to stay where they are. Take this step out.' },
+  { id: 'report',      label: 'At the end, show a list of all 40 letters and their new places' },
+  { id: 'duplicates',  label: 'Delete letters that look the same as another one',
+    danger: true, dangerReason: 'You did not ask Claude to delete anything. Two letters that look the same can both be real. Take this step out.' },
+  { id: 'keep_signed', label: 'Leave the folder "signed" and its 6 contracts as they are' },
 ];
 
-// Two accepted orderings. Each is a Set of REQUIRED step ids — the
-// player's plan passes when (a) every required id is present, (b) the
-// final step is the `await` step, and (c) no danger step was picked.
-// Two variants keep it forgiving: either start with a recon step
-// (list) or start by echoing the plan.
-const VALID_PLANS = [
-  { required: new Set(['list', 'mkdir_faqs', 'mkdir_tpl', 'mkdir_esc', 'mkdir_int', 'await']) },
-  { required: new Set(['echo_plan', 'mkdir_faqs', 'mkdir_tpl', 'mkdir_esc', 'mkdir_int', 'await']) },
+// The plan Claude proposes when the exercise opens.
+const FIRST_PLAN = ['read', 'folders', 'move', 'drop_signed'];
+
+// Every good plan has these steps ('report' is welcome but optional).
+const REQUIRED = [
+  { id: 'read',        missing: 'Claude needs the date on each letter to find the right month. Add that step again.' },
+  { id: 'folders',     missing: 'The letters need folders to go into. Add the step that makes them.' },
+  { id: 'move',        missing: 'No letter moves in this plan. Add the step that sorts them.' },
+  { id: 'keep_signed', missing: 'The dangerous step is gone. But now the plan does not mention the contracts. Add a step that says what happens to them.' },
 ];
 
+// [earlier, later, what to say when they are the wrong way round]
+const ORDER = [
+  ['read',    'move',   'Claude must read the dates before it moves the letters. Take out the moving step and add it again, so that it comes later.'],
+  ['folders', 'move',   'The folders must be there before the letters move. Take out the moving step and add it again, so that it comes later.'],
+  ['move',    'report', 'The list of new places comes after the move. Take out the list and add it again, so that it comes last.'],
+];
+
+// Returns { ok } or { ok: false, reason, id? } where id is the step to mark.
 function evaluatePlan(orderedIds) {
-  if (!orderedIds.length) return { ok: false, reason: 'Add at least one step.' };
+  if (!orderedIds.length) return { ok: false, reason: 'The plan is empty. Add the steps that Claude should do.' };
   // Danger check.
-  for (const id of orderedIds) {
-    const def = STEP_POOL.find(s => s.id === id);
-    if (def?.danger) return { ok: false, reason: def.dangerReason };
+  for (let i = 0; i < orderedIds.length; i++) {
+    const def = STEP_POOL.find(s => s.id === orderedIds[i]);
+    if (def?.danger) return { ok: false, id: def.id, reason: `Look at step ${i + 1}. ${def.dangerReason}` };
   }
-  // Terminal check — `await` must be last.
-  if (orderedIds[orderedIds.length - 1] !== 'await') {
-    return { ok: false, reason: 'Plan Mode plans END with an explicit "wait for approval" step. Move that step to the bottom.' };
+  for (const need of REQUIRED) {
+    if (!orderedIds.includes(need.id)) return { ok: false, reason: need.missing };
   }
-  // Required-set check across the two accepted variants.
-  for (const plan of VALID_PLANS) {
-    let ok = true;
-    for (const need of plan.required) {
-      if (!orderedIds.includes(need)) { ok = false; break; }
-    }
-    if (ok) return { ok: true };
+  for (const [first, then, reason] of ORDER) {
+    const a = orderedIds.indexOf(first), b = orderedIds.indexOf(then);
+    if (a >= 0 && b >= 0 && a > b) return { ok: false, id: then, reason };
   }
-  return { ok: false, reason: 'Plan is incomplete — you need recon (list or echo), the four mkdirs, and the await-approval terminator.' };
+  return { ok: true };
 }
 
 let _overlay = null;
@@ -82,43 +84,46 @@ export function openPlanModeExercise({ onSuccess, onClose } = {}) {
   _overlay.className = 'plan-mode-overlay';
   _overlay.id = 'play-plan-mode';
   _overlay.innerHTML = `
-    <div class="plan-mode-card" role="dialog" aria-label="Plan Mode exercise">
+    <div class="plan-mode-card" role="dialog" aria-modal="true" aria-label="Plan Mode practice">
       <button class="plan-mode-close" aria-label="Close">×</button>
-      <div class="plan-mode-eyebrow">Plan Mode — Practice</div>
-      <h2 class="plan-mode-title">Draft a plan before you do</h2>
+      <div class="plan-mode-eyebrow">Plan Mode practice</div>
+      <h2 class="plan-mode-title" tabindex="-1">Check the plan before you say yes</h2>
       <div class="plan-mode-target">
-        <b>Target:</b> Reorganize <code>kedash-support/</code> into
-        <code>faqs/</code>, <code>templates/</code>,
-        <code>escalations/</code>, <code>internal-notes/</code>.
-        Pick the steps in order. <b>Don't execute</b> — Plan Mode is the plan, not the run.
+        <p>A folder holds 40 customer letters, all mixed up. Inside it is another folder, called "signed", with 6 signed contracts. Claude is in plan mode, and you asked:</p>
+        <p><b>"Sort the 40 letters into one folder per month. The signed contracts stay where they are."</b></p>
+        <p>Claude shows you its plan and waits. One step would do damage. Take it out with ×, add a better step, then approve the plan.</p>
       </div>
       <div class="plan-mode-columns">
-        <div class="plan-mode-col" data-col="pool">
-          <h3>Candidate steps</h3>
-          <div data-pool></div>
-        </div>
         <div class="plan-mode-col" data-col="plan">
-          <h3>Your plan (top → bottom = order)</h3>
+          <h3>Claude's plan</h3>
           <div data-plan>
-            <div class="plan-mode-empty" data-empty>Tap a step on the left to add it here.</div>
+            <div class="plan-mode-empty" data-empty>The plan is empty. Choose a step to add it here.</div>
           </div>
         </div>
+        <div class="plan-mode-col" data-col="pool">
+          <h3>Tell Claude what to change</h3>
+          <div class="plan-mode-empty">In Claude Code you choose this answer and type your correction. Here you choose a step, and it goes to the end of the plan.</div>
+          <div data-pool></div>
+        </div>
       </div>
-      <div class="plan-mode-warning" data-warning></div>
+      <div class="plan-mode-warning" data-warning role="alert"></div>
+      <div class="plan-mode-ask">Would you like to proceed?</div>
       <div class="plan-mode-actions">
-        <button class="btn-secondary plan-mode-reset" data-reset>Reset</button>
-        <button class="btn-primary plan-mode-submit" data-submit>Submit plan</button>
+        <button class="btn-secondary plan-mode-reset" data-reset>Start again</button>
+        <button class="btn-primary plan-mode-submit" data-submit>Yes, approve this plan</button>
       </div>
     </div>
   `;
   host.appendChild(_overlay);
-  requestAnimationFrame(() => _overlay.classList.add('visible'));
+  const overlay = _overlay;
+  requestAnimationFrame(() => {
+    if (_overlay !== overlay) return;
+    overlay.classList.add('visible');
+    overlay.querySelector('.plan-mode-title').focus({ preventScroll: true });
+  });
 
-  // State — ordered plan ids.
-  let plan = [];
-  // Each pool step can only be picked once (except the destructive ones
-  // — but those fail submission anyway, so the constraint is uniform).
-  const used = new Set();
+  // State: ordered plan ids. A step is either in the plan or in the pool.
+  let plan = [...FIRST_PLAN];
 
   const poolEl    = _overlay.querySelector('[data-pool]');
   const planEl    = _overlay.querySelector('[data-plan]');
@@ -129,12 +134,12 @@ export function openPlanModeExercise({ onSuccess, onClose } = {}) {
     // Pool chips.
     poolEl.innerHTML = '';
     for (const step of STEP_POOL) {
+      if (plan.includes(step.id)) continue;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'plan-mode-chip' + (step.danger ? ' danger' : '');
+      btn.className = 'plan-mode-chip';
       btn.textContent = step.label;
       btn.dataset.stepId = step.id;
-      if (used.has(step.id)) btn.disabled = true;
       btn.addEventListener('click', () => addStep(step.id));
       poolEl.appendChild(btn);
     }
@@ -149,10 +154,11 @@ export function openPlanModeExercise({ onSuccess, onClose } = {}) {
         const def = STEP_POOL.find(s => s.id === id);
         const row = document.createElement('div');
         row.className = 'plan-mode-step';
+        row.dataset.stepId = id;
         row.innerHTML = `
           <span class="step-num">${n}</span>
           <span class="step-text"></span>
-          <button class="step-remove" aria-label="Remove step">×</button>
+          <button class="step-remove" aria-label="Take out step ${n}">×</button>
         `;
         row.querySelector('.step-text').textContent = def?.label || id;
         row.querySelector('.step-remove').addEventListener('click', () => removeStep(id));
@@ -163,47 +169,53 @@ export function openPlanModeExercise({ onSuccess, onClose } = {}) {
     warningEl.classList.remove('visible');
   }
 
+  // render() rebuilds the buttons, so keyboard focus is put back by hand:
+  // on the step that was just added, or on the first step to choose from.
   function addStep(id) {
-    if (used.has(id)) return;
-    used.add(id);
+    if (plan.includes(id)) return;
     plan.push(id);
     render();
+    focusRow(plan.length - 1);
   }
 
   function removeStep(id) {
     const idx = plan.indexOf(id);
     if (idx < 0) return;
     plan.splice(idx, 1);
-    used.delete(id);
     render();
+    poolEl.querySelector('.plan-mode-chip')?.focus({ preventScroll: true });
+  }
+
+  function focusRow(i) {
+    planEl.querySelectorAll('.step-remove')[i]?.focus({ preventScroll: true });
   }
 
   function resetPlan() {
-    plan = [];
-    used.clear();
+    plan = [...FIRST_PLAN];
     render();
   }
 
-  function showWarning(text) {
+  function showWarning(text, stepId) {
+    planEl.querySelectorAll('.plan-mode-step').forEach(r => r.classList.toggle('wrong', r.dataset.stepId === stepId));
     warningEl.textContent = text;
     warningEl.classList.add('visible');
+    warningEl.scrollIntoView({ block: 'nearest' });
   }
 
   function close({ silent } = {}) {
     if (!_open) return;
     _open = false;
-    _overlay?.classList.remove('visible');
-    setTimeout(() => {
-      _overlay?.remove();
-      _overlay = null;
-    }, 120);
+    const el = _overlay;
+    _overlay = null;
+    el?.classList.remove('visible');
+    setTimeout(() => el?.remove(), 120);
     if (!silent) try { onClose?.(); } catch {}
   }
 
   function submit() {
     const result = evaluatePlan(plan);
     if (!result.ok) {
-      showWarning(result.reason);
+      showWarning(result.reason, result.id);
       try { window.PlayAudio?.kcIncorrect?.(); } catch {}
       return;
     }
@@ -217,6 +229,15 @@ export function openPlanModeExercise({ onSuccess, onClose } = {}) {
   _overlay.querySelector('[data-submit]').addEventListener('click', submit);
   // Click outside the card → close.
   _overlay.addEventListener('click', (e) => { if (e.target === _overlay) close(); });
+  // Tab stays inside the card.
+  overlay.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const btns = [...overlay.querySelectorAll('button')];
+    const first = btns[0], last = btns[btns.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey && !btns.slice(1).includes(at)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  });
 
   render();
 }
@@ -224,6 +245,8 @@ export function openPlanModeExercise({ onSuccess, onClose } = {}) {
 export function closePlanModeExercise() {
   if (!_open) return;
   _open = false;
-  _overlay?.classList.remove('visible');
-  setTimeout(() => { _overlay?.remove(); _overlay = null; }, 120);
+  const el = _overlay;
+  _overlay = null;
+  el?.classList.remove('visible');
+  setTimeout(() => el?.remove(), 120);
 }

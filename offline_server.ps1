@@ -5,7 +5,10 @@
     Windows machine with no Python installed. `Play Offline (Windows).bat`
     prefers save_server.py and only falls back to this.
 
-    Deliberately read-only: PowerShell handles the game's static payload
+    Read-only, with one exception: /verify-run and /verify-receipt, the same
+    two endpoints as save_server.py (read "Verified runs" there and "Server
+    security model" in CLAUDE.md). They run one fixed Claude Code command for
+    the game's own page on this computer. PowerShell handles the game's static payload
     fine, but the Python server's /save (room editor) and /tts (neural
     narration) endpoints are not reimplemented here. Both answer 503, which
     the client already treats as "offline" — narration falls back to the
@@ -62,7 +65,7 @@ $blocked = @(
 )
 
 $handlerScript = @'
-param($client, $root, $mime, $blocked)
+param($client, $root, $mime, $blocked, $port, $verify)
 
 function Send-Simple($stream, $status, $body, $ctype) {
   $bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
@@ -75,6 +78,169 @@ function Send-Simple($stream, $status, $body, $ctype) {
   $stream.Write($hb, 0, $hb.Length)
   if ($bytes.Length -gt 0) { $stream.Write($bytes, 0, $bytes.Length) }
   $stream.Flush()
+}
+
+# ---- verified runs (mirrors save_server.py) ---------------------------------
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+
+function Get-PracticeDir {
+  if ($env:CCQ_PRACTICE_DIR) { return $env:CCQ_PRACTICE_DIR.Trim() }
+  return (Join-Path $env:USERPROFILE 'kedash-support')
+}
+
+# The game's own page, opened on this computer? The listener is loopback only,
+# but other websites and DNS tricks can still reach it, so check who is asking.
+function Test-OwnPage($method, $headers) {
+  foreach ($k in 'x-forwarded-for', 'forwarded', 'x-forwarded-host', 'tailscale-funnel-request') { if ($headers[$k]) { return $false } }
+  $h = ([string]$headers['host']).ToLowerInvariant()
+  if ($h -ne "localhost:$port" -and $h -ne "127.0.0.1:$port") { return $false }
+  if ($headers['sec-fetch-site'] -and $headers['sec-fetch-site'] -ne 'same-origin') { return $false }
+  if ($method -ne 'POST') { return $true }
+  $type = ([string]$headers['content-type']).Split(';')[0].Trim().ToLowerInvariant()
+  return ((([string]$headers['origin']).ToLowerInvariant() -eq "http://$h") -and ($type -eq 'application/json'))
+}
+
+# The signing key lives in the user's own folder, outside the game folder, and
+# is the same file save_server.py uses.
+function Get-VerifyKey {
+  $dir = if ($env:CCQ_KEY_DIR) { $env:CCQ_KEY_DIR.Trim() } else { Join-Path $env:USERPROFILE '.claude-code-quest' }
+  $file = Join-Path $dir 'verify.key'
+  if ([System.IO.File]::Exists($file)) {
+    $key = [System.IO.File]::ReadAllText($file).Trim()
+    if ($key -cmatch '^[0-9a-f]{64}$') { return $key }
+    [System.IO.File]::Delete($file)
+  }
+  [void][System.IO.Directory]::CreateDirectory($dir)
+  $bytes = New-Object byte[] 32
+  $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+  $rng.GetBytes($bytes); $rng.Dispose()
+  $key = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+  $fs = [System.IO.File]::Open($file, [System.IO.FileMode]::CreateNew)   # fails if another run just made one
+  $kb = [System.Text.Encoding]::ASCII.GetBytes($key); $fs.Write($kb, 0, $kb.Length); $fs.Dispose()
+  return $key
+}
+
+function Get-ReceiptSig($r) {
+  $mac = New-Object System.Security.Cryptography.HMACSHA256(, [System.Text.Encoding]::ASCII.GetBytes((Get-VerifyKey)))
+  $sum = $mac.ComputeHash($utf8.GetBytes("ccq1|$($r.testId)|$($r.code)|$($r.ts)|$($r.hash)")); $mac.Dispose()
+  return -join ($sum | ForEach-Object { $_.ToString('x2') })
+}
+
+function Test-Receipt($r) {
+  foreach ($k in 'testId', 'code', 'hash', 'sig') { if ($r.$k -isnot [string] -or $r.$k.Length -gt 100) { return $false } }
+  if ($r.ts -isnot [int] -and $r.ts -isnot [long]) { return $false }
+  $want = Get-ReceiptSig $r
+  if ($want.Length -ne $r.sig.Length) { return $false }
+  $diff = 0
+  for ($i = 0; $i -lt $want.Length; $i++) { $diff = $diff -bor ([int]$want[$i] -bxor [int]$r.sig[$i]) }
+  return ($diff -eq 0)
+}
+
+function Find-Claude {
+  $dirs = @($env:PATH -split ';') + @((Join-Path $env:USERPROFILE '.local\bin'), (Join-Path $env:APPDATA 'npm'))
+  foreach ($d in $dirs) {
+    $d = $d.Trim('"')
+    if ($d -notmatch '^[A-Za-z]:[\\/]') { continue }     # never the current folder
+    foreach ($ext in '.exe', '.cmd') {
+      try { $f = [System.IO.Path]::Combine($d, "claude$ext") } catch { continue }
+      if ([System.IO.File]::Exists($f)) { return $f }
+    }
+  }
+}
+
+# Runs the fixed command. Returns @{ raw = <JSON text>; run = <object> } or @{ reason = '...' }.
+function Invoke-Claude($exe, $test, $code) {
+  $dir = Get-PracticeDir
+  [void][System.IO.Directory]::CreateDirectory($dir)
+  # Windows PowerShell 5.1 has no argument list, so quote here. Prompts hold no
+  # quotes, backslashes or % (scripts/audit/evaluator.cjs checks that).
+  $list = @('-p', $test.prompt.Replace('{nonce}', $code)) + @($test.flags) + @('--output-format', 'json')
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = $exe
+  $psi.Arguments = ($list | ForEach-Object { '"' + $_ + '"' }) -join ' '
+  $psi.WorkingDirectory = $dir
+  $psi.UseShellExecute = $false
+  $psi.CreateNoWindow = $true
+  $psi.RedirectStandardInput = $true
+  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardError = $true
+  $psi.StandardOutputEncoding = $utf8
+  $psi.StandardErrorEncoding = $utf8
+  $proc = [System.Diagnostics.Process]::Start($psi)
+  $proc.StandardInput.Close()
+  $out = $proc.StandardOutput.ReadToEndAsync()
+  $err = $proc.StandardError.ReadToEndAsync()
+  if (-not $proc.WaitForExit($verify.TimeoutMs)) {
+    & "$env:SystemRoot\System32\taskkill.exe" /T /F /PID $proc.Id | Out-Null
+    return @{ reason = 'timeout' }
+  }
+  $raw = $out.Result.Trim()
+  $run = $null
+  if ($raw.Length -le 4MB) {
+    try { $run = $raw | ConvertFrom-Json } catch { }
+    if ($raw.StartsWith('[')) {      # "verbose" in the player's settings: a list of events
+      $run = @($run | Where-Object { $_.type -eq 'result' })[-1]
+      $raw = if ($run) { $run | ConvertTo-Json -Depth 30 -Compress } else { '' }
+    }
+  }
+  if ($run -and $run.type -eq 'result' -and $run.is_error -eq $false -and $run.result -is [string]) { return @{ raw = $raw; run = $run } }
+  $said = "$(if ($run) { $run.result } else { $raw }) $($err.Result)"
+  if ($said -match '/login|not logged in|api key|authenticat|oauth') { return @{ reason = 'not-signed-in' } }
+  if ($said -match 'usage limit|limit reached|hit your .{0,20}limit|rate.?limit|credit balance') { return @{ reason = 'limit' } }
+  return @{ reason = 'failed' }
+}
+
+function Test-Answer($test, $run, $code) {
+  if ($run.result.IndexOf($code, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { return $false }
+  for ($n = 1; $n -le $test.checks; $n++) {
+    $said = [regex]::Matches($run.result, "CHECK\W*$n\b[^A-Za-z0-9\n]*(YES|NO)\b", 'IgnoreCase')
+    if ($said.Count -eq 0) { return $false }
+    foreach ($m in $said) { if ($m.Groups[1].Value -ne 'YES') { return $false } }
+  }
+  if ($test.minSubagents -and -not ($run.subagent_stats.spawned -ge $test.minSubagents)) { return $false }
+  return $true
+}
+
+function Invoke-Verify($stream, $target, $text) {
+  $json = 'application/json'
+  try { $body = $text | ConvertFrom-Json } catch { $body = $null }
+  if ($body -isnot [System.Management.Automation.PSCustomObject]) { Send-Simple $stream '400 Bad Request' '{"ok":false,"error":"invalid JSON"}' $json; return }
+
+  if ($target -eq '/verify-receipt') {
+    $given = @($body.receipts)
+    if (-not $body.receipts -or $given.Count -gt 100) { Send-Simple $stream '400 Bad Request' '{"ok":false,"error":"receipts array required"}' $json; return }
+    $valid = @($given | Where-Object { $_ -and (Test-Receipt $_) } | ForEach-Object { '"' + $_.sig + '"' })
+    Send-Simple $stream '200 OK' ('{"ok":true,"valid":[' + ($valid -join ',') + ']}') $json
+    return
+  }
+
+  if ($body.code -isnot [string] -or $body.code -cnotmatch '\AKDQ-[0-9A-Z]{4,8}\z') { Send-Simple $stream '400 Bad Request' '{"ok":false,"error":"bad code"}' $json; return }
+  $tests = ([System.IO.File]::ReadAllText((Join-Path $root 'data\verify_prompts.json')) | ConvertFrom-Json).tests
+  $entry = @($tests.PSObject.Properties | Where-Object { $body.testId -is [string] -and $_.Name -ceq $body.testId })
+  if ($entry.Count -ne 1) { Send-Simple $stream '400 Bad Request' '{"ok":false,"error":"unknown test"}' $json; return }
+  $test = $entry[0].Value
+  $exe = Find-Claude
+  if (-not $exe) { Send-Simple $stream '200 OK' '{"ok":false,"reason":"no-claude"}' $json; return }
+
+  if (-not [System.Threading.Monitor]::TryEnter($verify.Lock)) { Send-Simple $stream '429 Too Many Requests' '{"ok":false,"reason":"busy"}' $json; return }
+  try {
+    $now = [DateTime]::UtcNow
+    $recent = @($verify.Starts | Where-Object { ($now - $_).TotalHours -lt 1 })
+    if ($recent.Count -ge $verify.PerHour) { Send-Simple $stream '429 Too Many Requests' '{"ok":false,"reason":"hourly-limit"}' $json; return }
+    $verify.Starts = $recent + $now
+    $res = Invoke-Claude $exe $test $body.code
+    if ($res.reason) { Send-Simple $stream '200 OK' ('{"ok":false,"reason":"' + $res.reason + '"}') $json; return }
+    $receipt = 'null'
+    if (Test-Answer $test $res.run $body.code) {
+      $sha = [System.Security.Cryptography.SHA256]::Create()
+      $hash = -join ($sha.ComputeHash($utf8.GetBytes($res.run.result)) | ForEach-Object { $_.ToString('x2') }); $sha.Dispose()
+      $r = [pscustomobject]@{ testId = $entry[0].Name; code = $body.code; ts = [int][Math]::Floor(($now - [DateTime]'1970-01-01').TotalSeconds); hash = $hash }
+      $receipt = '{"testId":"' + $r.testId + '","code":"' + $r.code + '","ts":' + $r.ts + ',"hash":"' + $hash + '","sig":"' + (Get-ReceiptSig $r) + '"}'
+    }
+    Send-Simple $stream '200 OK' ('{"ok":true,"run":' + $res.raw + ',"receipt":' + $receipt + '}') $json
+  } catch {
+    Send-Simple $stream '200 OK' '{"ok":false,"reason":"failed"}' $json
+  } finally { [System.Threading.Monitor]::Exit($verify.Lock) }
 }
 
 $stream = $null
@@ -114,6 +280,32 @@ try {
   }
 
   # ---- routing -----------------------------------------------------------
+  if ($target -eq '/verify-run' -or $target -eq '/verify-receipt') {
+    # Take in what was sent first: closing with unread bytes resets the connection.
+    $want = 0
+    if ($method -eq 'POST' -and (-not [int]::TryParse([string]$headers['content-length'], [ref]$want) -or $want -le 0 -or $want -gt 65536)) { $want = 0 }
+    $text = $sb.ToString().Substring($end + 4)       # the bodies are plain ASCII JSON
+    while ($text.Length -lt $want) {
+      $n = $stream.Read($buf, 0, $buf.Length)
+      if ($n -le 0) { return }
+      $text += [System.Text.Encoding]::ASCII.GetString($buf, 0, $n)
+    }
+    # Refused looks exactly like "does not exist".
+    if (-not (Test-OwnPage $method $headers) -or ($method -ne 'POST' -and ($method -ne 'GET' -or $target -ne '/verify-run'))) {
+      Send-Simple $stream '404 Not Found' '{"ok":false,"error":"unknown path"}' 'application/json'
+      return
+    }
+    if ($method -eq 'GET') {
+      Send-Simple $stream '200 OK' (@{ available = $true; folder = (Get-PracticeDir) } | ConvertTo-Json -Compress) 'application/json'
+      return
+    }
+    if ($want -eq 0) {
+      Send-Simple $stream '400 Bad Request' '{"ok":false,"error":"invalid body size"}' 'application/json'
+      return
+    }
+    Invoke-Verify $stream $target $text.Substring(0, $want)
+    return
+  }
   if ($method -eq 'POST') {
     # /tts and /save are Python-server features; 503 is the client's
     # documented "fall back to local voices / editor unavailable" path.
@@ -132,7 +324,7 @@ try {
 
   $probe = $rel.ToLowerInvariant()
   foreach ($b in $blocked) {
-    if ($probe.StartsWith($b)) {
+    if ($probe.StartsWith($b) -or $probe -match '(^|[\\/])\.') {      # and never a dotfile
       Send-Simple $stream '403 Forbidden' '{"ok":false,"error":"forbidden"}' 'application/json'
       return
     }
@@ -230,8 +422,10 @@ try {
 $pool = [runspacefactory]::CreateRunspacePool(1, 12)
 $pool.Open()
 $live = New-Object System.Collections.ArrayList
+# Shared by all requests: one verified run at a time, a cap per hour.
+$verify = [hashtable]::Synchronized(@{ Lock = (New-Object object); Starts = @(); PerHour = 20; TimeoutMs = 180000 })
 
-Write-Host "[offline_server] listening on 127.0.0.1:$Port | static root: $Root | read-only (no /save, no /tts)"
+Write-Host "[offline_server] listening on 127.0.0.1:$Port | static root: $Root | no /save, no /tts"
 
 try {
   while ($true) {
@@ -239,7 +433,7 @@ try {
 
     $ps = [powershell]::Create()
     $ps.RunspacePool = $pool
-    [void]$ps.AddScript($handlerScript).AddArgument($client).AddArgument($Root).AddArgument($mime).AddArgument($blocked)
+    [void]$ps.AddScript($handlerScript).AddArgument($client).AddArgument($Root).AddArgument($mime).AddArgument($blocked).AddArgument($Port).AddArgument($verify)
     [void]$live.Add([pscustomobject]@{ PS = $ps; Handle = $ps.BeginInvoke() })
 
     for ($i = $live.Count - 1; $i -ge 0; $i--) {

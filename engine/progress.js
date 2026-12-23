@@ -46,6 +46,16 @@ const DEFAULT_PROGRESS = {
   // Level curve this save was made on, and the level it may never drop below.
   levelCurve: 2,
   levelFloor: 0,
+  // Which stored version this copy was made from (see "Two tabs" below).
+  rev: '',
+  // Signed receipts of verified runs, by practical-test id, and the Claude
+  // session each hands-on pass came from (one run answers one test).
+  receipts: {},
+  usedRuns: {},
+  // Waiting time after a failed quiz: { [quizId]: { fails, until } }.
+  quizLocks: {},
+  // Questions the player already answered: { [quizId]: [question ids, latest last] }.
+  quizSeen: {},
 };
 
 // The points curve before 2026-12-22 (levelCurve 1).
@@ -68,14 +78,153 @@ function loadProgress() {
       p.levelFloor = OLD_LEVEL_MINS.filter(min => (p.totalXP || 0) >= min).length - 1;
       p.levelCurve = 2;
     }
-    return { ...DEFAULT_PROGRESS, ...p };
+    const loaded = { ...DEFAULT_PROGRESS, ...p };
+    if (!loaded.rev) loaded.rev = FIRST_REV;
+    remember(loaded);
+    return loaded;
   } catch {
     return { ...DEFAULT_PROGRESS };
   }
 }
 
+// ── Two tabs, one save ───────────────────────────────────────────────────
+// Every tab holds its own copy and writes the whole save, so two open tabs
+// used to erase each other's lessons. Each copy now knows which stored version
+// it came from (`rev`, copied along by every {...progress}). If the store has
+// moved on since, the two are merged: nothing earned in either tab is lost.
+const _versions = new Map(); // rev → JSON of the save as it was then
+
+const FIRST_REV = '0'; // a save from before `rev` existed: the same name in every tab
+
+function readStored() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return s && typeof s === 'object' ? { ...s, rev: s.rev || FIRST_REV } : null;
+  } catch { return null; } // damaged: overwrite
+}
+
+function newRev() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function remember(progress) {
+  _versions.set(progress.rev, JSON.stringify(progress));
+  if (_versions.size > 60) _versions.delete(_versions.keys().next().value);
+}
+
+// Every save names the saves it grew from (`revs`), so two copies can find the
+// last one they share and merge from there.
+const lineage = (p) => [...(p.revs || []), p.rev || ''];
+
 function saveProgress(progress) {
+  // Nothing stored = never saved, or reset in another tab.
+  const stored = readStored() || { ...DEFAULT_PROGRESS, revs: lineage(progress) };
+  if ((stored.rev || '') !== (progress.rev || '')) mergeInto(progress, stored);
+  progress.revs = lineage(progress).slice(-40);
+  progress.rev = newRev();
+  remember(progress);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+// Bring what another tab saved into `progress`. In place: the caller keeps
+// using this object as the current save.
+function mergeInto(progress, stored) {
+  const theirs = lineage(stored);
+  const shared = lineage(progress).reverse().find(r => theirs.includes(r) && (r === '' || _versions.has(r)));
+  const base = shared === undefined ? null : _versions.has(shared) ? JSON.parse(_versions.get(shared)) : DEFAULT_PROGRESS;
+  const revs = [...new Set([...lineage(progress), ...(stored.revs || [])])].filter(r => r !== stored.rev);
+  Object.assign(progress, mergeProgress(base, progress, { ...DEFAULT_PROGRESS, ...stored }), { rev: stored.rev || '', revs });
+  _versions.set(progress.rev, JSON.stringify({ ...DEFAULT_PROGRESS, ...stored }));
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Three-way merge: `base` is what both copies started from (null = unknown).
+function mergeProgress(base, mine, theirs) {
+  const b = base || {};
+  const out = { ...theirs };
+  for (const k of Object.keys(mine)) {
+    if (k === 'rev' || k === 'revs' || k === 'totalXP' || same(mine[k], b[k])) continue;
+    out[k] = same(theirs[k], b[k]) ? mine[k] : mergeField(k, b[k], mine[k], theirs[k]);
+  }
+  const my = mine.totalXP || 0, their = theirs.totalXP || 0;
+  out.totalXP = base
+    ? their + Math.max(0, my - (base.totalXP || 0) - earnedTwice(base, mine, theirs))
+    : Math.max(my, their);
+  return out;
+}
+
+function mergeField(key, base, mine, theirs) {
+  if (Array.isArray(mine) && Array.isArray(theirs)) {
+    const id = (x) => (x && typeof x === 'object' ? x.id : x);
+    return [...theirs, ...mine.filter(x => !theirs.some(y => id(y) === id(x)))];
+  }
+  if (typeof mine === 'number' && typeof theirs === 'number') return Math.max(mine, theirs);
+  if (mine && theirs && typeof mine === 'object' && typeof theirs === 'object') {
+    const b = base || {};
+    const out = { ...theirs };
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(b)])) {
+      if (same(mine[k], b[k])) continue;
+      if (mine[k] === undefined) delete out[k];                  // I cleared it
+      else if (same(theirs[k], b[k])) out[k] = mine[k];
+      else out[k] = mergeRecord(b[k], mine[k], theirs[k]);
+    }
+    return out;
+  }
+  return mine;
+}
+
+// One entry both tabs changed: a test result, a knowledge check, a quiz lock…
+function mergeRecord(base, mine, theirs) {
+  if (!mine || !theirs || typeof mine !== 'object' || typeof theirs !== 'object') return mine;
+  if (Array.isArray(mine)) return [...new Set([...theirs, ...mine])];
+  const out = { ...theirs, ...mine };
+  for (const k of ['passed', 'correct', 'firstTry']) if (k in out) out[k] = !!(mine[k] || theirs[k]);
+  for (const k of ['score', 'until', 'fails']) if (k in out) out[k] = Math.max(mine[k] || 0, theirs[k] || 0);
+  if ('attempts' in out) out.attempts = (mine.attempts || 0) + (theirs.attempts || 0) - (base?.attempts || 0);
+  return out;
+}
+
+// Points both tabs added for the same thing since `base` count once.
+function earnedTwice(base, mine, theirs) {
+  let xp = 0;
+  const newly = (test) => !test(base) && test(mine) && test(theirs);
+  for (const ch of (typeof window !== 'undefined' && window.CURRICULUM) || []) {
+    for (const l of ch.lessons || []) {
+      if (newly(p => p.completedLessons.includes(l.id))) xp += l.xpReward || 0;
+      if (newly(p => !!p.knowledgeChecks?.[l.id]?.firstTry)) xp += KC_FIRST_TRY_PP;
+    }
+    // The chapter test pays once, also when each tab passed a different one.
+    if (newly(p => isChapterTestPassed(p, ch))) xp += ch.practicalTest?.xpReward || 0;
+    if (newly(p => !!p.testResults[ch.id + '_chapter_bonus']?.passed)) xp += ch.xpReward || 0;
+  }
+  return xp;
+}
+const KC_FIRST_TRY_PP = 5; // ui/lesson.js
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', (e) => {
+    if ((e.key !== STORAGE_KEY && e.key !== null) || !window.App?.progress) return;
+    const stored = readStored();
+    const mine = window.App.progress;
+    if (!stored) window.App.progress = loadProgress();          // reset in the other tab
+    else if (stored.rev !== mine.rev) {
+      if (lineage(stored).includes(mine.rev || '')) mergeInto(mine, stored);
+      // Both tabs saved in the same moment and one overwrote the other (browsers
+      // do not lock localStorage). One tab repairs it; the other checks later.
+      else setTimeout(repair, (mine.rev || '') < stored.rev ? 0 : 400);
+    }
+    try { window.App.refreshSidebar?.(); } catch { /* the page may be mid-render */ }
+    window.dispatchEvent(new CustomEvent('ccq:progress-synced'));
+  });
+}
+
+function repair() {
+  const mine = window.App.progress;
+  const stored = readStored();
+  if (!stored || stored.rev === mine.rev || lineage(stored).includes(mine.rev || '')) return;
+  saveProgress(mine);
+  try { window.App.refreshSidebar?.(); } catch { /* the page may be mid-render */ }
 }
 
 function resetProgress() {
@@ -181,7 +330,9 @@ function recordTestResult(progress, testId, result, xpReward) {
   // A failed retry never takes back a pass (it used to lock the rooms again).
   const prev = progress.testResults[testId];
   const alreadyPassed = !!prev?.passed;
-  const xpGain = alreadyPassed ? 0 : (result.passed ? xpReward : 0);
+  // A chapter has two tests (Quiz and Hands-on test) and pays for one: whichever
+  // is passed first. Points a save already has are never taken back.
+  const xpGain = result.passed && !alreadyPassed && !isTestCleared(progress, testId) ? xpReward : 0;
   return {
     ...progress,
     totalXP: progress.totalXP + xpGain,
@@ -220,8 +371,8 @@ function isTestPassed(progress, testId) {
 // Every chapter has both a Practical (hands-on) test and a Theoretical
 // (MCQ) test. Either passing path counts as "chapter passed" for the
 // purposes of unlocking the next chapter and bumping the badge floor.
-// XP is mirrored on both tracks, so the player isn't economically pushed
-// toward one or the other — the choice is just about format. The KDQ
+// The points are the same for both and are paid once per chapter, for whichever
+// is passed first (recordTestResult), so the choice is just about format. The KDQ
 // compliance nonce stays scoped to the practical track (it proves a live
 // terminal session ran), but neither track is required to advance.
 function chapterTestIds(chapter) {
@@ -242,6 +393,17 @@ function isChapterTestPassed(progress, chapter) {
 function isTestCleared(progress, testId) {
   const ch = (window.CURRICULUM || []).find(c => chapterTestIds(c).includes(testId));
   return ch ? isChapterTestPassed(progress, ch) : isTestPassed(progress, testId);
+}
+
+// What a chapter can pay, so every page shows the same numbers: lessons, the
+// practice terminal (5 each), right first answers (5 each) and the chapter test
+// (its reward plus the chapter bonus, paid together, once).
+function chapterPoints(ch) {
+  const lessons = ch.lessons.reduce((n, l) => n + (l.xpReward || 0), 0);
+  const practice = ch.lessons.filter(l => window.PRACTICE?.[l.id]).length * (window.Practice?.REWARD_PP || 5);
+  const checks = ch.lessons.filter(l => l.check).length * KC_FIRST_TRY_PP;
+  const test = (ch.practicalTest?.xpReward || 0) + (ch.xpReward || 0);
+  return { lessons, practice, checks, test, total: lessons + practice + checks + test };
 }
 
 // ── Playbook pieces ──────────────────────────────────────────────────────
@@ -324,6 +486,92 @@ function clearTestNonce(progress, testId) {
   const next = { ...progress.testNonces };
   delete next[testId];
   return { ...progress, testNonces: next };
+}
+
+// ── Verified runs ────────────────────────────────────────────────────────
+// When the game runs from the player's own computer, its server can run Claude
+// Code itself and sign a receipt (POST /verify-run in save_server.py). A pass
+// counts as "verified" only after that server has checked the signature again
+// on this page (POST /verify-receipt), so writing something into localStorage
+// is never enough. Everything else is "self-reported".
+const verifiedRuns = (() => {
+  const confirmed = new Set(); // signatures the server confirmed on this page
+  const current = () => window.App?.progress || loadProgress();
+
+  function record(progress, receipt) {
+    confirmed.add(receipt.sig);
+    return { ...progress, receipts: { ...progress.receipts, [receipt.testId]: receipt } };
+  }
+
+  // Asks the server which stored receipts are real. Quiet when there are none.
+  async function check() {
+    const list = Object.entries(current().receipts || {}).filter(([id, r]) => r && r.testId === id).map(([, r]) => r);
+    if (!list.length || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return 0;
+    try {
+      const res = await fetch('/verify-receipt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receipts: list }) });
+      if (!res.ok) return 0;
+      for (const sig of (await res.json()).valid || []) confirmed.add(sig);
+    } catch { return 0; }
+    try { window.App?.refreshSidebar?.(); } catch { /* nothing drawn yet */ }
+    window.dispatchEvent(new CustomEvent('ccq:verified-changed'));
+    return confirmed.size;
+  }
+
+  // 'none' | 'verified' | 'unchecked' | 'self-reported' | 'quiz'
+  // unchecked = there is a receipt, but this copy of the game can't check it.
+  function proof(testId, progress = current()) {
+    if (!isTestPassed(progress, testId)) return 'none';
+    if ((window.CURRICULUM || []).some(c => c.theoreticalTest?.id === testId)) return 'quiz';
+    const r = progress.receipts?.[testId];
+    if (!r || r.testId !== testId) return 'self-reported';
+    return confirmed.has(r.sig) ? 'verified' : 'unchecked';
+  }
+
+  function chapterProof(chapter, progress = current()) {
+    const all = chapterTestIds(chapter).map(id => proof(id, progress));
+    return ['verified', 'unchecked', 'self-reported', 'quiz'].find(k => all.includes(k)) || 'none';
+  }
+
+  return { record, check, proof, chapterProof,
+    is: (testId, progress) => proof(testId, progress) === 'verified',
+    count: (progress = current()) => (window.CURRICULUM || []).filter(c => chapterProof(c, progress) === 'verified').length };
+})();
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('load', () => { verifiedRuns.check(); });
+
+// ── One run, one test ────────────────────────────────────────────────────
+function recordUsedRun(progress, testId, sessionId) {
+  return sessionId ? { ...progress, usedRuns: { ...progress.usedRuns, [testId]: sessionId } } : progress;
+}
+
+// { session_id: testId } of the runs that already passed ANOTHER test.
+function usedSessions(progress, testId) {
+  return Object.fromEntries(Object.entries(progress.usedRuns || {}).filter(([id]) => id !== testId).map(([id, sid]) => [sid, id]));
+}
+
+// ── Quiz waiting time ────────────────────────────────────────────────────
+const QUIZ_WAITS = [30, 120, 300]; // seconds after the 1st, 2nd, 3rd+ failure
+const QUIZ_FORGET_MS = 12 * 3600 * 1000; // a new day starts from zero
+
+function quizWaitMs(progress, quizId) {
+  const left = (progress.quizLocks?.[quizId]?.until || 0) - Date.now();
+  return Math.max(0, Math.min(left, QUIZ_WAITS[QUIZ_WAITS.length - 1] * 1000));
+}
+
+// Remember what was asked, latest last, so the next quiz can start with the rest.
+function recordQuizSeen(progress, quizId, questionIds) {
+  const old = (progress.quizSeen?.[quizId] || []).filter(id => !questionIds.includes(id));
+  return { ...progress, quizSeen: { ...progress.quizSeen, [quizId]: [...old, ...questionIds] } };
+}
+
+function recordQuizTry(progress, quizId, passed) {
+  const locks = { ...progress.quizLocks };
+  if (passed) delete locks[quizId];
+  else {
+    const old = locks[quizId];
+    const fails = (old && Date.now() - old.until < QUIZ_FORGET_MS ? old.fails : 0) + 1;
+    locks[quizId] = { fails, until: Date.now() + QUIZ_WAITS[Math.min(fails, QUIZ_WAITS.length) - 1] * 1000 };
+  }
+  return { ...progress, quizLocks: locks };
 }
 
 // Recompute the player's badgeFloor from the testResults map. Idempotent
@@ -465,6 +713,18 @@ window.Progress = {
   ensureTestNonce,
   getTestNonce,
   clearTestNonce,
+  isVerified: verifiedRuns.is,
+  verifiedCount: verifiedRuns.count,
+  testProof: verifiedRuns.proof,
+  chapterProof: verifiedRuns.chapterProof,
+  recordReceipt: verifiedRuns.record,
+  checkReceipts: verifiedRuns.check,
+  recordUsedRun,
+  usedSessions,
+  quizWaitMs,
+  recordQuizTry,
+  recordQuizSeen,
+  chapterPoints,
   applyBadgeBumpsIfDue,
   isSideQuestChapter,
   floorForChapter,

@@ -57,9 +57,9 @@ export function buildProductLabBench({ scene, position, rotY = 0, floor = 1, isU
     glowColor: 0x2bd1c4,
     parent: scene,
     getPromptText: () => ((isUnlocked && isUnlocked())
-      ? 'Press E — open the Product Lab'
-      : (stepLabel && stepLabel()) ? `Press E — ${stepLabel()}`
-      : 'Press E — Product Lab (for the final chapter)'),
+      ? 'Press E to open the Product Lab'
+      : (stepLabel && stepLabel()) ? `Press E: ${stepLabel()}`
+      : 'Press E: Product Lab (for the final chapter)'),
     onInteract: () => { if (onInteract) onInteract(); },
   });
   if (it?.glow) it.glow.userData.floor = floor;

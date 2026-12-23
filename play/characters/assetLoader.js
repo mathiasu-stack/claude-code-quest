@@ -22,9 +22,27 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkeletal } from 'three/addons/utils/SkeletonUtils.js';
+import { loadModel, raise, PRIO } from '../loadQueue.js';
 
 const MANIFEST_URL = 'play/assets/characters/manifest.json';
 const ASSET_DIR = 'play/assets/characters/';
+
+// The generated rigs cut their picture into hundreds of small patches with no
+// space between them: trousers next to skin next to shirt. The smaller copies
+// used from a few metres away (mipmaps) mix neighbours, which showed as pale and
+// dark speckles all over the clothes (playtest 2026-12-23). Sample the full
+// picture instead. The cloth is nearly one colour, so it does not flicker.
+function plainTextures(root) {
+  root?.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of [].concat(o.material)) for (const t of [m.map, m.emissiveMap]) {
+      if (!t || !t.generateMipmaps) continue;
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
+      t.needsUpdate = true;
+    }
+  });
+}
 
 export class AssetLoader {
   constructor() {
@@ -35,10 +53,11 @@ export class AssetLoader {
     this._resolved = new Map();     // id -> GLTF (sync-accessible after warmCache)
     this._animClips = new Map();    // name -> THREE.AnimationClip
     this._animLoaded = false;
-    this._merged = new Set();       // ids whose extraAnimations were merged
-    // Optional hook: fired with (id) each time an asset becomes
-    // sync-resolvable — warmCache batches, recovered timeouts, retried
-    // failures. play.js uses it to upgrade procedural stand-in NPCs
+    this._files = new Map();        // url -> Promise<GLTF | null>, shared by ids that use one file (maya)
+    this._asked = new Map();        // id -> Promise, rigs requested so far
+    this._failed = new Set();       // ids that could not be loaded: they keep their stand-in
+    // Optional hook: fired with (id) each time a requested rig is here (or
+    // has failed for good). play.js uses it to upgrade procedural stand-in NPCs
     // that spawned before their rig finished downloading.
     this.onAssetResolved = null;
   }
@@ -46,50 +65,6 @@ export class AssetLoader {
   _notifyResolved(id) {
     try { this.onAssetResolved?.(id); }
     catch (e) { console.warn('[assetLoader] onAssetResolved hook failed:', e); }
-  }
-
-  // Merge a character's extraAnimations exactly once (warmCache can
-  // re-run across play sessions — the loader is a singleton — and a
-  // second merge would duplicate every clip).
-  async _mergeOnce(id, gltf) {
-    if (this._merged.has(id)) return;
-    this._merged.add(id);
-    await this._mergeExtraAnimations(id, gltf);
-  }
-
-  // GLTFLoader.load as a promise. Retries once on error (transient
-  // mobile network blips shouldn't strand a character procedural for
-  // the whole session); resolves null on final failure.
-  _loadWithRetry(id, url, retries = 1) {
-    return new Promise((resolve) => {
-      const attempt = (left) => {
-        this._gltfLoader.load(
-          url,
-          (gltf) => resolve(gltf),
-          undefined,
-          (err) => {
-            if (left > 0) {
-              console.warn(`[assetLoader] ${id} (${url}) failed — retrying:`, err?.message || err);
-              setTimeout(() => attempt(left - 1), 800);
-            } else {
-              console.warn(`[assetLoader] failed to load ${id} (${url}):`, err);
-              resolve(null);
-            }
-          },
-        );
-      };
-      attempt(retries);
-    });
-  }
-
-  // A download that outlived its safety timeout finally landed —
-  // adopt it into the caches and notify, so NPCs that already spawned
-  // procedural can upgrade instead of staying blocky all session.
-  async _adoptLate(id, gltf) {
-    await this._mergeOnce(id, gltf);
-    this._cache.set(id, Promise.resolve(gltf));
-    this._resolved.set(id, gltf);
-    this._notifyResolved(id);
   }
 
   // Load and parse the manifest. Safe to call multiple times.
@@ -134,34 +109,56 @@ export class AssetLoader {
   // Load (or return cached) GLTF for this id. Returns the parsed GLTF
   // object (not yet cloned). Caller should clone before using in scene.
   // Returns null if the asset is unavailable.
-  get(id) {
+  get(id, prio = PRIO.FLOOR) {
     if (this._cache.has(id)) return this._cache.get(id);
     const entry = this.entryFor(id);
     if (!entry || !entry.available) {
       this._cache.set(id, Promise.resolve(null));
       return this._cache.get(id);
     }
-    const url = ASSET_DIR + entry.file;
-    // 60s safety timeout — without this a stalled mobile request would
-    // freeze warmCache() forever (the loading bar gets stuck at N-1/N).
-    // The underlying load is NOT abandoned on timeout: when it lands
-    // late, _adoptLate swaps it into the resolved cache and fires
-    // onAssetResolved so procedural stand-ins can upgrade.
-    const loadP = this._loadWithRetry(id, url);
-    const p = new Promise((resolve) => {
-      let timedOut = false;
-      const timer = setTimeout(() => {
-        timedOut = true;
-        console.warn(`[assetLoader] ${id} (${url}) timeout after 60s — continuing; will adopt when it lands`);
-        resolve(null);
-      }, 60000);
-      loadP.then((gltf) => {
-        clearTimeout(timer);
-        if (!timedOut) { resolve(gltf); return; }
-        if (gltf) this._adoptLate(id, gltf);
-      });
-    });
+    const p = this._loadFile(entry, prio);
     this._cache.set(id, p);
+    return p;
+  }
+
+  // The model and its clip files. Ids that share a file (maya and western_female)
+  // share one download and one parsed copy; the clips are added once.
+  _loadFile(entry, prio) {
+    const url = ASSET_DIR + entry.file;
+    if (!this._files.has(url)) {
+      const clips = (entry.extraAnimations || []).map((f) => loadModel(this._gltfLoader, ASSET_DIR + f, prio));
+      this._files.set(url, Promise.all([loadModel(this._gltfLoader, url, prio), ...clips]).then(([gltf, ...subs]) => {
+        if (!gltf) { this._files.delete(url); return null; }   // a later request may try again
+        for (const sub of subs) if (sub) gltf.animations.push(...(sub.animations || []));
+        plainTextures(gltf.scene);
+        return gltf;
+      }));
+    }
+    return this._files.get(url);
+  }
+
+  // True while a rig is still on its way (or not asked for yet): the character's
+  // stand-in stays hidden. False once it is here, or could not be loaded.
+  isPending(id) {
+    return !!this.entryFor(id)?.available && !this._resolved.has(id) && !this._failed.has(id);
+  }
+
+  // Ask for one rig; onAssetResolved(id) fires when it is here or has failed.
+  request(id, prio = PRIO.FLOOR) {
+    if (this._resolved.has(id)) return Promise.resolve(this._resolved.get(id));
+    const entry = this.entryFor(id);
+    if (!entry?.available) return Promise.resolve(null);
+    if (this._asked.has(id)) {
+      for (const f of [entry.file, ...(entry.extraAnimations || [])]) raise(ASSET_DIR + f, prio);
+      return this._asked.get(id);
+    }
+    const p = this.get(id, prio).then((gltf) => {
+      if (gltf) { this._resolved.set(id, gltf); this._failed.delete(id); }
+      else { this._failed.add(id); this._asked.delete(id); this._cache.delete(id); }
+      this._notifyResolved(id);
+      return gltf;
+    });
+    this._asked.set(id, p);
     return p;
   }
 
@@ -213,66 +210,13 @@ export class AssetLoader {
   // Like preload(), but ALSO populates the sync-accessible resolved
   // cache. Call this at scene boot so makeCharacter can look up
   // assets synchronously without await.
-  //
-  // opts.concurrency caps how many GLBs stream at once. The ethnicity
-  // rigs are 15-18 MB each; firing all of them in parallel saturates a
-  // mobile/Tailscale link, makes every per-asset timeout fire, and
-  // strands those characters procedural. Fires onAssetResolved per id
-  // (if installed) so callers can upgrade NPCs incrementally instead
-  // of waiting for the whole batch.
-  async warmCache(ids, onProgress, opts = {}) {
-    const total = ids.length;
+  async warmCache(ids, onProgress, { prio = PRIO.START } = {}) {
     let loaded = 0;
-    const queue = ids.slice();
-    const workerCount = Math.max(1, Math.min(opts.concurrency || total, total));
-    const worker = async () => {
-      while (queue.length) {
-        const id = queue.shift();
-        const gltf = await this.get(id);
-        if (gltf) {
-          await this._mergeOnce(id, gltf);
-          this._resolved.set(id, gltf);
-          this._notifyResolved(id);
-        }
-        loaded += 1;
-        onProgress?.(loaded, total);
-      }
-    };
-    await Promise.all(Array.from({ length: workerCount }, worker));
-    return this._resolved.size;
-  }
-
-  // For characters whose manifest entry has `extraAnimations: [...]`,
-  // load each listed GLB and append its clips to the character's own
-  // animations array. Used for Meshy-rigged characters whose walk/run
-  // clips ship as separate files (same bind pose, so they bind directly
-  // without Mixamo-style retargeting).
-  async _mergeExtraAnimations(id, gltf) {
-    const entry = this.entryFor(id);
-    const files = entry?.extraAnimations;
-    if (!files || !files.length) return;
-    await Promise.all(files.map(async (file) => {
-      const url = ASSET_DIR + file;
-      try {
-        const sub = await new Promise((resolve, reject) => {
-          let done = false;
-          const timer = setTimeout(() => {
-            if (!done) { done = true; reject(new Error('timeout 60s')); }
-          }, 60000);
-          this._gltfLoader.load(
-            url,
-            (g) => { if (!done) { done = true; clearTimeout(timer); resolve(g); } },
-            undefined,
-            (e) => { if (!done) { done = true; clearTimeout(timer); reject(e); } },
-          );
-        });
-        for (const clip of sub.animations || []) {
-          gltf.animations.push(clip);
-        }
-      } catch (err) {
-        console.warn(`[assetLoader] extra animation ${file} failed:`, err.message);
-      }
+    await Promise.all(ids.map(async (id) => {
+      await this.request(id, prio);
+      onProgress?.(++loaded, ids.length);
     }));
+    return this._resolved.size;
   }
 
   // Sync accessor — returns the parsed GLTF (or null) for an id that

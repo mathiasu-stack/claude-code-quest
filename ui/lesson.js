@@ -31,6 +31,9 @@ function renderVideoLinks(videos) {
     </div>`;
 }
 
+// The first place a new player meets "+50 PP": say once what it is.
+const PP_HINT = 'PP are Performance Points. You earn them for lessons, practice and tests, and they raise your level.';
+
 function renderLesson(chapterId, lessonId, targetEl = null) {
   const ch = CURRICULUM.find(c => c.id === chapterId);
   if (!ch) return;
@@ -60,6 +63,7 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
           <span class="xp-badge">+${lesson.xpReward} PP</span>
         </div>
         <h1 class="lesson-title">${lesson.title}</h1>
+        ${progress.completedLessons.length ? '' : `<p class="pp-hint">${PP_HINT}</p>`}
       </div>
 
       ${renderVideoLinks(lesson.videos)}
@@ -68,12 +72,14 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
         ${lesson.content}
       </div>
 
+      ${window.Practice?.placeholderHtml(lesson.id) || ''}
+
       ${buildKnowledgeCheck(lesson, progress, alreadyDone)}
 
       ${lesson.lastVerified ? `
       <div class="verify-stamp">
         <span class="verify-icon">✓</span>
-        Verified against Claude Code ${lesson.verifiedAgainstVersion} · ${formatVerifyDate(lesson.lastVerified)}
+        Checked with Claude Code ${lesson.verifiedAgainstVersion} on ${formatVerifyDate(lesson.lastVerified)}. A newer version is fine.
       </div>` : ''}
 
       <div class="lesson-footer">
@@ -81,8 +87,9 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
           ? `<div class="already-done">✓ You've completed this lesson</div>
              <button class="btn-primary continue-cta" id="back-to-play">🎮 ${fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
              ${fromPlay ? '' : buildContinueCta(ch, lessonId)}`
-          : `<button class="btn-primary complete-btn ${checkResolved ? '' : 'is-locked'}" id="mark-complete" ${checkResolved ? '' : 'disabled'}>
-               ${checkResolved ? `Mark as Complete — Earn ${lesson.xpReward} PP →` : 'Answer the knowledge check above to continue'}
+          : `${window.Practice?.nudgeHtml(lesson.id) || ''}
+             <button class="btn-primary complete-btn ${checkResolved ? '' : 'is-locked'}" id="mark-complete" ${checkResolved ? '' : 'disabled'}>
+               ${checkResolved ? `Mark as complete and earn ${lesson.xpReward} PP →` : 'Answer the knowledge check above to continue'}
              </button>`
         }
         ${fromPlay ? '' : buildLessonNav(ch, lessonId)}
@@ -117,6 +124,7 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
   bindContinueCta();
   bindKnowledgeCheck(ch, lesson);
   injectCopyButtons(main);
+  window.Practice?.mount(main, lesson);   // the "Try it" terminal (ui/practice.js)
 }
 
 // ── Copy-to-clipboard for code blocks ────────────────────────────────────
@@ -167,7 +175,7 @@ function injectCopyButtons(container) {
     const pre = btn.closest('pre');
     const text = pre ? pre._ccqCopyText : '';
     copyTextToClipboard(text || '').then(ok => {
-      btn.textContent = ok ? 'Copied ✓' : 'Copy failed — select & Ctrl+C';
+      btn.textContent = ok ? 'Copied ✓' : 'Copy failed. Select it and press Ctrl+C';
       if (ok) btn.classList.add('copied');
       setTimeout(() => {
         btn.textContent = 'Copy';
@@ -307,7 +315,7 @@ function buildKnowledgeCheck(lesson, progress, lessonAlreadyDone) {
       </div>
       <div class="kc-feedback" id="kc-feedback">${locked
         ? `<div class="kc-result ${passed ? 'correct' : 'wrong'}">${kcInline(c.explanation)}</div>`
-        : (attempted ? '<div class="kc-result wrong">Not quite last time — pick the right answer to unlock the button below and finish the lesson.</div>' : '')}</div>
+        : (attempted ? '<div class="kc-result wrong">Not quite last time. Pick the right answer to unlock the button below and finish the lesson.</div>' : '')}</div>
     </div>
   `;
 }
@@ -388,7 +396,7 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
   `
     : `
     <div class="kc-result wrong">
-      <strong>✗ Not quite.</strong> Take another look at the lesson and try again — the right answer unlocks the button below.
+      <strong>✗ Not quite.</strong> Take another look at the lesson and try again. The right answer unlocks the button below.
     </div>
   `;
 
@@ -401,7 +409,7 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
   if (correct && completeBtn && !completeBtn.dataset.unlocked) {
     completeBtn.disabled = false;
     completeBtn.classList.remove('is-locked');
-    completeBtn.textContent = `Mark as Complete — Earn ${lesson.xpReward} PP →`;
+    completeBtn.textContent = `Mark as complete and earn ${lesson.xpReward} PP →`;
     completeBtn.dataset.unlocked = '1';
   }
 }
@@ -412,7 +420,7 @@ function buildContinueCta(ch, currentLessonId) {
   if (next) {
     return `<button class="btn-primary continue-cta" id="continue-next" data-chapter="${ch.id}" data-lesson="${next.id}">Continue: ${next.title} →</button>`;
   }
-  return `<button class="btn-primary continue-cta" id="continue-test" data-chapter="${ch.id}">Take the Practical Test →</button>`;
+  return `<button class="btn-primary continue-cta" id="continue-test" data-chapter="${ch.id}">Take the chapter test →</button>`;
 }
 
 function bindContinueCta() {

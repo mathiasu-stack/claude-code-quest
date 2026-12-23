@@ -43,8 +43,38 @@ function getLevelLabel(xp) {
   return getLevel(xp).label;
 }
 
+// How sure is this title? "verified" only when every chapter the player passed
+// has a verified run AND those chapters (plus the lessons done so far) explain
+// the level. The top title needs every main chapter verified. A number or a
+// scene flag typed into the save never gives more than "self-reported".
+function getTitleProof(progress = window.App?.progress) {
+  const P = window.Progress, chapters = window.CURRICULUM || [];
+  const title = getLevel(progress?.totalXP || 0, progress).label;
+  const idx = LEVELS.findIndex(l => l.label === title);
+  const proofs = progress && P ? chapters.map(c => [c, P.chapterProof(c, progress)]) : [];
+  const passed = proofs.filter(([, k]) => k !== 'none');
+  const verified = passed.filter(([, k]) => k === 'verified').length;
+  const lessonPP = (c, all) => (c.lessons || []).reduce((n, l) => n + (all || progress.completedLessons.includes(l.id) ? (l.xpReward || 0) + 5 : 0), 0);
+  let backed = 0;
+  for (const [c, k] of proofs) {
+    if (k === 'verified') backed += lessonPP(c, true) + (c.practicalTest?.xpReward || 0) + (c.xpReward || 0);
+    else if (!c.sideQuest) { backed += lessonPP(c, false); break; }
+  }
+  const allMain = proofs.length > 0 && proofs.every(([c, k]) => c.sideQuest || k === 'verified');
+  let kind = 'self-reported';
+  if (idx === 0 && !passed.length) kind = 'none';
+  else if (passed.length && verified === passed.length && (idx === TOP ? allMain : backed >= LEVELS[idx].min)) kind = 'verified';
+  const done = `${passed.length} ${passed.length === 1 ? 'chapter' : 'chapters'} passed.`;
+  const note = kind === 'none' ? ''
+    : kind === 'verified' ? 'The game ran Claude Code on your computer and checked every chapter you passed.'
+    : verified ? `${done} The game checked ${verified} of your runs itself.`
+    : passed.some(([, k]) => k !== 'quiz') ? `${done} Self-reported: you ran Claude Code yourself and pasted what it said.`
+    : passed.length ? `${done} Passed with the Quiz.` : '';
+  return { title, kind, label: kind === 'none' ? title : `${title} (${kind})`, note, verified, passed: passed.length };
+}
+
 function formatXP(xp) {
   return xp.toLocaleString() + ' PP';
 }
 
-window.Scoring = { getLevel, getLevelLabel, formatXP };
+window.Scoring = { getLevel, getLevelLabel, getTitleProof, formatXP };

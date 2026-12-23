@@ -7,11 +7,11 @@ import * as THREE from 'three';
 import { registerInteractable } from '../interactables.js';
 
 export function buildPermissionsPanel({
-  scene, position, lookAt = 0, chapterId, lessonId, onInteract,
+  scene, position, lookAt = 0, chapterId, lessonId, onInteract, useAt, useRadius,
   locked = false,   // PROP-03: ch15-test passed → panel settles all-green
 }) {
   const g = new THREE.Group();
-  g.position.set(position[0], 0, position[2]);
+  g.position.set(position[0], position[1] ?? 0, position[2]);   // [1] carries the floor height
   g.rotation.y = lookAt;
   scene.add(g);
 
@@ -137,12 +137,12 @@ export function buildPermissionsPanel({
   statusBar.rotation.x = -0.10;
   g.add(statusBar);
 
-  registerInteractable({
+  const it = registerInteractable({
     mesh: g,
     kind: 'Permissions Panel',
-    position: [position[0], position[2]],
-    radius: 2.0,
-    glowSize: 1.8,
+    position: useAt || [position[0], position[2]],
+    radius: useRadius || 2.0,
+    glowSize: useAt ? 3.0 : 1.8,
     glowColor: 0x00e5ff,
     parent: scene,
     getPromptText: () => 'Press E to check permissions',
@@ -154,6 +154,7 @@ export function buildPermissionsPanel({
   let _t = 0;
   return {
     group: g,
+    interactable: it,
     update(dt, hovered) {
       _t += dt;
       const k = 1 - Math.exp(-dt * 5);

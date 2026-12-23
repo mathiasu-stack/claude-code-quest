@@ -1,0 +1,127 @@
+/* ui/practice.css: the "Try it" practice terminal inside a lesson (ui/practice.js). */
+.practice {
+  margin: 0 0 32px; padding: 20px 22px;
+  border: 1px solid var(--navy-light); border-radius: var(--radius);
+  background: #f4f7fc; color: var(--gray-800); scroll-margin-top: 12px;
+}
+.practice code {
+  padding: 1px 5px; border-radius: 3px; border: 1px solid #d5dceb; background: #fff;
+  font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere;
+}
+.pt-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pt-label {
+  padding: 3px 9px; border-radius: 4px; background: var(--navy); color: #fff;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+}
+.pt-count { font-size: 13px; font-weight: 600; color: var(--gray-600); }
+.pt-done-badge { margin-left: auto; font-size: 13px; font-weight: 700; color: #15803d; }
+.practice .pt-title { margin: 10px 0 8px; font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--navy); }
+.pt-title:focus, .pt-say:focus, .pt-finish:focus { outline: none; }
+.pt-say { font-size: 15px; line-height: 1.55; }
+.pt-say p { margin: 0 0 10px; }
+
+/* The terminal keeps its own dark colours on every lesson skin. */
+.pt-term { border: 1px solid #2b3a5c; border-radius: 10px; overflow: hidden; background: #0d1526; color: #dbe4f3; }
+.pt-bar { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; background: #1a2440; border-bottom: 1px solid #2b3a5c; }
+.pt-dots { display: flex; gap: 6px; }
+.pt-dots i { width: 10px; height: 10px; border-radius: 50%; background: #4a5b80; }
+.pt-bar-title { font-family: var(--font-mono); font-size: 12px; color: #a3b2cc; }
+.pt-shell { display: flex; margin-left: auto; }
+.pt-shell button { min-height: 32px; padding: 4px 10px; font: 600 12px var(--font-body); color: #c3cee2; background: transparent; border: 1px solid #44557c; cursor: pointer; }
+.pt-shell button:first-child { border-radius: 5px 0 0 5px; }
+.pt-shell button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
+.pt-shell button[aria-pressed="true"] { color: #0d1526; background: #dbe4f3; text-decoration: underline; }
+.pt-screen { max-height: 340px; overflow-y: auto; padding: 12px 14px 4px; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; }
+.pt-screen:empty { display: none; }
+.pt-block { margin-bottom: 8px; }
+.pt-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pt-rule { height: 0; margin: 6px 0; border-top: 1px solid #41527a; }
+.pt-dim { color: #a3b2cc; }
+.pt-user { color: #fff; font-weight: 600; }
+.pt-add { color: #86efac; }
+.pt-del { color: #fca5a5; }
+
+.pt-entry { font-family: var(--font-mono); font-size: 13px; }
+.pt-entry-shell { padding: 4px 14px 14px; }
+.pt-entry-claude { padding: 0 14px 10px; }
+.pt-entry-claude .pt-inputrow { border-top: 1px solid #5a6c96; border-bottom: 1px solid #5a6c96; padding: 6px 0; }
+.pt-inputrow { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.pt-sign { padding-top: 7px; color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.pt-input {
+  flex: 1 1 200px; min-width: 0; min-height: 34px; padding: 6px 8px; resize: none; overflow-y: auto;
+  font: inherit; line-height: 1.5; color: #fff; background: #16203a; border: 1px solid #41527a; border-radius: 5px; caret-color: #ffc155;
+}
+.pt-input::placeholder { color: #a3b2cc; opacity: 1; }
+.pt-send { min-height: 34px; padding: 4px 14px; font: 600 13px var(--font-body); color: #0d1526; background: #dbe4f3; border: 0; border-radius: 5px; cursor: pointer; }
+.pt-status { padding-top: 7px; color: #ffc155; }
+
+.pt-entry-choice { padding: 8px 14px 12px; font-family: var(--font-body); font-size: 14px; }
+.pt-question { margin-bottom: 8px; font-size: 15px; font-weight: 600; color: #fff; }
+.pt-options { display: flex; flex-direction: column; gap: 6px; }
+.pt-option {
+  display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 10px 12px;
+  font: inherit; line-height: 1.45; text-align: left; color: #e8eefa; background: #16203a; border: 1px solid #41527a; border-radius: 6px; cursor: pointer;
+}
+.pt-menu .pt-option { font-family: var(--font-mono); font-size: 13px; }
+.pt-option code { background: #0d1526; border-color: #41527a; }
+.pt-option:hover:not(:disabled), .pt-key:hover, .pt-piece:hover { border-color: #ffc155; }
+.pt-option:disabled { cursor: default; color: #a3b2cc; }
+.pt-option.is-right { color: #fff; border: 2px solid #86efac; }
+.pt-option.is-wrong { border-style: dashed; }
+.pt-num { flex: none; color: #ffc155; font-weight: 700; }
+.pt-verdict { flex: none; margin-left: auto; font: 700 12px/1.6 var(--font-body); }
+.pt-keyhint { margin-top: 8px; font-size: 12px; color: #a3b2cc; }
+
+.practice .pt-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--gray-600); }
+
+/* Coach: the wording says right or not yet, the colour only repeats it. */
+.pt-coach { font-size: 14px; line-height: 1.55; }
+.pt-coach:empty { display: none; }
+.pt-coach.pt-good, .pt-coach.pt-miss, .pt-coach.pt-info { margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: #fff; border: 1px solid; }
+.pt-good { border-color: #15803d; }
+.pt-good > strong:first-child { color: #15803d; }
+.pt-miss { border-color: #b45309; }
+.pt-miss > strong:first-child { color: #92400e; }
+.pt-info { border-color: #64748b; }
+.pt-coach p { margin: 8px 0 0; }
+.pt-check { margin: 10px 0 0; padding: 0; list-style: none; }
+.pt-check li { padding: 2px 0; }
+.pt-check li span { font-weight: 700; }
+.pt-check .is-got span { color: #15803d; }
+.pt-check .is-missing span { color: #92400e; }
+.pt-reveal { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #b9c4d8; }
+.pt-answer { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 5px; background: #0d1526; color: #fff; font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+
+.pt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pt-actions:not(:empty), .pt-tools:not(:empty) { margin-top: 12px; }
+.pt-help { min-height: 44px; padding: 8px 16px; font: 600 14px var(--font-body); color: var(--navy); background: #fff; border: 1px solid var(--navy); border-radius: var(--radius); cursor: pointer; }
+.pt-next, .pt-stay { min-height: 44px; }
+.pt-finish { flex: 1 1 100%; font-size: 15px; line-height: 1.55; color: var(--navy); }
+.pt-pp { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--navy); color: var(--gold-light); font-weight: 700; font-size: 13px; }
+.pt-tray-label { margin-bottom: 8px; font-size: 13px; color: var(--gray-600); }
+.pt-pieces { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pt-key, .pt-piece { min-height: 44px; padding: 8px 14px; font: 600 13px var(--font-mono); text-align: left; color: var(--navy); background: #fff; border: 1px solid #94a3b8; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.pt-piece[aria-pressed="true"] { color: #fff; background: var(--navy); border-color: var(--navy); }
+.pt-piece[aria-pressed="true"]::before { content: '✓ '; }
+.pt-link { padding: 6px 0; font: 600 14px var(--font-body); color: var(--navy); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.pt-nudge { margin: 0 0 12px; font-size: 14px; color: var(--gray-600); }
+.practice button:focus-visible, .pt-link:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+.pt-term button:focus-visible, .pt-input:focus-visible, .pt-screen:focus-visible { outline: 3px solid #ffc155; outline-offset: -1px; }
+
+@media (max-width: 600px), (pointer: coarse) {
+  /* 16px stops iOS from zooming in when the line gets focus. */
+  .pt-input { font-size: 16px; min-height: 44px; }
+  .pt-send, .pt-shell button { min-height: 44px; }
+}
+/* On small 2D pages the fixed header would cover the top. */
+@media (max-width: 1024px) { #main-content .practice { scroll-margin-top: 76px; } }
+@media (max-width: 600px) {
+  .practice { padding: 16px 12px; }
+  .pt-screen { max-height: 260px; font-size: 12px; }
+  .pt-bar-title { display: none; }
+  .pt-entry-shell .pt-sign { flex: 1 1 100%; padding-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pt-block { animation: pt-in 0.18s ease-out; }
+  @keyframes pt-in { from { opacity: 0; } to { opacity: 1; } }
+}

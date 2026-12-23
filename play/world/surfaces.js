@@ -20,6 +20,7 @@
 
 import * as THREE from 'three';
 import { isLowGraphics } from '../lighting/quality.js';
+import { gardenFoot } from './gardenLayout.js';
 
 const TEXTURE_DIR = 'play/assets/textures/';
 
@@ -118,7 +119,7 @@ const ROOM_SURFACES = {
   ch10: { ...FLOOR3, floor: 'polished_concrete', floorTint: 0xa49c92, paint: 0xa1703c, services: true, zones: zonesSouthEast(0x8c7f6c, 'partition'), decor: WORKSHOP_DECOR },
   // Floor 4
   ch13: { ...FLOOR4, floor: 'raised_floor', paint: 0x33596a, zones: zonesNorthWest(0x75838f, [['screen', 8.9, 5.0, 8.9, 8.4]]), decor: SERVER_DECOR },
-  ch14: { ...FLOOR4, floor: 'carpet_tiles', floorTint: 0x8f9cb0, paint: 0x91553f, zones: zonesElevator(0x8c7a72) },
+  ch14: { ...FLOOR4, floor: 'carpet_tiles', floorTint: 0x8f9cb0, paint: 0x91553f, zones: zonesElevator(0x8c7a72), decor: { side: DEFAULTS.decor.side } },   // the dispatch board hangs at 3.75
   ch15: { ...FLOOR4, floor: 'polished_concrete', floorTint: 0xd2d6d4, paint: 0x3c675f, zones: zonesWest(0x7a8b87) },
   ch16: { ...FLOOR4, floor: 'access_floor', floorTint: 0xd4d6d8, paint: 0x2f3e58, zones: zonesSouthEast(0x56627a, 'screen'), decor: { ...SERVER_DECOR, back: SERVER_DECOR.back.slice(0, 1) } },   // racks stand at 11.25
 };
@@ -630,7 +631,8 @@ export function fadeColumns(camera, player, floor, dt) {
     const off = Math.hypot(cx + dx * k - c.x, cz + dz * k - c.z);
     const want = t < 1 && off < 0.75 ? 0.14 : 1;
     if (c.opacity === want) continue;
-    c.opacity += (want - c.opacity) * (1 - Math.exp(-dt * 12));
+    // Right at the column there is no time to fade: a fast turn ended inside it.
+    c.opacity += (want - c.opacity) * (want < 1 && Math.hypot(cx - c.x, cz - c.z) < 1.2 ? 1 : 1 - Math.exp(-dt * 12));
     if (Math.abs(c.opacity - want) < 0.01) c.opacity = want;
     for (const m of c.mats) m.opacity = c.opacity;
   }
@@ -683,7 +685,7 @@ export function footSurfaceAt(x, z, floor, chapterIds = []) {
     }
     // The lobby, the garden door's landing, then the pavement and the road of world/depth.js.
     if (within(-11, 11, -11, 11) || within(-2.2, 2.2, 11, 13.3) || within(11, 14.15, -40, 40) || within(14.5, 21.5, -40, 40)) return 'stone';
-    return 'grass';
+    return gardenFoot(x, z) || 'grass';   // the Prompt Garden's gravel and stones
   }
   if (within(11, 13.6, -8.9, -6.3)) return 'stone';   // the elevator car
   if (floor > 4) return 'wood';                                 // floor M: worn boards (world/floorM.js)

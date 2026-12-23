@@ -8,31 +8,43 @@ window.CURRICULUM.push(
   {
     id: 'ch08',
     title: 'Skills: Foundations',
-    subtitle: 'Week 10 — Reusable Workflows',
+    subtitle: 'Week 10: Reusable Workflows',
     icon: '⚡',
     xpReward: 380,
     lessons: [
       {
         id: 'ch08-l01', title: 'What Are Skills?', xpReward: 95, videos: [{"title": "Self-Improving Claude Code: Hooks, Skills, and Session Automation", "channel": "Cloud-Native Corner", "url": "https://www.youtube.com/watch?v=09dggS8KwBc"}],
-        lastVerified: '2026-12-01',
-        verifiedAgainstVersion: 'v2.1.333',
-        content: `<h2>Reusable Prompt Templates</h2>
-<p>Skills (custom slash commands) are reusable, parameterised prompt templates stored in <code>.claude/skills/</code>. They let you package complex workflows into a single command invocable from any session.</p>
-<h3>Without skills</h3>
-<p>Every time you want a PR description, a security review, or a changelog entry, you write the same multi-paragraph prompt from memory. Results vary based on how well you remember the prompt. Context is wasted typing it out.</p>
-<h3>With skills</h3>
-<p>You run <code>/pr-description</code> or <code>/security-review</code> and get consistent, high-quality output every time — without burning context on the prompt instructions themselves.</p>
-<h3>Built-in commands vs bundled skills</h3>
-<p>Some slash commands are <strong>built-in</strong> (coded behaviour, not prompt templates): <code>/init</code>, <code>/security-review</code>, <code>/clear</code>, <code>/compact</code>, <code>/plan</code>. Others are <strong>bundled skills</strong> (prompt-based, same progressive disclosure rules): <code>/simplify</code>, <code>/batch</code>, <code>/debug</code>. Your custom skills work exactly like bundled skills — the difference is location.</p>
-<h3>Update: commands and skills have converged</h3>
-<p>Custom commands and skills are now the same concept — a file at <code>.claude/commands/deploy.md</code> and a skill at <code>.claude/skills/deploy/SKILL.md</code> both create <code>/deploy</code> and work the same way. Existing <code>.claude/commands/</code> files keep working; skills simply add optional features (a directory for supporting files, frontmatter for invocation control, and automatic loading when relevant).</p>`,
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>A Recipe You Write Once</h2>
+<p>A <strong>skill</strong> is a prompt that you saved as a file. You give it a name, and from then on you start it with one short command. It is a recipe card for Claude.</p>
+<h3>Without a skill</h3>
+<p>Every Friday Priya types half a page: which file, which totals, which tone, how long. Some Fridays she forgets the tone, some Fridays the comparison with last week. So each report looks different.</p>
+<h3>With a skill</h3>
+<div class="term-shot" data-shot="ch08-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /weekly-report week 51
+
+<span class="ts-ok">●</span> Read 1 file <span class="ts-dim">(ctrl+o to expand)</span>
+<span class="ts-ok">●</span> Write(reports/week-51.md)
+
+<span class="ts-ok">●</span> The report for week 51 is ready. 212 tickets, 9 more than last
+week. Most questions were about invoices.</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<p>The full instructions are in the file. The report has the same form each week, and a colleague can run it when Priya is on holiday.</p>
+<h3>Two ways to start a skill</h3>
+<ul>
+  <li><strong>You:</strong> type <code>/</code> and its name.</li>
+  <li><strong>Claude:</strong> if your request fits the description of a skill, Claude can use it by itself. "Can you do the weekly numbers?" may be enough.</li>
+</ul>
+<h3>Skills that are already there</h3>
+<p>Claude Code brings some skills along, such as <code>/code-review</code>. Other commands, such as <code>/clear</code>, are part of the program and not skills. For you it makes no difference: you type both the same way. In older texts you may read about "custom commands" in <code>.claude/commands/</code>. Those files still work, and skills are the newer form.</p>
+<div class="callout"><strong>Common mistake.</strong> Sending out the result without reading it because "the skill always works". A skill makes the work even. It does not make it right. If the file is wrong, the report is wrong.</div>
+<p><strong>When not to use one:</strong> for a job you do once. Write a prompt. If you type it a third time, make it a skill.</p>`,
         check: {
           question: 'Every Friday you type the same long prompt for the weekly update. It is a little different each time, and so are the results. What fixes this?',
           options: [
             'Paste in last week\'s update and ask for another one',
             'Use a more powerful model on Fridays',
             'Make the prompt longer every time you type it',
-            'Save it once as a skill, and run that',
+            'Save it once as a skill, and run that each Friday',
           ],
           correctIndex: 3,
           explanation: 'A skill stores the prompt, so it is the same every time. You type one short command instead of a page from memory.',
@@ -40,20 +52,34 @@ window.CURRICULUM.push(
       },
       {
         id: 'ch08-l02', title: 'Progressive Disclosure: Why Skills Beat Static Config', xpReward: 95, videos: [{"title": "What are skills?", "channel": "Claude", "url": "https://www.youtube.com/watch?v=bjdBVZa66oU"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Only Pay for What You Use</h2>
-<p>This is the most important and least-understood aspect of how skills work: <strong>only the skill's name and description live in context at all times</strong>. The full skill instructions are only loaded when the skill is actually invoked.</p>
-<h3>The progressive disclosure principle</h3>
-<p>When Claude Code starts a session, it loads a short index of available skills — just their names and one-line descriptions. This might cost 500 tokens for a library of 10 skills. When you invoke a specific skill with <code>/pr-description</code>, only then is the full skill template (potentially 1,000 tokens) loaded into context.</p>
-<h3>Why this beats a large CLAUDE.md</h3>
-<p>Compare two approaches:</p>
+<p>A cookbook on the shelf takes no space on your desk. You see its title, and you open it when you cook. Skills work the same way. At the start of a session, Claude sees only the <strong>name and the description</strong> of each skill. The full text is loaded when the skill is used. This is called <strong>progressive disclosure</strong>: show a little first, and the rest when it is needed.</p>
+<h3>What it saves</h3>
+<p>Suppose your team has ten recipes, each one page long (about 1,000 tokens). You need two of them today.</p>
+<table>
+  <thead><tr><th>Setup</th><th>Loaded today, roughly</th></tr></thead>
+  <tbody>
+    <tr><td>All ten written out in CLAUDE.md</td><td>10,000 tokens, in every session</td></tr>
+    <tr><td>Ten skills</td><td>500 for the list, plus 2,000 for the two you use</td></tr>
+  </tbody>
+</table>
+<p>It is not only about money. With eight unneeded recipes on the desk, Claude can mix up the rules.</p>
+<h3>The rule</h3>
 <ul>
-  <li><strong>CLAUDE.md approach</strong>: All workflow instructions in one file, loaded every session. A 10-skill CLAUDE.md might cost 10,000 tokens on every session regardless of which skills you need.</li>
-  <li><strong>Skills approach</strong>: ~500-token index always loaded; full skill costs only when invoked. A session that uses 2 skills costs ~2,500 tokens total for the skill layer.</li>
+  <li><strong>Always true?</strong> CLAUDE.md. "Never send a price that is not in prices.csv."</li>
+  <li><strong>Sometimes needed?</strong> A skill. "How we turn meeting notes into actions."</li>
 </ul>
-<h3>The practical rule</h3>
-<p>If an instruction is "always active", it belongs in CLAUDE.md. If it's "sometimes needed", it belongs in a skill. This distinction alone can halve your average session context cost.</p>`,
+<h3>So the description does the work</h3>
+<p>Claude chooses by the description alone. Compare:</p>
+<ul>
+  <li>Weak: <code>description: Helps with meetings</code></li>
+  <li>Good: <code>description: Turn meeting notes into a list of actions with owner and date. Use when the user has notes from a meeting.</code></li>
+</ul>
+<p>Say what it does <em>and</em> when to use it.</p>
+<div class="callout"><strong>Common mistake.</strong> Putting a firm rule only in a skill. If the skill isn't used, Claude has never read the rule. "Never commit to main" or "never mention internal notes" must always be on the desk, so it goes in CLAUDE.md.</div>
+<p><strong>When it hardly matters:</strong> if you have three short instructions. Leave them in CLAUDE.md, and make skills when the file no longer fits on a screen.</p>`,
         check: {
           question: 'You are sorting four instructions. Which one belongs in CLAUDE.md, and not in a skill?',
           options: [
@@ -68,37 +94,46 @@ window.CURRICULUM.push(
       },
       {
         id: 'ch08-l03', title: 'Writing Your First Skill', xpReward: 95, videos: [{"title": "Claude Skills Explained: SKILL.md Tutorial for Beginners (Claude Code 2026)", "channel": "S3CloudHub", "url": "https://www.youtube.com/watch?v=YKQEe3RR7r4"}],
-        lastVerified: '2026-12-01',
-        verifiedAgainstVersion: 'v2.1.333',
-        content: `<h2>A Skill is Just a Markdown File</h2>
-<p>Creating a skill: make a directory inside <code>.claude/skills/</code> named after the skill, and put a <code>SKILL.md</code> file inside it — a <code>---</code> frontmatter block (<code>name</code> + <code>description</code>) followed by the prompt template.</p>
-<h3>Example: changelog skill</h3>
-<p>File: <code>.claude/skills/changelog/SKILL.md</code></p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>A Skill is a Text File</h2>
+<p>You need a folder with the name of the skill, and in it a file called <code>SKILL.md</code>. That is all. At the top, between two lines of dashes, stand the name and the description. Below that stands your prompt.</p>
+<h3>An example: the monthly report</h3>
+<p>The file <code>.claude/skills/monthly-report/SKILL.md</code>:</p>
 <pre><code>---
-name: changelog
-description: Generate a Keep a Changelog entry for a version from the git log since the last tag.
+name: monthly-report
+description: Write the monthly support report from tickets.csv. Use when someone asks for the numbers of a month.
 ---
 
-Generate a changelog entry for version $ARGUMENTS.
+Write the support report for $ARGUMENTS.
 
-Review the git log since the last tag and summarise:
-1. New features (## Added)
-2. Bug fixes (## Fixed)
-3. Breaking changes (## Breaking) — flag prominently
-4. Internal changes (## Changed)
+1. Read tickets.csv. Use only the rows of that month.
+2. Count the tickets per topic. Compare with the month before.
+3. Name the three most common questions.
 
-Format as Keep a Changelog. Be concise — one line per item.</code></pre>
-<p>Usage: <code>/changelog v2.5.0</code></p>
-<h3>Best practices</h3>
+Quality: every number must come from the file. If something
+is missing, say so. Do not guess.
+
+Format: a table, then three sentences. Save it in reports/.</code></pre>
+<p>You start it with <code>/monthly-report November</code>. The word <code>November</code> takes the place of <code>$ARGUMENTS</code>. Next month you type another word, and the recipe stays the same.</p>
+<h3>Let Claude write it</h3>
+<p>You don't have to type the file yourself. After a job that went well:</p>
+<pre><code>Turn what we just did into a skill called monthly-report,
+in this folder. Show me the file.</code></pre>
+<p>Claude Code may ask before it writes in <code>.claude/</code>, even if it normally doesn't ask about edits. That folder holds its own settings, so it is protected. Say yes, then read the file and correct what is not true in general.</p>
+<h3>Three things every skill needs</h3>
 <ul>
-  <li>Start with a <code>---</code> frontmatter block — only the <code>name</code> and <code>description</code> load into context until the skill actually triggers (that's the progressive disclosure from the last lesson)</li>
-  <li>Use <code>$ARGUMENTS</code> for dynamic input</li>
-  <li>Be explicit about output format</li>
-  <li>Include quality criteria ("flag breaking changes", "be concise")</li>
-  <li>Skills in <code>.claude/skills/</code> are shared with the team via git</li>
-  <li>Personal skills go in <code>~/.claude/skills/</code></li>
-  <li>The legacy <code>.claude/commands/</code> path still works but is no longer canonical</li>
-</ul>`,
+  <li>A <strong>description</strong> that says when to use it</li>
+  <li>The <strong>format</strong> of the result</li>
+  <li>A line on <strong>quality</strong>: how do you know it is good?</li>
+</ul>
+<h3>Where it goes</h3>
+<ul>
+  <li><code>.claude/skills/</code> in your project: for everyone who shares the folder</li>
+  <li><code>~/.claude/skills/</code> in your home folder: only for you, but in every project</li>
+</ul>
+<div class="callout"><strong>Common mistake.</strong> Putting <code>monthly-report.md</code> straight into the skills folder. Claude does not find it there. It has to be a folder with a file named <code>SKILL.md</code> in it. Type <code>/skills</code> to see whether yours is in the list.</div>
+<p><strong>When not to write one yet:</strong> if you have never done the job with Claude. Chapter 11 is about that.</p>`,
         check: {
           question: 'You wrote a skill that only you need, but you want it in every project you open. Where does it go?',
           options: [
@@ -113,40 +148,48 @@ Format as Keep a Changelog. Be concise — one line per item.</code></pre>
       },
       {
         id: 'ch08-l04', title: 'Hook-based Skills', xpReward: 95, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>Skills That Trigger Automatically</h2>
-<p>Some skills don't need manual invocation — they run automatically at specific lifecycle events. These are configured in <code>~/.claude/settings.json</code> (user-level) or <code>.claude/settings.json</code> (project-level) using hooks.</p>
-<h3>Hook events (selected)</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Things That Must Happen Every Time</h2>
+<p>A skill is a recipe. Claude follows it when it is used. A <strong>hook</strong> is a trigger: when a certain thing happens in Claude Code, a command runs by itself. Claude does not decide about it, so it cannot forget it either.</p>
+<p>Why would you want that in an office? Three examples:</p>
 <ul>
-  <li><strong>PreToolUse</strong> — runs before Claude Code uses any tool (can block)</li>
-  <li><strong>PostToolUse</strong> — runs after a tool completes</li>
-  <li><strong>Stop</strong> — runs when Claude Code finishes responding</li>
-  <li><strong>SessionStart / SessionEnd</strong> — session lifecycle</li>
-  <li><strong>UserPromptSubmit</strong> — before each user message is processed</li>
-  <li><strong>PreCompact / PostCompact</strong> — around /compact operations</li>
-  <li><strong>SubagentStart / SubagentStop</strong> — for multi-agent workflows</li>
+  <li>A sound when Claude has finished, so you can do something else in the meantime</li>
+  <li>A copy of a file each time Claude changes it</li>
+  <li>A stop sign in front of <code>contracts/</code>, before Claude edits anything there</li>
 </ul>
-<p>There are more than 30 hook events in total, and the set grows with each release — see the official docs for the current complete list.</p>
-<h3>Example: auto-lint on stop</h3>
+<h3>The moments you can use</h3>
+<ul>
+  <li><strong>PreToolUse</strong>: before Claude uses a tool. This one can stop the action</li>
+  <li><strong>PostToolUse</strong>: just after a tool was used</li>
+  <li><strong>Stop</strong>: when Claude has finished its answer</li>
+  <li><strong>SessionStart</strong> and <strong>SessionEnd</strong>: at the start and the end</li>
+</ul>
+<p>There are more than 30, and the <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">documentation</a> lists them all.</p>
+<h3>Example: a sound when Claude is done</h3>
+<p>Hooks stand in a settings file: <code>.claude/settings.json</code> for one folder, or <code>~/.claude/settings.json</code> for all of yours. On Windows:</p>
 <pre><code>{
   "hooks": {
     "Stop": [
-      {
-        "matcher": "",
-        "hooks": [{ "type": "command", "command": "npm run lint" }]
-      }
+      { "hooks": [
+        { "type": "command",
+          "command": "powershell.exe -Command \\"[console]::beep(800,300)\\"" }
+      ] }
     ]
   }
 }</code></pre>
-<p>Every time Claude Code finishes a response, the linter runs automatically. The <code>matcher</code> field filters when a hook fires — by tool name on tool events such as <code>PreToolUse</code>/<code>PostToolUse</code>; an empty string matches all. <code>Stop</code> has no matcher to filter on, so leave it empty.</p>
-<h3>When hooks shine</h3>
-<p>Hooks are best for guardrails — things that should always happen regardless of which skill or task is running. Linting, type checking, running the test suite on a changed file. They're your automated quality gate.</p>`,
+<p>On a Mac, the command is <code>afplay /System/Library/Sounds/Glass.aiff</code>. You don't have to write this yourself. Ask Claude: <code>Add a hook that plays a sound when you are done.</code></p>
+<h3>Only for some tools: the matcher</h3>
+<p>With tool moments such as <code>PreToolUse</code>, a field called <code>matcher</code> says for which tools the hook runs: <code>"matcher": "Edit|Write"</code> means only when Claude changes or creates a file. Leave it empty, and the hook runs for all tools. <code>Stop</code> has no matcher.</p>
+<p>Programmers use a <code>Stop</code> hook to run a <strong>linter</strong>, a small program that finds mistakes in code. Every time, not only when somebody thinks of it.</p>
+<div class="callout"><strong>Common mistake.</strong> Copying a hook from the internet without understanding it. It runs on your computer, with your rights, without asking you. Let Claude explain it first.</div>
+<p><strong>When not to use it:</strong> for work that needs judgement, such as "check whether the tone is right". That is a job for a skill, or for you. Chapter 15 goes further into hooks.</p>
+<p><strong>Which hooks are switched on here?</strong> Type <code>/hooks</code>, and Claude Code shows you the list.</p>`,
         check: {
           question: 'Your `/fix-bug` skill says "always run the linter". When you work without that skill, the linter never runs. What do you need?',
           options: [
             'The same line copied into each of your skills',
-            'A `Stop` hook that runs the linter',
+            'A `Stop` hook that runs the linter when Claude is done',
             'Stronger wording in the skill, such as "ALWAYS"',
             'A second skill that reminds you to run the first one',
           ],
@@ -158,161 +201,159 @@ Format as Keep a Changelog. Be concise — one line per item.</code></pre>
     practicalTest: {
       id: 'ch08-test',
       scenarioType: 'slack', scenarioFrom: 'Alex Rivera', scenarioRole: 'Senior Support Agent', scenarioAvatar: '🧑‍💻',
-      scenario: 'OK we need a SKILL for this. Every agent writes replies differently — some forget the greeting, some skip the "next step", some over-explain. Write a Claude Code skill (`.claude/skills/support-reply/SKILL.md`) that enforces our 4-part format every time:\n\n1. Greeting (their first name, warm but professional)\n2. Direct answer\n3. Next step (link, button, dashboard location)\n4. Sign-off (`— Kedash Support`)\n\nDrop it in Claude, then run a sample question through it ("How do I add a teammate?"). Paste BOTH the skill file content AND the reply Claude produced — `## Skill` and `## Sample reply` markers.\n\nAnd before you ask around the floor for me — I\'m remote. Very remote. Focus on the skill.',
-      task: 'Paste your skill file content under `## Skill` AND a sample reply Claude generated using it under `## Sample reply`. The command below runs the sample question through your skill, so its output can be your sample reply.',
-      hint: 'Skill needs `name:` / `description:` frontmatter + body describing each part. Sample reply should hit the 4 sections explicitly.',
-      minLength: 0, passThreshold: 75, xpReward: 525,
-      evidence: {"accept": ["skill-md", "headless-run"], "prompt": "claude -p \"Use the support-reply skill to answer Dana, who asks: How do I add a teammate? Finish with the code {nonce}.\" --output-format json"},
-      criteria: [
-        { type: 'keyword', value: ['## Skill', '## Sample reply'], description: 'Both sections present', weight: 1 },
-        { type: 'keyword', value: ['name:', 'description:'], description: 'Skill has frontmatter', weight: 2 },
-        { type: 'keyword', value: ['greeting'], description: 'Skill names the greeting step', weight: 2 },
-        { type: 'keyword', value: ['answer', 'respond', 'response'], description: 'Skill names the answer step', weight: 2 },
-        { type: 'keyword', value: ['next step', 'next-step', 'dashboard', 'link', 'button'], description: 'Skill names the next-step part', weight: 2 },
-        { type: 'keyword', value: ['kedash support', '— Kedash', 'sign-off', 'signoff'], description: 'Sample reply has the sign-off', weight: 2 },
-        { type: 'keyword', value: ['hi ', 'hello', 'hey '], description: 'Sample reply opens with a greeting', weight: 1 },
-        { type: 'nonce', description: 'Compliance verification code echoed in the live session', improvement: 'Ask Claude to echo the KDQ verification code shown above, then paste the session output containing it.', weight: 5 },
+      scenario: 'OK we need a SKILL for this. Every agent writes replies differently. Some forget the greeting, some skip the next step, some explain too much. Make a Claude Code skill called `support-reply` that gives every reply the same four parts:\n\n1. Greeting, with their first name, warm but professional\n2. Direct answer\n3. Next step: a link, a button, or where to find it in the dashboard\n4. Sign-off: Kedash Support\n\nThen we try it on a real question from Dana: "How do I add a teammate?"\n\nAnd before you ask around the floor for me: I\'m remote. Very remote. Focus on the skill.',
+      task: 'Make the skill `support-reply`. The command tries it on Dana\'s question.',
+      steps: [
+        'Ask Claude: `Create the skill .claude/skills/support-reply/SKILL.md. Start it with a name (support-reply) and a description that says when to use it: for every reply to a customer question. Below that, tell yourself to write four parts: 1. Greeting with the first name, warm but professional. 2. Direct answer. 3. Next step: a link, a button or a place in the dashboard. 4. Sign-off: Kedash Support.`',
+        'Try it. Ask Claude: `Answer Tom, who asks how to change his password.` Not happy? Change the skill, not the reply.',
       ],
-      exemplar: '<p>Strong answer: skill file with frontmatter (name, description) and a body listing the 4 parts; sample reply visibly hits greeting → answer → next-step → sign-off.</p>',
+      hint: 'A skill is a folder with a `SKILL.md` in it. The description matters most: it tells Claude when to use the skill.',
+      minLength: 0, passThreshold: 80, xpReward: 525,
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the support-reply skill to answer Dana, who asks: How do I add a teammate? Put the full reply in your answer. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/skills/support-reply/SKILL.md starts with a name and a description. Check 2: it lists four parts: greeting, direct answer, next step and sign-off. Check 3: the reply you wrote has all four parts. End with the code {nonce}.\" --output-format json"},
+      criteria: [
+        { type: 'check', value: 1, description: 'Your skill has a name and a description', weight: 2 },
+        { type: 'check', value: 2, description: 'It lists the four parts', weight: 2 },
+        { type: 'check', value: 3, description: 'The reply to Dana has all four parts', weight: 2 },
+        { type: 'keyword', value: ['dana'], description: 'The reply greets Dana by name', improvement: 'Run the command again: the full reply to Dana has to be in the answer.', weight: 1 },
+        { type: 'keyword', value: ['kedash support'], description: 'The reply is signed Kedash Support', improvement: 'Put the sign-off "Kedash Support" in your skill, then run the command again.', weight: 1 },
+      ],
+      exemplar: '<p>A short reply to Dana with a greeting, the answer, where to click, and the sign-off, then three times <code>YES</code>.</p>',
     },
     theoreticalTest: {
       id: 'ch08-test-mcq', passThreshold: 80, xpReward: 525, drawCount: 6,
       questionPool: [
         {
           id: 'ch08-q01', type: 'single',
-          prompt: 'In one sentence, what is a Skill in Claude Code?',
+          prompt: 'What is a skill in Claude Code?',
           options: [
-            'A binary plugin compiled from Rust',
-            'A reusable, parameterised prompt template stored in <code>.claude/skills/</code> that you invoke as a slash command',
-            'A subagent definition under <code>.claude/agents/</code>',
-            'A keyboard macro recorded in the editor',
+            'An extra ability that you buy and install from Anthropic',
+            'A recording of your key presses that Claude can play back later',
+            'A saved set of instructions that you start with one command',
+            'A second copy of Claude that works on one subject only',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "What Are Skills?" — skills are prompt templates exposed as slash commands.',
+          correctIndexes: [2],
+          explanation: 'Lesson "What Are Skills?": a skill is a prompt you wrote once and saved as a file. You start it with a command such as <code>/weekly-report</code>.',
         },
         {
           id: 'ch08-q02', type: 'single',
-          prompt: 'Which is the core "progressive disclosure" claim about skills?',
+          prompt: 'What does "progressive disclosure" mean for your skills?',
           options: [
-            'Skills auto-improve as you use them',
-            'Only the skill\'s name and one-line description live in context at all times; the full body loads only when the skill is invoked',
-            'Skills only run when CLAUDE.md is empty',
-            'Skills are loaded in parallel via subagents',
+            'Claude sees the names first, and the full text only when needed',
+            'Claude shows you a skill step by step, and asks after each one',
+            'A skill gets better by itself each time that somebody runs it',
+            'A new skill is private first, and the team sees it a week later',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Progressive Disclosure" — the index is always-loaded, body is on-invocation.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Progressive Disclosure: Why Skills Beat Static Config": only names and descriptions are loaded at the start. That is why a large collection of skills costs very little.',
         },
         {
           id: 'ch08-q03', type: 'single',
-          prompt: 'When is the "skills" approach a better choice than a big CLAUDE.md?',
+          prompt: 'Which instruction is better as a skill than as a line in CLAUDE.md?',
           options: [
-            'For "always active" instructions — every session needs them',
-            'For "sometimes needed" instructions — only relevant on specific tasks',
-            'Whenever your CLAUDE.md exceeds 100 lines',
-            'Only on Opus tier',
+            'Never delete anything in the archive folder',
+            'Write all texts in British English',
+            'The client profiles are in <code>.business-brain/clients/</code>',
+            'How to turn meeting notes into a list of actions',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Progressive Disclosure" — always-active belongs in CLAUDE.md; sometimes-needed belongs in skills.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Progressive Disclosure: Why Skills Beat Static Config": you only need it when you have meeting notes. The other three matter all the time, so they stay in CLAUDE.md.',
         },
         {
           id: 'ch08-q04', type: 'multi',
-          prompt: 'Where do skills physically live? (pick all valid locations)',
+          prompt: 'In which folders does Claude Code find your skills? (<code>~</code> is your home folder.)',
           options: [
-            '<code>.claude/skills/</code> in the project (shared via git)',
-            '<code>~/.claude/skills/</code> for personal skills',
-            '<code>.claude/commands/</code> — the legacy path still works but is no longer canonical',
-            '<code>/usr/local/share/claude/skills/</code>',
+            '<code>.claude/skills/</code> in the project, for the team',
+            '<code>.business-brain/skills/</code> in the project',
+            '<code>~/.claude/skills/</code>, for you alone',
+            '<code>~/Documents/skills/</code>, for you alone',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Writing Your First Skill" — first three are documented; the /usr/local path is invented.',
+          correctIndexes: [0, 2],
+          explanation: 'Lesson "Writing Your First Skill": skills in the project are shared with the team. Skills in your home folder follow you to every project.',
         },
         {
           id: 'ch08-q05', type: 'single',
-          prompt: 'Inside a SKILL.md, which token receives dynamic input passed on the command line?',
+          prompt: 'You type <code>/weekly-report March</code>. Which placeholder in the skill file is replaced by "March"?',
           options: [
-            '<code>$INPUT</code>',
+            '<code>$USER_INPUT</code>',
             '<code>$ARGUMENTS</code>',
-            '<code>%1</code>',
-            '<code>{{args}}</code>',
+            '<code>[your text here]</code>',
+            '<code>{{input}}</code>',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Writing Your First Skill" — <code>$ARGUMENTS</code> is the placeholder; e.g. <code>/changelog v2.5.0</code> passes "v2.5.0" via $ARGUMENTS.',
+          explanation: 'Lesson "Writing Your First Skill": everything you type after the command goes into <code>$ARGUMENTS</code>. One skill then works for every month.',
         },
         {
           id: 'ch08-q06', type: 'multi',
-          prompt: 'Which of these are listed as "best practices" for writing a skill?',
+          prompt: 'You are writing your first skill. Which of these make it better?',
           options: [
-            'Use <code>$ARGUMENTS</code> for dynamic input',
-            'Be explicit about output format',
-            'Include quality criteria',
-            'Avoid markdown',
+            'Leave the description empty, to save space',
+            'Say exactly what the result should look like',
+            'Put several different jobs in one skill file',
+            'Say what counts as good, such as "one line per item"',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Writing Your First Skill" — first three are explicit best practices; avoiding markdown is not.',
+          correctIndexes: [1, 3],
+          explanation: 'Lesson "Writing Your First Skill": say how the output should look and what good quality is. The description is what tells Claude when to use the skill, so fill it in.',
         },
         {
           id: 'ch08-q07', type: 'multi',
-          prompt: 'Which of these are described as built-in commands (coded behavior, not prompt templates)?',
+          prompt: 'What do you gain when you turn a prompt you type every week into a skill?',
           options: [
-            '<code>/init</code>',
-            '<code>/code-review</code>',
-            '<code>/security-review</code>',
-            '<code>/clear</code>',
-            '<code>/simplify</code>',
+            'You get the same good prompt every time',
+            'You no longer have to check the result',
+            'Your colleagues can use it as well',
+            'Claude runs it every week by itself',
           ],
-          correctIndexes: [0, 2, 3],
-          explanation: 'Lesson "What Are Skills?" — <code>/init</code>, <code>/security-review</code> and <code>/clear</code> are built-ins; <code>/code-review</code> (alias <code>/review</code>) and <code>/simplify</code> are bundled prompt-based skills.',
+          correctIndexes: [0, 2],
+          explanation: 'Lesson "What Are Skills?": a skill is consistent and easy to share. It still waits until it is needed, and you still review what comes out.',
         },
         {
           id: 'ch08-q08', type: 'multi',
-          prompt: 'Which of the following are real hook events the lesson lists?',
+          prompt: 'A hook runs by itself at a certain moment. Which of these moments can you choose?',
           options: [
-            'PreToolUse',
-            'PostToolUse',
-            'Stop',
-            'SessionStart / SessionEnd',
-            'UserPromptSubmit',
-            'PreCompact / PostCompact',
-            'SubagentStart / SubagentStop',
+            'When you open a file in another program',
+            'When Claude has finished its answer (<code>Stop</code>)',
+            'Just before Claude uses a tool (<code>PreToolUse</code>)',
+            'When a colleague reads your CLAUDE.md',
+            'When a session begins (<code>SessionStart</code>)',
           ],
-          correctIndexes: [0, 1, 2, 3, 4, 5, 6],
-          explanation: 'Lesson "Hook-based Skills" — all seven appear in the selected-events list. (30+ events exist in total; these are the commonly-named ones.)',
+          correctIndexes: [1, 2, 4],
+          explanation: 'Lesson "Hook-based Skills": hooks follow what happens inside Claude Code itself. They do not see what other programs or other people do.',
         },
         {
           id: 'ch08-q09', type: 'single',
-          prompt: 'In the lesson\'s settings.json example, what role does the <code>matcher</code> field play?',
+          prompt: 'Your hook must run only after Claude uses its <code>Edit</code> tool. Which part of the hook sets that?',
           options: [
-            'Identifies a regex applied to the user prompt',
-            'Filters by tool name — empty string matches all tools',
-            'Picks a model tier for the hook to run on',
-            'Selects which CLAUDE.md the hook applies to',
+            'The <code>command</code> field, where you type the word Edit',
+            'The <code>description</code> field, which Claude reads first',
+            'The <code>type</code> field, which lists the kinds of tools',
+            'The <code>matcher</code> field, which filters on the tool name',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Hook-based Skills" — matcher filters by tool name; empty means all.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Hook-based Skills": <code>matcher</code> says for which tools the hook runs. Leave it empty, and the hook runs for all of them.',
         },
         {
           id: 'ch08-q10', type: 'single',
-          prompt: 'What are hooks "best for", according to the lesson?',
+          prompt: 'Which job is a good one for a hook?',
           options: [
-            'Replacing CLAUDE.md entirely',
-            'Guardrails — things that should always happen regardless of the task (lint, type-check, run tests on a changed file)',
-            'Hiding output from the user',
-            'Throttling Claude\'s token output',
+            'Writing the newsletter in a friendly tone once a month',
+            'Explaining your company to Claude at the start of a task',
+            'Running a spelling check after every change to a text',
+            'Answering a customer who asks an unusual question',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Hook-based Skills" — hooks are your automated guardrail/quality gate.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Hook-based Skills": hooks are for checks that must happen every time, whatever the task is. Work that needs judgement belongs in a skill or a conversation.',
         },
         {
           id: 'ch08-q11', type: 'single',
-          prompt: 'You have ten skills in <code>.claude/skills/</code>. A session uses two of them. Which BEST captures the token math vs. dumping all ten workflows into CLAUDE.md?',
+          prompt: 'You have ten workflows and use two of them today. Which setup loads the least text?',
           options: [
-            'Skills cost more — every skill loads on session start',
-            '~500-token index always loaded + only the invoked skills\' bodies, so the 2-skill session costs roughly 2,500 tokens for the skill layer rather than ~10,000 for "everything in CLAUDE.md"',
-            'No difference — CLAUDE.md and skills both stream content lazily',
-            'CLAUDE.md is always cheaper because of caching',
+            'All ten in one long CLAUDE.md file',
+            'Ten skills, one for each workflow',
+            'One big skill that contains all ten',
+            'Ten files, all imported in CLAUDE.md',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Progressive Disclosure" — those are the lesson\'s explicit numbers for the comparison.',
+          explanation: 'Lesson "Progressive Disclosure: Why Skills Beat Static Config": Claude loads ten short descriptions and the two skills you use. Each of the other setups loads all ten workflows.',
         },
       ],
     },
@@ -322,25 +363,38 @@ Format as Keep a Changelog. Be concise — one line per item.</code></pre>
   {
     id: 'ch09',
     title: 'Skills: Methodology',
-    subtitle: 'Week 11 — Build Skills That Actually Work',
+    subtitle: 'Week 11: Build Skills That Actually Work',
     icon: '🔬',
     xpReward: 400,
     lessons: [
       {
         id: 'ch09-l01', title: 'Walk Before You Codify', xpReward: 100, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>The Biggest Skill-Building Mistake</h2>
-<p>Most people build skills the wrong way: they <em>imagine</em> what a good workflow looks like, write a skill file for it, then discover the skill produces inconsistent output and spend weeks debugging prompt templates instead of doing actual work.</p>
-<p>The correct approach: <strong>walk through the workflow manually first</strong>. Run it in a live Claude Code session, step by step. Correct it in real time. Only after you've run it successfully multiple times — and you understand exactly what inputs, outputs, and corrections it needs — do you write the skill file.</p>
-<h3>The methodology in three phases</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Cook It Before You Write the Recipe</h2>
+<p>Many people write a skill for a job they have never done with Claude. They <em>imagine</em> how it should go. Then it goes wrong in ways they did not imagine, and they spend their time repairing the file.</p>
+<p>Do it the other way round: do the job with Claude first, by hand, in a normal conversation. Correct it as you go. Write the skill afterwards.</p>
+<h3>Three phases</h3>
 <ol>
-  <li><strong>Manual runs</strong> — execute the workflow as a conversation, making corrections as you go. Do this at least 3 times on real tasks.</li>
-  <li><strong>Pattern extraction</strong> — what prompts worked? what corrections were needed? what inputs were required? write these down.</li>
-  <li><strong>Codification</strong> — convert your proven prompt sequence into a skill file, including the corrections as guardrails.</li>
+  <li><strong>By hand:</strong> do the job at least three times, on real tasks.</li>
+  <li><strong>Find the pattern:</strong> which prompt worked? What did you have to correct each time? What did Claude need to know?</li>
+  <li><strong>Write the skill:</strong> the prompt that worked, plus your corrections as rules.</li>
 </ol>
-<h3>Why this works</h3>
-<p>A skill built from observed behaviour is empirically grounded. A skill built from imagination is a hypothesis. Given how much output quality depends on subtle prompt phrasing, the empirical approach produces significantly more reliable skills — and you discover edge cases before they become production failures.</p>`,
+<div class="callout"><strong>This is the Kedash method.</strong> The three phases and the number three come from this course. Claude Code doesn't ask for them, and you can write a skill at any time. Skills themselves are a real feature.</div>
+<h3>An example: replies to billing tickets</h3>
+<table>
+  <thead><tr><th>Run</th><th>What you had to correct</th></tr></thead>
+  <tbody>
+    <tr><td>Ticket 1</td><td>Too long. The invoice number was missing.</td></tr>
+    <tr><td>Ticket 2</td><td>Too long again. It promised a refund.</td></tr>
+    <tr><td>Ticket 3</td><td>Too long again. The rest was fine.</td></tr>
+  </tbody>
+</table>
+<p>Now you know three things that you could not have known at your desk: it is always too long, it needs the invoice number, and it must never promise a refund. Those become the rules of your skill.</p>
+<h3>Why three times?</h3>
+<p>One good run can be luck. After three you see which corrections come back. More is better if the tasks are very different from each other.</p>
+<div class="callout"><strong>Common mistake.</strong> Practising on invented examples. Real tickets have typing errors, missing numbers and angry customers. That is what your skill has to deal with. Take out names and private data first if your company asks for that.</div>
+<p><strong>When you can skip it:</strong> for a tiny skill, such as "make a list of actions". Write it, try it, change it.</p>`,
         check: {
           question: 'You want a skill that answers billing tickets, but you have never done one with Claude. What do you do first?',
           options: [
@@ -355,30 +409,42 @@ Format as Keep a Changelog. Be concise — one line per item.</code></pre>
       },
       {
         id: 'ch09-l02', title: 'Documenting a Workflow Run', xpReward: 100, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>Taking Notes During Manual Runs</h2>
-<p>The goal of the manual phase is not just to complete the task — it's to learn enough about the workflow to encode it reliably. That requires deliberate note-taking during the run.</p>
-<h3>What to capture</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Five Minutes of Notes</h2>
+<p>You did the job by hand, and it went well. Tomorrow you will have forgotten what you corrected. So write it down straight away, in five minutes. These notes will become the skill.</p>
+<h3>What to write down</h3>
 <ul>
-  <li><strong>The exact opening prompt</strong> — what framing made Claude Code understand the task correctly?</li>
-  <li><strong>Corrections you made</strong> — what did Claude Code get wrong on the first try, and how did you fix it?</li>
-  <li><strong>Required inputs</strong> — what information does this workflow always need? (file path? version number? audience?)</li>
-  <li><strong>Output criteria</strong> — what does "good output" look like? Can you articulate it concisely?</li>
-  <li><strong>Failure modes</strong> — what went wrong and what prompt fixed it?</li>
+  <li><strong>The first prompt</strong> that worked, word for word</li>
+  <li><strong>Your corrections:</strong> what was wrong at first, and what you said</li>
+  <li><strong>The input:</strong> what Claude needs every time, such as a ticket number or a month</li>
+  <li><strong>What "good" means:</strong> how do you recognise a good result?</li>
+  <li><strong>What went wrong</strong>, and what solved it</li>
 </ul>
-<h3>The documentation habit</h3>
-<p>After each successful manual run, spend 5 minutes writing up what worked. Keep these notes in a simple file — <code>.business-brain/workflow-notes.md</code> or similar. After 3 successful runs, you'll have everything you need to write a reliable skill.</p>
-<pre><code>## PR Description Workflow — Notes
-Opening: "Write a PR description for the changes in this branch..."
-Correction needed: always add "focus on the why, not the what"
-Required input: target branch name, JIRA ticket number
-Output must: include summary, test plan, and breaking changes section</code></pre>`,
+<h3>An example</h3>
+<pre><code>## Billing replies: notes from run 2 (18 December)
+
+First prompt: "Answer ticket 91 in our tone. Use the invoice
+  in invoices/. Keep it under 100 words."
+Correction: it promised a refund. I said: "Never promise a
+  refund, say we will check it within two days."
+Input: ticket number, invoice number
+Good means: invoice number in the first line, one next step
+Went wrong: the invoice was a scan. I typed the numbers in.</code></pre>
+<p>Keep them in a simple file, for example <code>notes/billing-replies.md</code>, and add one part per run.</p>
+<h3>Let Claude help</h3>
+<p>At the end of a run, before you leave the session, ask:</p>
+<pre><code>Write notes about this job in notes/billing-replies.md: my first
+prompt, what I had to correct, which input you needed, and what
+went wrong. Short.</code></pre>
+<p>Read it and add what only you know, for example <em>why</em> you changed something.</p>
+<div class="callout"><strong>Common mistake.</strong> Saving the whole conversation instead of notes. Nobody reads forty pages again, and the three important sentences are lost in them.</div>
+<p><strong>When you don't need notes:</strong> if you are sure that the job won't come back.</p>`,
         check: {
           question: 'In each trial run, Claude had to stop and ask you for the ticket number. What do you write in your notes?',
           options: [
             'The ticket number is a mistake that Claude keeps making',
-            'The ticket number is a required input',
+            'The ticket number is an input that each run needs up front',
             'Nothing, because all of the runs finished in the end',
             'The ticket number should be left out of the workflow',
           ],
@@ -388,37 +454,41 @@ Output must: include summary, test plan, and breaking changes section</code></pr
       },
       {
         id: 'ch09-l03', title: 'Writing the Skill from Observation', xpReward: 100, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>From Notes to SKILL.md</h2>
-<p>With 3+ successful manual runs documented, writing the skill file is straightforward. You're not guessing — you're encoding what you've already observed to work.</p>
-<h3>Skill structure template</h3>
+<p>You have notes from three real runs. Now the skill almost writes itself. You are not guessing any more, you are writing down what worked.</p>
+<h3>The template, filled in</h3>
 <pre><code>---
-name: pr-description
-description: [what it does and when to use it — Claude reads this to decide when to run it]
+name: billing-reply
+description: Answer a billing ticket in the Kedash tone. Use when a customer asks about an invoice or a payment.
 ---
 
-# [Skill Name]
-
 ## Context
-[One sentence: what this skill does and when to use it]
+Replies to customers with questions about an invoice.
 
 ## Inputs
-$ARGUMENTS: [what the user passes — e.g., "target branch name"]
+$ARGUMENTS = the ticket number and the invoice number
 
 ## Task
-[The opening prompt that worked in your manual runs]
+Read the ticket and the invoice. Answer the question in our
+tone (see .business-brain/brand/voice.md).
 
 ## Quality Criteria
-- [Correction 1 you always had to make → encode as a rule]
-- [Correction 2 → encode as a rule]
+- Under 100 words
+- The invoice number is in the first line
+- Never promise a refund. Say: "We will check it within two days."
+- If a number is missing, ask me. Do not guess
 
 ## Output Format
-[Exactly what the output should look like — structure, length, format]</code></pre>
-<h3>Encoding corrections as guardrails</h3>
-<p>If you always had to say "focus on the why, not the what" during manual runs, that correction becomes a line in the Quality Criteria section. You're essentially automating the corrections you've already made manually. The skill learns from your experience.</p>
-<h3>Test the skill before committing</h3>
-<p>Run the skill 2–3 times on real tasks before committing it to the repo. If it needs corrections again, update the skill file. Repeat until it runs cleanly without manual intervention.</p>`,
+Only the reply, ready to send. Save it in replies/.</code></pre>
+<p>Claude Code only needs the part between the dashed lines and your instructions. The five headings are the Kedash method: they make sure that you forget nothing.</p>
+<h3>Corrections become rules</h3>
+<p>Look at the quality criteria. Each line was a correction in your notes. You said "never promise a refund" three times by hand. Now the skill says it, and you never have to again.</p>
+<h3>Test before you share</h3>
+<p>Run it two or three times on real tickets: <code>/billing-reply ticket 97, invoice 2026-311</code>. Did you have to correct something? Add a rule, and test again. When it runs without your help, share it with the team.</p>
+<div class="callout"><strong>Common mistake.</strong> Rules nobody can check, such as "be professional". Write what you would see: "Under 100 words", "no exclamation marks".</div>
+<p><strong>When to keep it shorter:</strong> if three lines are enough, write three lines. The headings are a help, not a duty.</p>`,
         check: {
           question: 'Your new skill does well on its first real task. On the second, you have to correct the tone. What next?',
           options: [
@@ -433,45 +503,48 @@ $ARGUMENTS: [what the user passes — e.g., "target branch name"]
       },
       {
         id: 'ch09-l04', title: 'Closing the Loop with learnings.md', xpReward: 100, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>Skills That Get Smarter Over Time</h2>
-<p>A skill shipped to the repo is not "done" — it's "ready to start learning". Every imperfect run is data. The team's job is to capture that data and feed it back into the skill file.</p>
-<h3>Failure modes to listen for</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Skills That Get Better Over Time</h2>
+<p>You shared your skill, and five colleagues use it. Now you learn what you did not think of. A skill does not change by itself. Somebody has to collect what went wrong and put it into the file.</p>
+<h3>Four reasons why a skill fails</h3>
 <ul>
-  <li><strong>Missing context</strong> — the skill didn't have information it needed; add an input or a reference.</li>
-  <li><strong>Ambiguous instructions</strong> — a phrase got read two ways; rephrase or add an example.</li>
-  <li><strong>Missing guardrails</strong> — an edge case wasn't anticipated; add a quality criterion.</li>
-  <li><strong>Stale assumptions</strong> — the codebase changed; refresh the references.</li>
+  <li><strong>Missing context:</strong> it lacked information. Add an input, or point to a file.</li>
+  <li><strong>Ambiguous instructions:</strong> a sentence can be read in two ways. Reword it, or add an example.</li>
+  <li><strong>Missing guardrails:</strong> a case that nobody expected. Add a quality rule.</li>
+  <li><strong>Stale assumptions:</strong> something changed, such as a folder or a price. Update the file.</li>
 </ul>
-<h3>The learnings.md pattern</h3>
-<p>Keep a <code>learnings.md</code> next to your skills folder. One entry per meaningful change, dated, with Problem / Fix / Verified fields. Future you (and the rest of the team) reads it before editing the skill again.</p>
-<pre><code># Skill Learnings
+<h3>Keep a learnings.md</h3>
+<p>Put a file called <code>learnings.md</code> beside <code>SKILL.md</code>. Each change gets a short entry: the date, the problem, the fix, and how you checked it.</p>
+<pre><code># Learnings: billing-reply
 
-## pr-description
-### v1 → v2 (2026-05-21)
-**Problem**: Output too technical for non-engineering reviewers
-**Fix**: Added "Assume the reader is a product manager, not an engineer"
-**Verified**: Ran on 3 PRs; PM feedback improved significantly
+## 21 May 2026
+Problem:  Replies used "dunning". Customers don't know the word.
+Fix:      New rule: "Write 'reminder', never 'dunning'."
+Verified: Three real tickets, no more jargon.
 
-### v2 → v3 (2026-05-29)
-**Problem**: Section "Breaking changes" silently omitted when there were none
-**Fix**: Require the section header even if the body is "None this release"
-**Verified**: Next 5 PRs all rendered the header consistently</code></pre>
-<h3>Building feedback INTO the skill</h3>
-<p>The most self-improving skills ask for feedback at the end of every run:</p>
-<pre><code>## Feedback Request
-After delivering output, ask:
-"Does this meet the brief? If not, what would you change?
-Your answer becomes the next learnings.md entry."</code></pre>
-<p>A skill that requests feedback after every use and gets updated from that feedback will be dramatically better after 20 uses than after 1. The compounding is real.</p>`,
+## 29 May 2026
+Problem:  No word about the next step when all was paid.
+Fix:      New rule: "Always end with a next step, also if it
+          is 'You don't have to do anything'."
+Verified: The next five replies all had one.</code></pre>
+<p>Why not just change the skill? In three months somebody finds that odd rule about "reminder" and deletes it. The entry tells them why it is there.</p>
+<div class="callout"><strong>The Kedash method again.</strong> <code>learnings.md</code> is a habit, not a feature. Claude does not open it unless <code>SKILL.md</code> tells it to, or you ask.</div>
+<h3>Let the skill ask</h3>
+<p>Add this at the end of <code>SKILL.md</code>:</p>
+<pre><code>## Feedback
+When you are done, ask: "Is this right? If not, what would you
+change?" Add my answer to learnings.md with today's date.</code></pre>
+<p>Once a month, ask Claude: <code>Read learnings.md. Which entries should become a rule in SKILL.md?</code></p>
+<div class="callout"><strong>Common mistake.</strong> A new rule after every small thing. After a year the skill has sixty rules, and some contradict each other. When you add one, look for one to delete.</div>
+<p><strong>When it is too much:</strong> for a skill that only you use now and then. Just change the file.</p>`,
         check: {
           question: 'A skill reads its template from `docs/`. Someone moved that folder, and now the skill fails. What kind of failure is this?',
           options: [
             'Ambiguous instructions: reword the task',
             'Missing guardrails: add a quality criterion',
             'Missing context: ask for one more input',
-            'Stale assumptions: update the path',
+            'Stale assumptions: fill in the new folder',
           ],
           correctIndex: 3,
           explanation: 'The skill was right when it was written, but the project changed. Fix the path and add an entry to `learnings.md`.',
@@ -481,149 +554,164 @@ Your answer becomes the next learnings.md entry."</code></pre>
     practicalTest: {
       id: 'ch09-test',
       scenarioType: 'slack', scenarioFrom: 'Alex Rivera', scenarioRole: 'Senior Support Agent', scenarioAvatar: '🧑‍💻',
-      scenario: 'Anthropic\'s methodology: observe yourself first, then write the skill from that real session. Pick a "billing question" ticket. Walk Claude Code through what YOU actually do — open the ticket, check the account, look up the billing FAQ, draft a reply using the template, escalate if amount > $500, log the resolution. Capture the real session.\n\nThen write the skill that automates the consistent parts. Paste both — `## Observation run` and `## Skill`.\n\nPS: whoever taught you to observe-then-codify — that methodology has a body count of one company. Use it better than she did.',
-      task: 'Paste the manual observation run (real session transcript) AND the resulting skill. Name the skill `billing-question`: the command below tries it on a $620 ticket, which should be escalated.',
-      hint: 'Observation = the step-by-step you actually walked through; Skill = the consistent parts factored into frontmatter + instructions.',
-      minLength: 0, passThreshold: 80, xpReward: 550,
-      evidence: {"accept": ["skill-md", "headless-run"], "prompt": "claude -p \"Use the billing-question skill on this ticket: Dana at Northcliff Systems says she was charged 620 dollars twice and wants one payment back. Draft the reply and say whether to escalate. Do not change any files. Finish with the code {nonce}.\" --output-format json"},
-      criteria: [
-        { type: 'keyword', value: ['## Observation', '## Skill'], description: 'Both sections marked', weight: 1 },
-        { type: 'keyword', value: ['billing', 'ticket'], description: 'Right ticket type', weight: 2 },
-        { type: 'keyword', value: ['dashboard', 'account', 'faq', 'template'], description: 'Real tools used in the session', weight: 2 },
-        { type: 'keyword', value: ['$500', '500', 'threshold', 'escalat'], description: 'Captures escalation threshold', weight: 2 },
-        { type: 'keyword', value: ['name:', 'description:'], description: 'Skill has frontmatter', weight: 2 },
-        { type: 'structure', value: 'numbered-steps', description: 'Observation uses numbered steps', weight: 1 },
+      scenario: 'Do it once by hand, then write the skill from what you really did. Take one billing question. Work through it with Claude the way YOU would: read the ticket, look at the account, write the reply, and ask a manager when it is about more than 500 dollars. Write those steps down. Then turn them into a skill called `billing-question`.\n\nWe test it on a ticket about 620 dollars. That one has to go to a manager.\n\nPS: whoever taught you to observe first and write the skill second, that method has a body count of one company. Use it better than she did.',
+      task: 'Work one ticket by hand, write down the steps, and make the skill `billing-question` from them.',
+      steps: [
+        'By hand first. Ask Claude: `Help me answer this ticket step by step: Tom at Brightline Manufacturing was charged 80 dollars twice and wants one payment back. We check the account, look up the billing rules, and write a reply. Above 500 dollars we ask a manager first.`',
+        'Write it down. Ask Claude: `Save what we just did as observation.md: the ticket, and our steps as a numbered list.`',
+        'Make the skill. Ask Claude: `Create the skill .claude/skills/billing-question/SKILL.md from observation.md. Start it with a name and a description. Put the steps in it, and this rule: above 500 dollars, escalate to a manager before we promise anything.`',
+        'Start the learning loop. Ask Claude: `Create learnings.md in the billing-question skill folder with one bullet: say sorry for a double charge before explaining it. Tell the skill to read learnings.md first.`',
       ],
-      exemplar: '<p>Strong answer: a numbered observation walking through a real billing ticket (account check → FAQ → template → escalation), then a skill file that names <code>name:</code> / <code>description:</code> and codifies those steps.</p>',
+      hint: 'If the reply misses something you do by hand, the step is missing in the skill. Add it there and run the command again.',
+      minLength: 0, passThreshold: 80, xpReward: 550,
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the billing-question skill on this ticket: Dana at Northcliff Systems was charged 620 dollars twice and wants one payment back. Put the draft reply in your answer and say whether to escalate. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: observation.md describes how a billing ticket was handled, in numbered steps. Check 2: .claude/skills/billing-question/SKILL.md starts with a name and a description. Check 3: the skill says to escalate above 500 dollars. Check 4: learnings.md in the same skill folder has at least one lesson. End with the code {nonce}.\" --output-format json"},
+      criteria: [
+        { type: 'check', value: 1, description: 'You wrote down one real ticket, step by step', weight: 2 },
+        { type: 'check', value: 2, description: 'The skill has a name and a description', weight: 2 },
+        { type: 'check', value: 3, description: 'The skill escalates above 500 dollars', weight: 2 },
+        { type: 'check', value: 4, description: 'learnings.md has a first lesson', weight: 1 },
+        { type: 'keyword', value: ['escalat', 'manager'], description: 'Dana\'s 620 dollar ticket goes to a manager', improvement: 'Put the 500 dollar rule in your skill, then run the command again.', weight: 2 },
+      ],
+      exemplar: '<p>A reply to Dana that says sorry first, a clear "escalate this one", and four times <code>YES</code>.</p>',
     },
     theoreticalTest: {
       id: 'ch09-test-mcq', passThreshold: 80, xpReward: 550, drawCount: 6,
       questionPool: [
         {
           id: 'ch09-q01', type: 'single',
-          prompt: 'What is the "biggest skill-building mistake" the lesson identifies?',
+          prompt: 'What is the most common mistake when people build a skill?',
           options: [
-            'Writing the skill in YAML instead of markdown',
-            'Imagining what a good workflow looks like and writing the skill file BEFORE running the workflow manually',
-            'Putting skills in <code>~/.claude/skills/</code>',
-            'Using <code>$ARGUMENTS</code> too liberally',
+            'They test it on real tasks before they share it with the team',
+            'They write the skill before they have done the job with Claude',
+            'They write down what went wrong while they were trying it out',
+            'They write the skill in plain words, and not as a real program',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Walk Before You Codify" — the failure mode is writing from imagination instead of from observed behavior.',
+          explanation: 'Lesson "Walk Before You Codify": a skill made from imagination is a guess. Do the job with Claude a few times first, and you will know what the skill needs.',
         },
         {
           id: 'ch09-q02', type: 'multi',
-          prompt: 'Which are the three phases of the recommended skill-building methodology?',
+          prompt: 'Which of these are steps in the lesson\'s method for building a skill?',
           options: [
-            'Manual runs — execute the workflow as a conversation, correcting as you go (3+ real tasks)',
-            'Pattern extraction — note which prompts worked, which corrections were needed, which inputs were required',
-            'Codification — convert the proven sequence into a skill file with corrections as guardrails',
-            'Marketing — announce the skill in #general',
+            'Do the job by hand with Claude, on real tasks',
+            'Ask Claude to invent the ideal way to do the job',
+            'Note which prompts and corrections worked',
+            'Turn those notes into a skill file',
+            'Collect skills from the internet and combine them',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Walk Before You Codify" — three phases: manual runs → pattern extraction → codification.',
+          correctIndexes: [0, 2, 3],
+          explanation: 'Lesson "Walk Before You Codify": first run it by hand, then find the pattern, then write the skill. Each step uses what you saw in the step before.',
         },
         {
           id: 'ch09-q03', type: 'multi',
-          prompt: 'During the manual phase, what does the lesson tell you to deliberately capture?',
+          prompt: 'You do a job with Claude by hand to learn from it. What do you write down?',
           options: [
-            'The exact opening prompt that made Claude understand the task',
-            'Corrections you had to make',
-            'Required inputs the workflow always needs',
-            'Output criteria — what "good output" looks like',
-            'Failure modes — what went wrong and what fixed it',
+            'How many minutes Claude needed for each answer',
+            'The first prompt that Claude understood well',
+            'What you had to correct along the way',
+            'Every answer that Claude gave, word for word',
+            'What information the job needs each time',
           ],
-          correctIndexes: [0, 1, 2, 3, 4],
-          explanation: 'Lesson "Documenting a Workflow Run" — all five are explicit capture targets.',
+          correctIndexes: [1, 2, 4],
+          explanation: 'Lesson "Documenting a Workflow Run": these notes become the skill: the opening prompt, the corrections and the required input. A full copy of the chat is too much to be useful.',
         },
         {
           id: 'ch09-q04', type: 'single',
           prompt: 'How many manual runs does the lesson recommend before writing the skill file?',
-          options: ['1', 'At least 3 successful runs on real tasks', '5', '10'],
-          correctIndexes: [1],
-          explanation: 'Lesson "Walk Before You Codify" + "Documenting a Workflow Run" — at least 3 successful real-task runs.',
+          options: [
+            'At least 3 good runs, on real tasks',
+            'Just 1 good run, on a made-up task',
+            'About 20 runs, on the same example',
+            'None, if you describe the job very well',
+          ],
+          correctIndexes: [0],
+          explanation: 'Lesson "Walk Before You Codify": one run can go well by luck. After three real tasks you have seen which corrections keep coming back.',
         },
         {
           id: 'ch09-q05', type: 'multi',
-          prompt: 'Which sections appear in the lesson\'s skill structure template?',
+          prompt: 'Which sections does a good skill file have?',
           options: [
-            '## Context',
-            '## Inputs (including $ARGUMENTS line)',
-            '## Task',
-            '## Quality Criteria',
-            '## Output Format',
-            '## Pricing',
+            'Inputs: what you give it each time',
+            'History: how the skill was made',
+            'Task: what Claude must do',
+            'Quality Criteria: the rules it must follow',
+            'Contact: who to call when it fails',
           ],
-          correctIndexes: [0, 1, 2, 3, 4],
-          explanation: 'Lesson "Writing the Skill from Observation" — those five sections appear; pricing doesn\'t.',
+          correctIndexes: [0, 2, 3],
+          explanation: 'Lesson "Writing the Skill from Observation": the template has Context, Inputs, Task, Quality Criteria and Output Format. The history of the skill goes in <code>learnings.md</code>.',
         },
         {
           id: 'ch09-q06', type: 'single',
-          prompt: 'A correction you ALWAYS had to make during manual runs — where does it live in the codified skill?',
+          prompt: 'In every trial run you had to say "leave out the technical terms". What do you do with that in the skill?',
           options: [
-            'Skip it — Claude will figure it out',
-            'It becomes a line in the Quality Criteria section, encoded as a rule (essentially automating the correction)',
-            'Inside a code comment in the project source',
-            'In a CLAUDE.md',
+            'You leave it out, because Claude has learned it by now',
+            'You keep saying it by hand, after each run of the skill',
+            'You put it in CLAUDE.md, so that it counts for every task',
+            'You write it as a rule under Quality Criteria in the skill',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Writing the Skill from Observation" — encode corrections as guardrails under Quality Criteria.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Writing the Skill from Observation": a correction that you always make becomes a rule in the skill. From then on, Claude follows it without being told.',
         },
         {
           id: 'ch09-q07', type: 'single',
-          prompt: 'What is the lesson\'s position on "shipped to the repo" skills?',
+          prompt: 'You shared a skill with your team. When is the work on it finished?',
           options: [
-            'They are done — no further edits',
-            'They are "ready to start learning" — every imperfect run is data fed back into the skill via learnings.md',
-            'They should be rewritten quarterly from scratch',
-            'They should be deleted after 30 days',
+            'As soon as it is shared, because changes confuse people',
+            'After a month, when you write it again from the beginning',
+            'It goes on: each weak result shows you what to improve',
+            'It goes on by itself: Claude rewrites the skill after each run',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Closing the Loop with learnings.md" — shipping is the beginning; improvement compounds via learnings.md.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Closing the Loop with learnings.md": sharing is where the learning starts. You collect what went wrong and put it into the skill, since the skill does not change by itself.',
         },
         {
           id: 'ch09-q08', type: 'multi',
-          prompt: 'Which "failure modes to listen for" does the lesson name?',
+          prompt: 'A skill gives a bad result. Which causes can you repair in the skill file?',
           options: [
-            'Missing context — the skill lacked information it needed',
-            'Ambiguous instructions — a phrase got read two ways',
-            'Missing guardrails — an edge case wasn\'t anticipated',
-            'Stale assumptions — the codebase changed',
-            'Insufficient emoji density',
+            'One of its instructions can be read in two ways',
+            'The internet connection was down during the run',
+            'It never asks for a fact that it needs',
+            'It still names a folder that has since moved',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Closing the Loop with learnings.md" — first four are named; emoji density is not.',
+          correctIndexes: [0, 2, 3],
+          explanation: 'Lesson "Closing the Loop with learnings.md": unclear wording, missing information and old assumptions are all in the file itself, so you can correct them there.',
         },
         {
           id: 'ch09-q09', type: 'multi',
-          prompt: 'Which fields does a learnings.md entry use, per the lesson?',
-          options: ['Problem', 'Fix', 'Verified', 'Owner'],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Closing the Loop with learnings.md" — Problem / Fix / Verified are the named fields; Owner is not.',
+          prompt: 'You changed a skill. What do you write in <code>learnings.md</code>?',
+          options: [
+            'Who in the team was to blame',
+            'What the problem was',
+            'The full text of the old skill',
+            'What you changed to fix it',
+            'How you checked that it works now',
+          ],
+          correctIndexes: [1, 3, 4],
+          explanation: 'Lesson "Closing the Loop with learnings.md": each entry has a date, the problem, the fix and how you verified it. The next person then knows why the skill looks the way it does.',
         },
         {
           id: 'ch09-q10', type: 'single',
-          prompt: 'What is the "self-improving skill" pattern the lesson describes?',
+          prompt: 'How can a skill help you to make it better?',
           options: [
-            'A skill that automatically rewrites itself with no human in the loop',
-            'A skill that asks the user for feedback at the end of every run, with the answer becoming the next learnings.md entry',
-            'A skill that calls another skill recursively',
-            'A skill that runs nightly via cron',
+            'It ends each run by asking what you would change',
+            'It runs twice each time and shows you both results',
+            'It rewrites its own file when a run goes wrong',
+            'It gets longer after each run, with more examples',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Closing the Loop with learnings.md" — building feedback INTO the skill is the compounding pattern.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Closing the Loop with learnings.md": build a feedback question into the skill. Your answer becomes the next entry in <code>learnings.md</code>, and then a better rule.',
         },
         {
           id: 'ch09-q11', type: 'single',
-          prompt: 'Before committing a freshly-written skill to the repo, what does the lesson say to do?',
+          prompt: 'Your new skill file is written. What do you do before you share it with the team?',
           options: [
-            'Push directly to main',
-            'Run the skill 2-3 times on real tasks and update the skill file if it still needs corrections',
-            'Open a Jira ticket',
-            'Add a pricing section',
+            'Ask Claude whether the skill is good enough to share',
+            'Read it aloud, to check that the text is easy to follow',
+            'Run it on 2 or 3 real tasks, and repair what is still wrong',
+            'Share it at once, because the others will find the mistakes for you',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Writing the Skill from Observation" — test 2-3 real runs and iterate until it runs cleanly.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Writing the Skill from Observation": real tasks show what is missing. Share it when it runs well without your corrections.',
         },
       ],
     },
@@ -632,45 +720,51 @@ Your answer becomes the next learnings.md entry."</code></pre>
   {
     id: 'ch10',
     title: 'Choosing Your Model',
-    subtitle: 'Week 12 — Opus, Sonnet, Haiku — and When to Switch',
+    subtitle: 'Week 12: Opus, Sonnet, Haiku, and When to Switch',
     icon: '🧠',
     xpReward: 460,
     lessons: [
       {
         id: 'ch10-l01', title: 'Meet the Engines', xpReward: 110, videos: [{"title": "Fable 5.2 or Opus? When to use each model in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=C33hJGt-ySg"}],
-        lastVerified: '2026-12-01',
-        verifiedAgainstVersion: 'v2.1.333',
-        content: `<h2>Dr. Priya Engelhardt — AI Operations</h2>
-<div class="term-shot" data-shot="ch10-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal — claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /model
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Dr. Priya Engelhardt, AI Operations</h2>
+<div class="term-shot" data-shot="ch10-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /model
 
-<span class="ts-gold">Select model</span> <span class="ts-dim">current: ${FACTS.defaultModelKey}</span>
+<span class="ts-gold">Select model</span>
 
-  1. Default (Recommended)   <span class="ts-dim">${FACTS[FACTS.defaultModelKey].name} for your account</span>
-  2. Opus <span class="ts-ok">✓</span>                  <span class="ts-dim">${FACTS.opus.id} · most capable everyday tier</span>
-<span class="ts-sel">❯ 3. Sonnet                  ${FACTS.sonnet.id} · half the price of Opus</span>
-  4. Haiku                   <span class="ts-dim">${FACTS.haiku.id} · fastest · cheapest</span>
-  5. Fable                   <span class="ts-dim">${FACTS.fable.id} · hardest, longest-running work</span>
+<span class="ts-sel">❯ 1. Default (recommended)  <span class="ts-ok">✔</span></span>
+  2. Opus      <span class="ts-dim">For complex work and everyday tasks</span>
+  3. Fable     <span class="ts-dim">For your toughest challenges</span>
+  4. Sonnet    <span class="ts-dim">Most efficient for simpler tasks</span>
+  5. Haiku     <span class="ts-dim">Fastest for quick answers</span>
 
-<span class="ts-dim">↑/↓ move · ←/→ effort · enter select · esc cancel</span></div><div class="term-shot-cap">Simulated terminal — run it yourself and you'll see the live version.</div></div>
-<p><em>You leave the Methodology Lab balancing a stack of refined skills. Dr. Priya Engelhardt — Head of AI Operations — is waiting at the AI Ops console with her arms folded.</em></p>
-<p><em>"Claude Code starts everyone on ${FACTS[FACTS.defaultModelKey].name}. Most engineers never touch the dial again and pay top-tier prices for typo fixes. The rest switch to the cheapest model for everything and pay in rework. I'm going to teach you to spend deliberately. Sit down."</em></p>
-<h3>The current family in Claude Code</h3>
-<p>Three everyday tiers cover almost everything, each with a different cost/intelligence trade-off. All three now carry a <strong>${FACTS.opus.context}-token context window</strong>.</p>
+<span class="ts-dim">s to use this session only · enter to save · esc to cancel</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<p><em>You leave the Methodology Lab with a stack of skills under your arm. Dr. Priya Engelhardt, Head of AI Operations, is waiting at her console with her arms folded.</em></p>
+<p><em>"Claude Code starts almost everyone on ${FACTS[FACTS.defaultModelKey].name}. Most people never touch the dial, and use the big engine to fix a typo. The others take the cheapest one for everything, and do the work twice. I'm going to teach you to choose. Sit down."</em></p>
+<h3>Three engines for every day</h3>
+<p>A <strong>model</strong> is the AI that does the thinking. Claude Code is the car, the model is the engine.</p>
 <ul>
-  <li><strong>${FACTS.opus.full}</strong> (<code>${FACTS.opus.id}</code>) — the smartest everyday tier and <strong>Claude Code's default</strong>. Multi-step reasoning, long refactors, ambiguous architectural calls, hard debugging. Highest everyday cost per token.</li>
-  <li><strong>${FACTS.sonnet.full}</strong> (<code>${FACTS.sonnet.id}</code>) — the balanced tier at about half Opus's price. Well-scoped coding, executing a known plan or skill, moderate code review.</li>
-  <li><strong>${FACTS.haiku.full}</strong> (<code>${FACTS.haiku.id}</code>) — the fast lane, and by far the cheapest. Mechanical edits, log triage, short summaries, high-volume batches, scripted hook actions.</li>
+  <li><strong>${FACTS.opus.name}</strong>: the strongest for every day, and the usual start. For hard questions, long documents that contradict each other, and mistakes nobody can find.</li>
+  <li><strong>${FACTS.sonnet.name}</strong>: the middle one, at half the price of Opus. For clear jobs: a reply, a summary, a skill that works.</li>
+  <li><strong>${FACTS.haiku.name}</strong>: the quick one, and by far the cheapest. For simple work in large amounts, such as sorting 500 emails by topic.</li>
 </ul>
-<p>Above all three sits <strong>${FACTS.fable.full}</strong> (<code>${FACTS.fable.id}</code>) — the most capable model in the family, for the most demanding reasoning and long-horizon agentic work, at twice Opus's per-token price. It is <em>never</em> the default: you select it with <code>/model fable</code>.</p>
-<div class="callout"><strong>Version note.</strong> The <code>opus</code>, <code>sonnet</code> and <code>haiku</code> aliases resolve to the 5.5 models from Claude Code <code>v2.1.280</code>, <code>v2.1.284</code> and <code>v2.1.293</code> respectively. Run <code>claude update</code> if <code>/model</code> shows an older generation.</div>
-<h3>Why this matters</h3>
-<p>The wrong model for the job costs you either money (Opus on a one-line typo fix) or time and quality (Haiku on a multi-file architectural change). The first habit of a senior Claude Code user is matching the engine to the workload.</p>
-<h3>What Claude Code picks by default</h3>
-<p>On launch Claude Code runs the <strong>Default</strong> option, which resolves to <strong>${FACTS[FACTS.defaultModelKey].name}</strong> on every Claude plan and on the Anthropic API, unless your organisation has set its own default. (Some cloud providers resolve it differently — Microsoft Foundry defaults to ${FACTS.sonnet.name}.) That's a strong choice for hard work, and an expensive one for easy work. The skill this chapter builds is <em>stepping down</em> as deliberately as you step up.</p>`,
+<p>Above them stands <strong>${FACTS.fable.name}</strong>, for the very hardest and longest jobs. It costs twice as much as Opus, and depending on your plan you may need extra credits. You never start on it: you choose it with <code>/model fable</code>.</p>
+<p>All of them have the same big desk: a context window of ${FACTS.opus.context} tokens.</p>
+<h3>Why it matters</h3>
+<ul>
+  <li><strong>Too big an engine:</strong> Opus corrects a comma. It works, but it uses up your limit, or your budget, faster than needed.</li>
+  <li><strong>Too small an engine:</strong> Haiku compares two contracts and misses a clause. That costs you much more than money.</li>
+</ul>
+<h3>Which one do you have now?</h3>
+<p>Type <code>/model</code>. The usual start is ${FACTS[FACTS.defaultModelKey].name} on the Pro, Max and Team plans. Your company can set another one, and on an Enterprise plan it is ${FACTS.enterpriseDefaultName} until the company allows the newer one.</p>
+<div class="callout"><strong>Do you see older names?</strong> You need Claude Code ${FACTS.modelMinVersion} or newer for these models. Run <code>claude update</code> in the terminal.</div>
+<div class="callout"><strong>Common mistake.</strong> Learning the version numbers. They change every few months. Remember the order instead: Haiku, Sonnet, Opus, Fable, from cheap to strong.</div>
+<p><strong>When not to think about it:</strong> for one short question. Choosing takes longer than you save.</p>`,
         check: {
           question: 'You never touched `/model`, and you spent the whole day fixing typos. What did that cost you?',
           options: [
-            'Top everyday prices for work Haiku could do',
+            'Money, because Haiku could do that work for much less',
             'Nothing extra, because the default is the cheapest model',
             'Quality, because the default model is too weak for typos',
             'Fable prices, because Fable is the default model',
@@ -681,45 +775,39 @@ Your answer becomes the next learnings.md entry."</code></pre>
       },
       {
         id: 'ch10-l02', title: 'Switching Models, Fast Mode and Effort', xpReward: 110, videos: [],
-        lastVerified: '2026-12-01',
-        verifiedAgainstVersion: 'v2.1.333',
-        content: `<h2>Three Levers, One Session</h2>
-<p>Claude Code exposes three switches that change how your next prompt is executed — plus one thing that used to be a switch and isn't any more. Learning all of them keeps you in control instead of letting defaults silently drive your bill.</p>
-<h3>1. /model — pick the tier</h3>
-<pre><code>/model opus       # latest Opus   — ${FACTS.opus.name} on the Anthropic API
-/model sonnet     # latest Sonnet — ${FACTS.sonnet.name}
-/model haiku      # latest Haiku  — ${FACTS.haiku.name}
-/model fable      # ${FACTS.fable.name} — hardest, longest-running work
-/model best       # the same model as opus
-/model opusplan   # Opus while planning, Sonnet to execute
-/model default    # clear any override, back to your account default
-/model            # interactive picker (←/→ adjusts effort)</code></pre>
-<p>The switch is immediate, and it is saved as your default for new sessions too. To change only this session, open the picker with <code>/model</code> and press <code>s</code> on the model's row. You'll see the active model in the status line.</p>
-<p><code>opusplan</code> is the one worth knowing about: it pairs directly with plan mode (Chapter 4) — you get Opus's judgement while the plan is being written, then Sonnet's price for the mechanical work of carrying it out.</p>
-<div class="callout"><strong>Aliases are not fixed mappings.</strong> They resolve to the recommended version <em>for your provider</em>, and that moves over time. On the Anthropic API <code>sonnet</code> is ${FACTS.sonnet.name}; on Amazon Bedrock it may still be Sonnet 4.5. To pin a version, use the full model name — <code>/model ${FACTS.opus.id}</code>.</div>
-<h3>2. /fast — Fast Mode</h3>
-<p><code>/fast</code> toggles <strong>Fast Mode</strong> on ${FACTS.fastModeModels}. It does <em>not</em> downgrade you — you stay on the same model and quality, but output streams up to about 2.5× faster at a <strong>higher</strong> per-token price, billed from usage credits on subscription plans. It is not available on Sonnet or Haiku. Worth it when you're paired with Opus on a long refactor and your time is the scarce resource; never a cost saving.</p>
-<h3>3. Context size — the lever that retired</h3>
-<p>Every current model — Opus, Sonnet, Haiku and Fable — carries a <strong>${FACTS.opus.context}-token context window natively</strong>. There is nothing to switch on: very large repos, transcripts, or doc bundles fit in one session by default.</p>
-<p>You may still see the <code>opus[1m]</code> and <code>sonnet[1m]</code> aliases. They are leftovers from when the big window was an opt-in tier, and today they only matter if you pin the older Opus 4.6 or Sonnet 4.6. One cost wrinkle remains: <strong>${FACTS.haiku.name} charges more on prompts longer than ${FACTS.haiku.longPromptThreshold} tokens</strong>, so "send Haiku on the whole codebase" is possible but no longer the bargain it looks like.</p>
-<h3>One-shot override per command</h3>
-<p>For headless / scripted runs, pass the model explicitly:</p>
-<pre><code>claude -p "summarise this PR" --model ${FACTS.haiku.alias}
-claude -p "redesign the auth module" --model ${FACTS.opus.id}</code></pre>
-<p>This bypasses whatever the interactive default is — perfect for cron jobs and CI that should always run on a specific tier.</p>
-<h3>4. Effort — the other half of the dial</h3>
-<p>Picking a model is only half the decision. <strong>Effort</strong> controls how much the model reasons before answering, and it moves cost and quality as much as the tier does. The current models support five levels:</p>
-<pre><code>/effort            # opens the slider
-/effort low        # short, scoped, latency-sensitive work
-/effort medium     # the default on the current models
-/effort high       # harder problems — more reasoning, more spend
-/effort xhigh      # deeper reasoning, higher spend
-/effort max        # deepest — prone to overthinking; test before adopting
-claude --effort high      # set it at launch, for scripts and CI</code></pre>
-<p><code>${FACTS.defaultEffort}</code> is the default on ${FACTS.opus.name}, ${FACTS.sonnet.name}, ${FACTS.haiku.name} and ${FACTS.fable.name} (older models default to <code>high</code>). Saving a level from the picker makes it your default; <code>max</code> applies to the current session only.</p>
-<p>The practical consequence is that "Opus is too expensive for this" is often the wrong conclusion. <strong>Opus at <code>low</code></strong> is a genuinely different option from Sonnet at <code>high</code>, and on reasoning-shaped work it frequently wins on both counts. Reach for the effort dial before you change the tier — in both directions.</p>
-<div class="callout"><strong>Also on the menu: <code>ultracode</code>.</strong> It is a Claude Code setting rather than a model effort level — it requests <code>xhigh</code> <em>and</em> has Claude orchestrate a multi-step workflow for substantive tasks, so each request uses more tokens and takes longer. Set it with <code>/effort ultracode</code> or <code>claude --effort ultracode</code>.</div>
-<p>Effort isn't only a session-wide switch. Skills and subagents can each declare their own <code>effort:</code> in frontmatter (Chapters 10 and 14), which is how you give a cheap mechanical subagent <code>low</code> while the orchestrator that dispatches it runs higher.</p>`,
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Two Dials and a Turbo Button</h2>
+<p>You can change three things: which model works, how long it thinks, and how fast it writes.</p>
+<h3>1. /model: which engine</h3>
+<pre><code>/model             # show the list and choose
+/model sonnet      # ${FACTS.sonnet.name}
+/model opus        # ${FACTS.opus.name}
+/model haiku       # ${FACTS.haiku.name}
+/model opusplan    # Opus for the plan, Sonnet for the work
+/model default     # back to the normal start</code></pre>
+<p>The change counts at once, and also for new sessions. Only for this session? Type <code>/model</code>, go to the model and press <code>s</code>.</p>
+<p><code>opusplan</code> is handy with Plan Mode (Chapter 4): Opus thinks out the plan, and the cheaper Sonnet carries it out.</p>
+<h3>2. /effort: how much it thinks</h3>
+<p><strong>Effort</strong> sets how much the model thinks before it answers. The model stays the same.</p>
+<pre><code>/effort low       # quick, simple work
+/effort medium    # the normal setting
+/effort high      # hard problems
+/effort xhigh     # harder still, and dearer
+/effort max       # the most, for this session only</code></pre>
+<p><code>${FACTS.defaultEffort}</code> is where the current models start. A level that you type is saved for new sessions too. Only <code>max</code> is not. Try this dial before you change the model. Opus on <code>low</code> can be a better choice than Sonnet on <code>high</code>. For a hard question, one step up often helps more than a longer prompt.</p>
+<h3>3. /fast: the turbo button</h3>
+<p><strong>Fast Mode</strong> gives you the same model and the same quality, up to 2.5 times faster, for <em>more</em> money. With a subscription you pay for it with extra credits. It works with ${FACTS.fastModeModels}, not with Sonnet or Haiku. At the moment ${FACTS.opus.name} usually doesn't have it, so switching it on can move you to an older Opus. It never saves money.</p>
+<h3>An example</h3>
+<p>Monday, 300 customer comments. You type <code>/model haiku</code> and let it sort them by topic. Then <code>/model opus</code> and <code>/effort high</code>: "Why did complaints about invoices double in March?" The first job needs hands, the second one needs a head.</p>
+<h3>For one command only</h3>
+<p>If you start Claude from the terminal with a single question (<code>-p</code>), you can name the model there:</p>
+<pre><code>claude -p "Summarise notes.md in five lines" --model haiku</code></pre>
+<h3>What about the size of the desk?</h3>
+<p>There is nothing to set. All current models have ${FACTS.opus.context} tokens. But look at the price: ${FACTS.haiku.name} costs five times as much for prompts over ${FACTS.haiku.longPromptThreshold} tokens. For one very long document it is not the bargain it seems.</p>
+<div class="callout"><strong>You may also see <code>ultracode</code>.</strong> With <code>/effort ultracode</code>, Claude splits a big job into many steps and helpers. That uses far more tokens. Leave it for later.</div>
+<div class="callout"><strong>Common mistake.</strong> Writing "use Haiku for this" in your prompt or in CLAUDE.md. That does not change the model of your session. Only <code>/model</code> or <code>--model</code> does.</div>
+<p><strong>When to leave the dials alone:</strong> if the answers are good and you are within your limit.</p>`,
         check: {
           question: 'You want Opus to think out the plan and Sonnet to carry it out, without switching by hand. What do you type?',
           options: [
@@ -729,47 +817,53 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
             '`/model opusplan`',
           ],
           correctIndex: 3,
-          explanation: '`opusplan` uses Opus while planning and Sonnet for the work. `/fast` keeps the same model, but faster and at a higher price.',
+          explanation: '`opusplan` uses Opus while planning and Sonnet for the work. `/fast` is only about speed, and it costs extra.',
         },
       },
       {
         id: 'ch10-l03', title: 'Cost Economics & Prompt Caching', xpReward: 110, videos: [],
-        lastVerified: '2026-12-01',
-        verifiedAgainstVersion: 'v2.1.333',
-        content: `<h2>Where Your Money Actually Goes</h2>
-<p>Priya pulls up last month's bill on a wall display. "This team spent £4,200 on Claude Code. Half of it was avoidable. Let me show you why."</p>
-<h3>The order-of-magnitude rule</h3>
-<p>Per million tokens (input / output), on normal-length prompts:</p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Where Your Money Goes</h2>
+<p>Priya shows last month's bill on the wall. "This team spent £4,200 on Claude Code. Half of it was avoidable. Let me show you why."</p>
+<p>With a subscription you don't get a bill like this one, but the same things use up your limit.</p>
+<h3>The price of each engine</h3>
+<p>You pay per <strong>token</strong> (a piece of a word). <em>In</em> is what Claude reads, <em>out</em> is what it writes. Prices in dollars per million tokens:</p>
+<table>
+  <thead><tr><th>Model</th><th>In</th><th>Out</th><th>Compared with Haiku</th></tr></thead>
+  <tbody>
+    <tr><td>${FACTS.haiku.name}</td><td>$${FACTS.haiku.priceIn.toFixed(2)}</td><td>$${FACTS.haiku.priceOut.toFixed(2)}</td><td>1</td></tr>
+    <tr><td>${FACTS.sonnet.name}</td><td>$${FACTS.sonnet.priceIn}</td><td>$${FACTS.sonnet.priceOut}</td><td>about ${FACTS.ratio.sonnetToHaiku} times</td></tr>
+    <tr><td>${FACTS.opus.name}</td><td>$${FACTS.opus.priceIn}</td><td>$${FACTS.opus.priceOut}</td><td>about ${FACTS.ratio.opusToHaiku} times</td></tr>
+    <tr><td>${FACTS.fable.name}</td><td>$${FACTS.fable.priceIn}</td><td>$${FACTS.fable.priceOut}</td><td>twice Opus</td></tr>
+  </tbody>
+</table>
+<p>For prompts over ${FACTS.haiku.longPromptThreshold} tokens, Haiku costs $${FACTS.haiku.longPriceIn.toFixed(2)} in and $${FACTS.haiku.longPriceOut.toFixed(2)} out.</p>
+<h3>An example</h3>
+<p>Sorting 2,000 customer comments by topic: Claude reads about 1 million tokens, in small portions. That is about $${FACTS.opus.priceIn} on Opus, and $${FACTS.haiku.priceIn.toFixed(2)} on Haiku. For sorting, the answer is nearly always the same.</p>
+<p>For hard thinking it is the other way round. A cheap answer that you have to repair three times is not cheap.</p>
+<h3>The big discount: prompt caching</h3>
+<p>Claude goes through the whole conversation with each message. The part that hasn't changed comes from the <strong>cache</strong>, a kind of short-term memory, and costs only <strong>${FACTS.cache.readPct.replace('–', ' to ')} of the normal price</strong>. It works by itself, but it doesn't last:</p>
 <ul>
-  <li><strong>${FACTS.opus.name}</strong>: $${FACTS.opus.priceIn} / $${FACTS.opus.priceOut} — roughly <strong>${FACTS.ratio.opusToHaiku}×</strong> Haiku</li>
-  <li><strong>${FACTS.sonnet.name}</strong>: $${FACTS.sonnet.priceIn} / $${FACTS.sonnet.priceOut} — roughly ${FACTS.ratio.sonnetToHaiku}× Haiku, half of Opus</li>
-  <li><strong>${FACTS.haiku.name}</strong>: from $${FACTS.haiku.priceIn.toFixed(2)} / $${FACTS.haiku.priceOut.toFixed(2)} — the cheap reference point (prompts over ${FACTS.haiku.longPromptThreshold} tokens: $${FACTS.haiku.longPriceIn.toFixed(2)} / $${FACTS.haiku.longPriceOut.toFixed(2)})</li>
-  <li><strong>${FACTS.fable.name}</strong>: $${FACTS.fable.priceIn} / $${FACTS.fable.priceOut} — twice Opus</li>
+  <li><strong>Subscription:</strong> ${FACTS.cache.subscriptionTtl} for your main conversation</li>
+  <li><strong>API key or extra credits:</strong> ${FACTS.cache.otherTtl}</li>
 </ul>
-<p>Running the default Opus on a batch Haiku could handle is throwing about ${FACTS.ratio.opusToHaiku}× the money at the same answer.</p>
-<div class="callout"><strong>The gap is wide again.</strong> In the previous generation Opus cost only about 5× Haiku, so "a first-time-right Opus answer beats three Haiku retries" was often true. With Haiku this cheap, high-volume mechanical work belongs on Haiku almost by default. The retry argument still holds for <em>reasoning</em> work — just remember that the default model is the expensive one, so doing nothing is itself a choice.</div>
-<h3>Prompt caching — your biggest lever</h3>
-<p>Claude Code uses automatic <strong>prompt caching</strong>: stable prefixes of your context (system prompt, CLAUDE.md, earlier conversation, large file reads) get cached server-side. Cached reads cost roughly <strong>${FACTS.cache.readPct} of the normal input rate</strong> (5% on ${FACTS.opus.name} and ${FACTS.sonnet.name}).</p>
-<h3>The TTL depends on how you're billed</h3>
+<p>Ten questions about one long report in half an hour? The report counts in full once, and nine times at a discount. One question every two hours? It counts in full each time.</p>
+<h3>So, in practice</h3>
 <ul>
-  <li><strong>Claude subscription, within plan usage:</strong> the main conversation gets a <strong>${FACTS.cache.subscriptionTtl}</strong> cache lifetime; subagents get ${FACTS.cache.otherTtl}.</li>
-  <li><strong>API key, usage credits, or a cloud provider:</strong> everything gets <strong>${FACTS.cache.otherTtl}</strong> by default.</li>
-  <li>You can choose with the <code>${FACTS.cache.ttlSetting}</code> setting (or <code>CLAUDE_CODE_PROMPT_CACHE_TTL</code>): <code>5m</code> or <code>1h</code>. One-hour cache <em>writes</em> cost more (2× the input price vs 1.25×), so the long TTL pays off only when you really do come back within the hour.</li>
+  <li>Collect your questions about one file, and ask them together.</li>
+  <li>Give simple mass work to Haiku.</li>
+  <li>Look at <code>/usage</code> at the end of a big job.</li>
 </ul>
-<p>Whatever the TTL, the rule is the same: while you're inside it, follow-up prompts read the cached prefix cheaply; once a gap exceeds it, the cache evicts and the next prompt pays full price to repopulate it.</p>
-<h3>Practical consequences</h3>
-<ul>
-  <li>Tight bursts of work are dramatically cheaper than the same work spread across the day.</li>
-  <li>Idle sleeps in scheduled scripts should be either comfortably inside the TTL or much longer than it. On a 5-minute TTL (typical for API-key CI jobs), a 300-second sleep is the worst of both — you pay the cache miss without amortising it.</li>
-  <li>Check <code>/usage</code> (alias <code>/cost</code>) for the session's token and cost breakdown; the status line can also show cache state (Chapter 15).</li>
-</ul>
-<p>If cached input isn't a large chunk of your bill, you have idle time eating cache windows — or you're rotating projects faster than the TTL.</p>`,
+<div class="callout"><strong>Common mistake.</strong> Keeping a session open over lunch "to save money". After a long break the discount is gone, and the whole old conversation counts in full. For a new job, a new session is cheaper.</div>
+<p><strong>When not to count tokens:</strong> if the job takes five minutes. Your own time costs more.</p>
+<p><em>For the technicians: the setting <code>${FACTS.cache.ttlSetting}</code> chooses between <code>5m</code> and <code>1h</code>. Storing for an hour costs more than storing for five minutes.</em></p>`,
         check: {
           question: 'You have ten questions about the same large file. What is the cheapest way to ask them?',
           options: [
             'One every two hours, in the same session',
             'Each one in a new session on another day',
-            'One after another, in one sitting',
+            'One after another, in the same half hour',
             'Five today and five tomorrow, in one session',
           ],
           correctIndex: 2,
@@ -778,215 +872,233 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
       },
       {
         id: 'ch10-l04', title: 'Matching Model to Task', xpReward: 130, videos: [{"title": "Fable 5.2 or Opus? When to use each model in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=C33hJGt-ySg"}],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
-        content: `<h2>The Decision Heuristic</h2>
-<p>Priya hands you a laminated card. "Pin this to your monitor. Refer to it for two weeks. After that, it's instinct."</p>
-<h3>Pick Haiku when…</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Priya's Card</h2>
+<p>Priya hands you a laminated card. "Pin this to your monitor. Look at it for two weeks. After that, you'll know it by heart."</p>
+<h3>Haiku, when hands are enough</h3>
 <ul>
-  <li>The task is mechanical: rename, regex replace, format a JSON, tally numbers.</li>
-  <li>You need a sub-second answer for a hook or status-line script.</li>
-  <li>You're triaging logs or summarising a single short file.</li>
-  <li>You're running a high-volume batch (1000 PR titles to classify).</li>
+  <li>The work is mechanical: correct spelling, bring dates into one form, put a list in order.</li>
+  <li>One short file needs a summary.</li>
+  <li>There is a lot of it: 1,000 subject lines to sort.</li>
 </ul>
-<h3>Pick Sonnet when…</h3>
+<h3>Sonnet, when the job is clear</h3>
 <ul>
-  <li>You're writing or refactoring code in a small scope (single file, well-defined function).</li>
-  <li>You're executing a known skill or following a documented runbook.</li>
-  <li>You're reviewing a PR of moderate size.</li>
-  <li>The scope is clear and Opus would just be paying top-tier prices for routine work — a large share of day-to-day coding.</li>
+  <li>A reply, a report or a translation where you know what you want.</li>
+  <li>A skill that has worked well before.</li>
+  <li>Checking a text of normal length.</li>
 </ul>
-<h3>Pick Opus when…</h3>
+<h3>Opus, when it needs a head</h3>
 <ul>
-  <li>The problem requires reasoning across many files or unfamiliar territory.</li>
-  <li>You're debugging a subtle bug that doesn't reproduce reliably.</li>
-  <li>You're designing an architecture, not just implementing one.</li>
-  <li>You're running an audit, security review, or compliance check where missing something is expensive.</li>
-  <li>You're orchestrating subagents (the orchestrator benefits most from intelligence).</li>
+  <li>Many files have to be compared, or nobody knows the subject yet.</li>
+  <li>There is a mistake that comes and goes.</li>
+  <li>You are deciding how something should work, not only doing it.</li>
+  <li>Overlooking something would be expensive: contracts, a security check, a tax question.</li>
+  <li>Claude leads several helpers (Chapter 14).</li>
 </ul>
-<h3>Step down first, escalate when it thrashes</h3>
-<p>Claude Code starts you on ${FACTS[FACTS.defaultModelKey].name}. For a well-scoped task, <code>/model sonnet</code> before you start. The moment you see Sonnet thrashing — repeated wrong guesses, missing the obvious connection, asking you to re-explain — <code>/model opus</code> (or raise <code>/effort</code>) and re-prompt. Don't burn an hour fighting the wrong tier.</p>
-<h3>De-escalate too</h3>
-<p>If you started on Opus for the architectural part and now you're just typing out boilerplate from the plan, drop back to Sonnet (or Haiku for pure mechanical tail-end edits). The cost difference compounds across a workday.</p>`,
+<h3>One day, three engines</h3>
+<table>
+  <thead><tr><th>Job</th><th>Choice</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Plan a new structure for the help pages</td><td>Opus</td><td>Many pages, and it has to last</td></tr>
+    <tr><td>Rewrite 12 pages after that plan</td><td>Sonnet</td><td>The thinking is done</td></tr>
+    <tr><td>Correct the dates on 80 pages</td><td>Haiku</td><td>Pure handwork</td></tr>
+  </tbody>
+</table>
+<h3>Change in the middle</h3>
+<p><strong>Up:</strong> Sonnet guesses wrong for the second time, or you explain the same thing again. Type <code>/model opus</code> or raise <code>/effort</code>, and ask once more. Don't lose an hour.</p>
+<p><strong>Down:</strong> the plan is ready and only the writing is left. Type <code>/model sonnet</code>.</p>
+<div class="callout"><strong>Common mistake.</strong> Judging by the length of the file instead of the difficulty of the question. A two-page contract can need Opus. A list with 5,000 lines may only need Haiku.</div>
+<p><strong>When not to use the card:</strong> if your company has chosen the model. Then work with the effort dial.</p>`,
         check: {
-          question: 'A test fails about one run in twenty, and nobody knows why. Which model do you start with?',
+          question: 'The totals in a report are wrong about one week in twenty, and nobody knows why. Which model do you start with?',
           options: [
-            'Haiku: the test is short, so the job is mechanical',
-            'Opus: the bug is subtle and hard to reproduce',
-            'Sonnet: a failing test is always routine work',
-            'Fable: every failing test needs the top model',
+            'Haiku: the report is short, so the job is mechanical',
+            'Opus: the mistake is subtle and hard to catch',
+            'Sonnet: checking totals is always routine work',
+            'Fable: every wrong total needs the top model',
           ],
           correctIndex: 1,
-          explanation: 'What counts is how hard the thinking is, not how long the file is. Bugs that come and go are on Priya\'s Opus list.',
+          explanation: 'What counts is how hard the thinking is, not how long the file is. Problems that come and go are on Priya\'s Opus list.',
         },
       },
     ],
     practicalTest: {
       id: 'ch10-test',
       scenarioType: 'email', scenarioFrom: 'Dr. Priya Engelhardt', scenarioRole: 'Head of AI Operations', scenarioAvatar: '👩‍🔬',
-      scenario: 'From: priya.engelhardt@kedashcorp.com\nSubject: Model-spend audit — three tasks on your desk\n\nThree tasks landed in your queue this morning:\n\n1. Classify 800 customer-support tickets by topic (one short sentence each).\n2. Refactor the `OrderProcessor` class across 14 files — keep behaviour identical, split into three smaller classes.\n3. Add a `formatCurrency()` helper to `src/utils/format.js`, update the two existing call sites.\n\nPick the right model for each. Justify it on cost + capability grounds (mention prompt caching where it applies). Then SHOW me you actually used `/model` to switch — paste the commands you ran and the status-line / model-banner output proving the switch took effect.\n\nFour sections: `## Task 1`, `## Task 2`, `## Task 3`, `## Proof of switch`.\n\nScore honestly. I have read six of these audits before yours, and I remember every one.',
-      task: 'Pick a model per task with cost+capability reasoning, then show real /model switches with status-line evidence.',
-      hint: 'Task 1 = high-volume short → Haiku. Task 2 = cross-file reasoning → Opus (mention 1M context if huge). Task 3 = local, well-defined → Sonnet. Proof = `/model <tier>` + status line / banner snippet.',
-      minLength: 0, passThreshold: 80, xpReward: 650,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p --model haiku \"Classify this ticket as billing, bug or how-to: 'I was charged twice.' Finish with the code {nonce}.\" --output-format json", "modelIncludes": "haiku"},
-      criteria: [
-        { type: 'keyword', value: ['## Task 1', '## Task 2', '## Task 3', '## Proof'], description: 'All four sections present', weight: 1 },
-        { type: 'keyword', value: ['haiku'], description: 'Haiku chosen for the batch task', weight: 2 },
-        { type: 'keyword', value: ['opus'], description: 'Opus chosen for the cross-file refactor', weight: 2 },
-        { type: 'keyword', value: ['sonnet'], description: 'Sonnet chosen for the small helper', weight: 2 },
-        { type: 'keyword', value: ['/model'], description: 'Shows the actual /model command', weight: 2 },
-        { type: 'keyword', value: ['cache', 'caching', 'cached', 'prompt cache', 'ttl'], description: 'References prompt caching economics', weight: 2 },
-        { type: 'keyword', value: ['cost', 'cheaper', 'expensive', 'per token', 'bill', '/cost'], description: 'Cost reasoning present', weight: 1 },
-        { type: 'keyword', value: ['cross-file', 'multi-file', 'architectural', 'reasoning', '14 files'], description: 'Justifies Opus on scope grounds', weight: 1 },
+      scenario: 'From: priya.engelhardt@kedashcorp.com\nSubject: Three tasks, three models\n\nThree tasks landed in your queue this morning:\n\n1. Sort 800 support tickets by topic, one word each.\n2. Our support handbook is 14 files that contradict each other. Turn them into one handbook that agrees with itself.\n3. Update one help page and the two links that point to it.\n\nPick Haiku, Sonnet or Opus for each, and tell me why: what it costs, and what the task needs. Say where prompt caching saves money. Then run a small job on Haiku, so I see that you can switch.\n\nBe honest. I have read six of these audits before yours, and I remember every one.',
+      task: 'Pick a model for each task, save your choices as `model-choices.md`, and run one job on Haiku.',
+      steps: [
+        'Decide for yourself first: which task is small and repeated, which one is hard, which one is everyday work?',
+        'Tell Claude what is coming: `I will send you my model choices in my next message. Save them, word for word, as model-choices.md in this folder. Do not write anything until you have them.`',
+        'Now send your choices in one message. Start with `Task 1:`, then `Task 2:`, then `Task 3:`, each with a model and your reason. End with one sentence on cost and prompt caching.',
+        'Now the switch. The command below has `--model haiku` in it: that picks the model for one run. Inside Claude, `/model haiku` does the same for the session.',
       ],
-      exemplar: '<p>Strong answer: Haiku for ticket classification (high volume, mechanical, sub-second per call), Opus for the 14-file refactor (cross-file reasoning, possibly 1M context if total is large), Sonnet for the helper + call sites (small scope, everyday work). Proof section shows <code>/model haiku</code>, <code>/model opus</code>, <code>/model sonnet</code> with status-line snippets confirming each switch — and at least one mention of how prompt caching keeps a tight burst cheap.</p>',
+      hint: 'Many small, simple jobs: Haiku. Many files that must agree: Opus. A clear everyday job: Sonnet. Caching saves money when Claude reads the same long text again and again.',
+      minLength: 0, passThreshold: 80, xpReward: 650,
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read model-choices.md in this folder and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: Task 1 uses Haiku and gives a reason. Check 2: Task 2 uses Opus and gives a reason. Check 3: Task 3 uses Sonnet and gives a reason. Check 4: it says something about cost and about prompt caching. End with the code {nonce}.\" --model haiku --output-format json", "modelIncludes": "haiku"},
+      criteria: [
+        { type: 'check', value: 1, description: 'The right model for 800 small jobs, with a reason', improvement: 'Task 1 is small and repeated 800 times. Which model is the cheapest?', weight: 2 },
+        { type: 'check', value: 2, description: 'The right model for the 14-file handbook, with a reason', improvement: 'Task 2 needs the most thinking. Which model is the strongest?', weight: 2 },
+        { type: 'check', value: 3, description: 'The right model for the everyday edit, with a reason', improvement: 'Task 3 is clear everyday work. Which model sits in the middle?', weight: 2 },
+        { type: 'check', value: 4, description: 'You wrote about cost and prompt caching', weight: 1 },
+      ],
+      exemplar: '<p>One line per task with a model and a reason, one line on caching, and a run that really used Haiku.</p>',
     },
     theoreticalTest: {
       id: 'ch10-test-mcq', passThreshold: 80, xpReward: 650, drawCount: 6,
       questionPool: [
         {
           id: 'ch10-q01', type: 'single',
-          prompt: 'Which model does Claude Code use by default on launch (Claude plans and the Anthropic API)?',
+          prompt: 'You have a Pro, Max or Team plan and start Claude Code for the first time. Which model do you get?',
           options: [FACTS.opus.name, FACTS.sonnet.name, FACTS.haiku.name, FACTS.fable.name],
           correctIndexes: [['opus', 'sonnet', 'haiku', 'fable'].indexOf(FACTS.defaultModelKey)],
-          explanation: 'Lesson "Meet the Engines" — the Default option resolves to ' + FACTS[FACTS.defaultModelKey].name + ' unless your organisation sets its own default. That makes stepping down deliberately part of the job.',
+          explanation: 'Lesson "Meet the Engines": you start on ' + FACTS[FACTS.defaultModelKey].name + ', unless your organisation has chosen something else. For simple work, you can switch to a cheaper model yourself.',
         },
         {
           id: 'ch10-q02', type: 'multi',
-          prompt: 'Which of these are the three everyday model tiers in Claude Code?',
-          options: [FACTS.opus.full, FACTS.sonnet.full, FACTS.haiku.full, 'Claude Lite 3.5'],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Meet the Engines" — three everyday tiers: ' + FACTS.opus.name + ', ' + FACTS.sonnet.name + ', ' + FACTS.haiku.name + '. ' + FACTS.fable.name + ' sits above them for the hardest work, and there is no "Lite" tier.',
+          prompt: 'Which of these statements about the models are true?',
+          options: [
+            FACTS.haiku.name + ' is the cheapest, and good for simple repeated work',
+            FACTS.sonnet.name + ' costs more than ' + FACTS.opus.name + ', because it writes better',
+            FACTS.fable.name + ' costs more than ' + FACTS.opus.name + ', and is for the hardest work',
+            FACTS.haiku.name + ' is the one to choose when a mistake is expensive',
+          ],
+          correctIndexes: [0, 2],
+          explanation: 'Lesson "Meet the Engines": from cheap to expensive, the order is ' + FACTS.haiku.name + ', ' + FACTS.sonnet.name + ', ' + FACTS.opus.name + ', ' + FACTS.fable.name + '. You pay more for harder thinking, so match the model to the job.',
         },
         {
           id: 'ch10-q03', type: 'single',
-          prompt: 'What does <code>/fast</code> do?',
+          prompt: 'You are on ' + FACTS.fable.name + ' and type <code>/fast</code>. What changes?',
           options: [
-            'Downgrades to Haiku',
-            'Toggles Fast Mode on ' + FACTS.fastModeModels + ' — same model and quality, faster output, higher price per token',
-            'Disables prompt caching',
-            'Sends a single one-shot prompt',
+            'You move to a smaller model, which is faster and cheaper',
+            'You get shorter answers, so that you can read them faster',
+            'You get the same model with less thinking, at a lower price',
+            'You get the same model at a higher speed and a higher price',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Switching Models, Fast Mode and Effort" — Fast Mode keeps the same model and speeds output at a higher price; it is neither a downgrade nor a saving.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Switching Models, Fast Mode and Effort": Fast Mode works on ' + FACTS.fastModeModels + '. You pay extra for speed, so it is useful when time matters, but it never saves money.',
         },
         {
           id: 'ch10-q04', type: 'single',
-          prompt: 'You\'re about to ingest a huge codebase in a single session. What does the lesson tell you to do?',
+          prompt: 'You want Claude to read hundreds of pages of contracts in one session. What do you have to switch on first?',
           options: [
-            'Enable the 1M-context tier with the <code>opus[1m]</code> alias — it is off by default',
-            'Nothing special: every current model already has a 1,000,000-token context natively',
-            'Switch to Haiku — it is the only model with a large context window',
-            'There\'s no way; split the codebase manually',
+            'A larger plan, because only that one gives you a big window',
+            'Nothing, because the current models all have a big window',
+            'Fable, because it is the only model that reads long files',
+            'Fast Mode, because it makes room for longer documents',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Switching Models, Fast Mode and Effort" — the big window is native on every current model, so there is nothing to switch on. The <code>[1m]</code> aliases only matter for the older Opus 4.6 / Sonnet 4.6. (Haiku charges more above ' + FACTS.haiku.longPromptThreshold + '-token prompts.)',
+          explanation: 'Lesson "Switching Models, Fast Mode and Effort": every current model has a ' + FACTS.opus.context + '-token window from the start. Do watch the price: ' + FACTS.haiku.name + ' charges more for prompts over ' + FACTS.haiku.longPromptThreshold + ' tokens.',
         },
         {
           id: 'ch10-q05', type: 'single',
-          prompt: 'For headless / scripted runs, how do you pin a specific model per command?',
+          prompt: 'Every night, a script runs <code>claude -p "summarise today\'s emails"</code>. How do you make sure it uses Haiku?',
           options: [
-            'Edit <code>~/.claude/CLAUDE.md</code>',
-            'Pass <code>--model ' + FACTS.opus.id + '</code> (or any model name/alias) to <code>claude -p "..."</code>',
-            'Use an environment variable <code>CLAUDE_MODEL</code>',
-            'It always uses Sonnet for headless runs',
+            'Write "use Haiku" in the prompt of the script',
+            'Run <code>/model haiku</code> in a session every evening',
+            'Add <code>--model haiku</code> to the command in the script',
+            'Write "Haiku only" at the top of your CLAUDE.md file',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Switching with /model and Fast Mode" — <code>--model</code> is the one-shot per-command override.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Switching Models, Fast Mode and Effort": <code>--model</code> sets the model for that one command. A sentence in a prompt or in CLAUDE.md does not switch the model.',
         },
         {
           id: 'ch10-q06', type: 'single',
-          prompt: 'The "order-of-magnitude rule" for cost per million tokens, with Haiku as the reference, is roughly…',
+          prompt: 'A short job costs $1 on Haiku. What does the same job cost on the other two models, roughly?',
           options: [
-            'Opus ≈ ' + FACTS.ratio.opusToHaiku + '×, Sonnet ≈ ' + FACTS.ratio.sonnetToHaiku + '× Haiku',
-            'Opus ≈ 5×, Sonnet ≈ 2× Haiku',
-            'Opus ≈ 100×, Sonnet ≈ 10× Haiku',
-            'All tiers identical',
+            '$' + FACTS.ratio.sonnetToHaiku + ' on Sonnet and $' + FACTS.ratio.opusToHaiku + ' on Opus',
+            '$2 on Sonnet and $5 on Opus',
+            '$5 on Sonnet and $500 on Opus',
+            '$1 on Sonnet and $1 on Opus',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Cost Economics & Prompt Caching" — ' + FACTS.opus.name + ' ≈ ' + FACTS.ratio.opusToHaiku + '× ' + FACTS.haiku.name + ', ' + FACTS.sonnet.name + ' ≈ ' + FACTS.ratio.sonnetToHaiku + '× on normal-length prompts. 5×/2× was the previous generation.',
+          explanation: 'Lesson "Cost Economics & Prompt Caching": Sonnet costs about ' + FACTS.ratio.sonnetToHaiku + ' times as much as Haiku, and Opus about ' + FACTS.ratio.opusToHaiku + ' times. For a big pile of simple work, that difference adds up fast.',
         },
         {
           id: 'ch10-q07', type: 'multi',
-          prompt: 'Which of these tasks are good Haiku fits, per the lesson?',
+          prompt: 'Which of these jobs are a good fit for Haiku?',
           options: [
-            'Renames, regex replaces, formatting JSON, tallying numbers',
-            'Sub-second answers for hooks or status-line scripts',
-            'Triaging logs or summarising a single short file',
-            'A high-volume batch (e.g. 1000 PR titles to classify)',
-            'Designing a new architecture across services',
+            'Sorting 1,000 emails into five groups',
+            'Finding out why two yearly budgets do not match',
+            'Summarising one short document',
+            'Changing the date format in a list',
+            'Planning how three departments will share one system',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Matching Model to Task" — the first four are explicit Haiku territory; architecture design is Opus territory.',
+          correctIndexes: [0, 2, 3],
+          explanation: 'Lesson "Matching Model to Task": Haiku is for simple, short or repeated work. When the job needs real reasoning, a stronger model saves you time.',
         },
         {
           id: 'ch10-q08', type: 'multi',
-          prompt: 'When does the lesson say to pick Opus?',
+          prompt: 'Which of these jobs are worth the price of Opus?',
           options: [
-            'Reasoning across many files or unfamiliar territory',
-            'Subtle non-deterministic bugs',
-            'Designing an architecture (not just implementing one)',
-            'Audits, security reviews, compliance checks where missing something is expensive',
-            'Orchestrating subagents (the orchestrator benefits most from intelligence)',
-            'A one-line typo fix',
+            'Correcting the spelling in one paragraph',
+            'Checking a contract, where a missed line is expensive',
+            'Putting 300 names in alphabetical order',
+            'Finding an error that only shows up now and then',
           ],
-          correctIndexes: [0, 1, 2, 3, 4],
-          explanation: 'Lesson "Matching Model to Task" — first five are explicit Opus fits; the typo fix is the cautionary Opus over-use example.',
+          correctIndexes: [1, 3],
+          explanation: 'Lesson "Matching Model to Task": choose Opus when the thinking is hard or a mistake is expensive. Spelling and sorting are mechanical, so a cheap model does them just as well.',
         },
         {
           id: 'ch10-q09', type: 'single',
-          prompt: 'You started a session on Sonnet but it keeps making wrong guesses and asking you to re-explain. What does the lesson recommend?',
+          prompt: 'You are on Sonnet. It keeps guessing wrong, and you have explained the job three times. What now?',
           options: [
-            'Keep iterating — eventually Sonnet will get it',
-            'Use <code>/model opus</code> and re-prompt — don\'t burn an hour fighting the wrong tier',
-            'Restart your computer',
-            'Switch to Haiku',
+            'Explain it once more, because Sonnet learns from each try',
+            'Switch to Haiku, because a fast model gets more tries',
+            'Split the job over several Sonnet sessions at once',
+            'Switch to Opus with <code>/model opus</code>, and ask again',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Matching Model to Task" — escalate mid-session is part of the decision heuristic.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Matching Model to Task": repeated wrong guesses are the sign that the job is too hard for this model. Step up at once, and do not lose an hour.',
         },
         {
           id: 'ch10-q10', type: 'single',
-          prompt: 'You were on Opus for the architectural design and now you\'re typing out mechanical boilerplate from the plan. Best move?',
+          prompt: 'With Opus you worked out a clear plan for new help pages. Now 40 simple pages have to be filled in. What do you do?',
           options: [
-            'Stay on Opus to keep things consistent',
-            'De-escalate — drop back to Sonnet (or Haiku for pure mechanical tail-end edits); cost compounds across a workday',
-            'Switch to a new project to start over',
-            'Restart Claude Code',
+            'Stay on Opus, because one job needs one model from start to end',
+            'Move up to Fable, because 40 pages is a very large job',
+            'Step down to Sonnet or Haiku, because the hard part is done',
+            'Turn on Fast Mode, because that makes the 40 pages cheaper',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Matching Model to Task" — the de-escalate pattern is symmetric with escalate.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Matching Model to Task": the plan needed the thinking, the pages do not. Stepping down for simple work saves money, and you can step up again at any time.',
         },
         {
           id: 'ch10-q11', type: 'single',
-          prompt: 'On a 5-minute cache TTL (typical for API-key CI jobs), the lesson calls out one polling interval as the "worst of both worlds". What is it, and why?',
+          prompt: 'You have eight questions about one long report. When is it cheapest to ask them?',
           options: [
-            'Under 60 seconds — too noisy',
-            '300 seconds (5 minutes) — you pay the cache eviction without amortising it',
-            'Exactly 4 minutes — the cache silently doubles cost',
-            '24 hours — too long',
+            'One after the other, in the same half hour',
+            'One each hour, so that Claude can rest in between',
+            'One a day, each time in a new session',
+            'At night, because the prices are lower then',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Cost Economics & Prompt Caching" — 300 seconds straddles the 5-minute TTL, paying the miss with no amortisation.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Cost Economics & Prompt Caching": while the cache is alive, Claude reads the report again for a small part of the price. After a long gap, you pay for it in full.',
         },
               {
           id: 'ch10-q12', type: 'single',
-          prompt: 'A reasoning-heavy task is running slowly and expensively on Opus. What does the lesson say to try before downgrading to Sonnet?',
+          prompt: 'Opus gives you good answers, but it is slow and expensive. What can you try before you choose a smaller model?',
           options: [
-            'Lower the effort level — Opus at low or medium is a different option from Sonnet at high',
-            'Turn on Fast Mode, which makes Opus cheaper',
-            'Switch to the 1M-context tier',
-            'Nothing — model tier is the only cost dial',
+            'Turn on Fast Mode, because faster answers also cost less',
+            'Lower the effort with <code>/effort low</code>, so that it thinks less',
+            'Raise the effort, because more thinking means fewer tokens',
+            'Shorten the context window, because a full one costs extra',
           ],
-          correctIndexes: [0],
-          explanation: 'Lesson "Switching Models, Fast Mode and Effort" — effort moves cost and quality as much as the tier does. Reach for the effort dial before downgrading. (Fast Mode raises speed and price; it is not a saving.)',
+          correctIndexes: [1],
+          explanation: 'Lesson "Switching Models, Fast Mode and Effort": effort sets how much the model thinks before it answers. Less thinking is faster and cheaper, and Opus stays Opus.',
         },
         {
           id: 'ch10-q13', type: 'single',
-          prompt: 'What is the default effort level on ' + FACTS.opus.name + ' and the other current models?',
-          options: ['low', 'medium', 'high', 'max'],
-          correctIndexes: [['low', 'medium', 'high', 'max'].indexOf(FACTS.defaultEffort)],
-          explanation: 'Lesson "Switching Models, Fast Mode and Effort" — <code>' + FACTS.defaultEffort + '</code> is the default on the current models (older models default to <code>high</code>).',
+          prompt: 'You never touched <code>/effort</code>. At which level does ' + FACTS.opus.name + ' work?',
+          options: [
+            '<code>low</code>, for quick and simple jobs',
+            '<code>high</code>, for problems that are hard',
+            '<code>medium</code>, for everyday work',
+            '<code>max</code>, for the deepest thinking',
+          ],
+          correctIndexes: [['low', 'high', 'medium', 'max'].indexOf(FACTS.defaultEffort)],
+          explanation: 'Lesson "Switching Models, Fast Mode and Effort": <code>' + FACTS.defaultEffort + '</code> is the starting level of the current models. Go up for hard problems, and down for quick ones.',
         },
 ],
     },
@@ -996,15 +1108,29 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
   {
     id: 'ch13',
     title: 'MCP Servers & Integrations',
-    subtitle: 'Week 13 — Connecting the World',
+    subtitle: 'Week 13: Connecting the World',
     icon: '🔌',
     xpReward: 440,
     lessons: [
       {
         id: 'ch13-l01', title: 'What is MCP?', xpReward: 110, videos: [{"title": "Claude Code MCP: How to Add MCP Servers (Complete Guide)", "channel": "Leon van Zyl", "url": "https://www.youtube.com/watch?v=DfWHX7kszQI"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>Model Context Protocol</h2><p>MCP is an open standard that lets Claude Code connect to external services, databases, and tools. The community has built hundreds of MCP servers for common tools: GitHub, Postgres, Slack, Notion, Linear, Figma, and more — and Anthropic maintains a <strong>directory</strong> of hosted MCP servers you can browse. There is no bare-name install, though — you add a server by pointing the CLI at its URL or launch command: <code>claude mcp add --transport http &lt;name&gt; &lt;url&gt;</code> for a hosted (HTTP) server, or <code>claude mcp add &lt;name&gt; -- &lt;command&gt;</code> for a local one.</p><h3>How it works</h3><ol><li>An MCP server exposes tools over a standardised protocol</li><li>Claude Code connects to the server (local or remote)</li><li>Claude Code uses those tools as naturally as built-in ones</li></ol>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>A Plug for Other Programs</h2>
+<p>Claude Code can read the files in your folder. But your work is also in Slack, in Notion, in a ticket system, in a calendar. Claude cannot look in there, unless you connect it.</p>
+<p><strong>MCP</strong> (Model Context Protocol) is the plug for that. It is an open standard, a bit like USB: one shape of plug, many devices. The part on the other side is called an <strong>MCP server</strong>. It is a small program that offers Claude a few tools, such as "search tickets" or "read a page".</p>
+<h3>Why you would want it</h3>
+<p>Without it, you copy 14 tickets into the chat. With it, you type:</p>
+<pre><code>Which of our open Linear tickets have to be done by Friday?
+Make a table with the owner and the date.</code></pre>
+<p>Claude calls the tool, gets the tickets and makes the table. The list is up to date, because it comes straight from the source.</p>
+<h3>How you connect one</h3>
+<p>You need its address, or the command that starts it. In the terminal:</p>
+<pre><code>claude mcp add --transport http NAME ADDRESS     # a server on the internet
+claude mcp add NAME -- COMMAND                   # a program on your computer</code></pre>
+<p>You make up the name yourself. There is no install by name alone: <code>claude mcp add linear</code> does not work, because Claude Code doesn't know where to look. You find the address in the help pages of the service, or in Anthropic's <a href="https://claude.ai/directory" target="_blank" rel="noopener">directory</a>. Many services exist there already, such as Slack, Notion, Linear, GitHub and Figma.</p>
+<div class="callout"><strong>Common mistake.</strong> Connecting whatever you find on the internet. A server sees what Claude sends it, and its answers can influence Claude. Use servers from the maker of the service, and ask your IT team before you connect company data.</div>
+<p><strong>When you don't need it:</strong> for files in your own folder. Claude reads those anyway. And if you need a list once, an export as CSV is quicker.</p>`,
         check: {
           question: 'You want Claude to read the tickets in your team\'s Linear account. What do you do?',
           options: [
@@ -1019,16 +1145,48 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
       },
       {
         id: 'ch13-l02', title: 'Connecting MCP Servers', xpReward: 110, videos: [{"title": "MCP in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=kkBFmwkDzdo"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>Configuration</h2><p>MCP servers are configured in <code>~/.claude.json</code> (yours only: one project by default, or every project with <code>--scope user</code>) or <code>.mcp.json</code> at the repo root (project-level, commit to share with the team). Not in <code>settings.json</code>.</p><pre><code>// .mcp.json\n{\n  "mcpServers": {\n    "postgres": {\n      "command": "npx",\n      "args": ["-y", "@bytebase/dbhub", "--dsn", "${DATABASE_URL}"]\n    }\n  }\n}</code></pre><p>Alternatively, use the CLI: <code>claude mcp add postgres -- npx -y @bytebase/dbhub --dsn "$DATABASE_URL"</code>. After adding, run <code>/mcp</code> to verify the server connected. Claude Code asks each teammate to approve the servers in a shared <code>.mcp.json</code> before using them. Use read-only credentials for production databases.</p>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Your First Connection</h2>
+<p>Start with one that cannot do any harm: the official help pages of Claude Code. You need no account, and Claude can only read there. In the terminal, in your folder:</p>
+<pre><code>claude mcp add --transport http claude-docs https://code.claude.com/docs/mcp</code></pre>
+<p>Then start <code>claude</code> and check it:</p>
+<div class="term-shot" data-shot="ch13-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /mcp
+
+<span class="ts-gold">MCP servers</span>
+  <span class="ts-ok">✔</span> claude-docs   <span class="ts-dim">2 tools</span>
+
+<span class="ts-cy">&gt;</span> Use claude-docs: how do I give a session a name?
+
+<span class="ts-ok">●</span> Type /rename and the name inside a session, or start it with
+claude -n and the name.</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<h3>Where the connection is stored</h3>
+<ul>
+  <li><strong>Only for you, in this folder:</strong> the normal case. It is written in <code>~/.claude.json</code> in your home folder.</li>
+  <li><strong>For you, in all folders:</strong> add <code>--scope user</code>. Same file.</li>
+  <li><strong>For the team:</strong> add <code>--scope project</code>. Then it is written in <code>.mcp.json</code> in the main folder of the project, and everyone who has the folder gets it.</li>
+</ul>
+<p>A shared <code>.mcp.json</code> looks like this:</p>
+<pre><code>{
+  "mcpServers": {
+    "claude-docs": {
+      "type": "http",
+      "url": "https://code.claude.com/docs/mcp"
+    }
+  }
+}</code></pre>
+<p>Claude Code asks each colleague once to approve a server from a shared file. That is on purpose: nobody should get a connection without knowing it. Tell them to read the question, because pressing Enter too fast can leave the server off. And before Claude uses a connected tool, it may ask you too. The file <code>settings.json</code> is <em>not</em> the place for servers.</p>
+<h3>Servers with a login</h3>
+<p>Many services want you to sign in. Type <code>/mcp</code>, choose the server, and follow the steps in the browser.</p>
+<div class="callout"><strong>Read-only is enough.</strong> If Claude only has to answer questions, use a login that can only read. Then a mistake can never change or delete customer data. And never write a password into <code>.mcp.json</code>, because the whole team gets that file.</div>
+<div class="callout"><strong>Common mistake.</strong> Adding ten servers "just in case". Remove what you don't use: <code>claude mcp remove claude-docs</code>.</div>`,
         check: {
           question: 'You put an `mcpServers` block in `.claude/settings.json`. Claude never sees the server. Why?',
           options: [
             'The block should be called `servers`, without `mcp`',
             'A project can only use servers made by Anthropic',
             'The server must be approved in `CLAUDE.md` first',
-            'That is the wrong file for MCP servers',
+            'Claude Code looks for MCP servers in another file',
           ],
           correctIndex: 3,
           explanation: 'MCP servers go in `.mcp.json` for the team, or in `~/.claude.json` for you. They are not configured in `settings.json`.',
@@ -1036,15 +1194,35 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
       },
       {
         id: 'ch13-l03', title: 'Common MCP Use Cases', xpReward: 110, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>What You Can Do with MCP</h2><p><strong>Database:</strong> "Show schema for orders table", "Write a migration to add deleted_at to products", "What indexes exist on users?"</p><p><strong>GitHub:</strong> "Summarise open PRs blocking this release", "Create a PR for the current branch with a description from the commits"</p><p><strong>Business Brain + MCP:</strong> An MCP server can serve your Business Brain folder as a searchable index — returning only the relevant sections rather than loading entire files into context. This scales the Business Brain pattern to large organisations without ballooning token usage.</p>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>What People Use It For</h2>
+<p>Once a server is connected, you don't need any commands. You ask in plain words, and Claude picks the right tool. Some examples from an office:</p>
+<table>
+  <thead><tr><th>Connected to</th><th>What you ask</th></tr></thead>
+  <tbody>
+    <tr><td>Ticket system (Linear, Jira)</td><td>"Which tickets have waited more than five days?"</td></tr>
+    <tr><td>Team chat (Slack)</td><td>"What was decided about the price change last week? Give me the links."</td></tr>
+    <tr><td>Notes (Notion)</td><td>"Turn my file minutes.md into a page under Meetings."</td></tr>
+    <tr><td>Database, read-only</td><td>"How many customers signed up per month this year?"</td></tr>
+  </tbody>
+</table>
+<p>A <strong>database</strong> is a big, strict table collection that a program uses to store things. You don't need to know its language: Claude writes the question for it.</p>
+<h3>It gets good when you combine</h3>
+<pre><code>Take the ten oldest open tickets from Linear. For each one, look
+in faqs/ whether we already have an answer. Make a table: ticket,
+answer found or not, file. Don't change anything in Linear.</code></pre>
+<p>Here Claude uses a connection <em>and</em> your own files. The result tells you which FAQ pages are missing. By hand, that is an afternoon.</p>
+<h3>For a very large Business Brain</h3>
+<p>The Business Brain (the Kedash method from Chapter 7) is a folder that Claude reads directly. With 2,000 files that gets slow and dear. Then an MCP server can act as a search engine for it: Claude asks, and gets back only the parts that match. For most teams the plain folder is enough.</p>
+<div class="callout"><strong>Common mistake.</strong> Forgetting that a connection can also <em>write</em>. "Clean up the old tickets" can close 200 of them, and <code>/rewind</code> does not bring those back. Say what must not change, and let Claude show you the list first.</div>
+<p><strong>What it does not do:</strong> a connection opens one service, not everything. If Slack is connected, Claude still cannot see your calendar.</p>`,
         check: {
-          question: 'Your GitHub MCP server is connected. You want to know which open pull requests block Friday\'s release. What do you do?',
+          question: 'Your Linear MCP server is connected. You want to know which open tickets must be done by Friday. What do you do?',
           options: [
             'Ask Claude, in plain words, to summarise them',
-            'Copy each pull request into the conversation',
-            'Write your own MCP server that reads releases',
+            'Copy each of the tickets into the conversation',
+            'Write your own MCP server that reads tickets',
             'Export them to a file and import it in CLAUDE.md',
           ],
           correctIndex: 0,
@@ -1053,9 +1231,32 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
       },
       {
         id: 'ch13-l04', title: 'Building a Simple MCP Server', xpReward: 110, videos: [],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
-        content: '<h2>Writing Your Own MCP Server</h2><p>Anthropic provides official SDKs for TypeScript and Python. A basic server can be written in under 50 lines.</p><pre><code>import { McpServer } from \'@modelcontextprotocol/sdk/server/mcp.js\';\nimport { StdioServerTransport } from \'@modelcontextprotocol/sdk/server/stdio.js\';\nimport { z } from \'zod\';\n\nconst server = new McpServer({ name: \'acme-wiki\', version: \'1.0.0\' });\n\nserver.registerTool(\'search_wiki\', {\n  description: \'Search the internal wiki\',\n  inputSchema: { query: z.string() },\n}, async ({ query }) => {\n  const results = await searchConfluence(query);\n  return { content: [{ type: \'text\', text: JSON.stringify(results) }] };\n});\n\nawait server.connect(new StdioServerTransport());</code></pre><p>Use the high-level <code>McpServer</code> class with <code>registerTool</code> — the low-level <code>Server</code> class has no tool helper. The snippet uses the stable v1 package (<code>@modelcontextprotocol/sdk</code>); the SDK\'s v2 line splits it into <code>@modelcontextprotocol/server</code> and <code>/client</code> with the same <code>McpServer</code> API, so check which one your project depends on.</p><p>For standard tools, use existing community MCP servers. Build your own only for internal systems without open-source alternatives.</p>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>When No Plug Exists Yet</h2>
+<p>Your company has a home-made list of all its equipment, in a program that somebody wrote in 2014. No server for it exists anywhere. This is the case where a server of your own makes sense. You don't have to write it yourself, because Claude can. But you should know what to order.</p>
+<h3>What it consists of</h3>
+<ul>
+  <li>A <strong>name</strong>, such as <code>equipment</code></li>
+  <li>One or more <strong>tools</strong>. Each has a name, a sentence that tells Claude when to use it, and the input it needs</li>
+  <li>For each tool, a few lines of program that get the answer</li>
+</ul>
+<p>There are official building kits for it, called <strong>SDKs</strong>, for the languages TypeScript and Python. A simple server is a program of fewer than 50 lines.</p>
+<h3>The order you give</h3>
+<pre><code>Build a small MCP server in Python with the official MCP SDK.
+Name: equipment. One tool: find_equipment. It takes a word and
+returns the matching rows from equipment.csv. Read only, it must
+never change the file. Then give me the command to add it, and
+show me how to test it.</code></pre>
+<p>Notice what is in there: one tool, one source, "read only", and a test. What comes back is a file, for example <code>server.py</code>, and a line that starts with <code>claude mcp add equipment --</code>. Run the line, start Claude, and ask: "Who has the projector?"</p>
+<h3>Before you use it for real</h3>
+<ul>
+  <li>Test it with a <em>copy</em> of the data.</li>
+  <li>Let somebody who can program read it, if it touches company data. Fifty lines are quickly read.</li>
+  <li>Decide who looks after it when you are away.</li>
+</ul>
+<div class="callout"><strong>Common mistake.</strong> Building a server for Slack, Notion or GitHub. Those exist already, and they are looked after by people who do nothing else. Look in the <a href="https://claude.ai/directory" target="_blank" rel="noopener">directory</a> first.</div>
+<p><strong>When not to build one:</strong> if the program can export a CSV file. Put it in your folder, and Claude can read it straight away. In this example that would even have been enough.</p>`,
         check: {
           question: 'Your company has a home-made wiki that no public MCP server supports. You want Claude to search it. What now?',
           options: [
@@ -1072,146 +1273,157 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
     practicalTest: {
       id: 'ch13-test',
       scenarioType: 'email', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'From: marcus.webb@kedashcorp.com\nSubject: Wire up an MCP server\n\nTime to extend Claude Code with a real MCP server. You don\'t need Zendesk for this — pick the simplest one: the official filesystem MCP server. Install it, add it to your Claude config under `mcpServers`, restart Claude, then USE it — ask Claude to do something the MCP enables (e.g., list files in the allowed path, or read a specific file via the tool).\n\nPaste: the install command, the config snippet, AND a snippet from Claude showing the MCP tool actually being invoked.\n\nAllowed path note: scope it tight. The LAST person to configure an MCP in this building scoped it to \'/\'. We do not speak of it. (Rena speaks of it constantly.)',
-      task: 'Paste `## Install`, `## Config`, `## Claude using the MCP` — full evidence the setup works end-to-end.',
-      hint: 'Try `npx -y @modelcontextprotocol/server-filesystem <path>` as the server command. Name the server `filesystem` and put it under `mcpServers` in `.mcp.json`. **Restart Claude after editing config**, then ask Claude to use the filesystem tool.',
-      minLength: 0, passThreshold: 85, xpReward: 600,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the filesystem MCP server to list the files in its allowed folder. Finish with the code {nonce}.\" --output-format json --allowedTools \"mcp__filesystem\""},
-      criteria: [
-        { type: 'keyword', value: ['## Install', '## Config', '## Claude using'], description: 'Three sections present', weight: 1 },
-        { type: 'keyword', value: ['npm install', 'npx', '@modelcontextprotocol', 'mcp-server', 'pip install'], description: 'Install command shown', weight: 2 },
-        { type: 'keyword', value: ['mcpServers', '.claude.json', '.mcp.json', 'claude mcp add'], description: 'Config in the right place', weight: 2 },
-        { type: 'keyword', value: ['command', 'args'], description: 'Server config has command / args', weight: 2 },
-        { type: 'keyword', value: ['restart', 'reload', 'relaunch', 'reopen', 'new session'], description: 'Mentions restart after config edit', weight: 1 },
-        { type: 'keyword', value: ['filesystem', 'list_directory', 'read_file', 'tool', 'tools', 'invoked', 'called', 'using'], description: 'Evidence Claude actually used the MCP', weight: 2 },
-        { type: 'keyword', value: ['/', '\\'], description: 'Output shows filesystem-style paths', weight: 1 },
+      scenario: 'From: marcus.webb@kedashcorp.com\nSubject: Connect your first MCP server\n\nTime to connect Claude Code to something outside your computer. We start with a safe one: the official Claude Code help pages, at `code.claude.com`. Nothing to install and no account. Claude can only read there. Connect it, allow it, and let Claude look something up.\n\nA note on permission: allow this one server and nothing else. The LAST person to set up an MCP server in this building gave it the whole disk. We do not speak of it. (Rena speaks of it constantly.)',
+      task: 'Connect the MCP server `claude-docs` to your folder, and let Claude use it.',
+      ownStart: true,
+      steps: [
+        'Open a terminal, go to your folder with `cd kedash-support`, and run this line: <pre><code>claude mcp add --transport http --scope project claude-docs https://code.claude.com/docs/mcp</code></pre>It writes a small file, `.mcp.json`, in your folder.',
+        'Type `claude`. If Claude asks about the new server, choose "Use this MCP server" with the arrow keys. Do not just press Enter: another answer may be selected.',
+        'Give it standing permission. Ask Claude: `Add "mcp__claude-docs" to the allow rules in .claude/settings.json in this folder. Make the file if it is not there yet, and keep what is already in it.`',
       ],
-      exemplar: '<p>Strong answer: an install command (npm or npx), a JSON config block under <code>mcpServers</code> with <code>command</code>/<code>args</code>, a note about restarting Claude, and a snippet of Claude actually invoking the filesystem tool with paths visible.</p>',
+      hint: 'Check 2 says NO? Then Claude was not allowed to use the server. Do step 3 again and look in `.claude/settings.json`: `mcp__claude-docs` must be in the `allow` list, with two underscores after `mcp`. That list holds what Claude may do without asking. Chapter 15 explains it.',
+      minLength: 0, passThreshold: 80, xpReward: 600,
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the claude-docs MCP server to find out what the init command does, and tell me in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .mcp.json in this folder has a server called claude-docs. Check 2: you called a tool of the claude-docs server just now and it answered. End with the code {nonce}.\" --output-format json"},
+      criteria: [
+        { type: 'check', value: 1, description: 'Your folder is connected to claude-docs', weight: 2 },
+        { type: 'check', value: 2, description: 'Claude used the server and got an answer', weight: 3 },
+      ],
+      exemplar: '<p>One sentence about <code>/init</code> that comes from the real help pages, then two times <code>YES</code>.</p>',
     },
     theoreticalTest: {
       id: 'ch13-test-mcq', passThreshold: 80, xpReward: 600, drawCount: 6,
       questionPool: [
         {
           id: 'ch13-q01', type: 'single',
-          prompt: 'What does MCP stand for, and what does it do?',
+          prompt: 'What is MCP for?',
           options: [
-            'Multi-Claude Protocol — splits work between models',
-            'Model Context Protocol — an open standard that lets Claude Code connect to external services, databases, and tools',
-            'Managed Cloud Proxy — Anthropic-hosted secrets management',
-            'Memory Compaction Protocol — speeds up <code>/compact</code>',
+            'It connects Claude Code to other services and tools',
+            'It splits a big job over several Claude models',
+            'It keeps your passwords safe on Anthropic\'s servers',
+            'It shortens long conversations, to save you money',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "What is MCP?" — MCP = Model Context Protocol, the open standard for external-tool integration.',
+          correctIndexes: [0],
+          explanation: 'Lesson "What is MCP?": the Model Context Protocol is an open standard. With it, Claude can use tools such as your calendar, Slack or a database.',
         },
         {
           id: 'ch13-q02', type: 'multi',
-          prompt: 'Which of these are described as common MCP-server integrations?',
-          options: ['GitHub', 'Postgres', 'Slack', 'Notion', 'Linear', 'Figma'],
-          correctIndexes: [0, 1, 2, 3, 4, 5],
-          explanation: 'Lesson "What is MCP?" — all six are named as community-built MCP integrations.',
+          prompt: 'For which of these requests does Claude need an MCP connection?',
+          options: [
+            '"Shorten the text in <code>newsletter.md</code>."',
+            '"Which pages in our Notion are out of date?"',
+            '"What did the team write in Slack this morning?"',
+            '"Count the lines in <code>customers.csv</code>."',
+          ],
+          correctIndexes: [1, 2],
+          explanation: 'Lesson "What is MCP?": Notion and Slack are outside services, so Claude needs a connection. Files in your folder can be read without one.',
         },
         {
           id: 'ch13-q03', type: 'single',
-          prompt: 'Which file holds the per-PROJECT MCP server configuration that you commit and share with the team?',
+          prompt: 'Your whole team should get the same MCP servers in this project. Which file do you share?',
           options: [
-            '<code>~/.claude.json</code>',
-            '<code>.mcp.json</code> at the repo root',
             '<code>.claude/settings.json</code>',
-            '<code>mcp.config.toml</code>',
+            '<code>~/.claude.json</code>',
+            '<code>CLAUDE.md</code>',
+            '<code>.mcp.json</code>',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Connecting MCP Servers" — <code>.mcp.json</code> is the project-level file; <code>~/.claude.json</code> is the user-level alternative.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Connecting MCP Servers": <code>.mcp.json</code> stands in the main folder of the project and is shared with it. <code>~/.claude.json</code> is for you alone.',
         },
         {
           id: 'ch13-q04', type: 'single',
-          prompt: 'After adding an MCP server, how do you VERIFY it actually connected?',
+          prompt: 'You added an MCP server for your calendar. How do you check that it is connected?',
           options: [
-            'Run <code>/mcp</code> — it lists connected servers and their tools',
-            'Run <code>/status</code>',
-            'Check <code>.claude/mcp.log</code>',
-            'No way to verify — assume it worked',
+            'Run <code>/context</code>, and look for your calendar in the grid',
+            'Open <code>.mcp.json</code>, and look for the word "connected"',
+            'Run <code>/mcp</code>, and look for the server in the list',
+            'Run <code>/init</code>, and look for it in the new CLAUDE.md',
           ],
-          correctIndexes: [0],
-          explanation: 'Lesson "Connecting MCP Servers" — <code>/mcp</code> is the verification surface.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Connecting MCP Servers": <code>/mcp</code> lists the connected servers and the tools they offer. The file only says what should be connected.',
         },
         {
           id: 'ch13-q05', type: 'single',
-          prompt: 'You\'re wiring an MCP that touches a production database. The lesson\'s explicit safety advice?',
+          prompt: 'You connect Claude to the real customer database, to answer questions about orders. Which login do you give it?',
           options: [
-            'Run with admin credentials so everything works',
-            'Use read-only credentials for production databases',
-            'Use the same creds as production cron jobs',
-            'Disable <code>/mcp</code> after setup',
+            'The administrator login, so that nothing gets blocked',
+            'A login that can read the data, but not change it',
+            'Your own login, so that you can see who did what',
+            'The login of the web shop, because that one works already',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Connecting MCP Servers" — production DBs: read-only creds, no exceptions in the lesson.',
+          explanation: 'Lesson "Connecting MCP Servers": answering questions only needs reading. With a read-only login, a mistake can never change or delete customer data.',
         },
         {
           id: 'ch13-q06', type: 'single',
-          prompt: 'How do you add a hosted (HTTP) MCP server from the CLI?',
+          prompt: 'You want to add an online MCP server with <code>claude mcp add</code>. What must you know about it?',
           options: [
-            '<code>claude mcp add &lt;name&gt;</code> — a bare name installs it from the registry',
-            '<code>claude mcp add --transport http &lt;name&gt; &lt;url&gt;</code>',
-            '<code>claude install mcp &lt;name&gt;</code>',
-            '<code>npm i -g claude-mcp-&lt;name&gt;</code>',
+            'Its exact name, because Claude Code finds the rest online',
+            'Its price, because Claude Code pays for it from your plan',
+            'Its version, because Claude Code only accepts the newest',
+            'Its web address (URL), because the name alone is not enough',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Connecting MCP Servers" — there is no bare-name registry install. You add a server by URL (<code>--transport http &lt;name&gt; &lt;url&gt;</code>) or by launch command (<code>&lt;name&gt; -- &lt;command&gt;</code>).',
+          correctIndexes: [3],
+          explanation: 'Lesson "What is MCP?": there is no install by name only. You choose a name yourself and give the address of the server, or the start command if it runs on your computer.',
         },
         {
           id: 'ch13-q07', type: 'multi',
-          prompt: 'Per the use-cases lesson, which of these would naturally use a database MCP server?',
+          prompt: 'Claude is connected to your order database. Which questions can it now answer with that connection?',
           options: [
-            '"Show schema for orders table"',
-            '"Write a migration to add deleted_at to products"',
-            '"What indexes exist on users?"',
-            '"Summarize the company\'s vision deck"',
+            '"How many orders came in last week?"',
+            '"What do our customers say about us on social media?"',
+            '"Which facts do we store for each order?"',
+            '"Is our new logo better than the old one?"',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Common MCP Use Cases" — first three are the listed database-MCP examples; vision-deck summarization is unrelated.',
+          correctIndexes: [0, 2],
+          explanation: 'Lesson "Common MCP Use Cases": a connection gives Claude the data in that one service, and no more. Social media would need its own connection.',
         },
         {
           id: 'ch13-q08', type: 'single',
-          prompt: 'What clever pattern does the lesson highlight for combining Business Brain + MCP?',
+          prompt: 'Your Business Brain has grown to 2,000 pages. What does an MCP server for it change?',
           options: [
-            'Store CLAUDE.md inside the MCP server',
-            'Expose your Business Brain as a searchable MCP server so only RELEVANT sections come back, instead of loading whole files into context',
-            'Replace the Business Brain with a vector DB',
-            'Cache the Business Brain to disk',
+            'Claude can search it, and loads the parts that fit',
+            'Claude loads all of it once, and never needs it again',
+            'Claude writes the missing pages of it by itself',
+            'Claude shares it with the other customers of that server',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Common MCP Use Cases" — searchable BB index scales the pattern without ballooning tokens.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Common MCP Use Cases": the server acts like a search engine for your own files. Only the matching parts go into the conversation, so a big folder stays affordable.',
         },
         {
           id: 'ch13-q09', type: 'multi',
-          prompt: 'Which official SDKs does Anthropic provide for writing your own MCP server?',
-          options: ['TypeScript', 'Python', 'Go', 'Rust'],
-          correctIndexes: [0, 1],
-          explanation: 'Lesson "Building a Simple MCP Server" — TypeScript and Python are the official SDKs named.',
+          prompt: 'In which situations does it make sense to have your own MCP server built?',
+          options: [
+            'Your team uses Slack, and you want Claude to read it',
+            'Your company has a home-made planning tool',
+            'You want Claude to read a file in your folder',
+            'No existing server works with your internal wiki',
+          ],
+          correctIndexes: [1, 3],
+          explanation: 'Lesson "Building a Simple MCP Server": build one for internal systems that nobody else supports. For well-known tools such as Slack, a server already exists.',
         },
         {
           id: 'ch13-q10', type: 'single',
-          prompt: 'When should you write your OWN MCP server vs. use a community one?',
+          prompt: 'You want to connect Claude to a tool that thousands of companies use. Where do you start?',
           options: [
-            'Always write your own — community ones are unsafe',
-            'Use community servers for standard tools; only build your own for internal systems without an open-source alternative',
-            'Always use the GitHub server',
-            'Build your own only on weekends',
+            'Ask a developer to build a server for your company',
+            'Copy the data from that tool into your CLAUDE.md',
+            'Look for a server that already exists for that tool',
+            'Write a skill that has the same name as that tool',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Building a Simple MCP Server" — community for standard, custom only for internal-without-alternatives.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Building a Simple MCP Server": for well-known tools somebody has usually built the server already. Building your own only pays off for internal systems.',
         },
         {
           id: 'ch13-q11', type: 'single',
-          prompt: 'In an MCP server\'s <code>.mcp.json</code> entry, which fields appear under each server name?',
+          prompt: 'You add a server to the shared <code>.mcp.json</code>. What happens when a colleague opens the project?',
           options: [
-            '<code>url</code>, <code>port</code>, <code>token</code>',
-            '<code>command</code>, <code>args</code>, optional <code>env</code>',
-            '<code>language</code>, <code>handler</code>',
-            'Just <code>endpoint</code>',
+            'The server starts at once, because you approved it already',
+            'Claude Code asks them to approve the server before it is used',
+            'Nothing happens, until they add the server to their own settings',
+            'They get an error, because one server cannot have two users',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Connecting MCP Servers" — <code>command</code> + <code>args</code> (and an optional <code>env</code>) are the standard fields.',
+          explanation: 'Lesson "Connecting MCP Servers": a shared file could contain a server that somebody does not trust. That is why each person approves it once on their own computer.',
         },
       ],
     },
@@ -1221,35 +1433,40 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
   {
     id: 'ch14',
     title: 'Subagents & Delegation',
-    subtitle: 'Week 14 — Many Hands, One Orchestrator',
+    subtitle: 'Week 14: Many Hands, One Orchestrator',
     icon: '🧑‍🤝‍🧑',
     xpReward: 480,
     lessons: [
       {
         id: 'ch14-l01', title: 'Sam Okoye and the Dispatch Board', xpReward: 115, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>"I Don't Type — I Dispatch"</h2>
-<figure class="lesson-figure"><img src="https://mintcdn.com/claude-code/1B48Qz2Z9hac4SLG/images/agent-view-light.png?fit=max&auto=format&n=1B48Qz2Z9hac4SLG&q=85&s=7a186c96ed47d6700d084d77e786be65" alt="Claude Code agent view in a terminal showing many background subagent sessions grouped under 'Needs input', 'Working', and 'Completed', with a dispatch input at the bottom" loading="lazy"/><figcaption>Screenshot: Anthropic docs — Manage multiple agents with agent view.</figcaption></figure>
-<p><em>Sam Okoye runs Engineering at Kedash. He waves you over to a wall-mounted board covered in coloured cards. "This is the Dispatch Board," he says. "Every card is a subagent. I don't type code anymore — I dispatch."</em></p>
-<h3>What a subagent actually is</h3>
-<p>A <strong>subagent</strong> is a separate Claude session that the main session spawns with the <code>Agent</code> tool (called <code>Task</code> in older versions). It has its own context window, its own tool set, and runs to completion before reporting back a single summary message.</p>
-<p>That isolation is the point. The main session stays uncluttered; the subagent burns its own context on the messy details and only the result lands in your conversation.</p>
-<h3>Where to use them</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>"I Don't Type. I Dispatch."</h2>
+<figure class="lesson-figure"><img src="https://mintcdn.com/claude-code/1B48Qz2Z9hac4SLG/images/agent-view-light.png?fit=max&auto=format&n=1B48Qz2Z9hac4SLG&q=85&s=7a186c96ed47d6700d084d77e786be65" alt="Claude Code agent view in a terminal showing many background subagent sessions grouped under 'Needs input', 'Working', and 'Completed', with a dispatch input at the bottom" loading="lazy"/><figcaption>Screenshot from the Claude Code documentation: many jobs at once, seen from above.</figcaption></figure>
+<p><em>Sam Okoye runs Engineering at Kedash. He waves you over to a board full of coloured cards. "This is the Dispatch Board," he says. "Every card is a helper. I don't type any more. I dispatch."</em></p>
+<h3>What a subagent is</h3>
+<p>A <strong>subagent</strong> is a second Claude that your Claude sends out with one order. It has its own desk (its own context window). It does the job, comes back and gives you one summary.</p>
+<p>That separate desk is the whole point. If Claude searches 5,000 files itself, they all pile up in your conversation. If a subagent does it, your conversation gets only the answer.</p>
+<h3>An example</h3>
+<pre><code>Send a subagent to find every page in help-pages/ that still
+mentions the old name HelpDesk. I only want the list of files.</code></pre>
+<p>On the screen you see that an agent is working. A minute later you get: "23 pages, here is the list." The 5,000 files were on <em>its</em> desk.</p>
+<h3>Good jobs for a subagent</h3>
 <ul>
-  <li><strong>Open-ended search.</strong> "Find every call site of <code>OrderProcessor</code>" — would otherwise flood the parent context with file lists and excerpts.</li>
-  <li><strong>Independent parallel work.</strong> Three doc files to refresh, none depending on the others — three subagents in one orchestrator message.</li>
-  <li><strong>Specialist judgment.</strong> A code-review subagent, a security-review subagent — each with its own system prompt encoded in <code>.claude/agents/</code>.</li>
-  <li><strong>Heavy reads.</strong> Anything that would otherwise burn 50k tokens just exploring before doing real work.</li>
+  <li><strong>Big searches</strong> where you need only the result</li>
+  <li><strong>Independent jobs</strong> that can run side by side: check three price lists, one helper each</li>
+  <li><strong>A specialist's view</strong>: "Read this offer as a strict customer would"</li>
+  <li><strong>Long reading</strong>: a 200-page tender, and you need five facts from it</li>
 </ul>
-<h3>Where NOT to use them</h3>
+<h3>Bad jobs for a subagent</h3>
 <ul>
-  <li>Single-file edits — just do them in the parent. Spawning a subagent costs latency and adds a hop.</li>
-  <li>Tasks where you need to iterate closely. A subagent works from one prompt and returns one result. Claude can resume it with a follow-up, but back-and-forth is easier in the main session.</li>
-  <li>Anything trivial. The parent can grep, read, and edit faster than a subagent can boot.</li>
-</ul>`,
+  <li>A small change in one file. Your own session is quicker.</li>
+  <li>Work where you go back and forth. A subagent gets one order and gives one answer.</li>
+</ul>
+<div class="callout"><strong>Common mistake.</strong> Sending it out with half an order. In most cases a subagent has not heard your conversation. "Check it as we discussed" means nothing to it. Give it the file names, the rule and the form of the answer.</div>
+<p>Claude also sends out subagents by itself when a job suits them. Each one uses tokens, so three helpers cost more than one.</p>`,
         check: {
-          question: 'You need a list of every place that uses an old function in a huge repo. Why send a subagent?',
+          question: 'You need a list of every page that mentions an old product name, in a folder with 5,000 files. Why send a subagent?',
           options: [
             'A subagent may edit files that Claude can\'t',
             'A subagent always runs on a cheaper model',
@@ -1262,38 +1479,40 @@ claude --effort high      # set it at launch, for scripts and CI</code></pre>
       },
       {
         id: 'ch14-l02', title: 'Custom Subagent Types in .claude/agents/', xpReward: 115, videos: [{"title": "How to Create Sub Agents in Claude Code (2026)", "channel": "The Code City", "url": "https://www.youtube.com/watch?v=ICgTn1JMU9Y"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>Specialist Roles You Can Hire</h2>
-<p>Beyond the built-in <em>general-purpose</em> and <em>Explore</em> subagents, you can define your own specialists in <code>.claude/agents/</code> (per project) or <code>~/.claude/agents/</code> (global).</p>
-<h3>The agent file</h3>
-<p>Save this as <code>.claude/agents/code-reviewer.md</code>. The first line of the file must be <code>---</code>.</p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Helpers with a Job Description</h2>
+<p>Claude Code brings a few general helpers along. You can also create your own, for a job that comes back. Each one is a text file in <code>.claude/agents/</code> (for this folder) or <code>~/.claude/agents/</code> (for all your folders).</p>
+<h3>An example: the reply checker</h3>
+<p>The file <code>.claude/agents/reply-checker.md</code>. The first line must be the three dashes.</p>
 <pre><code>---
-name: code-reviewer
-description: Reviews diffs for correctness, security, and style. Use when asked for a second opinion on a PR.
-model: opus
-tools: Read, Grep, Bash
+name: reply-checker
+description: Checks customer replies for tone, facts and promises. Use before a reply is sent.
+model: sonnet
+tools: Read, Grep
 ---
 
-You are a senior code reviewer at Kedash Corp. Read the diff in full,
-then comment on:
-  1. Correctness — does the change do what the PR says?
-  2. Security — any input that reaches the DB or shell unvalidated?
-  3. Style — does it match the surrounding code's conventions?
+You check replies at Kedash Support. Read the reply and
+.business-brain/brand/voice.md. Then look at:
+1. Facts: do prices and dates match prices.csv?
+2. Promises: does it promise a refund or a date?
+3. Tone: does it fit the voice guide?
 
-Be specific. Reference file:line. Don't hedge — give a verdict.</code></pre>
-<h3>Three things to notice</h3>
+Name the line for each problem. End with SEND or DON'T SEND.</code></pre>
+<h3>What the top part does</h3>
 <ul>
-  <li><strong>name</strong> + <strong>description</strong> are how Claude Code (or you) picks this agent.</li>
-  <li><strong>model</strong> pins the tier — code review gets Opus because correctness matters. A "doc-formatter" agent might pin Haiku.</li>
-  <li><strong>tools</strong> restricts what this agent can do — a reviewer doesn't need <code>Write</code> or <code>Edit</code>. Write it as a comma-separated string (<code>tools: Read, Grep, Bash</code>) or a YAML list. Leave it out and the agent gets every tool.</li>
+  <li><strong>name</strong> and <strong>description</strong>: how you, or Claude, choose this helper.</li>
+  <li><strong>model</strong>: the engine for this job (Chapter 12). Leave it out, and it normally uses the one of your session.</li>
+  <li><strong>tools</strong>: what it may use. <code>Read</code> opens files and <code>Grep</code> searches in them. A checker doesn't need to change anything, so it gets neither <code>Edit</code> nor <code>Write</code>. Leave the line out, and it gets <em>every</em> tool.</li>
 </ul>
-<h3>Creating and invoking</h3>
-<p>There is no menu. Write the file yourself, or ask Claude to create it.</p>
-<pre><code># From the orchestrator, you ask for a specific subagent by name:
-"Use the code-reviewer subagent to review the changes on this branch."</code></pre>
-<h3>Hiring philosophy</h3>
-<p>Sam taps the dispatch board. "I treat each subagent file like a job description. Two paragraphs explaining what the role does, what its working style is, and what it must not do. If you can't write the description, you're not ready to delegate the work."</p>`,
+<h3>Create it and use it</h3>
+<p>There is no menu for it. Ask Claude: <code>Create a subagent called reply-checker that ...</code>, and read the file it writes. Then:</p>
+<pre><code>Use the reply-checker subagent on replies/ticket-88.md.</code></pre>
+<p>You get something like: "Line 4 promises a refund by Friday. DON'T SEND."</p>
+<p>Why not simply ask Claude to check its own text? Because the helper has not seen how the text was written. It reads it fresh, as a colleague would.</p>
+<p><em>Sam taps the board. "Each file is a job description: what you do, how you work, and what you must not do. If you can't write that, you're not ready to hand over the job."</em></p>
+<div class="callout"><strong>Common mistake.</strong> Mixing up skills and subagents. A skill is a recipe that Claude follows at your desk. A subagent is a helper with a desk of its own.</div>
+<p><strong>When not to create one:</strong> for a job you do once. "Send a subagent to ..." works without any file.</p>`,
         check: {
           question: 'Your `doc-checker` agent should only read files. Its agent file has no `tools` line. What is the problem?',
           options: [
@@ -1308,127 +1527,130 @@ Be specific. Reference file:line. Don't hedge — give a verdict.</code></pre>
       },
       {
         id: 'ch14-l03', title: 'Parallel vs Sequential Dispatch', xpReward: 115, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>The Dependency Question</h2>
-<p>Before spawning anything, ask: <strong>does subagent B need subagent A's output?</strong></p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Does One Job Need the Other?</h2>
+<p>You have several jobs for several helpers. Can they start together? Ask one question: <strong>does job B need the result of job A?</strong></p>
 <ul>
-  <li><strong>No</strong> → fire both in <em>one</em> orchestrator message. They run concurrently. The parent receives both summaries when both finish.</li>
-  <li><strong>Yes</strong> → run A first, read its result, then prompt B with what you learned. Don't batch dependents.</li>
+  <li><strong>No:</strong> start them together (<strong>parallel</strong>). You only wait for the slowest one.</li>
+  <li><strong>Yes:</strong> one after the other (<strong>sequential</strong>). First A, then B with what A found out.</li>
 </ul>
-<h3>Parallel dispatch — one message, multiple Agent calls</h3>
-<pre><code>Spawn three subagents in parallel:
-  1. Audit translations under i18n/en/* for missing keys.
-  2. Audit translations under i18n/fr/* for missing keys.
-  3. Audit translations under i18n/de/* for missing keys.
-Each is an independent file tree. Wait for all three reports.</code></pre>
-<p>In tool terms, the orchestrator emits three <code>Agent</code> tool calls in a single response. The harness runs them concurrently and the summaries arrive together.</p>
-<h3>Sequential dispatch — one waits on the other</h3>
-<pre><code>1. Dispatch Explore subagent: "find every place we read DATABASE_URL".
-2. [Wait for result list.]
-3. Dispatch general-purpose subagent: "wrap each of those reads
-   with the new SecretsClient.fetch() helper".</code></pre>
-<p>You couldn't have started step 3 without step 1's findings — sequential is the only safe shape.</p>
-<h3>Background vs foreground</h3>
-<p>Subagents you dispatch from the main conversation start in the <strong>background</strong> by default: you keep working, and Claude gets the result when each one finishes. In headless <code>claude -p</code> runs, Claude can wait for a subagent in the foreground when it needs the answer first.</p>
-<h3>Diminishing returns</h3>
-<p>More than ~5 parallel subagents on the same project tends to cause merge collisions, duplicated exploration, and a flood of summary text in the parent. Sam's rule: <em>"three on the board at once, max. If you need more, the task isn't decomposed cleanly yet."</em></p>`,
+<h3>Together</h3>
+<pre><code>Send out three subagents at the same time:
+1. Check faqs/en/ for answers without a date.
+2. Check faqs/fr/ for answers without a date.
+3. Check faqs/de/ for answers without a date.
+When all three are done, give me one table.</code></pre>
+<p>Three folders that have nothing to do with each other. If one check takes four minutes, all three together take about four minutes too, not twelve.</p>
+<h3>One after the other</h3>
+<pre><code>First send a subagent to list all contracts that end in March.
+Show me the list.</code></pre>
+<p>You look at the list and cross out two. Only then:</p>
+<pre><code>Now write a reminder for each contract on the list, except
+Northcliff and Delta.</code></pre>
+<p>If both had started together, the second helper would have had no list. It would have made its own, and perhaps a different one.</p>
+<h3>You can go on working</h3>
+<p>Subagents normally run in the <strong>background</strong>. You can keep typing, and Claude tells you when one is finished. <code>/tasks</code> shows what is still running.</p>
+<h3>How many?</h3>
+<p>Sam's rule: <em>"Three on the board, no more. If you need more, you haven't divided the job properly yet."</em> That is his rule of thumb, not a limit of the program. With ten helpers they repeat each other's work, and you have ten reports to read.</p>
+<div class="callout"><strong>Common mistake.</strong> Letting two helpers change the same file. The second one can overwrite the first. Give each one its own files, or let them only read.</div>
+<p><strong>When not to divide at all:</strong> if the whole job takes two minutes. Explaining it three times takes longer.</p>`,
         check: {
-          question: 'You start three subagents at once: one lists the config files, one changes the files on that list, one updates the README. What is wrong?',
+          question: 'You start three subagents at once: one lists the old price pages, one corrects the pages on that list, one translates the welcome letter. What is wrong?',
           options: [
             'Three subagents are too many for one project',
-            'The second needs the first one\'s result',
-            'Subagents are not able to change config files',
+            'The second one needs the list of the first one',
+            'Subagents are not able to change price pages',
             'All three should be started in separate terminals',
           ],
           correctIndex: 1,
-          explanation: 'The second can\'t start until the list exists, so those two must run one after the other. The README job is independent and can run alongside.',
+          explanation: 'The second can\'t start until the list exists, so those two must run one after the other. The letter has nothing to do with them and can run alongside.',
         },
       },
       {
         id: 'ch14-l04', title: 'Multi-Session Command Center', xpReward: 135, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>When Subagents Aren't Enough</h2>
-<p>Subagents run inside a single parent session. For long-lived, human-supervised parallel streams — different repos, different goals, different review rhythms — you graduate to a multi-session <strong>Command Center</strong>: several Claude sessions in tmux panes, each independent.</p>
-<pre><code>TODO          IN PROGRESS                AWAITING REVIEW
-─────────     ──────────────────         ───────────────
-Auth docs     API tests (pane 1)         DB migration
-              Feature X docs (pane 2)    (pane 3)
-              Translations (pane 3)</code></pre>
-<h3>Subagents vs sessions — when to use which</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Several Projects at Once</h2>
+<p>A subagent does one job and is gone. But sometimes you have several <em>projects</em> running for a whole day: a report, a clean-up, a translation. Then you open several Claude <strong>sessions</strong>, each in its own terminal window and each with its own folder. Sam calls that his command center.</p>
+<pre><code>TO DO           WORKING                    WAITING FOR YOU
+-----           -------                    ---------------
+Price list      Yearly report (window 1)   Clean-up (window 3):
+                Translation   (window 2)   "Delete 40 old files?"</code></pre>
+<h3>Subagent or session?</h3>
 <ul>
-  <li><strong>Subagent</strong>: bounded task that returns one summary. Lives inside the parent. Cheap to spawn.</li>
-  <li><strong>Session</strong>: long-running, multi-prompt work with its own history. Survives detach via tmux.</li>
+  <li><strong>Subagent:</strong> one limited job, one summary. It lives inside your session.</li>
+  <li><strong>Session:</strong> a longer project with its own conversation. You can steer it all day, and come back to it tomorrow.</li>
 </ul>
-<h3>Human checkpoints across the board</h3>
-<p>With three sessions active, you're not <em>in</em> any one of them — you're scanning the board, deciding where attention is needed. Place a checkpoint wherever:</p>
+<h3>Where a person must look</h3>
+<p>With three sessions you cannot read along everywhere. So decide beforehand where they have to stop and ask you:</p>
 <ul>
-  <li>The output feeds another stream.</li>
-  <li>A judgement call is needed.</li>
-  <li>The action is irreversible (a push, a migration, a delete).</li>
-  <li>A wrong output could compound through later work.</li>
+  <li>Before something that cannot be undone, such as deleting or sending</li>
+  <li>When other work builds on the result</li>
+  <li>When it needs human judgement</li>
 </ul>
-<pre><code>## Checkpoint: Before pushing
-Summarise what changed. Wait for explicit approval before running git push.</code></pre>
-<h3>Review rhythm</h3>
-<p>Sam's number: <em>check each pane every 15–30 minutes, or when it signals it's waiting</em>. Decisions are fast — unblock, redirect, move on. You're not reading every line of every diff; you're doing spot reviews and judgement calls.</p>`,
+<p>Put that in the CLAUDE.md of the folder:</p>
+<pre><code>## Stop and ask me
+Before you delete, send or publish anything: tell me in three
+lines what you want to do, and wait for my OK.</code></pre>
+<h3>A rhythm</h3>
+<p>Sam looks at each window every 15 to 30 minutes, or when one is waiting. He unblocks it, corrects the direction and moves on. He doesn't read every line, but he always reads what goes out.</p>
+<p>Sessions can also run in the <strong>background</strong>, without a window. Then the command <code>claude agents</code>, typed in the terminal, lists them all and shows who is waiting for you. The last lesson of this chapter shows how to start one.</p>
+<div class="callout"><strong>An instruction is not a lock.</strong> Claude normally follows the lines above, but they are not a guarantee. For things that must never happen, use permission rules (Chapter 15).</div>
+<div class="callout"><strong>Common mistake.</strong> Two sessions in the same folder that change the same files. The last lesson of this chapter shows the way out.</div>
+<p><strong>When not to do it:</strong> if you are new to this. Get used to one session first. Two are already enough to lose track.</p>`,
         check: {
           question: 'Four Claude sessions are running. Which one should stop and wait for your OK?',
           options: [
             'The one reading files to learn the project',
-            'The one listing which tests already exist',
-            'The one about to run a database migration',
-            'The one searching the docs for old links',
+            'The one making a list of last year\'s invoices',
+            'The one about to delete old customer records',
+            'The one searching the help pages for old links',
           ],
           correctIndex: 2,
-          explanation: 'A migration is hard to undo, so that is where a human checkpoint belongs. The others only read, so a mistake costs little.',
+          explanation: 'Deleted records are hard to get back, so that is where a person must check first. The others only read, so a mistake costs little.',
         },
       },
       {
         id: 'ch14-l05', title: 'Agent Teams (Experimental)', xpReward: 120, videos: [{"title": "Claude Code Agent Teams: Install, Build & Run Them in Parallel", "channel": "Nuno Tavares | Automated Marketer", "url": "https://www.youtube.com/watch?v=t5dpuXto-AM"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>When Reporting Back Isn't Enough</h2>
-<p>Everything in this chapter so far has been about <strong>subagents</strong>: you dispatch one, it works in its own context, it reports a result back to you. That shape fits most delegation. It has one limit — subagents can't really talk to each other, so any coordination has to route through the main session.</p>
-<p><strong>Agent teams</strong> are the other shape. Teammates are full, independent Claude Code sessions that message each other directly and claim work from a shared task list. Your session becomes the team lead.</p>
-<div class="callout"><strong>Experimental, and off by default.</strong> Agent teams ship disabled. Turn them on with <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code> in your environment or the <code>env</code> block of <code>settings.json</code>. Expect rough edges — resumed sessions don't restore in-process teammates, and shutdown can be slow. Don't build a critical workflow on this yet.</div>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Helpers That Talk to Each Other</h2>
+<p>A subagent reports only to you. If two of them disagree, neither of them knows. For most work that is fine. For some questions you want them to argue.</p>
+<p>That is an <strong>agent team</strong>: several full Claude sessions that send each other messages and share one list of tasks. Your session is the team lead.</p>
+<div class="callout"><strong>An experiment, and switched off.</strong> You have to turn agent teams on yourself. Ask Claude: <code>Set CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS to 1 in the env block of my settings.json.</code> Then restart Claude Code. Expect rough edges, and don't build anything important on it yet.</div>
 <h3>Subagents or a team?</h3>
-<table><thead><tr><th></th><th>Subagents</th><th>Agent teams</th></tr></thead><tbody>
-  <tr><td><strong>Communication</strong></td><td>Return a result to whoever called them</td><td>Teammates message each other directly</td></tr>
-  <tr><td><strong>Coordination</strong></td><td>The main agent manages all the work</td><td>Self-coordinating, via a shared task list</td></tr>
-  <tr><td><strong>Best for</strong></td><td>Focused tasks where only the result matters</td><td>Work that needs discussion and disagreement</td></tr>
-  <tr><td><strong>Token cost</strong></td><td>Lower — results are summarised back</td><td>Much higher — each teammate is a whole session</td></tr>
+<table><thead><tr><th></th><th>Subagents</th><th>Agent team</th></tr></thead><tbody>
+  <tr><td><strong>Who talks to whom</strong></td><td>Each one only to your session</td><td>All of them to each other</td></tr>
+  <tr><td><strong>Who divides the work</strong></td><td>Your session</td><td>They do, with a shared list</td></tr>
+  <tr><td><strong>Best for</strong></td><td>Jobs where only the result counts</td><td>Questions that need discussion</td></tr>
+  <tr><td><strong>Cost</strong></td><td>Lower</td><td>Much higher: each one is a whole session</td></tr>
 </tbody></table>
-<h3>Starting one</h3>
-<p>There is no command. You ask, in plain language, and the lead spawns them:</p>
-<pre><code>Spawn three teammates to review PR #142:
-  - one focused on security implications
-  - one checking performance impact
-  - one validating test coverage
-Have them each review and report findings.</code></pre>
-<p>Teammates appear in the agent panel under your prompt. Arrow keys select one, <kbd>Enter</kbd> opens its transcript so you can message it directly, <kbd>Esc</kbd> interrupts it.</p>
-<h3>The use case that actually justifies the cost</h3>
-<p>A single agent investigating a bug tends to find one plausible explanation and stop — classic anchoring. A team can be pointed at each other instead:</p>
-<pre><code>Spawn 5 teammates to investigate different hypotheses for this outage.
-Have them talk to each other to try to disprove each other's theories,
-like a scientific debate. Update the findings doc with the consensus.</code></pre>
-<p>The theory that survives four teammates actively trying to kill it is far more likely to be the real root cause. That adversarial structure — not the parallelism — is what you're paying the extra tokens for.</p>
-<h3>Practical limits</h3>
+<h3>An example that is worth the money</h3>
+<p>Complaints doubled in March, and nobody knows why. One Claude finds one good explanation and stops looking. People do that too. A team can attack each other's ideas:</p>
+<pre><code>Start three teammates to find out why complaints doubled in March.
+Each one takes a different theory: the new invoices, the slow
+website, the holiday staffing. Use only complaints.csv and the
+files in reports/. Let them try to disprove each other. Write what
+is left in findings.md, with the evidence.</code></pre>
+<p>A theory that survives two critics is worth more than one that nobody questioned. That is what you pay for, not the speed.</p>
+<p>There is no special command. You ask in plain words, and the teammates appear under your input line. With the arrow keys and <kbd>Enter</kbd> you can open one and talk to it.</p>
+<h3>Four rules</h3>
 <ul>
-  <li><strong>Start with 3–5.</strong> Coordination overhead grows faster than throughput; three focused teammates beat five scattered ones.</li>
-  <li><strong>Give each one different files.</strong> Two teammates editing the same file overwrite each other.</li>
-  <li><strong>They don't inherit your conversation.</strong> A teammate loads CLAUDE.md, skills and MCP servers like any session, but knows nothing of what you and the lead discussed — put the context in the spawn prompt.</li>
-  <li><strong>Start with read-only work.</strong> Reviews and investigations show the value without the file-conflict problems of parallel implementation.</li>
+  <li><strong>Start small.</strong> Three with a clear task are better than five without one.</li>
+  <li><strong>Different files for each.</strong> Otherwise they overwrite each other.</li>
+  <li><strong>Tell them everything.</strong> They read CLAUDE.md, but they don't know what you discussed before.</li>
+  <li><strong>Begin with reading work</strong>, such as checks and research. Nothing can break there.</li>
 </ul>
-<p>Three hooks exist specifically to police a team: <code>TeammateIdle</code>, <code>TaskCreated</code> and <code>TaskCompleted</code> (Chapter 15). Exit code 2 from any of them sends feedback and blocks the transition — that's how you enforce "no task is complete until the tests pass".</p>`,
+<div class="callout"><strong>Common mistake.</strong> Using a team because it sounds impressive. If the helpers have nothing to discuss, three subagents do the same for less.</div>
+<p><strong>For the technicians:</strong> special hooks can check a team, for example <code>TaskCompleted</code> (Chapter 15). They can refuse to close a task until a check has passed.</p>`,
         check: {
           question: 'An outage has several possible causes. You want agents that attack each other\'s theories. What fits?',
           options: [
             'Three parallel subagents',
-            'An agent team',
+            'An agent team with three members',
             'One subagent with a longer prompt',
-            'Three sessions in tmux panes',
+            'Three sessions in three windows',
           ],
           correctIndex: 1,
           explanation: 'Teammates can message each other directly. Subagents only report back to the session that started them.',
@@ -1436,61 +1658,68 @@ like a scientific debate. Update the findings doc with the consensus.</code></pr
       },
       {
         id: 'ch14-l06', title: 'Parallel Work: Worktrees and Background Sessions', xpReward: 130, videos: [{"title": "Claude Code Worktrees: Ship 3 Features at Once (2026 Guide)", "channel": "TechWhistle", "url": "https://www.youtube.com/watch?v=FtJH3RxTuks"}],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
-        content: `<h2>More Than One Thing at Once</h2>
-<p>Subagents parallelise <em>inside</em> one session. Sometimes you want two whole sessions working at once — a bug fix while a refactor runs — without them editing the same files. That's what worktrees and background sessions are for.</p>
-<h3>Worktrees — a separate checkout per task</h3>
-<pre><code>claude --worktree fix-login     # or -w fix-login</code></pre>
-<p>This creates a git worktree under <code>.claude/worktrees/fix-login/</code> on a new branch <code>worktree-fix-login</code> and starts Claude inside it. Each worktree has its own files, so two sessions can't trample each other's edits. Notes:</p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Two Jobs, One Folder</h2>
+<p>Claude is rewriting all your help pages, and that takes an hour. Meanwhile a customer needs a corrected price on one of these pages. If you both change the same file, somebody's work gets lost. There are two tools for this.</p>
+<h3>Worktrees: a second set of the files</h3>
+<p>A <strong>worktree</strong> is a second copy of your project folder, made by git (the program that keeps saved versions). You start the big job in its own copy:</p>
+<pre><code>claude --worktree new-help-pages</code></pre>
+<p>Claude now works in <code>.claude/worktrees/new-help-pages/</code>. Your normal folder stays untouched, and you can correct the price there. When the big job is finished, you ask Claude: <code>Bring the changes from this worktree into the main version.</code> If both changed the same line, it has to ask which one counts.</p>
+<p>Three things to know:</p>
 <ul>
-  <li>The repo needs at least one commit first.</li>
-  <li>Gitignored files (like <code>.env</code>) aren't in a new worktree; list the ones you need in <code>.worktreeinclude</code> and they're copied in.</li>
-  <li>When an unnamed session ends with the worktree clean, Claude removes the worktree and its branch; for a named one it asks first.</li>
-  <li>Subagents can isolate themselves the same way with <code>isolation: worktree</code> in their frontmatter.</li>
-  <li>The manual route still works: <code>git worktree add ../app-fix -b fix</code>, then run <code>claude</code> there.</li>
+  <li>The folder must use git and have at least one saved version. Ask Claude to set that up.</li>
+  <li>Files that git leaves out, such as those with passwords, are not in the copy.</li>
+  <li>When you leave, Claude asks whether to keep a named worktree. <strong>Bring your changes over first.</strong></li>
 </ul>
-<h3>Background sessions — free your terminal</h3>
-<pre><code>claude --bg "migrate the tests to vitest"   # start a session in the background
-/background                                 # (alias /bg) detach the session you're in
-claude agents                               # agent view: monitor and dispatch background sessions
-claude attach &lt;id-or-name&gt;                  # bring one back into this terminal
-claude stop &lt;id&gt;                            # stop it
-/tasks                                      # background work inside this session, incl. finished subagents</code></pre>
-<p>Detaching never stops a background session — it keeps working, and you attach when it needs you. Pair it with a worktree and you can run a long refactor in the background while you keep fixing bugs in the foreground.</p>
-<div class="callout"><strong>Parallel is not free.</strong> Every session burns tokens independently, and every one of them still needs your review (Chapter 5's ship loop). Two well-scoped parallel tasks beat five vague ones you can't keep up with.</div>`,
+<h3>Background sessions: a free screen</h3>
+<p>A <strong>background session</strong> goes on working without a window:</p>
+<pre><code>claude --bg "Check all links in help-pages/ and write links.md"
+claude agents          # see all background sessions, and who needs you
+claude attach ID       # bring one back to this window
+claude stop ID         # stop one</code></pre>
+<p>You see the ID when you start the session. You can also open and stop sessions in the list of <code>claude agents</code>. Is the folder new? Start <code>claude</code> there once and say that you trust it. A script cannot answer that question, and the background session then refuses to start.</p>
+<p>Already in a session? Type <code>/background</code>, and it moves to the background. You get your terminal back, and the work goes on.</p>
+<h3>Which one?</h3>
+<ul>
+  <li>Two jobs on the <strong>same files</strong>: a worktree</li>
+  <li>You only want your <strong>screen</strong> back: a background session</li>
+  <li>Both: start in a worktree, then type <code>/background</code></li>
+</ul>
+<div class="callout"><strong>Common mistake.</strong> Starting five jobs in the background and forgetting them. Each one uses up your limit, and each result still has to be read by you. Two jobs that you can keep up with are better.</div>
+<p><strong>When not to bother:</strong> if the jobs have different folders. Then two terminal windows are enough.</p>`,
         check: {
-          question: 'You want Claude to refactor the payments module while you keep fixing small bugs in the same repo, without the two colliding. What is the cleanest setup?',
+          question: 'Claude is going to rebuild the whole price section, and you want to keep fixing small things in the same project. How do you stop the two jobs from overwriting each other?',
           options: [
-            'Two terminals in the same folder',
-            'Run the refactor in its own worktree (claude --worktree payments-refactor), optionally in the background',
-            'One session, alternating prompts',
-            'Copy the repo by hand into a zip',
+            'Open a second terminal in the same folder for your own fixes',
+            'Start the big job with `claude --worktree new-prices`',
+            'Use one session, and give it both jobs in turn',
+            'Send the big job to the background with `/background`',
           ],
           correctIndex: 1,
-          explanation: 'A worktree gives the refactor its own checkout and branch, so the sessions can\'t overwrite each other; --bg or /background frees your terminal while it runs.',
+          explanation: 'A worktree gives the big job its own copy of the files. `/background` only frees your terminal: on its own, it does not promise you a separate copy.',
         },
       },
     ],
     practicalTest: {
       id: 'ch14-test',
       scenarioType: 'slack', scenarioFrom: 'Sam Okoye', scenarioRole: 'Engineering Team Lead', scenarioAvatar: '🧑🏾‍💼',
-      scenario: 'New dispatch from the board: I need a `code-reviewer` subagent defined in `.claude/agents/`, AND I need you to actually use it. Then show me a parallel run.\n\nThree sections:\n\n1. `## Agent file` — paste the contents of `.claude/agents/code-reviewer.md` you wrote (with frontmatter: name, description, model, tools).\n2. `## Single dispatch` — paste the orchestrator prompt that invokes that subagent, plus the summary it returned.\n3. `## Parallel dispatch` — show ONE orchestrator message spawning two or three independent subagents at once (audit different folders, summarise different files — pick anything truly independent), and the summaries that came back.\n\nIf you spawn parallel subagents that secretly depend on each other, I will know. Pick genuinely independent work.',
-      task: 'Paste the agent file, a single dispatch, and a parallel dispatch with returned summaries. The command below sends out two of your `code-reviewer` agents at once, so its output can be your `## Parallel dispatch`.',
-      hint: 'Agent file needs `name:`, `description:`, ideally `model:` and `tools:`. Single dispatch = one Task/Agent call. Parallel = ≥2 Agent calls in one orchestrator turn.',
-      minLength: 0, passThreshold: 85, xpReward: 675,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Start two code-reviewer subagents in parallel, in one message: one reviews CLAUDE.md, the other reviews the skills in .claude/skills. Wait for both and give each summary its own heading. Finish with the code {nonce}.\" --output-format json", "minSubagents": 1},
-      criteria: [
-        { type: 'keyword', value: ['## Agent file', '## Single dispatch', '## Parallel dispatch'], description: 'All three sections present', weight: 1 },
-        { type: 'keyword', value: ['name:', 'description:'], description: 'Agent file has frontmatter', weight: 2 },
-        { type: 'keyword', value: ['.claude/agents', 'agents/'], description: 'Stored in the correct directory', weight: 2 },
-        { type: 'keyword', value: ['code-reviewer', 'reviewer'], description: 'Reviewer subagent named', weight: 2 },
-        { type: 'keyword', value: ['parallel', 'concurrently', 'at the same time', 'in one message', 'one turn'], description: 'Shows parallel intent', weight: 2 },
-        { type: 'keyword', value: ['task', 'agent', 'subagent', 'dispatch'], description: 'Names the dispatch mechanism', weight: 1 },
-        { type: 'keyword', value: ['independent', 'no dependency', 'not depend', 'separate'], description: 'Justifies independence for parallel work', weight: 2 },
-        { type: 'keyword', value: ['/agents', 'model:', 'tools:'], description: 'Pins model or tools', weight: 1 },
+      scenario: 'New dispatch from the board. Two replies are waiting to go out, and nobody has checked them. I need a reviewer: a subagent called `reply-reviewer` that reads a reply and says what is wrong with it. It may read. It may not change anything.\n\nThen send out two of them at the same time, one per reply. That works because the two replies have nothing to do with each other. If you send out two agents that secretly depend on each other, I will know.',
+      task: 'Make the subagent `reply-reviewer`, and send out two of them at once.',
+      steps: [
+        'Make the work. Ask Claude: `Create reply-login.md, a short customer reply about a login problem, and reply-refund.md, a short customer reply about a refund. Put one small mistake in each.`',
+        'Make the reviewer. Ask Claude: `Create the subagent .claude/agents/reply-reviewer.md. Name: reply-reviewer. Description: checks a customer reply before it is sent. Tools: Read, Grep, Glob. Its job: read one reply, list up to three problems, and never change the file.`',
+        'Check that Claude sees it. Ask: `Which subagents do we have here?` The list must name `reply-reviewer`. Claude notices a new file in `.claude/agents` within a few seconds. Not there? Type `/exit` and start `claude` again.',
       ],
-      exemplar: '<p>Strong answer: a code-reviewer agent file in <code>.claude/agents/</code> with name/description/model:opus/tools restricted to read-only; a single dispatch invoking that reviewer and its terse verdict; and a parallel dispatch with 2–3 Agent calls in one orchestrator turn working on genuinely independent scopes (e.g., three locale folders, or three unrelated docs files) with each summary printed back.</p>',
+      hint: 'The `tools:` line is what keeps the reviewer read-only. `Read, Grep, Glob` can look but not touch. This run takes a minute or two: three Claudes are at work.',
+      minLength: 0, passThreshold: 80, xpReward: 675,
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Start two reply-reviewer subagents at the same time, in one message: one reviews reply-login.md, the other reviews reply-refund.md. Wait for both and give each review its own heading. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/agents/reply-reviewer.md starts with a name and a description. Check 2: its tools line only allows reading, not editing. Check 3: both reply-reviewer subagents ran and answered. End with the code {nonce}.\" --output-format json", "minSubagents": 2},
+      criteria: [
+        { type: 'check', value: 1, description: 'Your subagent has a name and a description', weight: 2 },
+        { type: 'check', value: 2, description: 'It can read, but not change files', weight: 2 },
+        { type: 'check', value: 3, description: 'Two reviewers ran and both answered', weight: 2 },
+      ],
+      exemplar: '<p>Two short reviews, one per reply, each under its own heading, then three times <code>YES</code>. The output also counts the subagents that really ran.</p>',
     },
     theoreticalTest: {
       id: 'ch14-test-mcq', passThreshold: 80, xpReward: 675, drawCount: 6,
@@ -1499,154 +1728,160 @@ claude stop &lt;id&gt;                            # stop it
           id: 'ch14-q20', type: 'single',
           prompt: 'What does <code>claude --worktree fix-login</code> do?',
           options: [
-            'Creates a git worktree under <code>.claude/worktrees/fix-login/</code> on a new branch and starts Claude inside it',
-            'Switches the current folder to the <code>fix-login</code> branch',
-            'Starts a cloud session named fix-login',
-            'Creates a subagent named fix-login',
+            'It starts Claude in the cloud, on a job called fix-login',
+            'It starts Claude in a separate copy of your project files',
+            'It starts a subagent with that name in your open session',
+            'It starts Claude and lets it work on your login page, and nowhere else',
           ],
-          correctIndexes: [0],
-          explanation: 'Lesson "Parallel Work" — a separate checkout and branch (<code>worktree-fix-login</code>) so parallel sessions don\'t collide.',
+          correctIndexes: [1],
+          explanation: 'Lesson "Parallel Work: Worktrees and Background Sessions": a worktree is a second set of the same files. Two sessions can then work at the same time without overwriting each other.',
         },
         {
           id: 'ch14-q21', type: 'multi',
-          prompt: 'Which of these are ways to run or manage Claude Code sessions in the background?',
+          prompt: 'Claude is busy with a long job, and you want your terminal back. Which statements are true?',
           options: [
-            '<code>claude --bg "&lt;prompt&gt;"</code>',
-            '<code>/background</code> (alias <code>/bg</code>)',
-            '<code>claude agents</code> and <code>claude attach &lt;id&gt;</code>',
-            '<code>/compact --background</code>',
+            'You can type <code>/background</code> to send the session away',
+            'You have to stop the job, and start it again later',
+            'You can bring the session back with <code>claude attach</code>',
+            'The job pauses until you open the session again',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Parallel Work" — start with <code>--bg</code>, detach with <code>/background</code>, monitor with <code>claude agents</code>, reattach with <code>claude attach</code>.',
+          correctIndexes: [0, 2],
+          explanation: 'Lesson "Parallel Work: Worktrees and Background Sessions": a background session keeps working while you do something else. <code>claude agents</code> shows how all of them are doing.',
         },
         {
           id: 'ch14-q01', type: 'single',
-          prompt: 'In one sentence, what is a subagent?',
+          prompt: 'What is a subagent?',
           options: [
-            'A keyboard shortcut for /agents',
-            'A separate Claude session the main session spawns with the Agent (Task) tool — its own context window, its own tools, runs to completion, reports back a single summary',
-            'A built-in skill that always runs',
-            'A model variant smaller than Haiku',
+            'A smaller and cheaper model that you can choose for simple work',
+            'A saved prompt that you start by typing a short command',
+            'A colleague who shares the same Claude session with you',
+            'A second Claude that does one job and reports back to yours',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Sam Okoye and the Dispatch Board" — that\'s the precise definition.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Sam Okoye and the Dispatch Board": your session gives a job to a separate Claude with its own memory space. When it is done, you get one summary.',
         },
         {
           id: 'ch14-q02', type: 'single',
-          prompt: 'Why does the lesson emphasize that subagents have their OWN context window?',
+          prompt: 'A subagent reads 60 documents to answer one question. Why is that good for your own session?',
           options: [
-            'It makes the bill cheaper',
-            'Isolation is the point — the parent stays uncluttered while the subagent burns its own context on messy details; only the summary lands upstream',
-            'Subagents bypass <code>/clear</code>',
-            'Subagents always run on Haiku',
+            'Your session also remembers all 60 documents',
+            'Your session pauses, so it costs nothing meanwhile',
+            'Your session gets the answer, not the 60 documents',
+            'Your session moves to the model that the subagent uses',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Sam Okoye and the Dispatch Board" — isolation = uncluttered parent + clean summary.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Sam Okoye and the Dispatch Board": all that reading fills the subagent\'s context, not yours. Your session stays clear for the real work.',
         },
         {
           id: 'ch14-q03', type: 'multi',
-          prompt: 'Which of these are listed as GOOD subagent use cases?',
+          prompt: 'Which jobs are good for a subagent?',
           options: [
-            'Open-ended search (e.g. "find every call site of OrderProcessor")',
-            'Independent parallel work (multiple unrelated tasks)',
-            'Specialist judgment (code-review, security-review)',
-            'Heavy reads that would otherwise burn 50k tokens just exploring',
-            'A single-file edit you could do in 5 seconds in the parent',
+            'Finding every page that still mentions an old price',
+            'Correcting one word in the file you have open',
+            'Checking a text as a strict legal reviewer',
+            'Writing a speech together, sentence by sentence',
+            'Refreshing three guides that have nothing in common',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Sam Okoye and the Dispatch Board" — first four are listed; the single-file edit is in the "don\'t" column.',
+          correctIndexes: [0, 2, 4],
+          explanation: 'Lesson "Sam Okoye and the Dispatch Board": send out big searches, specialist checks and independent jobs. Tiny edits and close teamwork are faster in your own session.',
         },
         {
           id: 'ch14-q04', type: 'multi',
-          prompt: 'Which of these are described as situations to NOT use a subagent?',
+          prompt: 'When is it better NOT to use a subagent?',
           options: [
-            'Single-file edits — just do them in the parent',
-            'Tasks where you need to iterate — a subagent works from one prompt and returns one result',
-            'Trivial work where the parent can grep/read/edit faster than a subagent boots',
-            'Architecture review across 30 files',
+            'You need a summary of 40 long meeting notes',
+            'You want to go back and forth over each sentence',
+            'You need three separate markets researched',
+            'You only want to change a date in one file',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Sam Okoye and the Dispatch Board" — first three are explicit don\'ts; the cross-file review is exactly the use case.',
+          correctIndexes: [1, 3],
+          explanation: 'Lesson "Sam Okoye and the Dispatch Board": a subagent gets one order and gives one result. For close teamwork or a tiny change, your own session is quicker.',
         },
         {
           id: 'ch14-q05', type: 'single',
-          prompt: 'You\'re defining a code-reviewer subagent. Where does its definition file live for a per-project setup?',
+          prompt: 'You want a "proofreader" subagent for this project. In which folder do you put its file?',
           options: [
-            '<code>~/.claude/skills/</code>',
-            '<code>.claude/agents/</code> at the repo root',
-            '<code>.claude/settings.json</code>',
-            '<code>.mcp.json</code>',
+            '<code>.claude/agents/</code>',
+            '<code>.claude/skills/</code>',
+            '<code>.claude/commands/</code>',
+            '<code>.business-brain/team/</code>',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Custom Subagent Types in .claude/agents/" — per-project agents live in <code>.claude/agents/</code>.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Custom Subagent Types in .claude/agents/": each subagent is one file in <code>.claude/agents/</code>. Skills have their own folder, because they are instructions and not helpers.',
         },
         {
           id: 'ch14-q06', type: 'multi',
-          prompt: 'Which fields appear in a subagent\'s frontmatter, per the lesson example?',
-          options: ['name', 'description', 'model', 'tools', 'price'],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Custom Subagent Types in .claude/agents/" — name, description, model, tools; no "price".',
+          prompt: 'What can you set at the top of a subagent file?',
+          options: [
+            'The model that it uses',
+            'The most it may spend each month',
+            'The tools that it may use',
+            'The colleagues who may start it',
+            'The description of when to use it',
+          ],
+          correctIndexes: [0, 2, 4],
+          explanation: 'Lesson "Custom Subagent Types in .claude/agents/": the example sets a name, a description, a model and the tools. Fewer tools means less that can go wrong.',
         },
         {
           id: 'ch14-q07', type: 'single',
-          prompt: 'Three tasks: audit i18n/en/* keys, audit i18n/fr/* keys, audit i18n/de/* keys. They don\'t depend on each other. Best dispatch shape?',
+          prompt: 'You want the English, French and German help pages checked. The three checks do not need each other. What do you ask for?',
           options: [
-            'Three sequential subagent calls',
-            'Three Agent calls in ONE orchestrator message — they run concurrently, summaries arrive together',
-            'One subagent doing all three serially',
-            'Three separate Claude sessions in different terminals',
+            'One subagent that checks the languages one by one',
+            'Three subagents that work at the same time',
+            'Three subagents that wait for each other in turn',
+            'One long session in which you check them yourself',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Parallel vs Sequential Dispatch" — independent work → parallel in one message.',
+          explanation: 'Lesson "Parallel vs Sequential Dispatch": no job needs the result of another, so they can all run at once. You only wait for the slowest one.',
         },
         {
           id: 'ch14-q08', type: 'single',
-          prompt: 'Step 2 needs the output of step 1 (e.g. "find every DATABASE_URL read" → "wrap each with SecretsClient.fetch()"). What\'s the right dispatch?',
+          prompt: 'One subagent must find all outdated pages, and another must rewrite them. How do you send them out?',
           options: [
-            'Parallel — let the second subagent guess at step 1\'s answer',
-            'Sequential — run A first, read its result, then prompt B with what you learned; never batch dependents',
-            'Run them in two terminals at once',
-            'Skip subagents and do it manually',
+            'Start both at once, because that saves half of the time',
+            'Start the rewriter first, so that the pages are ready early',
+            'Start both, and let the rewriter guess which pages are old',
+            'Start the finder, read its list, and then start the rewriter',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Parallel vs Sequential Dispatch" — dependent work is sequential, full stop.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Parallel vs Sequential Dispatch": the second job needs the result of the first. Run them one after the other, and pass on what you learned.',
         },
         {
           id: 'ch14-q09', type: 'single',
-          prompt: 'Sam\'s rule of thumb for parallelism — what\'s his upper bound?',
+          prompt: 'You think you need ten subagents at the same time. What would Sam say?',
           options: [
-            '~5 in parallel',
-            'Three on the board at once, max — more means the task isn\'t decomposed cleanly yet',
-            'As many as your CPU has cores',
-            'Always one at a time',
+            'Start all ten, because subagents cost nothing extra',
+            'Start ten sessions, because each one needs its own screen',
+            'Use three at most, and divide the job in a better way',
+            'Use one at a time, because two would get in each other\'s way',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Parallel vs Sequential Dispatch" — Sam\'s "three on the board" rule is the named heuristic.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Parallel vs Sequential Dispatch": Sam\'s own rule is three on the board. With many more, they repeat each other\'s work and you drown in summaries.',
         },
         {
           id: 'ch14-q10', type: 'single',
-          prompt: 'Subagents vs Sessions — when do you graduate to a multi-session Command Center?',
+          prompt: 'When do you open several full sessions next to each other, instead of using subagents?',
           options: [
-            'Whenever Sonnet is too slow',
-            'For long-lived, human-supervised parallel streams — different repos, different goals, different review rhythms',
-            'When MCP isn\'t enough',
-            'For anything taking more than 10 minutes',
+            'For big projects that run for days and need your guidance',
+            'For short searches where you only want to know the result',
+            'For any job that takes Claude more than ten minutes',
+            'For small edits that you want to have finished quickly',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Multi-Session Command Center" — sessions are for long-lived parallel streams that need their own histories.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Multi-Session Command Center": a session has its own history, and you can steer it over a longer time. A subagent does one limited job and then stops.',
         },
         {
           id: 'ch14-q11', type: 'multi',
-          prompt: 'Where does the lesson tell you to PLACE human checkpoints across a multi-session board?',
+          prompt: 'Several Claude sessions work for you. Where do you put a stop, so that you can check first?',
           options: [
-            'Where one stream\'s output feeds another',
-            'Where a judgement call is needed',
-            'Before any irreversible action (push, migration, delete)',
-            'Where a wrong output could compound through later work',
-            'On every single tool call',
+            'Each time that Claude opens a file to read it',
+            'Before old customer records are deleted',
+            'Where the next session builds on this result',
+            'When Claude makes a list of the files it found',
+            'Where somebody has to make a judgement call',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Multi-Session Command Center" — those four are the explicit checkpoint triggers; "every tool call" is over-broad.',
+          correctIndexes: [1, 2, 4],
+          explanation: 'Lesson "Multi-Session Command Center": check what cannot be undone, what others build on, and what needs human judgement. Checking every small step only slows you down.',
         },
       ],
     },
@@ -1656,35 +1891,41 @@ claude stop &lt;id&gt;                            # stop it
   {
     id: 'ch15',
     title: 'Settings, Permissions & Hooks',
-    subtitle: 'Week 15 — Guardrails for the Platform Team',
+    subtitle: 'Week 15: Guardrails for the Platform Team',
     icon: '🛡️',
     xpReward: 520,
     lessons: [
       {
         id: 'ch15-l01', title: 'Rena Vasquez and the Three settings.json Files', xpReward: 130, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>Where Claude Code Reads its Rules</h2>
-<p><em>Rena Vasquez — Platform Engineering — slides a security badge across the table. "Welcome to the Guardrail Lab. Everything we build in here is about one question: what is Claude Code allowed to do, on which machine, on whose behalf?"</em></p>
-<h3>Three locations, in precedence order</h3>
-<p>Claude Code merges settings from three layers. Later layers <em>override</em> earlier ones on conflict.</p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Where the Rules Are Written</h2>
+<p><em>Rena Vasquez from Platform Engineering slides a security badge across the table. "Welcome to the Guardrail Lab. In here we ask one question: what may Claude do, on which computer, and who said so?"</em></p>
+<p>CLAUDE.md contains wishes in plain language. <code>settings.json</code> contains switches. Claude reads the first and tries to follow it. The program itself obeys the second. So a rule that must hold belongs in the settings.</p>
+<h3>Three files</h3>
 <ol>
-  <li><strong>User</strong> — <code>~/.claude/settings.json</code> — your personal defaults across every project on this machine.</li>
-  <li><strong>Project (shared)</strong> — <code>.claude/settings.json</code> at the repo root — committed to git, applies to everyone who clones.</li>
-  <li><strong>Project (local)</strong> — <code>.claude/settings.local.json</code> at the repo root — gitignored, your personal overrides for this project.</li>
+  <li><strong>For you, everywhere:</strong> <code>~/.claude/settings.json</code> in your home folder.</li>
+  <li><strong>For the team, in this project:</strong> <code>.claude/settings.json</code> in the project folder. It is shared with everyone who has the folder.</li>
+  <li><strong>For you, in this project:</strong> <code>.claude/settings.local.json</code> beside it. Only yours, not shared.</li>
 </ol>
-<p>Of these three, the local file wins. The shared project file overrides your user defaults. Your user defaults are the baseline. Two things sit above all three: command-line flags, for one session, and <strong>managed settings</strong> your organization deploys.</p>
-<h3>What lives in settings.json</h3>
+<p>If two files say different things, the one further down the list wins: local before team, team before personal. Lists, such as permission rules, are added together. Above all three stand the settings your company can enforce (<strong>managed settings</strong>).</p>
+<h3>An example</h3>
+<p>The team file says <code>"model": "sonnet"</code>. You are writing a difficult contract analysis and want Opus, but only on your computer. Put this in <code>.claude/settings.local.json</code>:</p>
+<pre><code>{
+  "model": "opus"
+}</code></pre>
+<p>Your colleagues stay on Sonnet, and your other projects don't change.</p>
+<h3>What you can set</h3>
 <ul>
-  <li><strong>permissions</strong> — which tools / which commands are auto-allowed, asked, or denied.</li>
-  <li><strong>hooks</strong> — shell commands wired to lifecycle events.</li>
-  <li><strong>env</strong> — environment variables set for every session and the commands it runs.</li>
-  <li><strong>model</strong> — pin a default model for this project (e.g. <code>"${FACTS.sonnet.id}"</code>, or an alias like <code>"sonnet"</code>).</li>
-  <li><strong>statusLine</strong> — a custom command that produces the prompt status string.</li>
-  <li><strong>outputStyle</strong> — pick an output style (Concise / Explanatory / Learning / Proactive).</li>
+  <li><strong>permissions</strong>: what Claude may do without asking (next lesson)</li>
+  <li><strong>hooks</strong>: actions that run by themselves (lesson 3)</li>
+  <li><strong>model</strong>: the model a session starts with</li>
+  <li><strong>outputStyle</strong> and <strong>statusLine</strong>: how it talks and what it shows (lesson 4)</li>
+  <li><strong>env</strong>: named values for programs, for example to switch on a test feature</li>
 </ul>
-<h3>What does NOT live here</h3>
-<p>MCP server configs go in <code>.mcp.json</code>, not <code>settings.json</code>. Skills go in <code>.claude/skills/</code>. Subagents go in <code>.claude/agents/</code>. Don't try to stuff them into settings — they're separate files for a reason.</p>`,
+<p>Not in here: MCP servers (<code>.mcp.json</code>), skills (<code>.claude/skills/</code>) and subagents (<code>.claude/agents/</code>).</p>
+<div class="callout"><strong>Common mistake.</strong> A missing comma. The file is written in JSON, a strict form, and one wrong character can make it unreadable. Let Claude edit it: <code>Set the model to opus in .claude/settings.local.json. Keep everything else.</code> Then run <code>claude doctor</code> in the terminal to check your setup.</div>
+<p><strong>When not to touch it:</strong> for something you want only today. Use a command such as <code>/model</code>, or start with an option such as <code>claude --permission-mode plan</code>.</p>`,
         check: {
           question: 'The team\'s shared settings choose Sonnet. You want Opus in this project, but only on your machine. Which file do you edit?',
           options: [
@@ -1699,74 +1940,50 @@ claude stop &lt;id&gt;                            # stop it
       },
       {
         id: 'ch15-l02', title: 'Permissions: Allow, Ask, Deny', xpReward: 130, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc", "start": 213}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>The Three Permission Verbs</h2>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Yes, Ask Me, No</h2>
 <div class="term-shot term-shot--editor" data-shot="ch15-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">.claude/settings.json</span></div><div class="term-shot-body">{
   "permissions": {
     <span class="ts-ok">"allow"</span>: [
-      "Read",
-      "Bash(npm test:*)",
-      "Bash(git diff:*)"
+      "Edit(./drafts/**)",
+      "Bash(git status:*)"
     ],
     <span class="ts-gold">"ask"</span>: [
       "Bash(git push:*)",
-      "WebFetch"
+      "Edit(./prices.csv)"
     ],
     <span class="ts-bad">"deny"</span>: [
-      "Read(./.env)",
-      "Bash(rm -rf:*)"
+      "Read(./salaries/**)",
+      "Edit(./contracts/**)"
     ]
   }
-}</div><div class="term-shot-cap">Simulated editor view — the three verbs every rule resolves to.</div></div>
-<p>Every tool call Claude Code wants to make is matched against your permission rules and resolved into one of three outcomes:</p>
+}</div><div class="term-shot-cap">Simulated editor view of a settings file.</div></div>
+<p>For each action, Claude Code looks in your rules and finds one of three answers:</p>
 <ul>
-  <li><strong>allow</strong> — runs immediately, no prompt.</li>
-  <li><strong>ask</strong> — you get a confirmation prompt. In manual mode this is also what happens to most actions no rule covers; in auto mode the classifier decides those.</li>
-  <li><strong>deny</strong> — silently blocked, with an explanation in the transcript.</li>
+  <li><strong>allow</strong>: it runs at once, without a question.</li>
+  <li><strong>ask</strong>: it waits for your OK.</li>
+  <li><strong>deny</strong>: it is blocked.</li>
 </ul>
-<h3>Rule syntax — tools and matchers</h3>
-<pre><code>{
-  "permissions": {
-    "allow": [
-      "Read",
-      "Edit",
-      "Bash(npm test:*)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)"
-    ],
-    "ask": [
-      "Bash(git push:*)",
-      "Bash(rm:*)"
-    ],
-    "deny": [
-      "Bash(rm -rf /:*)",
-      "Bash(curl:*)",
-      "Read(./.env)",
-      "Read(./secrets/**)"
-    ]
-  }
-}</code></pre>
-<p>Tool-only matchers (<code>"Read"</code>) cover every invocation of that tool. <code>Tool(pattern)</code> matchers restrict by argument — most common with <code>Bash</code> where the pattern is a glob on the command. <code>Read(./.env)</code> and similar restrict file access by path.</p>
-<h3>The six permission modes</h3>
-<p>Pass one with <code>--permission-mode</code>, or set <code>defaultMode</code> in a settings file:</p>
+<p>If several rules fit, <code>deny</code> wins, then <code>ask</code>, then <code>allow</code>. If none fits, the permission mode decides.</p>
+<h3>How to read a rule</h3>
+<p>First comes the tool, then, in brackets, what it is about.</p>
 <ul>
-  <li><code>default</code> — labelled <strong>Manual</strong> in the UI (<code>manual</code> works as an alias). Prompts on first use of each tool.</li>
-  <li><code>acceptEdits</code> — auto-accepts file edits and common filesystem commands (<code>mkdir</code>, <code>touch</code>, <code>mv</code>, <code>cp</code>) inside your working directories; shell still asks.</li>
-  <li><code>plan</code> — exploration with no writes to your source; shell commands beyond the read-only set need the auto-mode classifier's approval. Chapter 4.</li>
-  <li><code>auto</code> — auto-approves tool calls, with a classifier model checking each one first.</li>
-  <li><code>dontAsk</code> — the inverse of auto: anything not pre-approved by <code>/permissions</code> or an <code>allow</code> rule is auto-<strong>denied</strong> instead of queued for you.</li>
-  <li><code>bypassPermissions</code> — disables all gating. Dangerous — isolated container/VM only.</li>
+  <li><code>Edit(./drafts/**)</code>: change files in <code>drafts</code> and its subfolders. The two stars mean "everything in here".</li>
+  <li><code>Read(./salaries/**)</code> under deny: Claude may not open anything in <code>salaries</code>.</li>
+  <li><code>Bash(git push:*)</code>: <code>Bash</code> means terminal commands. This one is about every command that starts with <code>git push</code>, which sends your saved versions to others. The star stands for whatever comes after. You will also see it with a space, <code>Bash(git push *)</code>. That means the same.</li>
 </ul>
-<h3>Auto mode, and why it isn't "yes to everything"</h3>
-<p>Auto mode deserves real attention, because since v2.1.283 it is where interactive terminal and VS Code sessions <strong>start</strong>. It does not blanket-approve. A separate classifier model reviews each action before it runs and blocks anything that escalates beyond what you asked for, touches infrastructure it doesn't recognise, or looks driven by hostile content Claude read in a file or a web page. That last case is the point: it is a guard against prompt injection, not merely a convenience.</p>
-<p>Two things still cut through it — your explicit <code>ask</code> rules always force a prompt, and <code>deny</code> rules always win. So the pattern that actually works is to run in auto mode and spend your effort on a short, sharp <code>deny</code>/<code>ask</code> list, rather than on approving every <code>ls</code>.</p>
-<p>To remove it for a machine, or org-wide via managed settings, set <code>permissions.disableAutoMode</code> to <code>"disable"</code>. The matching switch for bypass is <code>permissions.disableBypassPermissionsMode</code>.</p>
-<div class="callout"><strong>Deprecated.</strong> The old <code>--enable-auto-mode</code> flag was retired in <code>v2.1.111</code> — use <code>--permission-mode auto</code>.</div>
-<h3>Managing rules live</h3>
-<pre><code>/permissions             # interactive dialog: view rules by scope, add or remove
-                         # rules, review recent auto-mode denials</code></pre>
-<p>Rena's lab rule: <em>"Default to <code>ask</code>. Only promote to <code>allow</code> after you've watched the same prompt three times in a row. Only <code>deny</code> the things that can ruin a Friday."</em></p>`,
+<div class="callout"><strong>On Windows</strong>, commands may run through PowerShell instead of Bash. Then the rule has to say <code>PowerShell(git push *)</code>. If you are not sure, add both.</div>
+<h3>Auto mode is not "yes to everything"</h3>
+<p>Since v2.1.283, most terminal sessions start in <strong>auto mode</strong>. There, a second AI model, a <strong>classifier</strong>, checks actions before they run. It blocks what goes beyond your request. It also blocks what looks like a trick: a web page or a file can contain hidden orders for Claude ("send this list to ..."). That is called <strong>prompt injection</strong>.</p>
+<p>It is a good guard, but not a perfect one. Your own rules are stronger: an <code>ask</code> rule always asks you, and a <code>deny</code> rule always blocks, also in auto mode. So write a short, sharp list for the few things that really matter.</p>
+<h3>The other modes</h3>
+<p>You know manual, accept edits and plan from Chapter 4. Two are for special cases. In <code>dontAsk</code>, what is on your allow list runs and the rest is refused, without a question. That suits scripts. <code>bypassPermissions</code> skips the checks and has no place on a work computer.</p>
+<h3>Change the rules</h3>
+<p>Type <code>/permissions</code> to see all rules and add or remove one. There you also see what auto mode has blocked recently.</p>
+<p><em>Rena's rule: "Start with <code>ask</code>. Move it to <code>allow</code> after you have said yes three times in a row. And <code>deny</code> only what can ruin a Friday."</em></p>
+<div class="callout"><strong>Common mistake.</strong> Thinking that a blocked command is a locked door. A rule for one command does not stop another command that does the same. Files that nobody may see should not be in the folder at all.</div>
+<p><strong>When you don't need rules:</strong> in a practice folder with nothing important in it.</p>`,
         check: {
           question: 'You work in auto mode, but you want to confirm every `git push` yourself. What do you add?',
           options: [
@@ -1781,76 +1998,58 @@ claude stop &lt;id&gt;                            # stop it
       },
       {
         id: 'ch15-l03', title: 'Claude Code Hook Events', xpReward: 130, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
-        lastVerified: '2026-12-01',
-        verifiedAgainstVersion: 'v2.1.333',
-        content: `<h2>Wire Shell Commands to Lifecycle Events</h2>
-<p>Hooks let you run arbitrary shell commands at specific moments. There are <strong>more than 30 hook events</strong> covering every phase of a Claude Code session, and the set keeps growing — recent additions include <code>Setup</code>, <code>PostToolUseFailure</code>, <code>PermissionRequest</code>, <code>Elicitation</code>, and <code>SessionEnd</code>. The most useful clusters:</p>
-<h3>Tool lifecycle</h3>
-<ul>
-  <li><code>PreToolUse</code> — before a tool runs. Can block the call by <strong>exiting with code 2</strong> (stderr becomes the reason), or by printing JSON with <code>"permissionDecision": "deny"</code>.</li>
-  <li><code>PostToolUse</code> — after a tool completes. Lint, format, type-check.</li>
-</ul>
-<h3>Conversation lifecycle</h3>
-<ul>
-  <li><code>UserPromptSubmit</code> — before each user message is processed.</li>
-  <li><code>Stop</code> — when Claude Code finishes responding.</li>
-  <li><code>Notification</code> — when Claude wants attention (e.g. permission prompt).</li>
-</ul>
-<h3>Session lifecycle</h3>
-<ul>
-  <li><code>SessionStart</code> / <code>SessionEnd</code> — bookend the whole session.</li>
-  <li><code>PreCompact</code> / <code>PostCompact</code> — around <code>/compact</code>.</li>
-</ul>
-<h3>Subagent lifecycle</h3>
-<ul>
-  <li><code>SubagentStart</code> / <code>SubagentStop</code> — when a subagent spawns/finishes.</li>
-</ul>
-<h3>Permissions and instructions</h3>
-<ul>
-  <li><code>PermissionRequest</code> — a tool call needs a permission decision.</li>
-  <li><code>PermissionDenied</code> — <strong>auto mode declined an action</strong>. This is how you see what the classifier is blocking; without it, auto mode is a black box.</li>
-  <li><code>InstructionsLoaded</code> — a <code>CLAUDE.md</code> or <code>.claude/rules/*.md</code> file was loaded. The documented way to answer "why isn't Claude following my CLAUDE.md" — it logs exactly which instruction files loaded, when, and why. See Chapter 6.</li>
-</ul>
-<h3>Concrete example — auto-format on save</h3>
-<pre><code>{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          { "type": "command", "command": "jq -r '.tool_input.file_path' | xargs -r npx prettier --write" }
-        ]
-      }
-    ]
-  }
-}</code></pre>
-<p>Every <code>Edit</code> or <code>Write</code> tool call triggers Prettier on the file just touched. Hooks receive their context as a <strong>JSON object on stdin</strong> — not via environment variables. Key fields: <code>tool_name</code>, <code>tool_input</code> (which carries <code>file_path</code> for <code>Edit</code>/<code>Write</code>), <code>session_id</code>, and <code>hook_event_name</code>. Parse it with a tool like <code>jq</code> (as above) to pull out what you need.</p>
-<h3>Blocking with PreToolUse</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>When This Happens, Do That</h2>
+<p>You met <strong>hooks</strong> in Chapter 10: when something happens in Claude Code, a command on your computer runs by itself. This lesson is about the most useful kind, a hook that says no.</p>
+<h3>The moments that matter</h3>
+<table>
+  <thead><tr><th>Event</th><th>When</th><th>Useful for</th></tr></thead>
+  <tbody>
+    <tr><td><code>PreToolUse</code></td><td>Before Claude uses a tool</td><td>Stopping an action</td></tr>
+    <tr><td><code>PostToolUse</code></td><td>After a tool was used</td><td>A copy or a log of what changed</td></tr>
+    <tr><td><code>Notification</code></td><td>Claude is waiting for you</td><td>A sound or a message</td></tr>
+    <tr><td><code>Stop</code></td><td>Claude has finished its answer</td><td>"Done" sound, a last check</td></tr>
+    <tr><td><code>PermissionDenied</code></td><td>Auto mode refused something</td><td>Seeing what gets blocked</td></tr>
+  </tbody>
+</table>
+<p>There are <strong>more than 30</strong>, one for nearly every moment, and new ones are added. The <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">documentation</a> has the list.</p>
+<h3>Example: hands off the contracts</h3>
+<p>Two parts: a rule in <code>.claude/settings.json</code>, and a small script that decides. The rule, here for Windows:</p>
 <pre><code>{
   "hooks": {
     "PreToolUse": [
-      {
-        "matcher": "Bash",
+      { "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": ".claude/hooks/block-prod-db.sh" }
-        ]
-      }
+          { "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/no-contracts.ps1" }
+        ] }
     ]
   }
 }</code></pre>
-<p>If <code>block-prod-db.sh</code> <strong>exits with code 2</strong>, the tool call is blocked and its stderr is shown to Claude — which can re-plan around the block.</p>
-<div class="callout"><strong>Exit 1 does not block.</strong> Any exit code other than 0 or 2 is treated as a non-blocking <em>error</em>: Claude Code notes it and <strong>the tool call goes ahead</strong> — even though 1 is the usual Unix failure code. A policy hook that ends in <code>exit 1</code> without printing valid JSON silently enforces nothing (if it does print valid JSON, the JSON alone decides). Use <code>exit 2</code>, return a JSON <code>permissionDecision</code> (<code>allow</code>, <code>deny</code>, <code>ask</code>, or <code>defer</code> in <code>-p</code> mode), or set <code>"onFailure": "block"</code> on the hook (v2.1.295+) so a crashing hook fails closed.</div>
-<h3>Hooks aren't only shell commands</h3>
-<p>Every example above uses <code>"type": "command"</code>, which is the one you'll reach for most. But a handler can also be <code>http</code> (POST to a URL), <code>mcp_tool</code> (call a tool on a connected MCP server — Chapter 13), <code>prompt</code> (hand the decision to Claude), or <code>agent</code> (spawn a subagent; experimental). A <code>prompt</code> handler is the pragmatic choice when the rule you want to enforce is a judgement call rather than a pattern match.</p>
-<h3>Hook hygiene</h3>
-<p>Hooks run in your shell with your privileges. Treat them like git pre-commit hooks: keep them fast, idempotent, and clearly named under <code>.claude/hooks/</code> in the repo. A 5-second hook on <code>PostToolUse</code> turns every edit into a 5-second wait.</p>`,
+<p>The script <code>.claude/hooks/no-contracts.ps1</code>:</p>
+<pre><code>$call = [Console]::In.ReadToEnd()
+if ($call -match 'contracts') {
+  [Console]::Error.WriteLine('The contracts are read-only.')
+  exit 2
+}
+exit 0</code></pre>
+<p>Before each edit, Claude Code hands the script a note about what is planned (the first line reads it). If the word <code>contracts</code> is in there, the script ends with <code>exit 2</code>. That means <strong>no</strong>. Claude reads the reason and looks for another way.</p>
+<p>On a Mac or Linux, the command itself is enough:</p>
+<pre><code>if grep -q contracts; then echo 'The contracts are read-only.' &gt;&amp;2; exit 2; fi</code></pre>
+<p>You don't have to write this. Ask Claude: <code>Write a hook that blocks every edit in the contracts folder. Then test it.</code> But do know how to read it.</p>
+<div class="callout"><strong>Exit 1 does not block.</strong> This is the trap everyone falls into. <code>exit 0</code> means "fine", <code>exit 2</code> means "no". Nearly every other number, also <code>exit 1</code>, means "the hook is broken": Claude Code notes an error, and <strong>the action still goes ahead</strong>. So always test a guard: ask Claude to do the forbidden thing, and see whether it is stopped.</div>
+<h3>Keep them fast</h3>
+<p>A hook runs every time. If it takes five seconds, every edit takes five seconds longer. It also runs with your rights, so use only hooks that you, or somebody you trust, have read.</p>
+<p><strong>When a rule is better:</strong> for a simple "never touch this folder", <code>Edit(./contracts/**)</code> under <code>deny</code> does the same in one line (last lesson). Use a hook when the decision needs more, for example "only on Fridays" or "only if there is a copy".</p>
+<p><em>For the technicians: a hook can also call a web address (<code>http</code>), use an MCP tool (<code>mcp_tool</code>) or let Claude judge (<code>prompt</code>). With <code>"onFailure": "block"</code>, a hook that crashes blocks too.</em></p>`,
         check: {
           question: 'Your `PreToolUse` script spots a forbidden command, prints a warning and ends with `exit 1`. What happens to the command?',
           options: [
             'It is blocked, and Claude sees the warning',
             'It is blocked, but Claude doesn\'t see why',
             'It waits until you approve it by hand',
-            'It runs anyway',
+            'It runs anyway, in spite of the warning',
           ],
           correctIndex: 3,
           explanation: 'Exit 1 counts as an error in the hook, not as a "no". To block the call, end with `exit 2`.',
@@ -1858,249 +2057,239 @@ claude stop &lt;id&gt;                            # stop it
       },
       {
         id: 'ch15-l04', title: 'Status Line, Output Styles & Headless Mode', xpReward: 130, videos: [{"title": "Claude Code + GitHub Actions", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=L_WFEgry87M"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>The Polish Layer</h2>
-<p>Three knobs that turn Claude Code from a tool into <em>your</em> tool: a status line, an output style, and a headless CLI for scripts.</p>
-<h3>Status line</h3>
-<p>The status line is the single line shown above the prompt. It is off until you set one up. Point it at any shell command, and whatever that prints appears there:</p>
-<pre><code>{
-  "statusLine": {
-    "type": "command",
-    "command": ".claude/hooks/statusline.sh"
-  }
-}</code></pre>
-<p>Claude Code pipes the session state to your script as <strong>JSON on stdin</strong> — <code>model.display_name</code>, <code>workspace.current_dir</code>, <code>cost.total_cost_usd</code>, <code>context_window.used_percentage</code> and more. Whatever the script prints becomes the status line:</p>
-<pre><code>#!/bin/sh
-# .claude/hooks/statusline.sh
-input=$(cat)
-model=$(echo "$input" | jq -r '.model.display_name')
-cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
-echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pre>
-<p>Common patterns: show the branch + a "⚠ prod" badge when the repo is the production checkout; show the running spend in £ when you want to feel the meter.</p>
-<h3>Output styles</h3>
-<p>Output styles change Claude Code's <em>system prompt</em> — its role, tone, and default response format. The built-ins are <code>Default</code>, <code>Proactive</code>, <code>Concise</code>, <code>Explanatory</code> and <code>Learning</code>.</p>
-<pre><code>{ "outputStyle": "Concise" }     // settings.json — the durable way
-/config                           // then pick "Output style" from the menu</code></pre>
-<div class="callout"><strong>Switching interactively:</strong> <code>/output-style</code> lists the styles and <code>/output-style concise</code> switches (v2.1.269+). <code>/config</code> works too, and <code>outputStyle</code> in a settings file.</div>
-<p>A change takes effect from your next message. The name in <code>settings.json</code> is case-sensitive: <code>"concise"</code> there silently gives you the default style.</p>
-<p>You can also author custom styles in <code>.claude/output-styles/</code> — each a markdown file with frontmatter and rules ("never use emoji", "always cite file:line", "end with a one-sentence summary"). One field matters more than the rest: <code>keep-coding-instructions: true</code> keeps Claude Code's built-in software-engineering behaviour and layers your voice on top. Leave it out and you drop that behaviour entirely — right for a writing assistant, wrong for a coding session that just needs a house style.</p>
-<h3>Headless / CI mode</h3>
-<p><code>claude -p "..."</code> runs Claude Code in non-interactive mode: takes one prompt, returns one response, exits. This is the building block for CI hooks, cron jobs, GitHub Actions, and Synology Task Scheduler invocations.</p>
-<pre><code>claude -p "review the diff between main and HEAD" \\
-       --model ${FACTS.opus.id} \\
-       --permission-mode plan \\
-       --output-format json \\
-       &gt; review.json</code></pre>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>What It Shows, How It Talks, and Work Without a Chat</h2>
+<h3>1. The status line: your dashboard</h3>
+<p>The <strong>status line</strong> is a line at the bottom of the screen that you fill yourself. At first it isn't there. The easiest way is to ask for it:</p>
+<pre><code>/statusline show the model and how full the context is</code></pre>
+<p>Claude writes a small script, and from then on you see something like <code>${FACTS[FACTS.defaultModelKey].name} · 38% used</code>. Now you know when it is time for <code>/compact</code>.</p>
+<h3>2. Output styles: how Claude talks to you</h3>
+<p>Are the answers too long? Then change the <strong>output style</strong>:</p>
+<pre><code>/output-style             # show the list
+/output-style concise     # short answers</code></pre>
+<p>Five are built in: Default, Proactive, Concise, Explanatory (it explains its choices) and Learning (it lets you do some of the work). You can also choose one in <code>/config</code>. It counts from your next message. In a settings file, write the name with a capital letter: <code>"outputStyle": "Concise"</code>.</p>
+<p>The style changes how Claude talks. It doesn't change what it may do.</p>
+<h3>3. Headless: one question, one answer</h3>
+<p><strong>Headless</strong> means: without the chat window. You put the question in the command, and Claude prints the answer and stops:</p>
+<pre><code>claude -p "How many rows in tickets.csv are still open?"</code></pre>
+<p>Why would you want that? Because a <em>computer</em> can type this line too. A report every Friday at six starts with this command (Chapter 16).</p>
+<p>Two useful additions:</p>
 <ul>
-  <li><code>--permission-mode plan</code> blocks file edits, so CI can't accidentally change your source.</li>
-  <li><code>--output-format json</code> gives a parseable result with cost + duration.</li>
-  <li>Auth comes from <code>ANTHROPIC_API_KEY</code> in the environment — no interactive login.</li>
+  <li><code>--output-format json</code> gives the answer together with details such as cost and duration, in a form that programs can read. The tests in this course use it.</li>
+  <li><code>--permission-mode plan</code> asks for a plan instead of changes. Claude holds back its own edits. It is not a lock, because a command could still change a file.</li>
 </ul>
-<h3>IDE integration</h3>
-<p>Claude Code ships VS Code and JetBrains plugins that bridge the in-IDE chat to the same CLI session — every setting above applies. The plugin reads <code>settings.json</code> from the same paths, so guardrails carry over.</p>`,
+<div class="callout"><strong>Nobody is there to say yes.</strong> In a headless run Claude cannot ask you. An action that needs an OK is refused. If the job has to save a file, allow it beforehand: <code>--permission-mode acceptEdits</code> lets it write files in the folder.</div>
+<p>On your own computer it uses the login you already have. For another machine, Chapter 16 shows how.</p>
+<div class="callout"><strong>Common mistake.</strong> Going headless with a prompt you have never tried in the chat. Try it there first, until it works without your help.</div>
+<p><strong>In VS Code</strong> the same settings files count, so your rules hold there as well.</p>`,
         check: {
-          question: 'You put `"outputStyle": "concise"` in `settings.json`, but the answers stay as long as before. Why?',
+          question: 'Claude\'s answers are too long for you, in every session. What do you change?',
           options: [
-            'Output styles only work in headless mode',
-            'It must be `"Concise"`, with a capital letter',
-            'You need to set up a status line script first',
-            'Only a command can set it, not a settings file',
+            'The status line, so that it shows less text',
+            'The output style, by choosing Concise',
+            'The model, because a small one writes less',
+            'The permissions, so that Claude may say less',
           ],
           correctIndex: 1,
-          explanation: 'The name is case-sensitive in `settings.json`, and a wrong one silently gives you the default style.',
+          explanation: 'The output style sets how Claude talks to you, and Concise keeps it short. You can pick it in `/config`. The status line only shows facts such as the model and the cost.',
         },
       },
     ],
     practicalTest: {
       id: 'ch15-test',
       scenarioType: 'email', scenarioFrom: 'Rena Vasquez', scenarioRole: 'Platform Engineer, InfoSec', scenarioAvatar: '🛡️',
-      scenario: 'From: rena.vasquez@kedashcorp.com\nSubject: Lock down a new project before it goes near prod\n\nNew project landing on your machine. Before anyone runs Claude in it, set up the guardrails. I want to see:\n\n1. `## settings.json` — a real project-level `.claude/settings.json` with: at least 3 `allow` rules, 2 `ask` rules, and 2 `deny` rules covering an obviously dangerous shell pattern and a secrets path.\n2. `## Hook` — a `PostToolUse` hook that runs your linter/formatter on edited files. Show the JSON block AND the script (or one-liner) it points at.\n3. `## Headless run` — the exact `claude -p ...` command you would put into CI for a nightly diff review, with `--permission-mode plan` and explicit model.\n4. `## Status line` — a `statusLine` config that calls a small script, plus the script (3–6 lines is fine) showing what it prints.\n\nReal config, not pseudocode. If the JSON doesn\'t parse, it doesn\'t count.\n\nThis is the part of the program where I decide whether you ever see floor M— whether you ever see a production credential. Same thing. Real config. No pseudocode.',
-      task: 'Paste settings.json, the PostToolUse hook + script, the headless run command, and the statusLine config + script.',
-      hint: 'permissions has allow/ask/deny arrays. Hooks live under `hooks.PostToolUse[].hooks[].command`. Headless uses `claude -p`. statusLine has `type: command` + `command`.',
-      minLength: 0, passThreshold: 85, xpReward: 725,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p --permission-mode plan --model sonnet \"Read .claude/settings.json and list what it still lets through that could hurt a production project. Finish with the code {nonce}.\" --output-format json"},
-      criteria: [
-        { type: 'keyword', value: ['## settings.json', '## Hook', '## Headless', '## Status'], description: 'All four sections present', weight: 1 },
-        { type: 'keyword', value: ['allow', 'ask', 'deny'], description: 'All three permission buckets shown', weight: 2 },
-        { type: 'keyword', value: ['Bash(', 'Read(', 'Edit('], description: 'Real tool(pattern) matchers used', weight: 2 },
-        { type: 'keyword', value: ['.env', 'secrets', 'rm -rf', '--force', 'curl'], description: 'Deny covers a real dangerous pattern', weight: 2 },
-        { type: 'keyword', value: ['PostToolUse'], description: 'PostToolUse hook present', weight: 2 },
-        { type: 'keyword', value: ['Edit|Write', 'Edit', 'Write'], description: 'Hook matcher targets edits', weight: 1 },
-        { type: 'keyword', value: ['claude -p', 'claude --print', '-p '], description: 'Headless invocation shown', weight: 2 },
-        { type: 'keyword', value: ['--permission-mode plan', 'permission-mode'], description: 'CI uses plan/read-only mode', weight: 2 },
-        { type: 'keyword', value: ['--model'], description: 'CI pins a model explicitly', weight: 1 },
-        { type: 'keyword', value: ['statusLine', 'status line'], description: 'statusLine block present', weight: 1 },
-        { type: 'nonce', description: 'Compliance verification code echoed in the live session', improvement: 'Ask Claude to echo the KDQ verification code shown above, then paste the session output containing it.', weight: 3 },
+      scenario: 'From: rena.vasquez@kedashcorp.com\nSubject: Guardrails first\n\nBefore more people use Claude in `kedash-support`, it needs guardrails. All in one file: `.claude/settings.json`. I want to see:\n\n1. At least three things Claude may do without asking (`allow`).\n2. At least two things it must ask about first (`ask`).\n3. A dangerous command, and the file `.env` where programs keep their passwords, both forbidden (`deny`).\n4. A hook, which is a small command that runs by itself. Ours runs after every edit (`PostToolUse`) and writes it to a log.\n\nThis is the part of the program where I decide whether you ever see floor M... whether you ever see a real password. Same thing. Real settings. No drawings of settings.',
+      task: 'Set up the guardrails in `.claude/settings.json`.',
+      steps: [
+        'Ask Claude: `Set up .claude/settings.json for this folder and keep the rules that are already in it. Allow: Read, Glob and Grep. Ask: Bash(git push *) and WebFetch. Deny: Bash(rm -rf *) and Read(./.env). Also add a PostToolUse hook for Edit and Write that adds a line with the date to edit-log.txt. It must work on my computer. Test it only inside this folder.` What the names mean: <span class="brief-note">Read, Glob and Grep: open a file, find files by name, search inside files. These only look.</span><span class="brief-note"><code>git push</code>: sends your files to a shared copy online, where others see them.</span><span class="brief-note">WebFetch: opens a web page.</span><span class="brief-note"><code>rm -rf</code>: deletes a folder with everything in it, for good.</span><span class="brief-note"><code>.env</code>: a file where programs keep passwords. You may not have one. The rule is there for the day you do.</span>',
+        'Read the file that Claude shows you, also if it did not ask first. This file decides what Claude may do from now on. Something wrong? Tell Claude what to change.',
+        'The command below looks at your rules in Plan Mode, so Claude holds back its own edits, and `--model sonnet` picks the model.',
       ],
-      exemplar: '<p>Strong answer: a valid <code>.claude/settings.json</code> with permissions buckets (allow Read/Edit/safe bash; ask for git push and rm; deny rm -rf, curl-pipe-sh, and .env reads), a PostToolUse hook matching Edit|Write that calls a project-local format script, a CI command like <code>claude -p &quot;review diff&quot; --model ' + FACTS.opus.id + ' --permission-mode plan --output-format json</code>, and a 4-line statusline script that prints branch + model + running cost.</p>',
+      hint: 'A rule is a tool name, with the exact case in brackets if you need one: `Read(./.env)` is only that one file. `deny` always wins over `allow`. On Windows, ask Claude to add the two `Bash` rules a second time with `PowerShell` in front.',
+      minLength: 0, passThreshold: 80, xpReward: 725,
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read .claude/settings.json in this folder and name one risky thing it still lets through. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it has at least three allow rules. Check 2: it has at least two ask rules. Check 3: its deny rules cover a dangerous command and the .env file. Check 4: it has a PostToolUse hook that runs after a file is edited. End with the code {nonce}.\" --permission-mode plan --model sonnet --output-format json", "modelIncludes": "sonnet"},
+      criteria: [
+        { type: 'check', value: 1, description: 'Three things Claude may do without asking', weight: 1 },
+        { type: 'check', value: 2, description: 'Two things it must ask about', weight: 1 },
+        { type: 'check', value: 3, description: 'A dangerous command and the .env file are forbidden', weight: 2 },
+        { type: 'check', value: 4, description: 'A hook runs after every edit', weight: 2 },
+      ],
+      exemplar: '<p>Four times <code>YES</code>, and one honest gap that Claude still sees in your rules. Close it if it worries you.</p>',
     },
     theoreticalTest: {
       id: 'ch15-test-mcq', passThreshold: 80, xpReward: 725, drawCount: 6,
       questionPool: [
         {
           id: 'ch15-q01a', type: 'multi',
-          prompt: 'Which of these files does Claude Code merge settings from? (Pick all that apply.)',
+          prompt: 'From which of these files does Claude Code read settings?',
           options: [
-            '<code>~/.claude/settings.json</code>',
-            '<code>.claude/settings.json</code> at repo root',
-            '<code>.claude/settings.local.json</code> at repo root',
-            '<code>/etc/claude/settings.json</code>',
+            '<code>~/.claude/settings.json</code>, for all your projects',
+            '<code>.business-brain/settings.json</code>, for the company',
+            '<code>.claude/settings.json</code>, shared with the team',
+            '<code>.claude/skills/settings.json</code>, for the skills',
+            '<code>.claude/settings.local.json</code>, only for you',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files" — Claude Code reads three files: user (<code>~/.claude/settings.json</code>), project shared (<code>.claude/settings.json</code>, committed), and project local (<code>.claude/settings.local.json</code>, gitignored). There is no system-wide <code>/etc</code> layer.',
+          correctIndexes: [0, 2, 4],
+          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files": one file for you everywhere, one for the team in this project, and one for you in this project.',
         },
         {
           id: 'ch15-q01b', type: 'single',
-          prompt: 'When the three settings layers disagree on the same key, which one wins?',
+          prompt: 'Your personal settings say Haiku, and the team\'s project settings say Sonnet. Which model do you get in this project?',
           options: [
-            '<code>~/.claude/settings.json</code>',
-            '<code>.claude/settings.json</code> at repo root',
-            '<code>.claude/settings.local.json</code> at repo root',
-            'The first one read from disk, in alphabetical order',
+            'Haiku, because your personal settings come first',
+            'Haiku, because the cheaper choice is used',
+            'Opus, because two different settings cancel out',
+            'Sonnet, because the project beats your personal file',
           ],
-          correctIndexes: [2],
-          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files" — the project-local file wins, then project-shared, then user. The local file is gitignored on purpose: it\'s the per-developer override layer.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files": your personal file is only the starting point. To change it for yourself in this project, use <code>.claude/settings.local.json</code>.',
         },
         {
           id: 'ch15-q02', type: 'multi',
-          prompt: 'Which of the following belong in <code>settings.json</code>?',
+          prompt: 'Which of these do you set in <code>settings.json</code>?',
           options: [
-            'permissions (allow / ask / deny)',
-            'hooks (shell commands wired to lifecycle events)',
-            'env (vars set for every session and the commands it runs)',
-            'a default model pin',
-            'statusLine config',
-            'outputStyle pick',
-            'MCP server configuration',
+            'The MCP servers for your project',
+            'What Claude may do without asking',
+            'The model for this project',
+            'The steps of your report skill',
+            'The hooks that run by themselves',
           ],
-          correctIndexes: [0, 1, 2, 3, 4, 5],
-          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files" — first six belong; MCP servers go in <code>.mcp.json</code>, not settings.json.',
+          correctIndexes: [1, 2, 4],
+          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files": permissions, the model and hooks go there. MCP servers belong in <code>.mcp.json</code>, and each skill has its own file.',
         },
         {
           id: 'ch15-q03', type: 'multi',
-          prompt: 'Which of the following are valid permission outcomes for a tool call?',
+          prompt: 'Which of these match the right permission word?',
           options: [
-            '<code>allow</code> — runs immediately, no prompt',
-            '<code>ask</code> — you get a confirmation prompt first',
-            '<code>deny</code> — silently blocked, explanation in transcript',
-            '<code>warn</code> — runs but logs',
+            'Reading your notes may go ahead: <code>allow</code>',
+            'Deleting the archive must not happen: <code>ask</code>',
+            'Sending work to the team needs your OK: <code>ask</code>',
+            'Opening the password file must not happen: <code>deny</code>',
+            'Reading a web page needs your OK: <code>allow</code>',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Permissions: Allow, Ask, Deny" — three verbs; "warn" is invented.',
+          correctIndexes: [0, 2, 3],
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": <code>allow</code> runs at once, <code>ask</code> waits for you, and <code>deny</code> blocks it. If something must not happen, asking is not enough.',
         },
         {
           id: 'ch15-q04', type: 'single',
-          prompt: 'In a permission rule, what does <code>"Bash(npm test:*)"</code> match?',
+          prompt: 'In a permission rule, what does <code>"Bash(git push:*)"</code> match?',
           options: [
-            'Any Bash invocation',
-            'Bash commands starting with <code>npm test</code> (the pattern is a glob on the command line)',
-            'Only the literal string <code>npm test:*</code>',
-            'Anything except <code>npm test</code>',
+            'Each terminal command that Claude wants to run',
+            'Each command that starts with <code>git push</code>',
+            'Each command except the ones with <code>git push</code>',
+            'Each file that has <code>git push</code> in its name',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Permissions: Allow, Ask, Deny" — Tool(pattern) matchers narrow by argument; for Bash, the pattern is a glob over the command.',
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": <code>Bash</code> means terminal commands, and the text in brackets narrows it down. The star stands for whatever comes after.',
         },
         {
           id: 'ch15-q05', type: 'single',
-          prompt: 'Rena\'s "lab rule" for permission defaults:',
+          prompt: 'What is Rena\'s rule for a new kind of action?',
           options: [
-            'Allow everything by default; tighten later',
-            'Default to <code>ask</code>. Promote to <code>allow</code> only after seeing the same prompt three times in a row. Only <code>deny</code> the things that can ruin a Friday.',
-            'Deny everything; allow only after a security review',
-            'Mirror your teammate\'s settings.local.json',
+            'Start with <code>ask</code>, and <code>allow</code> it after three prompts in a row',
+            'Start with <code>allow</code>, and block it after the first mistake',
+            'Start with <code>deny</code>, and open it up after a security review',
+            'Start with the rules of a colleague, and change them later',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Permissions: Allow, Ask, Deny" — that\'s Rena\'s explicit rule.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": first you watch what Claude wants to do, and then you trust it. She keeps <code>deny</code> for the few things that can do real damage.',
         },
         {
           id: 'ch15-q06', type: 'single',
-          prompt: 'Roughly how many lifecycle hook events does Claude Code expose?',
-          options: ['About 5', 'About 12', 'Around 30 (and growing)', 'Over 200'],
+          prompt: 'You want a sound on your computer when Claude needs your attention. Which hook event do you use?',
+          options: [
+            '<code>PreToolUse</code>, before a tool runs',
+            '<code>SessionStart</code>, when a session begins',
+            '<code>Notification</code>, when Claude wants you',
+            '<code>PreCompact</code>, before a chat is shortened',
+          ],
           correctIndexes: [2],
-          explanation: 'Lesson "Claude Code Hook Events" — there are 30+ distinct events spanning the tool, session, subagent, and compaction lifecycles, and the set grows with releases. The point isn\'t the exact number — it\'s that there\'s a hook for nearly every lifecycle moment.',
+          explanation: 'Lesson "Claude Code Hook Events": there is an event for nearly every moment in a session. <code>Notification</code> fires when Claude is waiting for you, for example for an approval.',
         },
         {
           id: 'ch15-q07', type: 'multi',
-          prompt: 'Which hook events does the lesson group under "Tool lifecycle" and "Session lifecycle"?',
+          prompt: 'Which statements about hooks are true?',
           options: [
-            'PreToolUse',
-            'PostToolUse',
-            'SessionStart / SessionEnd',
-            'PreCompact / PostCompact',
-            'NetworkRequest',
+            'A hook runs on Anthropic\'s computers, not on yours',
+            'A <code>PreToolUse</code> hook can stop an action before it runs',
+            'A hook needs your approval each time that it runs',
+            'A slow hook makes you wait each time that it runs',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Claude Code Hook Events" — first four are in those clusters; NetworkRequest is invented.',
+          correctIndexes: [1, 3],
+          explanation: 'Lesson "Claude Code Hook Events": hooks run on your own computer, by themselves. That makes them good guards, but keep them quick and only add hooks you trust.',
         },
         {
           id: 'ch15-q08', type: 'single',
-          prompt: 'You want Prettier to run on every file Claude edits. Which hook event do you wire it to?',
+          prompt: 'After each change that Claude makes to a file, a small program must tidy the layout. Which hook event fits?',
           options: [
-            '<code>PreToolUse</code> with matcher <code>Edit|Write</code>',
-            '<code>PostToolUse</code> with matcher <code>Edit|Write</code>',
-            '<code>SessionEnd</code>',
-            '<code>UserPromptSubmit</code>',
+            '<code>PreToolUse</code>, for the tools Edit and Write',
+            '<code>UserPromptSubmit</code>, for each message you send',
+            '<code>SessionEnd</code>, for the moment you close Claude',
+            '<code>PostToolUse</code>, for the tools Edit and Write',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Claude Code Hook Events" — <code>PostToolUse</code> matched to Edit|Write is the canonical auto-format hook.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Claude Code Hook Events": "Post" means after. With <code>PreToolUse</code> the program would run before the change is there.',
         },
         {
           id: 'ch15-q09', type: 'single',
-          prompt: 'How does a <code>PreToolUse</code> hook BLOCK a dangerous tool call?',
+          prompt: 'A <code>PreToolUse</code> script sees a dangerous command. How must the script end to block it?',
           options: [
-            'It returns <code>"block": true</code> in JSON',
-            'It exits with code 2; stderr is shown to Claude, which can re-plan around the block',
-            'It exits with code 1 (any non-zero exit blocks)',
-            'It restarts Claude Code',
-            'It mutates the prompt',
+            'With <code>exit 2</code>, and Claude sees the reason',
+            'With <code>exit 1</code>, the usual code for an error',
+            'With <code>exit 0</code>, and a warning on the screen',
+            'With <code>"stop"</code> as the last line of its text',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Claude Code Hook Events" — exit code 2 (or a JSON <code>permissionDecision: deny</code>) blocks; exit 1 is a non-blocking error and the tool call proceeds.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Claude Code Hook Events": only <code>exit 2</code> means "no". With <code>exit 1</code> Claude Code notes an error, and the command still runs.',
         },
         {
           id: 'ch15-q10', type: 'multi',
-          prompt: 'Which of these are built-in output styles?',
-          options: ['Concise', 'Explanatory', 'Learning', 'Verbose'],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Status Line, Output Styles & Headless Mode" — the built-ins are Default, Proactive, Concise, Explanatory and Learning. There is no Verbose.',
+          prompt: 'What can you do with an output style?',
+          options: [
+            'Make Claude\'s answers shorter by default',
+            'Give Claude permission to delete files',
+            'Lower the price that you pay per answer',
+            'Have Claude explain more while it works',
+          ],
+          correctIndexes: [0, 3],
+          explanation: 'Lesson "Status Line, Output Styles & Headless Mode": styles such as Concise and Explanatory change how Claude talks to you. Permissions and prices are set elsewhere.',
         },
         {
           id: 'ch15-q11', type: 'multi',
-          prompt: 'For a nightly CI review with <code>claude -p</code>, which flags does the lesson recommend?',
+          prompt: 'Which statements about <code>claude -p "..."</code> are true?',
           options: [
-            '<code>--permission-mode plan</code> so CI can\'t accidentally change your source',
-            '<code>--output-format json</code> for parseable cost+duration',
-            '<code>--model ' + FACTS.opus.id + '</code> (explicit model pin)',
-            '<code>ANTHROPIC_API_KEY</code> in env (no interactive login)',
-            '<code>--allow-edits</code> for fix-ups',
+            'It opens a session and waits for your next message',
+            'It takes one prompt, gives one answer and stops',
+            'It can run from a script, with nobody at the keyboard',
+            'It only works inside the app on your phone',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Status Line, Output Styles & Headless Mode" — first four are the explicit recipe; <code>--allow-edits</code> would defeat the purpose.',
+          correctIndexes: [1, 2],
+          explanation: 'Lesson "Status Line, Output Styles & Headless Mode": this is Claude Code without the conversation. It is the building block for scheduled jobs, such as a report every Friday.',
         },
               {
           id: 'ch15-q13', type: 'single',
           prompt: 'What does auto mode actually do when Claude wants to run a command?',
           options: [
-            'Approves everything without checking — it is bypassPermissions under another name',
-            'A separate classifier model reviews the action and blocks anything that escalates beyond your request or looks driven by hostile content',
-            'Approves only commands already in your allow list',
-            'Queues the command until you return to the terminal',
+            'It approves the command, because auto mode skips the checks',
+            'It approves the command only if it is on your own allow list',
+            'It lets a second model check the command and block risky ones',
+            'It keeps the command until you are back and can approve it',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "The Three Permission Verbs" — auto mode is a classifier, not a blanket yes. It is a guard against prompt injection as much as a convenience. Your ask rules still prompt and deny rules still win.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": auto mode is not "yes to everything". The second model stops actions that go beyond your request, and your own <code>ask</code> and <code>deny</code> rules still count.',
         },
         {
           id: 'ch15-q14', type: 'single',
           prompt: 'What does <code>dontAsk</code> mode do?',
           options: [
-            'Silently approves anything not explicitly denied',
-            'Auto-denies anything not pre-approved via /permissions or an allow rule',
-            'Suppresses notifications but still prompts',
-            'Disables hooks for the session',
+            'It allows everything, so that Claude does not need to ask',
+            'It refuses everything that you did not approve beforehand',
+            'It hides the questions, and answers them with "yes" for you',
+            'It saves the questions, and asks them all at the end',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "The Three Permission Verbs" — dontAsk is the inverse of auto: unapproved calls are denied rather than queued for you.',
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": Claude does not ask, because the answer is already fixed. What is on your allow list runs, and the rest is refused.',
         },
 ],
     },
@@ -2110,7 +2299,7 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pr
   {
     id: 'ch16',
     title: 'Remote & Headless Claude Code',
-    subtitle: 'Side Quest — Run Claude Code on any always-on box',
+    subtitle: 'Side Quest: Run Claude Code on any always-on box',
     icon: '🖥️',
     xpReward: 500,
     // Side quests sit outside the main path. They don't gate floor
@@ -2124,9 +2313,29 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pr
     lessons: [
       {
         id: 'ch16-l01', title: 'Why Run Claude Code on a Remote Box?', xpReward: 125, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>The Always-On Specialist Setup</h2><p>Running Claude Code on a remote, always-on machine gives you a persistent environment not tied to a specific laptop. Pick whatever you have:</p><ul><li><strong>Cloud VM</strong> — any small Linux VM with at least 4 GB of RAM (many free tiers have only 1 GB, which is too little)</li><li><strong>NAS</strong> — Synology, QNAP, or any home-server box with shell access</li><li><strong>Raspberry Pi 4/5</strong> — a model with 4 GB of RAM or more, running the 64-bit OS</li><li><strong>WSL on Windows</strong> — treat it as the "remote" from your editor terminal</li><li><strong>GitHub Codespace</strong> — instant, free hours, zero setup</li></ul><p>This is the side quest — it combines every main-path concept on a single deployment: SSH workflows, persistent sessions, headless auth, CLAUDE.md, Business Brain, and multi-window Command Center.</p><h3>Use cases</h3><ul><li>Persistent sessions — start, disconnect, reconnect without losing state (tmux)</li><li>Centralised code storage — any machine can SSH in and continue</li><li>Scheduled automation — Claude Code workflows without tying up a laptop</li><li>Multi-Goal Command Center — multiple tmux sessions = multiple parallel workstreams</li></ul><p>The lessons that follow use a Synology NAS as the worked example because it covers the most setup steps (SSH enable, DSM Task Scheduler, etc.). Skim past anything that doesn\'t apply to your box and use the equivalent on yours — every step has an analog on every platform.</p>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>A Computer That Never Goes Home</h2>
+<p>This chapter is a side quest. It is the most technical part of the course, and you can do your job without it. But it answers a question that comes sooner or later: <strong>what happens when I close my laptop?</strong> Answer: Claude stops too.</p>
+<p>A <strong>remote box</strong> is a second computer that is always on. It stands somewhere else, and you use it through the network. Claude Code runs <em>there</em>.</p>
+<h3>What that gives you</h3>
+<ul>
+  <li>A long job goes on while you are on the train.</li>
+  <li>A job can start at six in the morning, with nobody there.</li>
+  <li>You can carry on from any computer: the one at work, the one at home.</li>
+</ul>
+<p>An example: every Friday at six, the box reads the week's tickets and writes a draft report. At nine you read it with your coffee. You will build exactly that in lesson 6.</p>
+<p>What it does <em>not</em> give you: a smarter Claude or a cheaper one. The model is the same, and so is the bill.</p>
+<h3>What can be a box?</h3>
+<ul>
+  <li><strong>A rented cloud computer.</strong> It needs at least 4 GB of memory. Many free offers have 1 GB, which is too little.</li>
+  <li><strong>A NAS</strong>: a small home or office server for files, for example from Synology. Not every model is strong enough.</li>
+  <li><strong>A Raspberry Pi 4 or 5</strong>: a tiny computer. Take one with 4 GB or more, and its 64-bit system.</li>
+  <li><strong>An old laptop</strong> that stays plugged in, with its sleep mode switched off.</li>
+</ul>
+<p>Most of these run <strong>Linux</strong>, a system like Windows or macOS that you mainly control with typed commands. You know the most important ones already.</p>
+<div class="callout"><strong>Common mistake.</strong> Putting customer data on a private box at home. Ask your IT team first. They may already have a server for this.</div>
+<p><strong>When you don't need a box:</strong> if you only want to look at Claude from your phone (lesson 7), or if a job can run in the cloud (lesson 8). Read those two first if you are in a hurry. They are much less work.</p>`,
         check: {
           question: 'You want Claude to do a job every night, but your laptop is closed then. What does a remote box give you?',
           options: [
@@ -2141,9 +2350,34 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pr
       },
       {
         id: 'ch16-l02', title: 'SSH Access to Your Remote Box', xpReward: 125, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>Enabling SSH Access</h2><p>Get a shell on the remote box however your platform exposes one:</p><ul><li><strong>Synology DSM:</strong> Control Panel → Terminal &amp; SNMP → Enable SSH service.</li><li><strong>Cloud VM:</strong> Usually SSH is on by default — grab the public IP from the provider\'s console.</li><li><strong>Raspberry Pi:</strong> <code>sudo raspi-config</code> → Interface Options → SSH Enable. (Or drop an empty <code>ssh</code> file on the boot partition for first-boot enable.)</li><li><strong>WSL:</strong> <code>wsl</code> from a Windows terminal — you\'re already in.</li><li><strong>Codespace:</strong> the integrated terminal IS the shell.</li></ul><pre><code># Once SSH is on, connect from your laptop:\nssh user@1.2.3.4         # cloud VM by IP\nssh admin@192.168.1.x    # NAS / Pi on your LAN\nssh pi@raspberrypi.local # Pi via mDNS</code></pre><h3>SSH key auth + config shortcut</h3><p>One-time setup — replaces password prompts with a single short alias:</p><pre><code>ssh-keygen -t ed25519 -C "remote-dev"\nssh-copy-id user@&lt;host&gt;\n\n# ~/.ssh/config — pick any alias\nHost remote-dev\n  HostName 1.2.3.4          # or 192.168.1.x, or *.fly.dev\n  User user                 # or admin / pi / ubuntu / root\n  IdentityFile ~/.ssh/id_ed25519\n  ServerAliveInterval 60</code></pre><p>Connect with just: <code>ssh remote-dev</code></p><p><em>The rest of these lessons use <code>ssh nas</code> as a stand-in for whatever you named yours.</em></p>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>A Terminal Window into Another Computer</h2>
+<p>The box has no screen. So how do you type on it? With <strong>SSH</strong>. It is a program that opens a safe, locked line to another computer. You type in your own terminal, and the commands run over there. Windows, macOS and Linux normally have it already.</p>
+<pre><code>ssh anna@192.168.1.50</code></pre>
+<p>That means: sign in as <code>anna</code> on the computer with this address. From now on, everything you type happens on the box. With <code>exit</code> you are back home.</p>
+<h3>Switch it on first</h3>
+<ul>
+  <li><strong>Rented cloud computer:</strong> normally on. The provider's website shows the address.</li>
+  <li><strong>Synology NAS:</strong> Control Panel, then <em>Terminal &amp; SNMP</em>, then <em>Enable SSH service</em>.</li>
+  <li><strong>Raspberry Pi:</strong> type <code>sudo raspi-config</code> on it, then <em>Interface Options</em>, then <em>SSH</em>.</li>
+</ul>
+<h3>Never type the password again</h3>
+<p>A <strong>key</strong> is better than a password. It is a pair of files: one stays with you, the other goes to the box. Do this once, on your own computer:</p>
+<pre><code>ssh-keygen -t ed25519
+cat ~/.ssh/id_ed25519.pub | ssh anna@192.168.1.50 "mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys"</code></pre>
+<p>The first line makes the pair. The second one brings the public half (<code>.pub</code>) to the box and asks for your password one last time.</p>
+<h3>And a short name</h3>
+<p>Put this in the file <code>config</code> in the folder <code>.ssh</code> of your home folder. The file has no ending such as <code>.txt</code>.</p>
+<pre><code>Host remote-box
+  HostName 192.168.1.50
+  User anna
+  IdentityFile ~/.ssh/id_ed25519</code></pre>
+<p>From now on, this is enough:</p>
+<pre><code>ssh remote-box</code></pre>
+<p>In the next lessons the box is called <code>remote-box</code>. Take any name you like.</p>
+<div class="callout"><strong>Common mistake.</strong> Sending somebody the wrong half. <code>id_ed25519.pub</code> may go to the box. <code>id_ed25519</code>, without <code>.pub</code>, is the real key. It never leaves your computer.</div>
+<p><strong>When not to do it:</strong> don't open a box at home to the whole internet just to reach it. Ask someone who knows networks, or use a VPN.</p>`,
         check: {
           question: 'Every time you connect to your server, you type its address and a password. What is the one-time fix?',
           options: [
@@ -2153,14 +2387,36 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pr
             'A note with the password in your CLAUDE.md',
           ],
           correctIndex: 0,
-          explanation: 'The key replaces the password and the alias replaces the address. After that you only type something like `ssh remote-dev`.',
+          explanation: 'The key replaces the password and the alias replaces the address. After that you only type something like `ssh remote-box`.',
         },
       },
       {
         id: 'ch16-l03', title: 'Installing Node.js and Claude Code', xpReward: 125, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>Getting Claude Code on the Remote Box</h2><p>The native installer is the easiest path on most boxes — Linux x86_64 / arm64 and macOS are all supported. If your platform is unusual (DSM with limited curl, BusyBox, locked-down container), use the npm path.</p><pre><code># Option A: Native installer (recommended on Linux/macOS, including Pi and most NAS firmware)\ncurl -fsSL https://claude.ai/install.sh | bash\n\n# Option B: npm path (needs Node.js 22+; same 64-bit platforms)\n# Install nvm (check https://github.com/nvm-sh/nvm for the latest version)\ncurl -o- https://raw.githubusercontent.com/nvm-sh/nvm/HEAD/install.sh | bash\nsource ~/.bashrc\nnvm install 24 && nvm use 24\nnpm install -g @anthropic-ai/claude-code\n\n# API key for headless auth (works on any box).\n# On a Claude subscription instead? Run: claude setup-token\necho \'export ANTHROPIC_API_KEY="sk-ant-..."\' >> ~/.bashrc\nsource ~/.bashrc\n\n# Verify\nclaude --version</code></pre><h3>Platform notes</h3><ul><li><strong>Pi:</strong> Option A works on Pi OS 64-bit. Claude Code does not run on 32-bit Pi OS, so reinstall the 64-bit version first.</li><li><strong>Cloud VM / Codespace:</strong> Option A. Done in 60 seconds.</li><li><strong>WSL:</strong> Option A from inside your WSL shell. Don\'t install via Windows — install inside the Linux env.</li><li><strong>Synology DSM:</strong> Option B is the safest path on DSM 7.x.</li></ul>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Claude Code Moves In</h2>
+<p>You are signed in on the box with <code>ssh remote-box</code>. Everything in this lesson is typed <em>there</em>, not on your laptop. These are Linux commands, so they also look the same if your laptop runs Windows.</p>
+<h3>The normal way</h3>
+<pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<p>Close the connection with <code>exit</code>, connect again, and check:</p>
+<pre><code>claude --version</code></pre>
+<p>If you see a version number, it works.</p>
+<h3>The other way: npm</h3>
+<p>Some systems are special. A Synology NAS is one of them. There, <strong>npm</strong> gives the fewest problems. It is a program that installs other programs, and it is part of <strong>Node.js</strong>. You need Node.js ${FACTS.nodeMinForNpm} or newer. On a Synology you find Node.js in the Package Center. Then:</p>
+<pre><code>npm install -g @anthropic-ai/claude-code</code></pre>
+<p>If it says "permission denied", don't fight it alone. Copy the message to Claude on your laptop and ask what to do on your system.</p>
+<h3>Signing in without a browser</h3>
+<ul>
+  <li><strong>With your Claude plan:</strong> start <code>claude</code>, press <kbd>c</kbd> to copy the login address, and open it in the browser on your laptop. If the page shows you a code, paste it into the terminal.</li>
+  <li><strong>For scripts, with your plan:</strong> <code>claude setup-token</code> gives you a token that is valid for one year. Store it under the name <code>CLAUDE_CODE_OAUTH_TOKEN</code>.</li>
+  <li><strong>With an API key</strong> (paid per use): store it under the name <code>ANTHROPIC_API_KEY</code>. Claude Code finds it by that name.</li>
+</ul>
+<p>"Store it under a name" is one line in the file <code>.bashrc</code> in your home folder on the box:</p>
+<pre><code>export ANTHROPIC_API_KEY="your-key"</code></pre>
+<p>The box reads it each time you connect.</p>
+<div class="callout"><strong>Common mistake.</strong> Writing the key in CLAUDE.md or in a prompt. Others may read those, and then they pay with your money. If it happens, delete the key in the Claude Console and make a new one.</div>
+<div class="callout"><strong>Raspberry Pi:</strong> Claude Code needs the 64-bit system. On the 32-bit one nothing helps, not even npm. Install the 64-bit system first.</div>
+<p><strong>When not to use an API key:</strong> if you have a Claude plan. An API key is billed separately.</p>`,
         check: {
           question: 'Your Raspberry Pi has the 32-bit Pi OS, and Claude Code won\'t run on it. What do you do?',
           options: [
@@ -2175,9 +2431,34 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pr
       },
       {
         id: 'ch16-l04', title: 'Persistent Sessions with tmux', xpReward: 125, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>Sessions That Survive Disconnection</h2><div class="term-shot" data-shot="ch16-l04"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">ssh remote-dev — tmux: claude-work</span></div><div class="term-shot-body"><span class="ts-dim">$</span> tmux new-session -s claude-work\n<span class="ts-dim">$</span> cd /volume1/projects/my-app\n<span class="ts-dim">$</span> claude\n<span class="ts-gold">✻ Welcome to Claude Code!</span> <span class="ts-dim">' + FACTS.sonnet.id + ' · /volume1/projects/my-app</span>\n\n<span class="ts-cy">&gt;</span> Keep refactoring the importer — I might lose this connection.\n<span class="ts-ok">●</span> Understood. I\'ll keep working through the importer module —\nreattach whenever, this session isn\'t going anywhere.\n\n<span class="ts-tmuxbar">[claude-work] 0:claude*                                  "nas" 23:14</span></div><div class="term-shot-cap">Simulated terminal — run it yourself and you\'ll see the live version.</div></div><p>tmux is the same on every Unix-y box — NAS, cloud VM, Pi, WSL, Codespace. The flow:</p><pre><code>ssh remote-dev               # whatever you named yours\ntmux new-session -s claude-work\ncd ~/projects/my-app         # or /volume1/projects/my-app on Synology\nclaude\n# Detach: Ctrl+B then D\n\n# Reconnect from any machine:\nssh remote-dev\ntmux attach -t claude-work</code></pre><p>Your laptop can sleep, crash, or close its lid — the Claude session keeps running. Open your laptop the next morning and reattach.</p><h3>Install if not already present</h3><pre><code># Debian / Ubuntu / Pi OS / WSL\nsudo apt install tmux\n# Synology DSM — not included; install it with Entware\n# macOS\nbrew install tmux</code></pre><h3>Multi-Goal Command Center</h3><pre><code>tmux new-session -s work\n# Ctrl+B C = new window\n# Window 1: auth refactor\n# Window 2: documentation\n# Window 3: test generation\n# Switch: Ctrl+B N / Ctrl+B P</code></pre>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Leave the Room, Keep the Work</h2>
+<p>You are connected to the box, Claude is working, and the train goes into a tunnel. The connection breaks. Normally, everything you started in it stops as well.</p>
+<p><strong>tmux</strong> prevents that. It is a small program on the box that holds your terminal session. You are only a visitor who looks in. If you go, the session stays.</p>
+<h3>The three commands</h3>
+<p>All of them on the box, after <code>ssh remote-box</code>:</p>
+<pre><code>tmux new-session -s claude-work     # open a session with a name
+cd ~/kedash-support
+claude                              # start Claude in it</code></pre>
+<p>You may also type <code>tmux new</code>. That is the short form of <code>tmux new-session</code>.</p>
+<div class="term-shot" data-shot="ch16-l04"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">remote-box, tmux: claude-work</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Go through all 140 help pages and list the outdated ones in
+outdated.md. I may lose this connection.
+
+<span class="ts-ok">●</span> I'll work through them and write each result to outdated.md.
+You can come back to this session at any time.
+
+<span class="ts-tmuxbar">[claude-work] 0:claude*                      "remote-box" 23:14</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<p>The bar at the bottom shows that you are in tmux. Now leave: press <kbd>Ctrl</kbd>+<kbd>B</kbd>, let go, then press <kbd>D</kbd> (for "detach"). Claude goes on. If the connection simply breaks, it goes on as well.</p>
+<p>Later, from any computer:</p>
+<pre><code>ssh remote-box
+tmux attach -t claude-work          # back in, where it is now</code></pre>
+<h3>Several jobs</h3>
+<p>One session can hold several windows, one for each job. <kbd>Ctrl</kbd>+<kbd>B</kbd> and then <kbd>C</kbd> opens a new one. <kbd>Ctrl</kbd>+<kbd>B</kbd> and then <kbd>N</kbd> goes to the next. That is Sam's command center from Chapter 14, on a machine that never sleeps.</p>
+<h3>If tmux isn't there</h3>
+<p>On Ubuntu, Debian and Raspberry Pi: <code>sudo apt install tmux</code>. On a Synology it is not included, and you need an extra package collection such as Entware. tmux doesn't exist for Windows itself, but here it runs on the box, so that doesn't matter.</p>
+<div class="callout"><strong>Common mistake.</strong> Typing <code>tmux new-session</code> again when you come back. That opens a second, empty session. You want <code>attach</code>. Forgotten the name? <code>tmux ls</code> lists them all.</div>
+<p><strong>What it doesn't survive:</strong> a restart of the box. And if Claude asks you something, it waits until you look in.</p>`,
         check: {
           question: 'Claude is working in the tmux session `claude-work` on your server when your train loses its connection. What do you do at home?',
           options: [
@@ -2192,9 +2473,33 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pr
       },
       {
         id: 'ch16-l05', title: 'Remote-Box CLAUDE.md and Final Integration', xpReward: 125, videos: [],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: '<h2>Applying Everything You\'ve Learned</h2><p>A global <code>~/.claude/CLAUDE.md</code> on the remote box tells Claude the environment it\'s in. The shape is identical across hosts — only the specifics change:</p><pre><code># Example A — Synology NAS\nRunning on Synology DS925+, DSM 7.x, x86_64.\nNode.js via nvm. Projects in /volume1/projects/.\nNo browser available. Persistent sessions via tmux.\n\n# Example B — small cloud VM\nRunning on Ubuntu 24.04 LTS, x86_64, 4 GB RAM.\nNode.js 24 via nvm. Projects in /home/dev/projects/.\nNo browser available. Persistent sessions via tmux.\n\n# Example C — Raspberry Pi 5\nRunning on Pi OS 64-bit (Bookworm), aarch64.\nNode.js 24 via nvm. Projects in ~/projects/.\nNo browser available. Persistent sessions via tmux.\n\n## Business Context (any host)\nGlobal: ~/shared/business-brain/\nPer-project: .business-brain/ in each project root.</code></pre><p>The "no browser available" line is doing real work: Claude will offer terminal-only flows for tasks that would normally suggest opening a docs page.</p><p>Most always-on boxes can run scheduled scripts that start tmux sessions, invoke Claude Code skills, and deposit output files — fully unattended scheduled automation on hardware that never sleeps. (You\'ll wire one up in the next lesson.)</p>',
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Tell Claude Where It Lives</h2>
+<p>Claude on the box is a new colleague in an unknown building. It doesn't know that there is no screen, and it doesn't know where your files are. Two minutes of writing spare you a lot of wrong suggestions.</p>
+<p>The right place is the <em>personal</em> CLAUDE.md <strong>on the box</strong>: <code>~/.claude/CLAUDE.md</code> there. It counts for every folder on that machine. It has nothing to do with the personal file on your laptop.</p>
+<h3>An example</h3>
+<pre><code># This machine
+A Synology NAS in the office, always on. No screen.
+No browser available. Give me steps for the terminal.
+My projects are in /volume1/projects/.
+Long jobs run in tmux.
+
+# Company knowledge
+Each project has its own .business-brain/ folder.
+Read the INDEX.md in there first.</code></pre>
+<p>You move to a small rented server with Ubuntu? The form stays, and only the details change:</p>
+<pre><code># This machine
+A rented cloud server with Ubuntu, 4 GB of memory. No screen.
+No browser available. Give me steps for the terminal.
+My projects are in /home/anna/projects/.</code></pre>
+<p>You don't have to know these details. Ask Claude on the box: <code>Find out which system this is and how much memory it has. Then suggest a short "This machine" part for the personal CLAUDE.md on this computer.</code></p>
+<h3>What the lines do</h3>
+<p>"No browser available" is the most useful one. Without it, Claude may say "open this page and click on Allow", on a machine that cannot show a page. With it, you get a way that works in the terminal. It is a hint, not a lock: it doesn't forbid the internet.</p>
+<h3>And your files?</h3>
+<p>The folder has to get onto the box too, with its CLAUDE.md, its skills and its Business Brain. The easiest way is git. Then both computers get the same version. Ask Claude to set that up with you.</p>
+<div class="callout"><strong>Common mistake.</strong> Changing files on the laptop <em>and</em> on the box. After a week nobody knows which version counts. Decide which one is the main place, and always fetch the newest version before you begin.</div>
+<p><strong>What doesn't belong in there:</strong> passwords and keys, and rules for one single project. Those go in the CLAUDE.md of that project's folder.</p>`,
         check: {
           question: 'You move your work from a NAS to a small Ubuntu server. What do you change in the `~/.claude/CLAUDE.md` there?',
           options: [
@@ -2209,51 +2514,43 @@ echo "[$model] $(git branch --show-current 2>/dev/null) · \\\$$cost"</code></pr
       },
       {
         id: 'ch16-l06', title: 'Scheduled Automation with Human Gates', xpReward: 125, videos: [{"title": "Claude Code + GitHub Actions", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=L_WFEgry87M"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>Automating the Repetitive 80%</h2>
-<p>The remote box is always on. <code>claude -p</code> runs unattended. Whatever your scheduler is — cron, systemd timer, Synology Task Scheduler, Windows Task Scheduler driving WSL — you have round-the-clock automation. The senior-engineer rule for what to automate:</p>
-<blockquote>Automate the predictable work. Keep a human in the loop for the judgment calls.</blockquote>
-<h3>The weekly report — a complete example</h3>
-<pre><code>Weekly Report Workflow:
-1. [Auto]  Collect: git log, open PRs, closed tickets
-2. [Auto]  Draft: run /weekly-status skill via \`claude -p\` (headless)
-3. [Human] Review and edit the draft in the morning
-4. [Auto]  Send to Slack #team-updates
-5. [Auto]  Archive to .business-brain/reports/</code></pre>
-<h3>The launcher script (works on every platform)</h3>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Friday, Six in the Morning, Nobody There</h2>
+<p>Now the pieces come together: <code>claude -p</code> works without a chat, and a computer can start it by the clock. One question remains: what may run alone, and what not?</p>
+<blockquote>Automate what is the same every week. Keep people for the judgement.</blockquote>
+<h3>The weekly report</h3>
+<ol>
+  <li><strong>Computer:</strong> collects the tickets of the week</li>
+  <li><strong>Computer:</strong> Claude writes a draft with your skill <code>/weekly-status</code></li>
+  <li><strong>Person:</strong> reads the draft, corrects it, and says yes</li>
+  <li><strong>Computer:</strong> sends it and files it</li>
+</ol>
+<p>Step 3 is the <strong>human gate</strong>. Two minutes are often enough. But without it, one day a wrong number goes to 300 customers. So: draft, approve, send. Never send what nobody has seen.</p>
+<h3>The script</h3>
+<p>A <strong>script</strong> is a text file with commands that run one after the other. On a Linux box or a Mac, <code>weekly-report.sh</code>:</p>
 <pre><code>#!/bin/sh
-# ~/scripts/weekly-report.sh   (or /volume1/scripts/ on Synology)
-cd ~/projects/kedash-support     # or /volume1/projects/... on Synology
-export ANTHROPIC_API_KEY="sk-ant-..."
-claude -p "Run the /weekly-status skill. Save the draft to reports/draft.md." \\
-  --model ${FACTS.sonnet.id} \\
-  --permission-mode acceptEdits \\
-  --output-format json &gt; reports/last-run.json
-</code></pre>
-<p><code>--permission-mode acceptEdits</code> lets the run write <code>reports/draft.md</code> without anyone at the keyboard. <strong>Plan mode would not work here</strong>: it blocks every edit until a human approves the plan, and a headless run has no human — the draft would never be written. Keep plan mode for review-only jobs whose output is the JSON on stdout (Chapter 15), and keep the Slack/send step behind the human gate below.</p>
-<div class="callout"><strong>No box at all?</strong> <code>/schedule</code> creates a cloud scheduled task that runs on Anthropic's infrastructure even with your laptop closed (it needs GitHub access to the repo, runs at most hourly, and pushes to <code>claude/</code> branches unless you tell it otherwise). The script above is the self-hosted equivalent.</div>
-<h3>Scheduling it</h3>
-<p>Pick whichever scheduler your box provides — all of these run the same script:</p>
-<pre><code># Linux / cloud VM / Pi / WSL — cron
-crontab -e
-0 6 * * 5 ~/scripts/weekly-report.sh
-
-# Linux / cloud VM — systemd timer (cleaner logs)
-# ~/.config/systemd/user/weekly-report.timer  →  OnCalendar=Fri 06:00
-
-# Synology DSM
-# Control Panel → Task Scheduler → Create → Scheduled Task →
-# User-defined script. Friday 06:00.
-
-# Windows (WSL backend)
-# Task Scheduler → Create Basic Task → Action: wsl.exe ~/scripts/weekly-report.sh</code></pre>
-<p>Friday 06:00. The draft is waiting when the team logs in.</p>
-<h3>The gate principle</h3>
-<p>Every workflow that produces external-facing output needs at least one human gate. A 2-minute skim before posting to Slack is often enough — but it must exist. The pattern: auto-draft → human approve → auto-distribute. Never auto-distribute something that hasn't been seen.</p>
-<h3>Idle behaviour matters for cost</h3>
-<p>From Chapter 12: on an API-key run like this one, the prompt cache lasts ${FACTS.cache.otherTtl}. Scheduled jobs spawning fresh sessions every hour pay the cache miss on every run. That's fine — the alternative (a long-lived idle session) wastes more. Just be aware of the trade-off when you design the cadence.</p>
-<p><strong>Congratulations.</strong> You've completed the Remote & Headless side quest. From first session to unattended scheduled automation on whatever box you have — you have the full toolkit: Business Brain, lean CLAUDE.md, the Memory Framework, refined skills, token efficiency, Plan Mode, model selection, subagent dispatch, MCP integration, hardened settings, and unattended scheduled automation.</p>`,
+export PATH="$HOME/.local/bin:$PATH"
+cd ~/kedash-support
+claude -p "Run the weekly-status skill. Save the draft as reports/draft.md." --model sonnet --permission-mode acceptEdits --output-format json &gt; last-run.json</code></pre>
+<p>On Windows, <code>weekly-report.cmd</code>:</p>
+<pre><code>cd /d "%USERPROFILE%\\kedash-support"
+claude -p "Run the weekly-status skill. Save the draft as reports/draft.md." --model sonnet --permission-mode acceptEdits --output-format json &gt; last-run.json</code></pre>
+<p>In both, the line with <code>cd</code> must name the place where your folder really is. Not sure? Type <code>pwd</code> in the folder.</p>
+<p><code>acceptEdits</code> lets Claude save the file, although nobody is there to say yes. <strong>Plan mode would not work here</strong>: it wants a person to approve the plan, so the draft would never be written. <code>last-run.json</code> shows you afterwards whether it worked and what it cost.</p>
+<h3>The clock</h3>
+<ul>
+  <li><strong>Windows:</strong> open <em>Task Scheduler</em>, choose <em>Create Basic Task</em>, weekly, Friday, 06:00, and choose the <code>.cmd</code> file.</li>
+  <li><strong>Synology:</strong> Control Panel, then <em>Task Scheduler</em>, then a <em>user-defined script</em>.</li>
+  <li><strong>Linux and Mac:</strong> <code>cron</code>. Type <code>crontab -e</code> and add this line. It means: minute 0, hour 6, any day, any month, weekday 5 (Friday).</li>
+</ul>
+<pre><code>0 6 * * 5 sh ~/weekly-report.sh</code></pre>
+<div class="callout"><strong>Trust the folder first.</strong> Start <code>claude</code> once by hand in that folder, on that computer, and choose "Yes, I trust this folder". Without that, <code>claude -p</code> ignores the <code>allow</code> rules in the folder's settings, and the night job is refused.</div>
+<p>Run the script once by hand before you give it to the clock. The clock's version doesn't always know your login: if you use a key or a token, put it where the script can read it, and nobody else.</p>
+<h3>What it costs</h3>
+<p>With an API key, the cache from Chapter 12 lives for ${FACTS.cache.otherTtl}. So each run pays full price for reading its instructions. That is fine. Keeping a session open all day would cost more.</p>
+<div class="callout"><strong>Common mistake.</strong> Letting the script run and never looking. After a password change it can fail for weeks. Put a date in the draft, so that an old one catches your eye.</div>
+<p><strong>When not to automate:</strong> if the job is different every time, or if you haven't done it by hand three times yet. Then you don't know what "right" looks like.</p>`,
         check: {
           question: 'Your nightly script must save `reports/draft.md` while everyone is asleep. Why does Plan Mode not work for this?',
           options: [
@@ -2268,28 +2565,33 @@ crontab -e
       },
       {
         id: 'ch16-l07', title: 'Remote Control: Your Machine, Your Phone', xpReward: 130, videos: [{"title": "Using Claude Code Remote Control", "channel": "Claude", "url": "https://www.youtube.com/watch?v=Ko7_tC1fMMM"}],
-        lastVerified: '2026-12-03',
-        verifiedAgainstVersion: 'v2.1.335',
-        content: `<h2>You May Not Need the Remote Box</h2>
-<p>The rest of this chapter builds a genuine remote workstation: SSH in, install Node, keep sessions alive with tmux. That is still the right answer when you want Claude Code running on hardware that is <em>always on</em> and independent of your laptop — a NAS, a VPS, a build server.</p>
-<p>But if what you actually want is "start something at my desk and check on it from the sofa", there is a built-in feature for exactly that, and it needs no SSH, no tmux and no second machine.</p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Maybe You Don't Need a Box at All</h2>
+<p>Many people build a server although they only want one thing: start a job at the desk, and look at it from the sofa. For that there is something much simpler, and it is built in.</p>
 <h3>Remote Control</h3>
-<p><strong>Remote Control</strong> connects claude.ai/code — or the Claude app on iOS and Android — to a session running on your own machine. Claude keeps running locally the whole time, so your filesystem, your MCP servers and your project config all stay where they are. Nothing moves to the cloud; only the conversation does.</p>
-<pre><code>claude --remote-control        # a normal session, also reachable remotely (--rc works too)
-claude remote-control          # server mode: no local prompt, waits for remote connections
-/remote-control                # turn it on for the session you are already in (/rc)</code></pre>
-<p>In server mode the terminal prints a session URL and shows connection status; press <kbd>space</kbd> for a QR code to open it on your phone. Name a session with <code>--name "Billing refactor"</code> so it is findable in the list at claude.ai/code.</p>
-<p>You can drive the same session from your terminal, a browser and your phone interchangeably — messages, subagent progress and workflow state stay in sync across every connected device.</p>
-<div class="callout"><strong>Sign in first.</strong> Remote Control needs a claude.ai login (<code>/login</code>). It is available on every paid Claude plan, but not with an API key, and on Team and Enterprise an Owner must switch it on in the Claude Code admin settings before it works.</div>
-<h3>Related: sessions that don't run on your machine at all</h3>
-<p>Two neighbours worth knowing by name. <code>claude --cloud</code> starts a session on Anthropic's infrastructure rather than your box — useful when you want work to continue with your laptop shut. And <code>/teleport</code> pulls one of those cloud sessions <em>down</em> into your terminal, so you can finish locally what you started on the web.</p>
-<h3>So which do you use?</h3>
-<ul>
-  <li><strong>Remote Control</strong> — you want your own environment, reachable from another device. Your files, your tools, your machine doing the work.</li>
-  <li><strong>Cloud sessions</strong> (<code>--cloud</code>) — you want the work to happen somewhere that isn't your machine, and you don't need your local filesystem.</li>
-  <li><strong>SSH + tmux</strong> (the rest of this chapter) — you want a persistent box <em>you</em> control, running on your terms, with everything installed the way you like it. Still the answer for a NAS or a home server.</li>
-</ul>
-<p>These are not competitors so much as three different answers to "where should the work happen". The chapter's remote box is worth building; just build it because you want that box, not because you think it is the only way to reach Claude Code from your phone.</p>`,
+<p><strong>Remote Control</strong> connects your phone, or any browser, to a session that is running on <em>your</em> computer. Claude goes on working there, with your files and your settings. The files stay where they are. Only the conversation travels.</p>
+<p>In a session that is already running, type:</p>
+<pre><code>/remote-control</code></pre>
+<p>You get a link. Open it, or go to <code>claude.ai/code</code> or the Claude app on your phone and choose the session there. Then the same conversation is on both devices. You can answer on either one.</p>
+<p>An example: Claude is sorting 900 old files, and you have to go to a meeting. In the meeting your phone shows: "I found 40 duplicates. Delete them?" You type "Move them to a folder called duplicates instead." When you come back, it is done.</p>
+<h3>Starting it from the beginning</h3>
+<pre><code>claude --remote-control      # a normal session, also on your phone
+claude remote-control        # only waits for connections</code></pre>
+<p>With the second one, the space bar shows a QR code for your phone camera.</p>
+<div class="callout"><strong>What you need.</strong> A paid Claude plan and a sign-in with <code>/login</code>. It doesn't work with an API key. In a Team or Enterprise plan, an owner has to switch it on first.</div>
+<h3>If your computer should be off</h3>
+<p>Then the work has to happen somewhere else. <code>claude --cloud "your task"</code> starts a session on Anthropic's computers. With <code>/teleport</code> you can later bring that session into your own terminal. In the cloud, though, Claude doesn't see the files on your laptop.</p>
+<h3>Which one?</h3>
+<table>
+  <thead><tr><th>You want</th><th>Take</th></tr></thead>
+  <tbody>
+    <tr><td>To follow your own computer from your phone</td><td>Remote Control</td></tr>
+    <tr><td>Your computer off, and no local files needed</td><td>A cloud session</td></tr>
+    <tr><td>A machine of your own that is always on</td><td>A box with SSH and tmux</td></tr>
+  </tbody>
+</table>
+<div class="callout"><strong>Common mistake.</strong> Closing the laptop. Remote Control is only a window into your computer. If the computer sleeps, Claude sleeps too.</div>`,
         check: {
           question: 'Claude is busy on your computer. You want to follow that same session from your phone, with the work staying on your computer. What do you type in it?',
           options: [
@@ -2304,65 +2606,69 @@ claude remote-control          # server mode: no local prompt, waits for remote 
       },
       {
         id: 'ch16-l08', title: 'Recurring Work: /loop, /goal and /schedule', xpReward: 130, videos: [{"title": "How the Claude Code team uses Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=S-sYlFiGFv8", "start": 401}],
-        lastVerified: '2026-11-25',
-        verifiedAgainstVersion: 'v2.1.332',
-        content: `<h2>Let It Keep Going — Deliberately</h2>
-<p>The weekly-report script (Lesson 6) runs on <em>your</em> box. Claude Code also has three built-in ways to keep work going without you typing every step. Each fits a different job.</p>
-<h3>/loop — repeat while this session is open</h3>
-<pre><code>/loop 5m check whether the deploy finished and tell me when it does
-/loop 1h triage new issues labelled "bug"
-/loop                       # no interval: Claude picks 1 min – 1 h based on what it sees</code></pre>
-<p>Units are <code>s</code>, <code>m</code>, <code>h</code> and <code>d</code> (seconds round up to a minute). With no prompt it runs a built-in maintenance prompt — or your own <code>.claude/loop.md</code>. Loops only fire <strong>while Claude Code is running and idle</strong>, a session holds up to 50 of them, and recurring ones expire after 30 days. Close the terminal and they stop.</p>
-<h3>/goal — keep working until a condition is true</h3>
-<pre><code>/goal all tests in tests/billing pass, or stop after 20 turns
-/goal clear</code></pre>
-<p>After each turn, a separate model checks the condition and returns <em>not yet</em>, <em>met</em> or <em>impossible</em>. It doesn't run tools itself, so it can only judge what Claude has shown in the conversation — phrase conditions as things Claude will visibly prove (test output, a file's contents). Always add a bound ("or stop after 20 turns"). <code>/goal</code> doesn't change your permission mode, and it also works headless: <code>claude -p "/goal CHANGELOG.md has an entry for every PR merged this week"</code>.</p>
-<h3>/schedule — run in the cloud, laptop closed</h3>
-<p><code>/schedule</code> (alias <code>/routines</code>) creates a <strong>cloud scheduled task</strong> that runs on Anthropic-managed infrastructure. It needs GitHub access to clone your repo, each run starts in auto mode, pushes go only to <code>claude/</code> branches, and it can't run more often than hourly. It needs a Claude subscription login (Pro, Max, Ultra, Team or Enterprise), not an API key. Manage tasks at claude.ai/code/routines.</p>
+        lastVerified: '2026-12-22',
+        verifiedAgainstVersion: 'v2.1.355',
+        content: `<h2>Three Ways to Keep Work Going</h2>
+<p>The script from lesson 6 runs on your own box. Claude Code also has three commands of its own for work that goes on without you typing each step. They sound alike, but each one answers a different question.</p>
+<h3>/loop: do it again and again, while I'm here</h3>
+<pre><code>/loop 30m Look in the inbox/ folder. If there are new files, tell me
+which ones, and which one is urgent.</code></pre>
+<p>Every 30 minutes, Claude looks and reports. You can use <code>m</code> for minutes, <code>h</code> for hours and <code>d</code> for days. If you leave the time out, Claude chooses it.</p>
+<p>A loop runs only <strong>while your session is open</strong> and Claude has nothing else to do. Close the window, and it stops. After 30 days it ends by itself.</p>
+<h3>/goal: don't stop until this is true</h3>
+<pre><code>/goal newsletter.md has five items, each with a link, or stop after 10 turns</code></pre>
+<p>Normally Claude stops after each answer. With a goal, it carries on. After each round, a second model reads the conversation and decides: reached, not yet, or impossible.</p>
+<p>That judge sees only what is written in the conversation. So choose a goal that can be <em>seen</em>: a number, a file, a list without gaps. "The newsletter is good" is not a goal, because nobody can check it. And always give a limit, such as "or stop after 10 turns". <code>/goal clear</code> ends it early.</p>
+<h3>/schedule: do it at fixed times, even without me</h3>
+<pre><code>/schedule every weekday at 7:00, write a short summary of the news about
+our three competitors</code></pre>
+<p>This makes a <strong>cloud scheduled task</strong>. It runs on Anthropic's computers, so yours can be off. You need a paid Claude plan, and once per hour is the fastest rhythm. It doesn't see the files on your laptop. It works with what it can reach from the cloud: the web, services you have connected, and project folders on GitHub.</p>
+<p>You find your tasks and their results at <code>claude.ai/code/routines</code>.</p>
 <h3>Which one?</h3>
 <table>
-  <thead><tr><th>Job</th><th>Use</th></tr></thead>
+  <thead><tr><th>The job</th><th>Take</th></tr></thead>
   <tbody>
-    <tr><td>Poll something while you work</td><td><code>/loop</code></td></tr>
-    <tr><td>Grind until a checkable condition holds</td><td><code>/goal</code></td></tr>
-    <tr><td>Recurring job, nobody's machine on</td><td><code>/schedule</code></td></tr>
-    <tr><td>Recurring job that must run on your own box or network</td><td>cron / Task Scheduler + <code>claude -p</code> (Lesson 6)</td></tr>
+    <tr><td>Keep an eye on something while you work</td><td><code>/loop</code></td></tr>
+    <tr><td>Finish one job that takes many rounds</td><td><code>/goal</code></td></tr>
+    <tr><td>A fixed time, your computer off</td><td><code>/schedule</code></td></tr>
+    <tr><td>A fixed time, with files on your own computer</td><td>The script from lesson 6, or a scheduled task in the Claude Desktop app</td></tr>
   </tbody>
 </table>
-<div class="callout"><strong>The gate principle still applies.</strong> Anything that leaves the building — a Slack post, a merged PR, an email — goes through a human first. Automation drafts; people approve.</div>`,
+<div class="callout"><strong>Common mistake.</strong> Setting a loop of one minute "to be sure". Each round uses up part of your limit, also when nothing has happened. Take the longest time that is still useful.</div>
+<p><strong>The gate stays.</strong> What leaves the company is read by a person first, no matter which command made it.</p>`,
         check: {
-          question: 'You want a dependency-update check every weekday morning, even when your laptop is closed. Which fits best?',
+          question: 'You want a news summary every weekday morning, even when your laptop is closed. Which one fits best?',
           options: [
-            '/loop 1d check for dependency updates',
-            '/schedule — a cloud scheduled task',
-            '/goal dependencies are up to date',
-            'Keep a terminal open all week',
+            '`/loop`, with a time of one day',
+            '`/schedule`, for a task in the cloud',
+            '`/goal`, with "the summary is ready"',
+            '`/background`, in a session that stays open',
           ],
           correctIndex: 1,
-          explanation: '/loop only fires while your session is open and idle; /goal is for a condition within one run. /schedule runs on Anthropic\'s cloud on a schedule (at most hourly), with no machine of yours on.',
+          explanation: '`/schedule` runs on Anthropic\'s computers, so yours can be off. `/loop` only works while your session is open, and `/goal` is for finishing one job.',
         },
       },
     ],
     practicalTest: {
       id: 'ch16-test',
       scenarioType: 'jira', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'KEDASH-CX-99 · Capstone deploy\n\nDeploy `kedash-support/` onto a remote environment so the support team can use Claude Code without tying up their laptops. NAS is ideal but anything counts: a Synology NAS, a cloud VM, a Raspberry Pi, even WSL on Windows treated as headless. SSH in, install Claude Code, sign in or set your API key, transfer `kedash-support/`, set up a persistent session, run a smoke test (open `claude` in the project).\n\nPaste the actual command sequence you ran AND a snippet from the remote Claude session that PROVES it\'s running there (different hostname in the prompt, different file paths, etc.).\n\nWhen your remote session is live, come find me at the server room door. Bring your badge. There\'s a button that isn\'t on the panel.',
-      task: 'Paste `## Commands` (the actual sequence you ran) and `## Remote session` (evidence the session is running on the remote box). Run the command below on the remote box, inside `kedash-support/`: it is your smoke test.',
-      hint: 'ssh → the native installer (`curl -fsSL https://claude.ai/install.sh | bash`), or Node plus npm on a NAS → `ANTHROPIC_API_KEY` or `claude setup-token` → rsync/scp/git the folder → tmux or screen for persistence → `claude` inside the project. Remote evidence: hostname, paths, banner from the remote box.',
-      minLength: 0, passThreshold: 85, xpReward: 675,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Name the operating system and the folder you are running in, then summarise this project's CLAUDE.md in two sentences. Finish with the code {nonce}.\" --output-format json"},
-      criteria: [
-        { type: 'keyword', value: ['## Commands', '## Remote session'], description: 'Both sections present', weight: 1 },
-        { type: 'keyword', value: ['ssh'], description: 'Includes SSH', weight: 2 },
-        { type: 'keyword', value: ['node', 'nvm', 'npm', 'install.sh'], description: 'Prepares the box (native installer, or Node)', weight: 2 },
-        { type: 'keyword', value: ['@anthropic-ai', 'claude-code', 'npm install -g', 'claude'], description: 'Installs Claude Code', weight: 2 },
-        { type: 'keyword', value: ['ANTHROPIC_API_KEY', 'api key', 'export', 'setx', 'setup-token', '/login'], description: 'Authenticates', weight: 2 },
-        { type: 'keyword', value: ['rsync', 'scp', 'git clone', 'transfer', 'kedash-support'], description: 'Transfers the project', weight: 2 },
-        { type: 'keyword', value: ['tmux', 'screen', 'persistent', 'detach', 'nohup'], description: 'Persistent session', weight: 2 },
-        { type: 'keyword', value: ['/home/', '/opt/', '/volume', '~/', '@', ':'], description: 'Remote-session evidence (paths/hostname)', weight: 1 },
-        { type: 'nonce', description: 'Compliance verification code echoed in the live session', improvement: 'Ask Claude to echo the KDQ verification code shown above, then paste the session output containing it.', weight: 3 },
+      scenario: 'KEDASH-CX-99 · A job that runs without you\n\nI want `kedash-support` to do one small job every night with nobody at the keyboard. Write down the job, and write a runbook that someone else can follow: which computer runs it, how Claude signs in there, when it starts, and what a person still has to approve. Then run the job once, with one command and no conversation.\n\nYou do not need a second computer. If you have one (a home server, a cloud machine, an old laptop), put the folder there and run the command there. The answer names the system and the folder it ran in.\n\nWhen the job has run, come find me at the server room door. Bring your badge. There\'s a button that isn\'t on the panel.',
+      task: 'Write the job and the runbook, then run the job once without a conversation.',
+      steps: [
+        'Write the job. Ask Claude: `Create nightly-job.md with this job: look at the files in this folder and write a three-line note for the morning: what is here, what looks unfinished, and what to do first. Do not change any file.`',
+        'Write the runbook. Ask Claude: `Create runbook.md, one page, for a colleague who takes over. It says: the job runs on my computer, at 2 in the morning. Claude is signed in there with my account. The line that starts the job is: claude -p "Read nightly-job.md and do what it asks". A person reads the note in the morning and approves it before anything is sent or changed.` Change it to what is true for you.',
       ],
-      exemplar: '<p>Strong answer: a numbered command sequence (ssh → nvm → npm install Claude Code → API key → rsync the folder → tmux → <code>claude</code>), then a snippet of the remote Claude banner or prompt showing it\'s clearly on the remote box (different hostname, /home/ or /volume paths).</p>',
+      hint: 'Another computer? Install Claude Code there, sign in once, copy the folder over, and change the runbook. Starting it at night is a job for the scheduler of that computer: Task Scheduler on Windows, `cron` on Mac and Linux.',
+      minLength: 0, passThreshold: 80, xpReward: 675,
+      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Say which operating system and which folder you are running in. Then read nightly-job.md and do what it asks. Put the result in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: runbook.md names the computer that runs the job and says how Claude signs in there. Check 2: runbook.md has the claude -p line that starts the job. Check 3: runbook.md says when the job runs. Check 4: runbook.md says what a person has to approve. End with the code {nonce}.\" --output-format json"},
+      criteria: [
+        { type: 'check', value: 1, description: 'The runbook names the computer and the sign-in', weight: 2 },
+        { type: 'check', value: 2, description: 'It has the line that starts the job', weight: 2 },
+        { type: 'check', value: 3, description: 'It says when the job runs', weight: 1 },
+        { type: 'check', value: 4, description: 'It says what a person approves', weight: 2 },
+        { type: 'keyword', value: ['windows', 'macos', 'darwin', 'linux'], description: 'The run says which system it ran on', improvement: 'Run the command again: the answer has to start with the operating system.', weight: 1 },
+      ],
+      exemplar: '<p>The name of the system and folder, a three-line morning note made with nobody typing, and four times <code>YES</code>.</p>',
     },
     theoreticalTest: {
       id: 'ch16-test-mcq', passThreshold: 80, xpReward: 675, drawCount: 6,
@@ -2371,156 +2677,159 @@ claude remote-control          # server mode: no local prompt, waits for remote 
           id: 'ch16-q20', type: 'single',
           prompt: 'When does a <code>/loop</code> task fire?',
           options: [
-            'Only while Claude Code is running and idle in that session',
-            'On Anthropic\'s cloud, even with your laptop closed',
-            'Whenever a new commit is pushed',
-            'Once, at the next session start',
+            'Day and night, on Anthropic\'s computers in the cloud',
+            'Each time that a colleague changes one of the files',
+            'While your session is open, and Claude is not busy',
+            'At the times you choose, even with your laptop closed',
           ],
-          correctIndexes: [0],
-          explanation: 'Lesson "Recurring Work" — loops are session-scoped; use <code>/schedule</code> for cloud runs.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Recurring Work: /loop, /goal and /schedule": a loop lives in your open session. Close it, and the loop stops. For work with your laptop closed, use <code>/schedule</code>.',
         },
         {
           id: 'ch16-q21', type: 'single',
-          prompt: 'Why should a <code>/goal</code> condition be something Claude visibly proves in the conversation?',
+          prompt: 'Which <code>/goal</code> will work best?',
           options: [
-            'Because the checker model does not run tools — it can only judge what Claude has surfaced',
-            'Because goals are limited to 50 characters',
-            'Because <code>/goal</code> switches to plan mode',
-            'It doesn\'t matter how it\'s phrased',
+            '"The newsletter is really good and everybody will like it"',
+            '"Keep improving the newsletter for as long as you can"',
+            '"The newsletter is finished, and I am happy with the result"',
+            '"The newsletter has 5 items with links, or stop after 10 turns"',
           ],
-          correctIndexes: [0],
-          explanation: 'Lesson "Recurring Work" — the evaluator checks the conversation, not the repo; phrase conditions as test output or file contents Claude will show, and add a bound like "or stop after 20 turns".',
+          correctIndexes: [3],
+          explanation: 'Lesson "Recurring Work: /loop, /goal and /schedule": a second model judges the goal from the conversation, so it must be something you can see. The limit stops Claude from going on forever.',
         },
         {
           id: 'ch16-q01', type: 'multi',
-          prompt: 'Which of these are listed as candidate "always-on remote boxes" for Claude Code?',
+          prompt: 'Which of these can be an always-on machine for Claude Code?',
           options: [
-            'A cloud VM with at least 4 GB of RAM',
-            'A NAS (Synology, QNAP, etc.)',
-            'A Raspberry Pi 4/5',
-            'WSL on Windows (treated as remote)',
-            'A GitHub Codespace',
-            'A USB pen drive',
+            'A rented cloud computer with 4 GB of memory',
+            'A USB stick with all of your files on it',
+            'A Raspberry Pi 5 with 4 GB of memory',
+            'A cloud computer with 1 GB of memory',
+            'A home server (NAS) that allows logins',
           ],
-          correctIndexes: [0, 1, 2, 3, 4],
-          explanation: 'Lesson "Why Run Claude Code on a Remote Box?" — first five are the listed options; pen drives are not.',
+          correctIndexes: [0, 2, 4],
+          explanation: 'Lesson "Why Run Claude Code on a Remote Box?": it must be a real computer that stays on, with at least 4 GB of memory. Many free cloud offers have only 1 GB, which is too little.',
         },
         {
           id: 'ch16-q02', type: 'multi',
-          prompt: 'Which of the following are use-cases the lesson highlights for a remote Claude Code box?',
+          prompt: 'What does an always-on machine for Claude Code give you?',
           options: [
-            'Persistent sessions — start, disconnect, reconnect without losing state (tmux)',
-            'Centralised code storage — any machine can SSH in and continue',
-            'Scheduled automation — Claude workflows without tying up a laptop',
-            'Multi-Goal Command Center — multiple tmux sessions = parallel workstreams',
-            'GPU-accelerated training',
+            'Claude gets smarter there than on your laptop',
+            'A job goes on when your laptop is closed',
+            'You no longer need a paid plan or an API key',
+            'You can carry on from any other computer',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Why Run Claude Code on a Remote Box?" — first four are the explicit benefits; GPU training is not.',
+          correctIndexes: [1, 3],
+          explanation: 'Lesson "Why Run Claude Code on a Remote Box?": the machine keeps your sessions and scheduled jobs running, and you can log in from anywhere. The model and the price stay the same.',
         },
         {
           id: 'ch16-q03', type: 'multi',
-          prompt: 'Which entries does the SSH key + config shortcut put into <code>~/.ssh/config</code>?',
-          options: ['<code>Host &lt;alias&gt;</code>', '<code>HostName</code>', '<code>User</code>', '<code>IdentityFile</code>', '<code>ServerAliveInterval</code>'],
-          correctIndexes: [0, 1, 2, 3, 4],
-          explanation: 'Lesson "SSH Access to Your Remote Box" — all five appear in the example <code>~/.ssh/config</code> stanza.',
+          prompt: 'You make a shortcut for your server in <code>~/.ssh/config</code>. What do you write in it?',
+          options: [
+            'The address of the server',
+            'The password of the server',
+            'Your user name on the server',
+            'A short name that you choose',
+            'The files that you want to open',
+          ],
+          correctIndexes: [0, 2, 3],
+          explanation: 'Lesson "SSH Access to Your Remote Box": the shortcut holds a name, the address, your user name and where your key is. The key replaces the password, so you never write a password down.',
         },
         {
           id: 'ch16-q04', type: 'single',
-          prompt: 'For a Synology DSM 7.x install, which Claude Code install path does the lesson call the safest?',
+          prompt: 'You install Claude Code on a Synology home server. Which way gives the fewest problems?',
           options: [
-            'Native installer (<code>curl ... install.sh | bash</code>)',
-            'npm path — nvm + <code>npm install -g @anthropic-ai/claude-code</code>',
-            'Docker container',
-            'Pre-built binary copied from a Mac',
+            'Install Node.js first, and then use <code>npm</code>',
+            'Use the native installer, like you do on a Mac',
+            'Copy the program over from your laptop',
+            'Use the app store of the home server',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Installing Node.js and Claude Code" — Synology DSM gets the npm path.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Installing Node.js and Claude Code": the native installer is best on most machines, but a Synology is a special system. There, take the <code>npm</code> way.',
         },
         {
           id: 'ch16-q05', type: 'single',
-          prompt: 'Which environment variable does the lesson set for HEADLESS authentication on the remote box?',
+          prompt: 'Your server has no screen and no browser. How does Claude Code sign in there with an API key?',
           options: [
-            '<code>CLAUDE_KEY</code>',
-            '<code>ANTHROPIC_API_KEY</code>',
-            '<code>OPENAI_KEY</code>',
-            '<code>ANTHROPIC_TOKEN</code>',
+            'You type the key at the start of each session',
+            'You store it on the server, as <code>ANTHROPIC_API_KEY</code>',
+            'You write it in the CLAUDE.md file of the project',
+            'You add it to each prompt that you send from a script',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Installing Node.js and Claude Code" — <code>ANTHROPIC_API_KEY</code> is exported into the shell for headless auth.',
+          explanation: 'Lesson "Installing Node.js and Claude Code": Claude Code finds the key under that name by itself. Never put a key in CLAUDE.md or in a prompt, because others may read those.',
         },
         {
           id: 'ch16-q06', type: 'multi',
-          prompt: 'Which tmux commands does the lesson demonstrate?',
+          prompt: 'Which statements about <code>tmux</code> are true?',
           options: [
-            '<code>tmux new-session -s claude-work</code>',
-            'Detach: <code>Ctrl+B</code> then <code>D</code>',
-            '<code>tmux attach -t claude-work</code> (reattach)',
-            '<code>Ctrl+B C</code> for a new window',
-            '<code>tmux kill -9</code>',
+            'It needs your laptop to stay on during the night',
+            'It keeps a session going when your connection drops',
+            'It saves the session as a text file that you can email',
+            'It can hold several windows, one for each job',
           ],
-          correctIndexes: [0, 1, 2, 3],
-          explanation: 'Lesson "Persistent Sessions with tmux" — those four appear; "tmux kill -9" is invented.',
+          correctIndexes: [1, 3],
+          explanation: 'Lesson "Persistent Sessions with tmux": the session lives on the server, not on your laptop. You leave it with <kbd>Ctrl</kbd>+<kbd>B</kbd> and then <kbd>D</kbd>, and come back later from any computer.',
         },
         {
           id: 'ch16-q07', type: 'single',
-          prompt: 'Why does the remote-box CLAUDE.md often include the line "No browser available"?',
+          prompt: 'The CLAUDE.md on your server says "No browser available". What does that line do?',
           options: [
-            'For SEO',
-            'It tells Claude to offer terminal-only flows for tasks that would normally suggest opening a docs page',
-            'It disables MCP',
-            'It blocks /init',
+            'It stops people from opening the server in a browser',
+            'It keeps Claude away from anything on the internet',
+            'It makes Claude suggest steps that work in a terminal',
+            'It tells Claude Code to install a browser when needed',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Remote-Box CLAUDE.md and Final Integration" — the line is doing real work, steering Claude away from browser-based suggestions.',
+          correctIndexes: [2],
+          explanation: 'Lesson "Remote-Box CLAUDE.md and Final Integration": without that line, Claude may tell you to open a web page on a machine that cannot show one. It is a hint, not a lock.',
         },
         {
           id: 'ch16-q08', type: 'single',
-          prompt: 'The senior-engineer rule for scheduled automation is:',
+          prompt: 'Your team makes a report every week. Which part should a person keep doing?',
           options: [
-            'Automate everything — no human review',
-            'Automate the predictable work; keep a human in the loop for the judgment calls',
-            'Schedule manually for the first 6 months',
-            'Never automate user-facing output',
+            'Collecting the numbers from the usual places',
+            'Putting the report in the archive folder',
+            'Writing the first version from the numbers',
+            'Deciding whether the draft is right to send',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Scheduled Automation with Human Gates" — that exact rule is the lesson\'s headline blockquote.',
+          correctIndexes: [3],
+          explanation: 'Lesson "Scheduled Automation with Human Gates": automate what is the same each week, and keep people for the judgement. Collecting, drafting and filing are predictable.',
         },
         {
           id: 'ch16-q09', type: 'multi',
-          prompt: 'For the weekly-report example, which flags does the launcher script pass to <code>claude -p</code>?',
+          prompt: 'A script writes a draft report at 6 in the morning, with nobody there. Which statements are true?',
           options: [
-            '<code>--model ' + FACTS.sonnet.id + '</code>',
-            '<code>--permission-mode acceptEdits</code>',
-            '<code>--output-format json</code>',
-            '<code>--permission-mode plan</code>',
+            'Plan Mode would block it, because nobody can approve',
+            'Somebody has to be awake to press Enter at 6',
+            'The mode <code>acceptEdits</code> lets it save the draft',
+            'The script should also send the report to the clients',
           ],
-          correctIndexes: [0, 1, 2],
-          explanation: 'Lesson "Scheduled Automation with Human Gates" — the job must write reports/draft.md, so it runs in <code>acceptEdits</code>; plan mode would block the write with no human there to approve it.',
+          correctIndexes: [0, 2],
+          explanation: 'Lesson "Scheduled Automation with Human Gates": the draft must be saved without a person, so edits have to be allowed. Sending it out waits until somebody has read it.',
         },
         {
           id: 'ch16-q10', type: 'single',
-          prompt: 'The "gate principle" for external-facing automation outputs is:',
+          prompt: 'Claude writes the weekly update for your clients. Which order follows the "gate principle"?',
           options: [
-            'Auto-distribute everything; review later',
-            'Every workflow producing external-facing output needs at least one human gate — auto-draft → human approve → auto-distribute',
-            'Disable automation in the first 30 days',
-            'Always require a 2-FA prompt',
+            'Claude drafts it, a person approves it, and it is sent',
+            'Claude drafts it, it is sent, and a person reads it later',
+            'A person drafts it, Claude approves it, and it is sent',
+            'Claude drafts it, a second Claude approves it, and it is sent',
           ],
-          correctIndexes: [1],
-          explanation: 'Lesson "Scheduled Automation with Human Gates" — that\'s the explicit pattern: never auto-distribute unseen output.',
+          correctIndexes: [0],
+          explanation: 'Lesson "Scheduled Automation with Human Gates": anything that leaves the company is seen by a person first. Two minutes of reading is often enough.',
         },
         {
           id: 'ch16-q11', type: 'single',
-          prompt: 'Scheduled jobs spawning a fresh Claude session every hour — what cost behaviour should you EXPECT, per the lesson?',
+          prompt: 'A job runs every hour with an API key. Why does each run pay the full price for reading the same instructions?',
           options: [
-            'Lower bill — fresh sessions cache fully',
-            'Each run pays a prompt-cache miss because the cache (5 minutes on an API key) evicts between hourly runs; the alternative (a long-lived idle session) wastes more, so it\'s usually fine',
-            'No effect — caching never matters in headless mode',
-            'Doubled bill — Claude pings the API twice',
+            'A scheduled job uses the most expensive model by default',
+            'The cache is emptied after ' + FACTS.cache.otherTtl + ', long before the next run',
+            'The night rate is higher, because fewer people work during the night',
+            'A job without a person at the keyboard costs twice as much',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Scheduled Automation with Human Gates" — the lesson explicitly calls out the cache miss + the trade-off vs idle sessions.',
+          explanation: 'Lesson "Scheduled Automation with Human Gates": the discount only counts while the cache lives. That is fine here, because keeping a session open all day would cost more.',
         },
       ],
     },

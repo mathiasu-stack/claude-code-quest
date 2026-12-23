@@ -8,6 +8,7 @@
 //   .open({ chapterId, lessonId, kind })    — open with a skin
 //   .close({ animateOut = true } = {})       — close + cleanup
 //   .toggleMinimize()                        — minimize / restore
+//   .isMinimized()
 //   .isOpen()
 //
 // Skins (terminal / book / whiteboard / video / dialogue) are CSS
@@ -56,6 +57,16 @@ function el(tag, attrs = {}, kids = []) {
   return e;
 }
 
+function toTop() {
+  const c = _state.contentEl;
+  if (!c) return;
+  c.scrollTop = 0;
+  // Focus on the page itself: arrow keys and Page Down scroll it, Tab goes to
+  // its first control. A field the page has focused by itself keeps the focus.
+  const on = document.activeElement;
+  if (!on || !c.contains(on) || on === c) { try { c.focus({ preventScroll: true }); } catch {} }
+}
+
 function ensureBuilt(host) {
   if (_state.el) return _state.el;
   const overlay = el('div', { id: OVERLAY_ID, class: 'lesson-overlay hidden' });
@@ -78,8 +89,17 @@ function ensureBuilt(host) {
   ]);
   overlay.appendChild(header);
   // Body — lesson content goes here
-  const content = el('div', { id: CONTENT_ID, class: 'lo-content' });
+  const content = el('div', { id: CONTENT_ID, class: 'lo-content', tabindex: '-1', style: 'outline:none' });
   overlay.appendChild(content);
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-labelledby', 'lo-title');
+  // One element shows every lesson and test, so it kept the scroll position of the
+  // last one: lesson 2 opened past its text (playtest 2026-12-23). A new page in
+  // the window starts at its top; answers and results inside a page do not count.
+  _state.observer = new MutationObserver((list) => {
+    if (_state.open && list.some((m) => m.addedNodes.length)) toTop();
+  });
+  _state.observer.observe(content, { childList: true });
   // The overlay mounts INSIDE the play view container so it sits above
   // the canvas but below any other top-level dialogues.
   (host || document.body).appendChild(overlay);
@@ -108,7 +128,7 @@ const _api = {
     document.getElementById('lo-eyebrow').textContent =
       ch ? `${ch.icon} ${ch.title}` : 'Chapter';
     document.getElementById('lo-title').textContent =
-      isTest ? 'Practical Assessment' : (lesson ? lesson.title : 'Lesson');
+      isTest ? 'Chapter test' : (lesson ? lesson.title : 'Lesson');
 
     if (isTest) {
       // Render the chapter test into our content div via the existing
@@ -147,8 +167,9 @@ const _api = {
 
     // Show with animation
     _state.el.classList.remove('hidden');
-    requestAnimationFrame(() => _state.el.classList.add('visible'));
     _state.open = true;
+    toTop();
+    requestAnimationFrame(() => { _state.el?.classList.add('visible'); toTop(); });
   },
 
   close({ animateOut = true } = {}) {
@@ -168,6 +189,7 @@ const _api = {
       _state.el.classList.remove('minimized');
       const t = animateOut ? 280 : 0;
       setTimeout(() => {
+        if (_state.open) return;   // opened again meanwhile
         _state.el?.classList.add('hidden');
         if (_state.contentEl) _state.contentEl.innerHTML = '';
       }, t);
@@ -183,26 +205,32 @@ const _api = {
   },
 
   isOpen() { return !!_state.open; },
+  isMinimized() { return !!_state.open && _state.minimized; },
 };
+
+// Esc closes the window. With something typed in it (a test answer), Esc only
+// makes it small, so nothing is lost; the small window stays until it is
+// opened again or closed with its × button.
+function onKey(e) {
+  if (e.key !== 'Escape' || !_state.open || _state.minimized || document.querySelector('.modal-overlay')) return;
+  e.preventDefault();
+  const typed = [...(_state.contentEl?.querySelectorAll('textarea, input[type="text"], input:not([type])') || [])]
+    .some((f) => f.value.trim());
+  if (typed) _api.toggleMinimize();
+  else _api.close();
+}
 
 export function mountLessonOverlay({ setInputLocked, duckMusic, restoreMusic } = {}) {
   _state.hooks.setInputLocked = setInputLocked || (() => {});
   _state.hooks.duckMusic       = duckMusic       || (() => {});
   _state.hooks.restoreMusic    = restoreMusic    || (() => {});
-  // Keyboard: Esc minimizes / restores. Ctrl+Esc closes.
-  document.addEventListener('keydown', (e) => {
-    if (!_state.open) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      if (e.ctrlKey || e.metaKey) _api.close();
-      else _api.toggleMinimize();
-    }
-  });
+  document.addEventListener('keydown', onKey);   // the same function each time, so it is added once
   window.LessonOverlay = _api;
   return _api;
 }
 
 export function unmountLessonOverlay() {
+  _state.observer?.disconnect();
   if (_state.el?.parentElement) _state.el.parentElement.removeChild(_state.el);
   _state.el = null;
   _state.contentEl = null;

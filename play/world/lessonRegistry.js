@@ -30,14 +30,13 @@ export const LESSON_DELIVERY = {
   // Chapter 4 — Memory Vault. Whiteboard on the east interior wall of
   // floor-2's NE quadrant (ch04 slot, cx=13 / cz=13). Position Y is
   // floor-relative; spawn loop adds floorBaseY(2) = 4.5 at build time.
-  // lookAt = π/2 rotates the whiteboard normal to point west (-X) so
-  // its surface faces into the room from the east wall, which sits at
-  // x=+18; placing the board at x=17.7 keeps the 2.2m frame flush
-  // against the wall without poking through.
+  // lookAt = -π/2 turns its face west (-X), into the room. It hangs on the
+  // clear stretch between the picture (z 11.25) and the corner, at the
+  // height of the other wall pieces.
   ch04: {
     delivery: 'whiteboard',
-    objectLocation: { floor: 2, position: [17.7, 0, 13] },
-    lookAt: Math.PI / 2,
+    objectLocation: { floor: 2, position: [17.83, 0.38, 14.4] },
+    lookAt: -Math.PI / 2,
     uiStyle: 'whiteboard',
     chapterId: 'ch04', lessonId: 'ch04-l01',
   },
@@ -68,43 +67,44 @@ export const LESSON_DELIVERY = {
   ch16: {
     delivery: 'server',
     objectLocation: { floor: 4, position: [16.2, 0, 16.2] },
+    solid: [0.9, 0.9],
     lookAt: -Math.PI * 0.75,
     uiStyle: 'terminal',
     chapterId: 'ch16', lessonId: 'ch16-l01',
   },
 
-  // Chapter 10 — Model Engine Bay (floor 3, NE quadrant — slot index 3
-  // in the floor-3 office grid: cx=13, cz=13, face=π). The console sits
-  // behind/beside the lesson NPC arc so it reads as the chapter's
-  // anchor without colliding with character pathing. Position y is
-  // floor-relative; the spawn loop adds floorBaseY(3) = 9.0.
-  // lookAt = π so the console faces south (toward the player who
-  // approaches it from the room interior).
+  // Chapter 10 — Model Engine Bay (floor 3). Used at the room's landmark,
+  // the big engine (`lm_engine` in data/rooms.js, keep the two positions the
+  // same). It used to be a console of its own on the exact spot where the
+  // chapter's test colleague stands (13, 15).
   ch10: {
     delivery: 'modelConsole',
-    objectLocation: { floor: 3, position: [13, 0, 15] },
+    objectLocation: { floor: 3, position: [12, 0, 3.8] },
     lookAt: Math.PI,
     uiStyle: 'terminal',
     chapterId: 'ch10', lessonId: 'ch10-l01',
   },
 
-  // Chapter 14 — Subagent Dispatch Floor (floor 4, NW quadrant — slot
-  // index 1 in the floor-4 office grid: cx=13, cz=-13, face=0). Board
-  // mounted at the rear wall behind the NPC arc.
+  // Chapter 14 — Subagent Dispatch Floor (floor 4). The board (story clue:
+  // the CYCLE cards) hangs on the back wall right behind the room's landmark,
+  // `lm_dispatch_console`; the player uses it at the console (useAt = its
+  // position in data/rooms.js).
   ch14: {
     delivery: 'dispatchBoard',
-    objectLocation: { floor: 4, position: [13, 0, -15] },
+    objectLocation: { floor: 4, position: [4.7, 0.42, -17.83] },
+    useAt: [5.4, -14.7], useRadius: 2.7,
     lookAt: 0,
     uiStyle: 'whiteboard',
     chapterId: 'ch14', lessonId: 'ch14-l01',
   },
 
-  // Chapter 15 — Guardrail Lab (floor 4, SE quadrant — slot index 2 in
-  // the floor-4 office grid: cx=-13, cz=13, face=π). Panel on a stand
-  // beside the NPCs.
+  // Chapter 15 — Guardrail Lab (floor 4). The panel is the control post of
+  // the room's landmark, `lm_guardrail_gate` at (-5.5, 10.1): it stands beside
+  // the gate and works from anywhere in front of it. solid = collider [w, d].
   ch15: {
     delivery: 'permissionsPanel',
-    objectLocation: { floor: 4, position: [-13, 0, 15] },
+    objectLocation: { floor: 4, position: [-3.75, 0, 9.9] },
+    useAt: [-4.6, 9.9], useRadius: 2.4, solid: [0.9, 0.5],
     lookAt: Math.PI,
     uiStyle: 'terminal',
     chapterId: 'ch15', lessonId: 'ch15-l01',

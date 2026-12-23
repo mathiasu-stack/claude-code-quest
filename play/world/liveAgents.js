@@ -75,7 +75,8 @@ const AMBIENT_IDENTITIES = [
 ];
 
 export class LiveAgents {
-  constructor({ scene, npcMeshes, makeCharacter, isMobile, makeNameTag, ambientLineForSlot }) {
+  constructor({ scene, npcMeshes, makeCharacter, isMobile, makeNameTag, ambientLineForSlot, onSpawn }) {
+    this.onSpawn = onSpawn || null;
     this.scene = scene;
     this.npcMeshes = npcMeshes;
     this.makeCharacter = makeCharacter;
@@ -175,6 +176,7 @@ export class LiveAgents {
       tag.position.set(0, nameTagHeight(mesh), 0);
       mesh.add(tag);
     }
+    this.onSpawn?.(mesh);   // hides the body until its model is here
     this.scene.add(mesh);
     // Registering into npcMeshes makes the proximity loop, dialogue and
     // name-tag systems pick them up — AND means play.js's NPC loop now
@@ -269,6 +271,14 @@ export class LiveAgents {
     if (!npc || !ROUTINES[id]) return false;
     this.overrides[id] = { phase: 'go', to, face, holdLeft: holdSec };
     return true;
+  }
+
+  // Only the walks a story scene asked for: during a conversation the rest of
+  // the lobby stands still.
+  updateOverrides(dt) {
+    for (const id of Object.keys(this.overrides)) {
+      if (this.named[id] && ROUTINES[id]) this._stepOverride(id, this.named[id], ROUTINES[id], dt);
+    }
   }
 
   _stepOverride(id, npc, routine, dt) {
