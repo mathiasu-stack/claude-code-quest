@@ -26,9 +26,7 @@ export const NPC_CASTING = {
   mei:     { gltfAssetId: 'easian_female',      fallbackAssetId: 'western_female' },
   noor:    { gltfAssetId: 'hijab_female',       fallbackAssetId: 'sasian_female' },
   ines:    { gltfAssetId: 'ines',               fallbackAssetId: null }, // child visitor — static Meshy mesh
-  // FIN-03 — Maya rides the western_female rig via her own manifest id;
-  // a bespoke maya.glb swaps in later by editing ONLY the manifest
-  // entry's `file` field (no code change).
+  // FIN-03 — Maya: Gemini design, Tripo model, Mixamo rig (2026-12-23).
   maya:    { gltfAssetId: 'maya',               fallbackAssetId: 'western_female' },
   // Stan Vesely, the blue-folder man (TWIST1-02): Gemini design,
   // Tripo model, Mixamo rig (2026-12-22); clipSpeeds match his lobby loop.

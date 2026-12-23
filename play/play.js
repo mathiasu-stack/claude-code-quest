@@ -199,8 +199,7 @@ const NPCS = [
   // ── Kedash Protocol finale cast (FIN-03 / FIN-07) ────
   // Maya lives on Floor M until the finale ceremony has been seen, then
   // permanently near reception (floorForNpcDef resolves this). Rig is
-  // western_female for now — a bespoke maya.glb swaps in later by
-  // changing ONLY the manifest entry's `file` field.
+  // her own maya.glb (2026-12-23).
   {
     id: 'maya', zone: 1, pos: [4.0, -7.6], face: Math.PI / 2, kind: 'flavor',
     name: 'Maya Kedash', role: 'CEO', portrait: '👩‍💼',
@@ -4308,7 +4307,7 @@ function spawnNPC(npcDef) {
   // Post-finale Maya idles near reception (FIN-07) — her roster pos is
   // her Floor M spot, so relocate when the epilogue state is live.
   if (npcDef.id === 'maya' && npcFloor === 1) {
-    npcDef = { ...npcDef, pos: [-2.2, -6.6], face: 0.8 };
+    npcDef = { ...npcDef, pos: [-4.7, -6.4], face: 0.25 };   // clear of Linda's talk range
   }
   if (npcFloor > 1 && npcFloor <= FLOORS_TOTAL) {
     const override = floorOfficePositionForNPC(npcDef);
@@ -5584,6 +5583,9 @@ function _spawnFinaleCast() {
       intro: 'Told you I was right behind you.', nextHint: '' },
   ];
   for (const t of temps) spawnNPC(t);
+  // The ceremony pauses the world's own updates: settle the new figures into
+  // their standing pose now, or they wait through it in the rig's T-pose.
+  for (const t of temps) _findNpcMesh(t.id)?.userData?.gltfChar?.update(0.3);
 }
 
 function _removeFinaleCast() {

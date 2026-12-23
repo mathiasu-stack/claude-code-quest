@@ -341,11 +341,12 @@ export function renderToCanvas(mesh, canvas, onReady) {
     // ~12 % of total height), and the camera tilts up onto the face.
     const aspect = W / H;
     const cam = new THREE.PerspectiveCamera(22, aspect, 0.05, 50);
-    const dist = THREE.MathUtils.clamp(height * 0.45, 0.35, 4);
-    cam.position.set(headPos.x + 0.03, headPos.y + height * 0.015, headPos.z + dist);
-    // Center on the face itself; very slight downward tilt frames the
-    // collarbone instead of cropping the chin.
-    cam.lookAt(headPos.x, headPos.y - height * 0.025, headPos.z);
+    // Aim from the crown, not the head bone: rigs put that bone anywhere
+    // between the top of the neck and the middle of the skull.
+    const faceY = bb.max.y - height * 0.105;
+    const dist = THREE.MathUtils.clamp(height * 0.62, 0.35, 4);
+    cam.position.set(headPos.x + 0.03, faceY + height * 0.03, headPos.z + dist);
+    cam.lookAt(headPos.x, faceY, headPos.z);
     hiRenderer.render(scene, cam);
     // Composite: paint vignette into the target canvas, then blit the
     // alpha-rendered subject on top.

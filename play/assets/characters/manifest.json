@@ -216,12 +216,14 @@
     },
     {
       "id": "maya",
-      "file": "western_female.glb",
-      "textureOverride": "maya_skin.jpg",
+      "file": "maya.glb",
       "available": true,
-      "tags": ["female", "ceo", "rigged"],
-      "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": false,
-      "extraAnimations": ["western_female_walk.glb", "western_female_run.glb"]
+      "tags": ["female", "ceo", "pantsuit", "heels", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.37, -0.96, 0.02], "forearm": [0.03, -0.98, 0.24], "hand": [0.0, -0.97, 0.2]},
+      "walkArmSpread": {"walk": 4, "run": 0},
+      "clipSpeeds": {"walk": 1.69, "run": 4.4},
+      "extraAnimations": ["maya_walk.glb", "maya_run.glb"]
     },
     {
       "id": "african_male",

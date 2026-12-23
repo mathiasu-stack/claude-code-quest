@@ -8,6 +8,20 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## MAYA 3D MODEL (2026-12-23)
+
+Maya has her own model (Gemini design, Tripo, Mixamo), waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\maya\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/maya.glb`, `maya_walk.glb`, `maya_run.glb`. Manifest: only her entry (`textureOverride` gone).
+- `play/ui/portraitStudio.js`: the CEO wall painting aims at the face from the crown (the new rig's head bone sits lower).
+- `play/play.js` `_spawnFinaleCast`: finale figures get their standing pose at once (all three stood in a T-pose). Comments here and in `npcCasting.js`.
+- Fix round after the owner's first look: texture re-baked from the full-detail model (eyebrow mark gone, sharper face), painted hair
+  strands, trouser crease, white pearl. After the finale she stands 2.6 m from Linda (`play.js` `spawnNPC`, pos [-4.7, -6.4]; closer, the talk key picks Linda). Before/after: `check\sheet_fix.png`.
+- Posture passes; gait fails 16 rows (raw Mixamo clips, Stan fails 29), so no audit flags in her entry.
+- Revert: put her old entry back from `D:\AI\characters\maya\backup\manifest.json` (only her entry, never the whole file;
+  `maya_skin.jpg` is still in the folder) and the camera lines in `portraitStudio.js`. Keep the finale fix.
+
 ## CRITIC FIXES (2026-12-22/23) — answer to "Employee of the Cycle" (D:\AI\game\review\article.md, ledger.md)
 
 Agent reports, scripts and screenshots: `D:\AI\game\review\fix\<agent>\`. Asset backups: `fix\loading\backup\`.

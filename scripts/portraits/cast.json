@@ -295,7 +295,7 @@
   "role": "Player, levels 1-2",
   "model": "heroine_casual",
   "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
-  "expression": "eager but a bit unsure, a small hopeful smile",
+  "expression": "eager but a bit unsure, a shy half smile, worried brows, both hands fidgeting in front of her cardigan",
   "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, round dark-framed glasses, lilac ribbed knit cardigan over a white top"
  },
  "heroine_weekend": {
@@ -303,7 +303,7 @@
   "role": "Player, levels 3-4",
   "model": "heroine_weekend",
   "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
-  "expression": "curious and more relaxed, a playful smile",
+  "expression": "curious and more relaxed, a playful lopsided smile, one hand tucking back a strand of hair, the other in the jacket pocket",
   "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, black leather biker jacket over a navy-and-white striped top"
  },
  "heroine_base": {
@@ -311,7 +311,7 @@
   "role": "Player, levels 5-6",
   "model": "heroine_base",
   "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
-  "expression": "attentive and determined, a slight smile",
+  "expression": "attentive and determined, a slight smile, one hand gripping the bag strap",
   "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, rust-orange ribbed short-sleeved knit top, tan leather shoulder-bag strap across the body"
  },
  "heroine_smart": {
@@ -319,7 +319,7 @@
   "role": "Player, levels 7-8",
   "model": "heroine_smart",
   "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
-  "expression": "confident easy smile, one hand on the lapel",
+  "expression": "confident, a warm open smile, one hand on her hip, the other open as if explaining an idea",
   "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, dusty-pink blazer over a white top"
  },
  "heroine_exec": {
@@ -327,7 +327,7 @@
   "role": "Player, levels 9-10",
   "model": "heroine_exec",
   "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
-  "expression": "calm, assured, a quiet proud smile, shoulders back",
+  "expression": "assured and in charge, a calm proud smile, arms crossed",
   "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, navy suit jacket over a cream blouse"
  },
  "jordan_kim": {
