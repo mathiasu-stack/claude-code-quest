@@ -101,7 +101,7 @@ function claudeText(text) {
 function buildBrief(test, nonce, picker = '') {
   const cmd = _storyEscapeHtml(String(test.evidence?.prompt || '').replace(/\{nonce\}/g, nonce || 'YOUR-CODE'));
   const steps = [
-    ...(test.ownStart ? [] : ['Open a terminal, go to your practice folder with `cd kedash-support`, and type `claude`.']),
+    ...(test.ownStart ? [] : ['Open a terminal, go to your practice folder with `cd kedash-support`, and type `claude`. If the terminal answers "not recognized" or "command not found", Claude Code is not installed yet: open "Need a hand?" below.']),
     ...(test.steps || []),
   ];
   return `
@@ -130,6 +130,7 @@ function buildHelp(test, nonce) {
       <summary>Need a hand?</summary>
       <ul>
         <li>${inlineMd(test.hint)}</li>
+        <li>The terminal says <code>claude</code> is "not recognized" or "command not found"? Claude Code is not on this computer yet. Install it once: in Windows PowerShell paste <code>irm https://claude.ai/install.ps1 | iex</code>, on a Mac or Linux paste <code>curl -fsSL https://claude.ai/install.sh | bash</code>, and press Enter. Wait until it says it is done, then <strong>close the terminal and open a new one</strong>, type <code>cd kedash-support</code> and then <code>claude</code>. The first time, your browser opens so you can sign in (a paid Claude plan or an API key is needed). Still "not recognized" in the new window? The official <a href="https://code.claude.com/docs/en/terminal-guide" target="_blank" rel="noopener">terminal guide</a> shows the fix. The lesson "Installation &amp; Setup" in Chapter 1 explains each step.</li>
         <li>If the terminal says it can't find the file or folder, you are probably in the wrong place. Open a new terminal window and type <code>cd kedash-support</code>.</li>
         <li>Claude says NO to a check? Open Claude, tell it what is missing, and run the command again. You can try as often as you like.</li>
         ${nonce ? `<li>Your code is <code>${nonce}</code>. It is already in the command.${badge}</li>` : ''}
