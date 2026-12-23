@@ -112,6 +112,22 @@ function buildBrief(test, nonce, picker = '') {
       </div>
       <div class="brief-text">${inlineMd(test.scenario)}</div>
       ${picker}
+      ${test.id === 'ch01-test' ? `
+      <div class="brief-install">
+        <strong>First time? Install Claude Code before you start.</strong>
+        Windows, in PowerShell:
+        <pre class="brief-command"><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+        Mac or Linux, in the terminal:
+        <pre class="brief-command"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+        Wait until it says it is done, then <strong>close the terminal and open a new one</strong>. Already installed? Skip this.
+        <details class="brief-install-fix">
+          <summary>Windows still says <code>claude</code> is "not recognized"?</summary>
+          The installer sometimes ends with a note that <code>.local\\bin</code> "is not in your PATH". That means Windows does not know where Claude Code was put. Paste these two lines in PowerShell and press Enter:
+          <pre class="brief-command"><code>\$currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+[Environment]::SetEnvironmentVariable('PATH', ("\$currentPath;\$env:USERPROFILE\\.local\\bin" -replace ';+', ';').TrimStart(';'), 'User')</code></pre>
+          Nothing is printed, and that is normal. Close PowerShell, open a new window, and type <code><span style="white-space:nowrap">claude --version</span></code>. A version number means it is fixed.
+        </details>
+      </div>` : ''}
       <h2 class="brief-heading">What to do</h2>
       <ol class="brief-list">
         ${steps.map(s => `<li>${stepHtml(s)}</li>`).join('')}
@@ -130,7 +146,8 @@ function buildHelp(test, nonce) {
       <summary>Need a hand?</summary>
       <ul>
         <li>${inlineMd(test.hint)}</li>
-        <li>The terminal says <code>claude</code> is "not recognized" or "command not found"? Claude Code is not on this computer yet. Install it once: in Windows PowerShell paste <code>irm https://claude.ai/install.ps1 | iex</code>, on a Mac or Linux paste <code>curl -fsSL https://claude.ai/install.sh | bash</code>, and press Enter. Wait until it says it is done, then <strong>close the terminal and open a new one</strong>, type <code>cd kedash-support</code> and then <code>claude</code>. The first time, your browser opens so you can sign in (a paid Claude plan or an API key is needed). Still "not recognized" in the new window? The official <a href="https://code.claude.com/docs/en/terminal-guide" target="_blank" rel="noopener">terminal guide</a> shows the fix. The lesson "Installation &amp; Setup" in Chapter 1 explains each step.</li>
+        <li>The terminal says <code>claude</code> is "not recognized" or "command not found"? Claude Code is not on this computer yet. Install it once: in Windows PowerShell paste <code>irm https://claude.ai/install.ps1 | iex</code>, on a Mac or Linux paste <code>curl -fsSL https://claude.ai/install.sh | bash</code>, and press Enter. Wait until it says it is done, then <strong>close the terminal and open a new one</strong>, type <code>cd kedash-support</code> and then <code>claude</code>. The first time, your browser opens so you can sign in (a paid Claude plan or an API key is needed). Still "not recognized" in the new window on Windows? Windows does not know where Claude Code was put. Paste these two lines in PowerShell, press Enter, then open a new window again:<pre class="brief-command"><code>\$currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+[Environment]::SetEnvironmentVariable('PATH', ("\$currentPath;\$env:USERPROFILE\\.local\\bin" -replace ';+', ';').TrimStart(';'), 'User')</code></pre>The official <a href="https://code.claude.com/docs/en/troubleshoot-install" target="_blank" rel="noopener">install help</a> has the same fix and the one for Mac. The lesson "Installation &amp; Setup" in Chapter 1 explains each step.</li>
         <li>If the terminal says it can't find the file or folder, you are probably in the wrong place. Open a new terminal window and type <code>cd kedash-support</code>.</li>
         <li>Claude says NO to a check? Open Claude, tell it what is missing, and run the command again. You can try as often as you like.</li>
         ${nonce ? `<li>Your code is <code>${nonce}</code>. It is already in the command.${badge}</li>` : ''}

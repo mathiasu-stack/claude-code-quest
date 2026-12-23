@@ -665,6 +665,11 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
 .brief code, .brief-help code { font-family: var(--font-mono, Consolas, monospace); font-size: 0.9em; color: var(--navy); background: #eef1f6; padding: 1px 5px; border-radius: 4px; }
 .brief pre { margin: 8px 0 0; padding: 12px 14px; background: var(--navy); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .brief pre code { color: #fff; background: none; padding: 0; }
+.brief-install { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid #c9d3e3; border-left: 4px solid var(--gold, #c9a227); border-radius: 6px; background: #f7f9fc; font-size: 14px; line-height: 1.55; color: var(--gray-800); }
+.brief-install-fix { margin-top: 8px; }
+.brief-install-fix summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+.brief-install .brief-command code, .brief-help .brief-command code { white-space: pre-wrap; word-break: break-word; }
+.brief-install strong:first-child { display: block; margin-bottom: 4px; color: var(--navy); }
 .brief-help { margin: 10px 0 20px; font-size: 14px; line-height: 1.55; color: var(--gray-800); }
 .brief-help summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 .brief-help ul { margin: 8px 0 0; padding-left: 22px; }

@@ -81,7 +81,11 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
 <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
 <p>Nothing seems to happen while it downloads. Leave the window open and wait. When it is done, <strong>open a new terminal window</strong> and check:</p>
 <pre><code>claude --version</code></pre>
-<p>A version number means it worked. "Not recognized" or "command not found" usually means that you are still in the old window, or that your computer does not know the install folder yet. The official <a href="https://code.claude.com/docs/en/terminal-guide" target="_blank" rel="noopener">terminal guide</a> shows the fix step by step.</p>
+<p>A version number means it worked. "Not recognized" or "command not found" usually means that you are still in the old window, or that your computer does not know the install folder yet.</p>
+<p><strong>Windows fix:</strong> the installer may end with a note that <code>.local\\bin</code> "is not in your PATH". Paste these two lines in PowerShell and press Enter. Nothing is printed, and that is normal. Then open a new window and check again.</p>
+<pre><code>$currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+[Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\\.local\\bin" -replace ';+', ';').TrimStart(';'), 'User')</code></pre>
+<p>The official <a href="https://code.claude.com/docs/en/troubleshoot-install" target="_blank" rel="noopener">install help</a> has the same fix and the one for Mac.</p>
 <h3>3. Sign in</h3>
 <p>Type <code>claude</code>. Your browser opens and you sign in.</p>
 <ul>
