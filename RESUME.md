@@ -8,6 +8,16 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## DIANA 3D MODEL (2026-12-23)
+
+Diana Foley has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\diana\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/diana.glb`, `diana_walk.glb`, `diana_run.glb`. Manifest: new entry `diana`.
+- `npcCasting.js`: `diana` uses it (fallback `western_female`, now worn by Rena, Priya Engelhardt and the generic colleagues).
+- Posture passes; gait fails 17 rows (raw Mixamo clips; Elena and Maya 16), so no audit flags in her entry.
+- Revert: point her casting line back to `western_female` (fallback `easian_female`), remove her manifest entry and the three files.
+
 ## ELENA 3D MODEL (2026-12-23)
 
 Elena has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:

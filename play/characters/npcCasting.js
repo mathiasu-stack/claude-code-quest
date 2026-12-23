@@ -14,11 +14,12 @@ export const NPC_CASTING = {
   marcus:  { gltfAssetId: 'executive_male_01',  fallbackAssetId: 'western_male' },
   // Re-cast the formerly procedural NPCs onto the 10 ethnicity rigs.
   // Gender-matched to the established names/looks; ethnicity matched
-  // where the name implies it. western_female is diana's
-  // (elena had it too until 2026-12-23).
+  // where the name implies it. western_female is Rena's, Priya Engelhardt's
+  // and the generic colleagues' (diana and elena had it until 2026-12-23).
   aisha:   { gltfAssetId: 'sasian_female',      fallbackAssetId: 'western_female' },
   kenji:   { gltfAssetId: 'easian_male',        fallbackAssetId: 'western_male' },
-  diana:   { gltfAssetId: 'western_female',     fallbackAssetId: 'easian_female' },
+  // Diana: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
+  diana:   { gltfAssetId: 'diana',              fallbackAssetId: 'western_female' },
   sarah:   { gltfAssetId: 'african_female',     fallbackAssetId: 'western_female' },
   // Elena: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
   elena:   { gltfAssetId: 'elena',              fallbackAssetId: 'western_female' },
