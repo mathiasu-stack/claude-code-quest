@@ -604,10 +604,11 @@ function personFor(chapterIdx, slot) {
 
 // Mentors the lessons and story scenes call by name. Without this they were
 // played by whoever the generator picked ("I'm Engelhardt", said Luca Conti).
+// No `rig`: the model comes from npcCasting.js (Rena).
 const STORY_MENTORS = {
   'ch10-l01': { first: 'Dr. Priya', last: 'Engelhardt', rig: 'western_female', role: 'Head of AI Operations', portrait: '👩‍🔬' },
   'ch14-l01': { first: 'Sam', last: 'Okoye', rig: 'african_male', role: 'Head of Engineering', portrait: '👨‍💼' },
-  'ch15-l01': { first: 'Rena', last: 'Vasquez', rig: 'western_female', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧' },
+  'ch15-l01': { first: 'Rena', last: 'Vasquez', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧' },
 };
 
 function generateChapterNPCs(chapterIdx) {
@@ -4539,7 +4540,7 @@ function spawnNPCsForFloor(f) { npcDefsForFloor(f).forEach(spawnNPC); }
 function floorRigs(f) {
   if (!gltfAssetLoader) return [];
   const ids = npcDefsForFloor(f).map((n) => resolveAssetForCharacter(n.id, gltfAssetLoader));
-  if (f === FLOOR_M_INDEX) ids.push('maya', 'elena', 'western_female');   // the ceremony that follows wears these
+  if (f === FLOOR_M_INDEX) ids.push('maya', 'elena', 'rena');   // the ceremony that follows wears these
   return [...new Set(ids.filter(Boolean))];
 }
 

@@ -248,6 +248,17 @@
       "extraAnimations": ["diana_walk.glb", "diana_run.glb"]
     },
     {
+      "id": "rena",
+      "file": "rena.glb",
+      "available": true,
+      "tags": ["female", "infosec", "tech-jacket", "ponytail", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.32,-0.96,0.02], "forearm": [0.09,-0.98,0.24], "hand": [0.07,-0.97,0.2]},
+      "walkArmSpread": {"walk":4,"run":2},
+      "clipSpeeds": {"walk": 1.66, "run": 4.34},
+      "extraAnimations": ["rena_walk.glb", "rena_run.glb"]
+    },
+    {
       "id": "african_male",
       "file": "african_male.glb",
       "available": true,

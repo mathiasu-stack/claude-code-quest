@@ -14,8 +14,8 @@ export const NPC_CASTING = {
   marcus:  { gltfAssetId: 'executive_male_01',  fallbackAssetId: 'western_male' },
   // Re-cast the formerly procedural NPCs onto the 10 ethnicity rigs.
   // Gender-matched to the established names/looks; ethnicity matched
-  // where the name implies it. western_female is Rena's, Priya Engelhardt's
-  // and the generic colleagues' (diana and elena had it until 2026-12-23).
+  // where the name implies it. western_female is Priya Engelhardt's and
+  // the generic colleagues' (diana, elena and rena had it until 2026-12-23).
   aisha:   { gltfAssetId: 'sasian_female',      fallbackAssetId: 'western_female' },
   kenji:   { gltfAssetId: 'easian_male',        fallbackAssetId: 'western_male' },
   // Diana: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
@@ -32,10 +32,12 @@ export const NPC_CASTING = {
   // Stan Vesely, the blue-folder man (TWIST1-02): Gemini design,
   // Tripo model, Mixamo rig (2026-12-22); clipSpeeds match his lobby loop.
   folderman: { gltfAssetId: 'stan',             fallbackAssetId: 'western_male' },
+  // Rena Vasquez: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
+  'auto-ch15-l01': { gltfAssetId: 'rena',        fallbackAssetId: 'western_female' },
   // Ceremony stand-ins (FIN-06) — must visually match the originals.
   'fin-maya':  { gltfAssetId: 'maya',            fallbackAssetId: 'western_female' },
   'fin-elena': { gltfAssetId: 'elena',           fallbackAssetId: 'western_female' },
-  'fin-rena':  { gltfAssetId: 'western_female',  fallbackAssetId: 'easian_female' },
+  'fin-rena':  { gltfAssetId: 'rena',            fallbackAssetId: 'western_female' },
 };
 
 // Auto-generated chapter NPCs (ch03..ch16) — round-robin through the

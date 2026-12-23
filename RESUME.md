@@ -8,6 +8,20 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## RENA 3D MODEL (2026-12-23)
+
+Rena Vasquez has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\rena\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/rena.glb`, `rena_walk.glb`, `rena_run.glb`. Manifest: new entry `rena`.
+- `npcCasting.js`: `auto-ch15-l01` and `fin-rena` use it (fallback `western_female`, still worn by Priya Engelhardt and the generic colleagues).
+- `play/play.js`: no `rig` on her `STORY_MENTORS` line (it would override the casting); Floor M preloads `rena` instead of `western_female`.
+- Posture passes; gait fails 16 rows (raw Mixamo clips, like Diana, Elena and Maya), so no audit flags in her entry.
+- Fix round done (clean neck/lining edge, lanyard behind the collar, ears and studs, hairline): only `rena.glb` changed. Before/after:
+  `D:\AI\characters\rena\check\sheet_fix.png`; undo of that round: the GLBs in `D:\AI\characters\rena\backup\fix1\game\`.
+- Revert: put `rig: 'western_female'` back on her `STORY_MENTORS` line and `'western_female'` in the Floor M line, remove the
+  `auto-ch15-l01` casting line, point `fin-rena` to `western_female` (fallback `easian_female`), remove her manifest entry and the three files.
+
 ## DIANA 3D MODEL (2026-12-23)
 
 Diana Foley has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
