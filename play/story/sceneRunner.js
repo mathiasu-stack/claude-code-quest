@@ -89,6 +89,7 @@ function _next() {
 function _teardown() {
   ctx.skipTypewriter();
   const d = ctx.getDialogueEl();
+  ctx.clearPortrait?.();
   if (d) { d.classList.remove('visible'); d.innerHTML = ''; }
   active = null;
   ctx.setInputLocked(false);
@@ -133,20 +134,10 @@ function _renderBeat() {
     </div>
   `;
   d.classList.add('visible');
-  // PORT-01: swap the emoji for the speaker's rendered face when play.js
-  // can resolve a mesh for it (injected resolver; emoji stays as fallback).
-  if (ctx.portraitFor) {
-    try {
-      const purl = ctx.portraitFor(sp);
-      if (purl) {
-        const pEl = d.querySelector('.dlg-portrait');
-        if (pEl) {
-          pEl.classList.add('has-img');
-          pEl.innerHTML = `<img class="dlg-portrait-img" src="${purl}" alt="">`;
-        }
-      }
-    } catch (e) { console.warn('[scene] portrait failed', e); }
-  }
+  // PORT-01: play.js puts the speaker's portrait on the card; the emoji stays
+  // when it has none.
+  try { ctx.showPortrait?.(d.querySelector('.dlg-portrait'), sp); }
+  catch (e) { console.warn('[scene] portrait failed', e); }
   // Each beat in its speaker's own voice (Ines, Marcus and Maya all used to
   // share the default one).
   try { ctx.setSpeaker?.(sp); } catch {}

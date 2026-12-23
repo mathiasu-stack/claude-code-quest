@@ -88,6 +88,7 @@ import { LiveAgents } from './world/liveAgents.js';
 import { NameTagSystem, showSpeechBubble, nameTagHeight } from './ui/nameTags.js';
 import { openPlanModeExercise, isPlanModeOpen } from './ui/planModeExercise.js';
 import { getPortrait, renderToCanvas as renderPortraitToCanvas } from './ui/portraitStudio.js';
+import { applyBust, clearBust } from './ui/bustPortraits.js';
 import Story from './story/storyState.js';
 import {
   initSceneRunner, registerSceneActions, runScene,
@@ -5282,7 +5283,7 @@ function openHandoffDialogue(npc) {
   `;
   d.classList.add('visible');
   const mesh = npcMeshes.find(m => m.userData?.npc?.id === npc.id);
-  applyPortraitImage(d.querySelector('.dlg-portrait'), mesh, npc.id);
+  applyPortraitImage(d.querySelector('.dlg-portrait'), mesh, npc.id, portraitFileFor(npc, mesh));
   playUi('confirm');
   const line = handoffLine(npc);
   _currentVoiceProfile = voiceProfileFor(npc);
@@ -5853,6 +5854,7 @@ function openDialogue(npc) {
   applyPortraitImage(
     d.querySelector('.dlg-portrait'), portraitMesh,
     speaker === npc ? npc.id : `name:${speaker.name}`,
+    speaker === npc ? portraitFileFor(npc, speakingMesh) : portraitFileByName(speaker.name),
   );
   // HERO-01: arm the hero beat — E / advance shows it before the card closes.
   dialogueHeroBeat = heroBeat ? { ...heroBeat, shown: false } : null;
@@ -5955,17 +5957,58 @@ function genericFlavorPostFinaleLine(npc) {
 // If the portrait is deferred because a texture (e.g. Maya's overlay JPG)
 // hasn't decoded yet, the onReady callback swaps the still-open card the
 // moment it arrives.
-function applyPortraitImage(el, mesh, cacheKey) {
-  if (!el || !mesh) return;
-  const swap = (url) => {
-    if (!url) return;
-    el.classList.add('has-img');
-    el.innerHTML = `<img class="dlg-portrait-img" src="${url}" alt="">`;
+// `file` is the speaker's painted portrait (portraitFileFor), shown large beside
+// the text when that picture exists; the small face is not drawn then.
+function applyPortraitImage(el, mesh, cacheKey, file) {
+  if (!el) return;
+  el.dataset.speaker = cacheKey;
+  const smallFace = () => {
+    if (!mesh) return;
+    const swap = (url) => {
+      if (!url || el.dataset.speaker !== cacheKey) return;   // somebody else speaks by now
+      el.classList.add('has-img');
+      el.innerHTML = `<img class="dlg-portrait-img" src="${url}" alt="">`;
+    };
+    swap(getPortrait(mesh, cacheKey, (lateUrl) => {
+      if (dialogueEl?.classList.contains('visible')) swap(lateUrl);
+    }));
   };
-  const url = getPortrait(mesh, cacheKey, (lateUrl) => {
-    if (dialogueEl?.classList.contains('visible')) swap(lateUrl);
-  });
-  swap(url);
+  if (!applyBust(el, file, smallFace)) smallFace();
+}
+
+// The painted portrait of a character: their own, or the one of the 3D model
+// they share with others. The body on screen decides, then the model it would
+// get, so the picture never shows somebody else.
+function portraitFileFor(npc, mesh) {
+  const P = window.Portraits;
+  if (!P || !npc) return null;
+  const own = P.forNpc(npc.id);
+  if (own) return own;
+  const body = mesh?.userData;
+  return P.forRig(body?.gltfChar?.assetId || body?.rigPending || npc.look?._gltfAsset
+    || (gltfAssetLoader && resolveAssetForCharacter(npc.id, gltfAssetLoader)));
+}
+// The same for a speaker known only by the name on the card.
+function portraitFileByName(name) {
+  if (name === 'You') return currentPlayerRig();
+  const own = window.Portraits?.forName(name);
+  if (own) return own;
+  return portraitFileFor(speakerDefByName(name), npcMeshes.find(m => m.userData?.npc?.name === name));
+}
+
+// The portraits of the people on this floor, one at a time, once all models are
+// here (called from prefetchNextFloor).
+let _portraitsFloor = 0;
+async function preloadPortraits() {
+  if (_portraitsFloor === currentFloor) return;
+  const floor = _portraitsFloor = currentFloor;
+  const people = npcMeshes.filter(m => (m.userData.floor || 1) === floor && m.userData.npc);
+  const files = new Set([currentPlayerRig(), ...people.map(m => portraitFileFor(m.userData.npc, m))]);
+  await window.Portraits?.load();
+  for (const f of files) {
+    if (!scene || currentFloor !== floor) return;
+    if (f) await window.Portraits?.preload(f);
+  }
 }
 
 // HERO-01 — the player character's beat in a conversation. Armed by
@@ -5991,7 +6034,7 @@ function showHeroBeat() {
   if (portEl) {
     portEl.classList.remove('has-img');
     portEl.textContent = '🧑‍💻';
-    if (player) applyPortraitImage(portEl, player, 'hero');
+    applyPortraitImage(portEl, player, 'hero', portraitFileByName('You'));
   }
   // NPC furniture (done-status, next-step pointer) isn't the hero's.
   card.querySelector('.dlg-status')?.remove();
@@ -6009,6 +6052,7 @@ function closeDialogue() {
   stage?.end();
   dialogueHeroBeat = null;
   dialogueEl.classList.remove('visible');
+  clearBust(dialogueEl);
   dialogueEl.innerHTML = '';
   inputLocked = false;
 }
@@ -6100,11 +6144,14 @@ const PLAYER_VOICE = () => ({ gender: getProgress()?.playerCharacter === 'heroin
 function voiceProfileByName(name) {
   if (!name) return null;
   if (name === 'You') return PLAYER_VOICE();
-  const def = npcMeshes.find(m => m.userData?.npc?.name === name)?.userData.npc
+  const def = speakerDefByName(name);
+  return def ? voiceProfileFor(def) : null;
+}
+function speakerDefByName(name) {
+  return npcMeshes.find(m => m.userData?.npc?.name === name)?.userData.npc
     || NPCS.find(n => n.name === name)
     || (window.CURRICULUM || []).flatMap((c, i) =>
       (HAND_BUILT_CHAPTER_IDS.has(c.id) || c.capstone) ? [] : generateChapterNPCs(i)).find(n => n.name === name);
-  return def ? voiceProfileFor(def) : null;
 }
 
 // Splits a dialogue line into plain and *emphasis* segments. `from` is the place
@@ -7534,6 +7581,7 @@ function prefetchNextFloor() {
   clearTimeout(_prefetchTimer);
   if (!scene || onThriftyLine()) return;
   if (modelsLoading()) { _prefetchTimer = setTimeout(prefetchNextFloor, 3000); return; }
+  preloadPortraits();
   const badge = Math.max(1, Math.min(FLOORS_TOTAL, getProgress()?.badgeFloor || 1));
   const goal = getObjectiveRef();
   const wanted = [goal && floorForChapterId(goal.chapterId), currentFloor + 1, currentFloor - 1];
@@ -7688,6 +7736,8 @@ export async function start(host) {
   });
   gltfAssetLoader?.request('maya', PRIO.NEAR);  // the portrait on the reception wall
   _prefetched.clear();
+  _portraitsFloor = 0;
+  window.Portraits?.load();   // the list only; a picture comes when its owner speaks
   _prefetchTimer = setTimeout(prefetchNextFloor, 5000);
   stage = createStage({
     player: () => player, camera: () => camera, agents: () => liveAgents,
@@ -7706,14 +7756,15 @@ export async function start(host) {
     skipTypewriter,
     playUi,
     setInputLocked: (v) => { inputLocked = !!v; if (!v) stage?.end(); },
-    // PORT-01: rendered face for a beat's speaker — matched by NPC name
-    // ('You' → the player). Null keeps the beat's emoji fallback.
-    portraitFor: (sp) => {
-      if (!sp?.name) return null;
-      if (sp.name === 'You') return player ? getPortrait(player, 'hero') : null;
-      const m = npcMeshes.find(mm => mm.userData?.npc?.name === sp.name);
-      return m ? getPortrait(m, `name:${sp.name}`) : null;
+    // PORT-01: the picture of a beat's speaker, matched by NPC name ('You' is
+    // the player). Without one the beat's emoji stays.
+    showPortrait: (el, sp) => {
+      if (!sp?.name) return;
+      const you = sp.name === 'You';
+      const mesh = you ? player : npcMeshes.find(m => m.userData?.npc?.name === sp.name);
+      applyPortraitImage(el, mesh, you ? 'hero' : `name:${sp.name}`, portraitFileByName(sp.name));
     },
+    clearPortrait: () => clearBust(dialogueEl),
   });
   // Document viewer (SYS-05) — overlays ABOVE the dialogue card. While
   // a scene is active it must not release the scene's input lock on

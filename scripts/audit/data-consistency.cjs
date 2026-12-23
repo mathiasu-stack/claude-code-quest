@@ -21,7 +21,10 @@
 //   2.15 Quiz pools: answer length and position don't give the answer away
 //   2.16 Knowledge checks: the same
 //   2.17 No question has duplicate options
+//   2.18 Dialogue portraits: size, index.json, and a real character for each
 
+const fs = require('fs');
+const path = require('path');
 const { loadCurriculum, loadFacts, loadNpcsHandBuilt, generateAutoNpcs } = require('./lib/extract.cjs');
 
 const PLAYER_RANKS = [
@@ -59,6 +62,7 @@ function main() {
   audit_answer_tells('2.15', 'Quiz pools', quizQuestions(curriculum).filter(q => q.correct.length === 1));
   audit_answer_tells('2.16', 'Knowledge checks', knowledgeChecks(curriculum));
   audit_2_17_duplicate_options([...quizQuestions(curriculum), ...knowledgeChecks(curriculum)]);
+  audit_2_18_portraits(allNpcs);
 
   report();
 }
@@ -346,6 +350,43 @@ function audit_2_17_duplicate_options(questions) {
   const bad = questions.filter(q => new Set(q.options.map(o => visibleText(o).toLowerCase())).size !== q.options.length);
   if (bad.length) fail('2.17', `${bad.length} question(s) with duplicate options`, bad.map(q => q.id));
   else pass('2.17', `No duplicate options (${questions.length} questions)`);
+}
+
+// ── 2.18 Dialogue portraits (engine/portraits.js, play/assets/portraits/) ──
+function audit_2_18_portraits(npcs) {
+  const repo = path.resolve(__dirname, '..', '..');
+  const read = rel => fs.readFileSync(path.join(repo, rel), 'utf8');
+  const dir = path.join(repo, 'play/assets/portraits');
+  const MAX_KB = 200;
+  const w = {};
+  new Function('window', read('engine/portraits.js'))(w);
+  const { CAST, POOL } = w.Portraits;
+  const looks = read('play/characters/lookLadder.js').match(/LOOK_LADDER = \{[\s\S]*?\};/)[0].match(/'\w+'/g).map(s => s.slice(1, -1));
+  const known = new Set([...Object.keys(CAST), ...POOL.map(r => `pool_${r}`), ...looks]);
+  const bad = [];
+
+  const index = JSON.parse(read('play/assets/portraits/index.json'));
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5));
+  for (const f of files) {
+    const kb = fs.statSync(path.join(dir, `${f}.webp`)).size / 1024;
+    if (kb > MAX_KB) bad.push(`${f}.webp is ${Math.round(kb)} KB (max ${MAX_KB})`);
+    if (!index[f]) bad.push(`${f}.webp is not in index.json: run node scripts/portraits/build-index.mjs`);
+    if (!known.has(f)) bad.push(`${f}.webp belongs to nobody in engine/portraits.js or lookLadder.js`);
+  }
+  for (const f of Object.keys(index)) if (!files.includes(f)) bad.push(`index.json lists ${f}, which has no picture`);
+
+  // The table names real characters. The fin-* stand-ins are built in play.js itself.
+  const play = read('play/play.js');
+  const rosterIds = new Set(npcs.map(n => n.id));
+  for (const [file, p] of Object.entries(CAST)) {
+    for (const id of p.npcs) if (!rosterIds.has(id) && !play.includes(`id: '${id}'`)) bad.push(`${file}: no NPC "${id}" in the game`);
+    for (const n of npcs) if (p.npcs.includes(n.id) && n.name && !n.id.startsWith('auto-') && n.name !== p.name) bad.push(`${file}: "${p.name}" is called "${n.name}" in the game`);
+  }
+  const shared = read('play/characters/npcCasting.js').match(/AUTO_POOL = \[([\s\S]*?)\]/)[1].match(/'\w+'/g).map(s => s.slice(1, -1));
+  for (const r of shared) if (!POOL.includes(r)) bad.push(`shared model ${r} has no pool portrait name`);
+
+  if (bad.length) fail('2.18', `${bad.length} dialogue portrait problem(s)`, bad);
+  else pass('2.18', `Dialogue portraits consistent (${files.length} of ${known.size} pictures present)`);
 }
 
 main();

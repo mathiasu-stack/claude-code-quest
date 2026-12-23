@@ -107,7 +107,7 @@ function buildBrief(test, nonce, picker = '') {
   return `
     <section class="brief">
       <div class="brief-from">
-        <span class="brief-avatar">${test.scenarioAvatar}</span>
+        <span class="brief-avatar" data-person="${_storyEscapeHtml(test.scenarioFrom)}">${test.scenarioAvatar}</span>
         <span><strong>${test.scenarioFrom}</strong><br><small>${test.scenarioRole}</small></span>
       </div>
       <div class="brief-text">${inlineMd(test.scenario)}</div>
@@ -304,7 +304,7 @@ function appendStoryMemo(feedbackEl, ch) {
   memo.innerHTML = `
     <div class="story-memo-eyebrow">📎 Internal · Kedash Corp</div>
     <div class="story-memo-head">
-      <span class="story-memo-avatar">${portrait}</span>
+      <span class="story-memo-avatar" data-person="${_storyEscapeHtml(name)}">${portrait}</span>
       <div class="story-memo-who">
         <span class="story-memo-name">${_storyEscapeHtml(name)}</span>
         <span class="story-memo-role">${_storyEscapeHtml(role)}</span>
@@ -315,6 +315,7 @@ function appendStoryMemo(feedbackEl, ch) {
     <div class="story-memo-foot">Your colleagues have more to say. Find them in the 3D office.</div>
   `;
   feedbackEl.appendChild(memo);
+  window.Portraits?.fillFaces(memo);
 }
 
 // Fisher-Yates over an integer index range — mirrors the just-landed KC
@@ -482,6 +483,7 @@ function renderTest(chapterId, targetEl = null) {
       <button class="btn-primary submit-btn" id="submit-test">Hand in →</button>
     `;
     renderShell(innerHtml, 'Hands-on test', prevPracticalResult, test.id);
+    window.Portraits?.fillFaces(main);
     offerVerifiedRun(ch, test, nonce);
 
     // Mobile banner wiring: the switch hops to the Quiz via the real

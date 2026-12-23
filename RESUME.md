@@ -55,6 +55,25 @@ Agent reports, scripts and screenshots: `D:\AI\game\review\fix\<agent>\`. Asset 
   code swapped in still passes as "self-reported" (inherent). Proposed text for CLAUDE.md (verified-run
   security, `check` criterion): `D:\AI\game\review\fix\tests\claude-md-proposal.txt`, not applied.
 
+## DIALOGUE PORTRAITS (2026-12-23)
+
+- A large painted portrait of the speaker stands beside the dialogue card (on the card's top edge on an upright phone).
+  Pictures: `play/assets/portraits/<file>.webp` (transparent, 768 px high, max 200 KB), listed with their size in `index.json`
+  there. **Only portraits in that list are shown**; everybody else keeps the small rendered face.
+- **Who has which picture**: `engine/portraits.js` (`window.Portraits`), one table for the 3D game and the 2D pages.
+  1. A named person: `CAST` (NPC ids, including the `fin-*` stand-ins and the mentors `auto-ch10-l01`, `-ch14-l01`, `-ch15-l01`).
+  2. Any other colleague: `pool_<model>`, the model of the body on screen (`portraitFileFor` in play.js).
+  3. The player: the name of the current look (`currentPlayerRig()`, lookLadder.js).
+  A speaker known only by name (relayed lines, scenes) goes through `portraitFileByName`.
+- Drawing: `play/ui/bustPortraits.js` + "Painted bust portraits" in style.css. The place is reserved from the size in
+  index.json, so the text does not move when the picture arrives; a picture that fails to load gives way to the small face.
+- 2D: `data-person="<Full Name>"` + `Portraits.fillFaces(root)` turns an emoji into the face (test briefs, memo after a pass).
+- Loading: index.json when the lobby is playable, a picture when its owner speaks, then the floor's people one by one when
+  all models are in (`preloadPortraits`).
+- **Add one**: `scripts/portraits/cutout.py <picture.png> <file>` (character notes in `scripts/portraits/cast.json`), then
+  `node scripts/portraits/build-index.mjs`. Audit `data::2.18` fails when the index is out of date.
+- **Not done**: Jordan Kim, Alex Rivera, Priya Patel and Sam Okafor (test briefs) have no 3D character and keep the emoji.
+
 ## WORLD SURFACES + HIGH-GRAPHICS OUTPUT (2026-12-22)
 
 - **High graphics fixed for the whole game**: `postfx/composer.js` now applies tone mapping and sRGB (it never did), and

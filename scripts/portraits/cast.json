@@ -1,0 +1,369 @@
+{
+ "linda": {
+  "name": "Linda Park",
+  "role": "HR Director",
+  "model": "business_female_01",
+  "personality": "Warm and quick-witted, always one step ahead of you, and quietly keeping score.",
+  "expression": "a knowing half-smile with one eyebrow raised",
+  "prompt_identity": "woman around 30, long wavy golden-blonde hair, red headband, brown eyes, navy blazer over a dark open-collar blouse, fine gold necklaces",
+  "outfit": "navy blazer over a dark open-collar blouse, red headband, fine gold necklaces"
+ },
+ "marcus": {
+  "name": "Marcus Webb",
+  "role": "IT Setup Lead",
+  "model": "executive_male_01",
+  "personality": "Practical and dry-humoured; he has fixed this a hundred times and will fix it again, because he is on your side.",
+  "expression": "arms folded, an amused sideways look over the top of his glasses, one corner of the mouth up",
+  "prompt_identity": "man around 30, light warm skin, tousled short black hair, thick square black-framed glasses, clean-shaven, crisp white dress shirt, dark navy tie",
+  "outfit": "crisp white dress shirt, dark navy tie, thick black-framed glasses"
+ },
+ "aisha": {
+  "name": "Aisha Mehta",
+  "role": "Senior Engineer",
+  "model": "sasian_female",
+  "personality": "Friendly and hands-on, happiest when you throw away the manual and try things; sharp-eyed about how you work.",
+  "expression": "an inviting, slightly challenging smile, chin up, one hand open as if saying \"go on, try it\"",
+  "prompt_identity": "woman in her late twenties, light warm skin, long black hair in one thick loose braid over the shoulder, a few strands round the face, dark strong eyebrows, mid-blue denim shirt with rolled sleeves, open over an orange t-shirt, black headphones round the neck",
+  "outfit": "mid-blue denim shirt with rolled sleeves, open over an orange t-shirt, black headphones round the neck"
+ },
+ "kenji": {
+  "name": "Kenji Tanaka",
+  "role": "UX & Interface Lead",
+  "model": "easian_male",
+  "personality": "Laid-back and playful, notices tiny details, says \"cool\" three times when he means it.",
+  "expression": "head tilted, a curious lopsided grin, twirling a stylus pen in one hand",
+  "prompt_identity": "man in his late twenties, fair skin, longer black hair half tied up in a small topknot, a few loose strands, clean-shaven, loose short-sleeved shirt in a bold black-and-white geometric pattern, open over a bright yellow t-shirt",
+  "outfit": "loose short-sleeved shirt in a bold black-and-white geometric pattern, open over a bright yellow t-shirt"
+ },
+ "diana": {
+  "name": "Diana Foley",
+  "role": "Compliance Officer",
+  "model": "western_female",
+  "personality": "Composed and precise; she reads the small print and misses nothing.",
+  "expression": "a cool level gaze, chin straight, a faint polite smile, hands holding a closed plain dark clipboard",
+  "prompt_identity": "woman in her mid thirties, fair skin, sleek straight chin-length black bob with a blunt fringe, small pearl earrings, sharp burgundy blazer buttoned over a black crew-neck top",
+  "outfit": "sharp burgundy blazer buttoned over a black crew-neck top"
+ },
+ "ines": {
+  "name": "Ines",
+  "role": "Visitor, age 9",
+  "model": "ines",
+  "personality": "Fearless and curious; she counts everything and asks the question the adults avoid.",
+  "expression": "a wide fearless curious grin, looking slightly up at the viewer, eyebrows raised",
+  "prompt_identity": "nine-year-old girl, tanned warm skin, loosely tied brown hair with curls round the face and a long braid over one shoulder, big brown eyes, modest cream short-sleeved dress with a large black round collar and a black ribbon belt, both hands on her hips",
+  "outfit": "plain cream short-sleeved dress with a large black round collar and a black ribbon belt, both hands on her hips"
+ },
+ "folderman": {
+  "name": "Stan Vesely",
+  "role": "Kedash Staff",
+  "model": "stan",
+  "personality": "Pleasant and very regular in his habits; always busy, always passing through, and never quite says with what.",
+  "expression": "a guarded polite smile that does not reach the eyes, glancing slightly sideways, both arms holding a plain blue folder tight against the chest",
+  "prompt_identity": "man in his late forties, fair skin, short neat grey-brown side-parted hair, thick dark eyebrows, smile lines, clean-shaven, moss-green knitted cardigan over a cream checked shirt with a brown knitted tie",
+  "outfit": "moss-green knitted cardigan over a cream checked shirt with a brown knitted tie"
+ },
+ "tania": {
+  "name": "Tania",
+  "role": "Kedash Staff",
+  "model": "easian_female",
+  "personality": "The laugh by the water cooler: sociable, a little mischievous, soft on kids and never short of an opinion about the coffee.",
+  "expression": "caught in the middle of a laugh, eyes crinkled, holding a plain white paper cup",
+  "prompt_identity": "woman in her late twenties, fair skin, very long straight black hair worn loose with a full fringe, large gold hoop earrings, chunky coral-orange knitted jumper with a wide roll neck",
+  "outfit": "chunky coral-orange knitted jumper with a wide roll neck"
+ },
+ "partner": {
+  "name": "Arno Beck",
+  "role": "Kedash Staff",
+  "model": "western_male",
+  "personality": "Deadpan small-talk expert who jokes about numbers he has not read.",
+  "expression": "a deadpan face with one eyebrow up and the very start of a smirk, one hand rubbing the back of his neck",
+  "prompt_identity": "man around 30, fair skin, pale-blond hair combed back neatly, short blond beard, dark strong eyebrows, cream cable-knit V-neck tennis jumper with a navy and red stripe at the neck, sleeves pushed up, over a white t-shirt",
+  "outfit": "cream cable-knit V-neck tennis jumper with a navy and red stripe at the neck, sleeves pushed up, over a white t-shirt"
+ },
+ "maya": {
+  "name": "Maya Kedash",
+  "role": "CEO",
+  "model": "maya",
+  "personality": "Brilliant, wry and worn thin by carrying everything alone; notices everything and says less than she knows.",
+  "expression": "composed authority with warmth: a small knowing smile, direct intelligent eyes, upright posture, hands lightly folded in front",
+  "prompt_identity": "woman around 40, pale skin, shoulder-length wavy black hair swept to one side, small pearl earrings, impeccably tailored ivory-white suit jacket over a white silk blouse with a soft bow at the neck, a slim gold watch",
+  "outfit": "impeccably tailored ivory-white suit jacket over a white silk blouse with a soft bow at the neck, a slim gold watch"
+ },
+ "newhire": {
+  "name": "New Arrival",
+  "role": "Visitor",
+  "model": "sasian_male",
+  "personality": "Polite, hopeful and completely lost on the first day.",
+  "expression": "nervous hopeful half-smile, eyebrows up in the middle, one hand raised in a small hesitant wave, the other holding the strap of a plain shoulder bag",
+  "prompt_identity": "man in his early twenties, light brown skin, thick curly black hair, narrow boyish face, clean-shaven, tan corduroy jacket one size too big over a white t-shirt, the strap of a red backpack over one shoulder",
+  "outfit": "tan corduroy jacket one size too big over a white t-shirt, the strap of a red backpack over one shoulder"
+ },
+ "sarah": {
+  "name": "Sarah Chen",
+  "role": "Engineering Manager",
+  "model": "african_female",
+  "personality": "Crisp and calm under pressure, protective of her people, honest to the edge of what she is allowed to say.",
+  "expression": "a steady reassuring look, closed-mouth smile, one hand resting on the opposite forearm",
+  "prompt_identity": "woman in her mid thirties, deep brown skin, natural black hair pulled up in a high curly bun, pearl stud earrings, cobalt-blue fine-knit turtleneck with a simple gold pendant",
+  "outfit": "cobalt-blue fine-knit turtleneck with a simple gold pendant"
+ },
+ "elena": {
+  "name": "Dr. Elena Vasquez",
+  "role": "Chief Strategist",
+  "model": "western_female",
+  "personality": "Grand, theatrical and wise; a big-picture thinker who calls everyone \"kid\" and hides her fondness badly.",
+  "expression": "a thoughtful knowing smile, looking slightly past the viewer, one hand lightly at the chin",
+  "prompt_identity": "woman in her early fifties, fair skin with fine lines, black hair with broad silver streaks swept up in a full elegant updo, large gold drop earrings, emerald-green velvet jacket with a gold-and-green patterned silk scarf draped over the shoulders",
+  "outfit": "emerald-green velvet jacket with a gold-and-green patterned silk scarf draped over the shoulders"
+ },
+ "raj": {
+  "name": "Raj Patel",
+  "role": "Information Architect",
+  "model": "sasian_male",
+  "personality": "Tidy-minded and gentle, honestly delighted by a well-named folder.",
+  "expression": "a bright open smile, both hands holding a small stack of plain folders",
+  "prompt_identity": "man in his early thirties, light brown skin, short black hair with a neat side parting, short full black beard, thin round gold-rimmed glasses, mustard-yellow knitted vest over a white shirt with a dark-green bow tie",
+  "outfit": "mustard-yellow knitted vest over a white shirt with a dark-green bow tie"
+ },
+ "mei": {
+  "name": "Mei Chen",
+  "role": "Practitioner",
+  "model": "easian_female",
+  "personality": "Hands-on and brisk, a bit impatient with theory; shows you the real thing.",
+  "expression": "a confident smirk, one hand on the hip, shoulders squared",
+  "prompt_identity": "woman in her early thirties, fair skin, very short tousled black pixie cut, small silver ear cuff, crimson-red zip jacket with pushed-up sleeves over a black t-shirt",
+  "outfit": "crimson-red zip jacket with pushed-up sleeves over a black t-shirt"
+ },
+ "noor": {
+  "name": "Noor Ali",
+  "role": "Senior Librarian",
+  "model": "hijab_female",
+  "personality": "Serene and deeply knowledgeable; prefers a quiet corner and never hurries anyone.",
+  "expression": "a quiet warm closed-mouth smile, holding a plain closed book against the chest",
+  "prompt_identity": "woman in her late thirties, light warm skin, deep violet hijab neatly wrapped and pinned to one side, covering all the hair, dark eyeliner, reading glasses hanging on a fine gold chain, long soft lavender-grey cardigan over a plum high-necked blouse",
+  "outfit": "long soft lavender-grey cardigan over a plum high-necked blouse"
+ },
+ "priya_engelhardt": {
+  "name": "Dr. Priya Engelhardt",
+  "role": "Head of AI Operations",
+  "model": "western_female",
+  "personality": "A severe examiner who respects thrift and dislikes heroics; tells the truth on her own schedule.",
+  "expression": "arms folded, one eyebrow slightly raised, unsmiling but fair, a measuring look",
+  "prompt_identity": "woman in her late forties, fair skin, iron-grey hair with some black, pulled back in a severe tight top bun, thin silver-rimmed glasses, steel-grey high-collared structured jacket fastened to the neck, one round silver brooch",
+  "outfit": "steel-grey high-collared structured jacket fastened to the neck, one round silver brooch"
+ },
+ "sam_okoye": {
+  "name": "Sam Okoye",
+  "role": "Engineering Team Lead",
+  "model": "african_male",
+  "personality": "A wry foreman who no longer types, he dispatches; loves a full board.",
+  "expression": "a big wry grin showing teeth, eyes crinkled and slightly narrowed, one hand holding up a small plain yellow card",
+  "prompt_identity": "man in his late forties, deep brown skin, very short black hair greying at the temples, neat goatee with some grey, sturdy build, chestnut-brown tweed waistcoat over a cream striped shirt with rolled sleeves, a wristwatch",
+  "outfit": "chestnut-brown tweed waistcoat over a cream striped shirt with rolled sleeves, a wristwatch"
+ },
+ "rena_vasquez": {
+  "name": "Rena Vasquez",
+  "role": "Platform Engineer, InfoSec",
+  "model": "western_female",
+  "personality": "A cold auditor with a very dry joke under it; trust is earned three times in a row.",
+  "expression": "chin slightly lowered, a sceptical hard stare, lips pressed with the faintest amusement, holding up one plain blank security card between two fingers",
+  "prompt_identity": "woman in her mid thirties, fair skin, black wavy hair tied back in a high ponytail, one side shaved short, several small ear studs, matte-black technical zip jacket with a high collar and lime-green lining, a lime-green lanyard with a plain blank white card",
+  "outfit": "matte-black technical zip jacket with a high collar and lime-green lining, a lime-green lanyard with a plain blank white card"
+ },
+ "pool_western_male": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "western_male",
+  "personality": "The sceptic who will still help you: asks \"are you sure?\" before everything.",
+  "expression": "one eyebrow slightly raised, a small reluctant friendly smile",
+  "prompt_identity": "man in his mid thirties, fair skin, short tousled pale-blond hair, dark strong eyebrows, light blond stubble, charcoal-black button-up shirt with rolled sleeves, black lanyard with a plain blank badge"
+ },
+ "pool_western_female": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "western_female",
+  "personality": "The approachable one who explains things twice without sighing.",
+  "expression": "an easy friendly smile, head slightly tilted",
+  "prompt_identity": "woman in her late twenties, fair skin, shoulder-length wavy black hair swept to one side, small earrings, pale blue button-up shirt with the sleeves rolled to the elbow, a navy lanyard with a plain blank badge"
+ },
+ "pool_african_male": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "african_male",
+  "personality": "The calm one: nothing is urgent, everything gets done.",
+  "expression": "relaxed, a slow warm smile, shoulders loose",
+  "prompt_identity": "man in his early thirties, deep brown skin, short black hair with a clean fade, neat goatee, pale blue button-up shirt with the sleeves rolled to the elbow, a black lanyard with a plain blank badge"
+ },
+ "pool_african_female": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "african_female",
+  "personality": "The cheerful one whose good mood is contagious.",
+  "expression": "a big bright laughing smile",
+  "prompt_identity": "woman in her mid twenties, deep brown skin, natural black hair in a high curly bun, pearl stud earrings, pale blue button-up shirt with the sleeves rolled to the elbow, a navy lanyard with a plain blank badge"
+ },
+ "pool_easian_male": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "easian_male",
+  "personality": "The tired but kind one; up late, still glad you asked.",
+  "expression": "slightly sleepy eyes, a soft kind smile",
+  "prompt_identity": "man in his early thirties, fair skin, short black hair with a slightly messy parted fringe, clean-shaven, pale blue button-up shirt with the sleeves rolled to the elbow, a navy lanyard with a plain blank badge"
+ },
+ "pool_easian_female": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "easian_female",
+  "personality": "The quiet precise one who thinks before she speaks.",
+  "expression": "a calm attentive look, small closed-mouth smile",
+  "prompt_identity": "woman in her mid twenties, fair skin, very long straight black hair falling over one shoulder, pale pale blue button-up shirt with the sleeves rolled to the elbow, a navy lanyard with a plain blank badge"
+ },
+ "pool_sasian_male": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "sasian_male",
+  "personality": "The keen newcomer with too many ideas.",
+  "expression": "eager wide eyes and an enthusiastic smile, leaning slightly forward",
+  "prompt_identity": "man in his mid twenties, light brown skin, short thick black hair, strong dark eyebrows, light stubble, pale blue button-up shirt with the sleeves rolled to the elbow, a navy lanyard with a plain blank badge"
+ },
+ "pool_sasian_female": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "sasian_female",
+  "personality": "The encouraging one, sure that you can do it.",
+  "expression": "a gentle encouraging smile, eyebrows lifted",
+  "prompt_identity": "woman in her mid thirties, light warm skin, black hair in a low side ponytail with loose wavy strands round the face, dark strong eyebrows, pale blue button-up shirt with the sleeves rolled to the elbow, a navy lanyard with a plain blank badge"
+ },
+ "pool_arab_male": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "arab_male",
+  "personality": "The serious one with a hidden sense of humour.",
+  "expression": "a serious brow but amused eyes, a restrained smile",
+  "prompt_identity": "man in his mid thirties, light olive skin, tousled short black hair, full neat black beard, white button-up shirt with rolled sleeves, dark teal lanyard with a plain blank badge"
+ },
+ "pool_hijab_female": {
+  "name": "Colleague (shared)",
+  "role": "Kedash colleague",
+  "model": "hijab_female",
+  "personality": "The curious one who enjoys a good question.",
+  "expression": "lively interested eyes, a bright smile, head slightly tilted",
+  "prompt_identity": "woman in her late twenties, light warm skin, softly draped beige-pink hijab covering all the hair, dark eyeliner, long-sleeved pale blue blouse, a navy lanyard with a plain blank badge"
+ },
+ "hero_hoodie": {
+  "name": "The player (hero)",
+  "role": "Player, levels 1-2",
+  "model": "hero_hoodie",
+  "personality": "Open, determined and likeable; grows more sure of himself with every promotion.",
+  "expression": "eager but a bit unsure, a small hopeful smile",
+  "prompt_identity": "young man in his mid twenties, tanned warm skin, tousled wavy dark-brown hair, thick eyebrows, brown eyes, clean-shaven, round thin-framed glasses, light grey zip hoodie over a white t-shirt"
+ },
+ "hero_weekend": {
+  "name": "The player (hero)",
+  "role": "Player, levels 3-4",
+  "model": "hero_weekend",
+  "personality": "Open, determined and likeable; grows more sure of himself with every promotion.",
+  "expression": "curious and more relaxed, a friendly smile",
+  "prompt_identity": "young man in his mid twenties, tanned warm skin, tousled wavy dark-brown hair, thick eyebrows, brown eyes, clean-shaven, olive-green bomber jacket over a cream t-shirt"
+ },
+ "hero": {
+  "name": "The player (hero)",
+  "role": "Player, levels 5-6",
+  "model": "hero",
+  "personality": "Open, determined and likeable; grows more sure of himself with every promotion.",
+  "expression": "attentive and determined, a slight smile",
+  "prompt_identity": "young man in his mid twenties, tanned warm skin, tousled wavy dark-brown hair, thick eyebrows, brown eyes, clean-shaven, dark navy polo shirt, black backpack straps on both shoulders"
+ },
+ "hero_blazer": {
+  "name": "The player (hero)",
+  "role": "Player, levels 7-8",
+  "model": "hero_blazer",
+  "personality": "Open, determined and likeable; grows more sure of himself with every promotion.",
+  "expression": "confident easy smile, one hand adjusting the blazer",
+  "prompt_identity": "young man in his mid twenties, tanned warm skin, tousled wavy dark-brown hair, thick eyebrows, brown eyes, clean-shaven, navy blazer over a light blue open-collar shirt"
+ },
+ "hero_exec": {
+  "name": "The player (hero)",
+  "role": "Player, levels 9-10",
+  "model": "hero_exec",
+  "personality": "Open, determined and likeable; grows more sure of himself with every promotion.",
+  "expression": "calm, assured, a quiet proud smile, shoulders back",
+  "prompt_identity": "young man in his mid twenties, tanned warm skin, tousled wavy dark-brown hair, thick eyebrows, brown eyes, clean-shaven, charcoal three-piece suit, white shirt, burgundy tie, white pocket square"
+ },
+ "heroine_casual": {
+  "name": "The player (heroine)",
+  "role": "Player, levels 1-2",
+  "model": "heroine_casual",
+  "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
+  "expression": "eager but a bit unsure, a small hopeful smile",
+  "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, round dark-framed glasses, lilac ribbed knit cardigan over a white top"
+ },
+ "heroine_weekend": {
+  "name": "The player (heroine)",
+  "role": "Player, levels 3-4",
+  "model": "heroine_weekend",
+  "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
+  "expression": "curious and more relaxed, a playful smile",
+  "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, black leather biker jacket over a navy-and-white striped top"
+ },
+ "heroine_base": {
+  "name": "The player (heroine)",
+  "role": "Player, levels 5-6",
+  "model": "heroine_base",
+  "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
+  "expression": "attentive and determined, a slight smile",
+  "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, rust-orange ribbed short-sleeved knit top, tan leather shoulder-bag strap across the body"
+ },
+ "heroine_smart": {
+  "name": "The player (heroine)",
+  "role": "Player, levels 7-8",
+  "model": "heroine_smart",
+  "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
+  "expression": "confident easy smile, one hand on the lapel",
+  "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, dusty-pink blazer over a white top"
+ },
+ "heroine_exec": {
+  "name": "The player (heroine)",
+  "role": "Player, levels 9-10",
+  "model": "heroine_exec",
+  "personality": "Open, determined and likeable; grows more sure of herself with every promotion.",
+  "expression": "calm, assured, a quiet proud smile, shoulders back",
+  "prompt_identity": "young woman in her mid twenties, fair skin with light freckles, copper-red hair in a high messy bun with loose strands at the temples, green eyes, small gold hoop earrings, navy suit jacket over a cream blouse"
+ },
+ "jordan_kim": {
+  "name": "Jordan Kim",
+  "role": "Head of Customer Support",
+  "model": null,
+  "personality": "Sunny and quick; opens every message with a wave, remembers every customer by name, and finds the house rules a little odd.",
+  "expression": "a big welcoming smile, eyebrows up, both hands open in a cheerful greeting",
+  "prompt_identity": "woman in her early forties, Korean, light skin, short bouncy permed dark-brown curls, round white-framed glasses, fuchsia-pink blazer over a white top",
+  "outfit": "fuchsia-pink blazer over a white top"
+ },
+ "alex_rivera": {
+  "name": "Alex Rivera",
+  "role": "Senior Support Agent",
+  "model": null,
+  "personality": "Remote, very remote. Friendly, a touch impatient with sloppy replies, and never quite says where the call is coming from.",
+  "expression": "an easy crooked smile, one hand on the microphone of a headset",
+  "prompt_identity": "man around 30, Latino, tanned skin, shoulder-length wavy dark-brown hair, short stubble beard, light turquoise hooded sweatshirt, a large white headset with a microphone",
+  "outfit": "light turquoise hooded sweatshirt, a large white headset with a microphone"
+ },
+ "priya_patel": {
+  "name": "Priya Patel",
+  "role": "Support Ops Lead",
+  "model": null,
+  "personality": "Brisk and organised, lives for quick wins; tells you just enough and asks you not to worry about the rest.",
+  "expression": "a bright brisk smile, one finger raised as if saying \"two things\"",
+  "prompt_identity": "woman around 35, Indian, deep brown skin, big shoulder-length natural black curls held back by a white hairband, sunflower-yellow blouse with small white dots and a tie at the neck, a slim silver bracelet",
+  "outfit": "sunflower-yellow blouse with small white dots and a tie at the neck, a slim silver bracelet"
+ },
+ "sam_okafor": {
+  "name": "Sam Okafor",
+  "role": "Knowledge Base Manager",
+  "model": null,
+  "personality": "Meticulous and soft-spoken; one wrong line in a help page keeps him awake, and he counts the commas.",
+  "expression": "a mild worried-but-hopeful smile, one hand adjusting his glasses",
+  "prompt_identity": "man around 30, Nigerian, very dark skin, short neat dreadlocks, large round tortoiseshell glasses, clean-shaven, slim build, mint-green cardigan over a white shirt buttoned to the neck",
+  "outfit": "mint-green cardigan over a white shirt buttoned to the neck"
+ }
+}

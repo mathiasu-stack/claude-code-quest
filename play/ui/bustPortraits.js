@@ -1,0 +1,53 @@
+// bustPortraits.js: the large painted portrait beside the dialogue text, the way
+// classic console role-playing games show who is speaking.
+//
+// Who has which picture is decided by engine/portraits.js (window.Portraits).
+// Speakers without one keep the small rendered face (portraitStudio.js).
+
+let turn = 0;   // counts speakers, so a slow answer never lands on the next one
+
+export function clearBust(host) {
+  turn++;
+  host?.querySelector('.dlg-bust')?.remove();
+  host?.querySelector('.dlg-card')?.classList.remove('has-bust');
+}
+
+// Show portrait `file` beside the card that holds `portraitEl`, replacing the
+// one of the previous speaker. Returns true when it takes its place now; if the
+// picture then turns out not to load, `onMissing` draws the small face instead.
+//
+// The picture is a sibling of the card, not a child: the card scrolls when it is
+// tall, and a scrolling box would cut the picture off at its top edge.
+export function applyBust(portraitEl, file, onMissing) {
+  const card = portraitEl?.closest('.dlg-card');
+  const host = card?.parentElement;
+  if (!host) return false;
+  clearBust(host);
+  const P = window.Portraits;
+  if (!P || !file) return false;
+  if (!P.ready()) {
+    // The list of pictures is still on its way: small face now, bust after.
+    const mine = turn;
+    P.load().then(() => { if (mine === turn && card.isConnected && P.has(file)) place(host, card, file, onMissing); });
+    return false;
+  }
+  if (!P.has(file)) return false;
+  place(host, card, file, onMissing);
+  return true;
+}
+
+function place(host, card, file, onMissing) {
+  const img = window.Portraits.image(file);
+  img.className = 'dlg-bust';
+  const show = () => img.classList.add('ready');
+  if (img.complete && img.naturalWidth) show();
+  else img.onload = show;
+  img.onerror = () => {
+    window.Portraits.drop(file);
+    if (!img.isConnected) return;
+    clearBust(host);
+    onMissing?.();
+  };
+  card.classList.add('has-bust');
+  host.insertBefore(img, card);
+}

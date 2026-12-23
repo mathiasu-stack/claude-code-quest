@@ -72,7 +72,7 @@ ui/
 
 `index.html` loads scripts in this exact sequence:
 
-1. `engine/layout.js` → `engine/progress.js` → `engine/evaluator.js` → `engine/scoring.js`
+1. `engine/layout.js` → `engine/progress.js` → `engine/evaluator.js` → `engine/scoring.js` → `engine/portraits.js`
 2. `data/facts.js` → `data/curriculum.js` → `data/curriculum2.js` → `data/curriculum3.js`
 3. `ui/dashboard.js` → `ui/lesson.js` → `ui/test.js`
 4. `app.js`
@@ -80,6 +80,7 @@ ui/
 Each file exposes its API on `window` (e.g. `window.Progress`, `window.CURRICULUM`). Do not reorder or introduce ES module imports without converting the whole app.
 
 - `engine/layout.js` (`window.Layout`) is the ONE chapter→floor→room→NPC-slot mapping, used by play.js, progress.js and the audits. Rooms hold 8 lesson NPCs (`LESSON_CAPACITY`); audit `layout::4.4` fails beyond that.
+- `engine/portraits.js` (`window.Portraits`) is the one table of who has which painted dialogue portrait (`play/assets/portraits/<id>.webp`), shared by the 3D dialogue box and the 2D test pages. After adding or removing a picture run `node scripts/portraits/build-index.mjs` (audit `data::2.18`).
 - `data/facts.js` (`window.FACTS`) holds model names/ids/prices/defaults/cache TTLs. Lessons interpolate it (`${FACTS.opus.name}`; each curriculum file declares `var FACTS = window.FACTS;`). **Re-verify it monthly** — audit `data::2.13` fails 35 days after `verifiedOn`.
 - **ES module imports under `play/` carry no `?v=` query.** Both servers send `Cache-Control: no-cache`, so browsers revalidate anyway; a query string is only ever a way to fork module state. Audit `layout::4.5` enforces this.
 

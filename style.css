@@ -2114,6 +2114,44 @@ body.in-play #mobile-header { display: none !important; }
   display: block;
 }
 
+/* Painted bust portraits (play/ui/bustPortraits.js): a large picture of the
+   speaker stands beside the text and rises above the card. */
+.dlg-card.has-bust { z-index: 1; max-width: 600px; padding-left: 44px; min-height: 150px; }
+.dlg-card.has-bust .dlg-portrait { display: none; }
+.dlg-bust {
+  flex: none; position: relative; z-index: 2;
+  height: min(380px, 52vh); width: auto; max-width: min(34vw, 420px);
+  margin: 0 -30px -24px 0;            /* stands on the bottom edge of the screen, tucked over the card */
+  object-fit: contain; object-position: bottom center;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45));
+  pointer-events: none;
+  opacity: 0;                          /* its place is kept while it loads */
+}
+.dlg-bust.ready { opacity: 1; animation: bustIn 0.22s ease-out; }
+@keyframes bustIn { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Phone held upright: the picture stands on the card's top edge, behind the card. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .play-dialogue { flex-direction: column; align-items: center; justify-content: flex-end; }
+  .play-dialogue .dlg-card { flex: none; }
+  .play-view .dlg-card.has-bust { padding-left: 16px; min-height: 0; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); }
+  .dlg-bust {
+    flex: 0 1 auto; min-height: 0; align-self: flex-start; z-index: 0;
+    height: min(210px, 30vh); max-width: 70vw; margin: 0 0 -2px 20px; object-position: bottom left;
+  }
+}
+/* Phone held sideways: the dialogue sits lower there (hud.js). */
+@media (max-height: 500px) { .dlg-bust { margin-bottom: -10px; } }
+@media (max-height: 300px) {
+  .dlg-bust { display: none; }
+  .dlg-card.has-bust { padding-left: 20px; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dlg-bust.ready { animation: none; } }
+html.reduce-motion .dlg-bust.ready { animation: none; }
+
+/* 2D pages: the same picture cropped to the face (Portraits.fillFaces). */
+.has-face { flex: none; display: block; width: 56px; height: 56px; overflow: hidden; border-radius: 12px; background: #dbe4f0; }
+.has-face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
 /* HERO-01 — the player character's beats. Spoken replies reuse .dlg-body
    as-is; internal thoughts render italic and dimmer, no quotes. */
 .dlg-body.dlg-thought {
