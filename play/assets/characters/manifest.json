@@ -226,6 +226,17 @@
       "extraAnimations": ["maya_walk.glb", "maya_run.glb"]
     },
     {
+      "id": "elena",
+      "file": "elena.glb",
+      "available": true,
+      "tags": ["female", "strategist", "velvet-jacket", "scarf", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.27, -0.96, 0.02], "forearm": [0.09, -0.98, 0.24], "hand": [0.07, -0.97, 0.2]},
+      "walkArmSpread": {"walk": 2, "run": 0},
+      "clipSpeeds": {"walk": 1.66, "run": 4.33},
+      "extraAnimations": ["elena_walk.glb", "elena_run.glb"]
+    },
+    {
       "id": "african_male",
       "file": "african_male.glb",
       "available": true,

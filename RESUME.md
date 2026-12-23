@@ -8,6 +8,20 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## ELENA 3D MODEL (2026-12-23)
+
+Elena has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\elena\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/elena.glb`, `elena_walk.glb`, `elena_run.glb`. Manifest: new entry `elena`.
+- `npcCasting.js`: `elena` and `fin-elena` use it (fallback `western_female`, which Diana and fin-rena still wear).
+- `play/play.js`: Floor M also preloads `elena` for the ceremony.
+- Fix round after the owner's first look: arms closer, feet together, hair loops gone, clean collar line, even skin, gold drop earrings, scarf pattern
+  all round. Texture re-baked from the full-detail model. Before/after: `check\sheet_fix.png`; undo only this round: end of `NOTES.md`.
+- Posture passes; gait fails 16 rows (raw Mixamo clips, Maya 16, Stan 29), so no audit flags in her entry.
+- Revert: point the two casting lines back to `western_female` (fallback `easian_female`), take `'elena'` out of that preload line,
+  remove her manifest entry and the three files. Never restore whole files from `backup\`.
+
 ## MAYA 3D MODEL (2026-12-23)
 
 Maya has her own model (Gemini design, Tripo, Mixamo), waiting for the owner's verdict. Work folder and settings:

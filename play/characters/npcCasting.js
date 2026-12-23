@@ -14,14 +14,14 @@ export const NPC_CASTING = {
   marcus:  { gltfAssetId: 'executive_male_01',  fallbackAssetId: 'western_male' },
   // Re-cast the formerly procedural NPCs onto the 10 ethnicity rigs.
   // Gender-matched to the established names/looks; ethnicity matched
-  // where the name implies it. western_female is reused for diana +
-  // elena (both European/light) — gltfCharacter applies a per-NPC
-  // stature variation (manifest statureVary) so they read distinctly.
+  // where the name implies it. western_female is diana's
+  // (elena had it too until 2026-12-23).
   aisha:   { gltfAssetId: 'sasian_female',      fallbackAssetId: 'western_female' },
   kenji:   { gltfAssetId: 'easian_male',        fallbackAssetId: 'western_male' },
   diana:   { gltfAssetId: 'western_female',     fallbackAssetId: 'easian_female' },
   sarah:   { gltfAssetId: 'african_female',     fallbackAssetId: 'western_female' },
-  elena:   { gltfAssetId: 'western_female',     fallbackAssetId: 'easian_female' },
+  // Elena: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
+  elena:   { gltfAssetId: 'elena',              fallbackAssetId: 'western_female' },
   raj:     { gltfAssetId: 'sasian_male',        fallbackAssetId: 'western_male' },
   mei:     { gltfAssetId: 'easian_female',      fallbackAssetId: 'western_female' },
   noor:    { gltfAssetId: 'hijab_female',       fallbackAssetId: 'sasian_female' },
@@ -33,7 +33,7 @@ export const NPC_CASTING = {
   folderman: { gltfAssetId: 'stan',             fallbackAssetId: 'western_male' },
   // Ceremony stand-ins (FIN-06) — must visually match the originals.
   'fin-maya':  { gltfAssetId: 'maya',            fallbackAssetId: 'western_female' },
-  'fin-elena': { gltfAssetId: 'western_female',  fallbackAssetId: 'easian_female' },
+  'fin-elena': { gltfAssetId: 'elena',           fallbackAssetId: 'western_female' },
   'fin-rena':  { gltfAssetId: 'western_female',  fallbackAssetId: 'easian_female' },
 };
 

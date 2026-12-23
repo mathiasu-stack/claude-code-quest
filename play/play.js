@@ -4539,7 +4539,7 @@ function spawnNPCsForFloor(f) { npcDefsForFloor(f).forEach(spawnNPC); }
 function floorRigs(f) {
   if (!gltfAssetLoader) return [];
   const ids = npcDefsForFloor(f).map((n) => resolveAssetForCharacter(n.id, gltfAssetLoader));
-  if (f === FLOOR_M_INDEX) ids.push('maya', 'western_female');   // the ceremony that follows wears these
+  if (f === FLOOR_M_INDEX) ids.push('maya', 'elena', 'western_female');   // the ceremony that follows wears these
   return [...new Set(ids.filter(Boolean))];
 }
 
