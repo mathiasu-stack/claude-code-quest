@@ -1,16 +1,17 @@
 ---
 name: character-creation
-description: Make, re-rig, fix or install a rigged 3D character for Claude Code Quest — from a description ("make a new character, a janitor"), a concept picture, or an existing game GLB — through rigging, CCQ export, manifest.json, the posture audit and the owner's verdict. Use for any new NPC model, re-rig, outfit/layered character, posture or animation fix (idle pose, walk arms, fusing, skirts), or casting a model onto an NPC.
+description: Make, re-rig, fix or install a rigged 3D character for Claude Code Quest — from a description ("make a new character, a janitor"), a concept picture, a painted portrait (Gemini views, Tripo Studio, Mixamo), or an existing game GLB — through rigging, CCQ export, manifest.json, the posture audit and the owner's verdict. Use for any new NPC model, re-rig, outfit/layered character, posture or animation fix (idle pose, walk arms, fusing, skirts), or casting a model onto an NPC.
 ---
 
 # Character creation (description → rigged, audited character in the game)
 
 The tools live on the Windows PC (RTX 4090), not in this repo. This skill is a map; the
-details live in these files. **Read them, don't work from memory, and update them (not this
-skill) when something changes:**
+details live in these files. **Read them, don't work from memory, and keep them and this skill
+up to date when something changes:**
 
 | What | Where |
 |---|---|
+| The route in use: portrait → own model, step by step | `portrait-route.md` in this skill's folder |
 | Pipeline, every script and option, licences | `D:\AI\tools\CHARACTER-PIPELINE.md` |
 | What worked / failed, per character; factory statistics | `D:\AI\characters\_factory\LESSONS.md` (read **before** tuning anything) |
 | Posture audit rules and the "fix one character" steps | `scripts/audit/README.md` → "Posture" |
@@ -19,7 +20,7 @@ skill) when something changes:**
 
 ## Commercial-safe rules (the owner will sell this game)
 **Characters: Gemini design only, never TRELLIS** (owner 2026-12-19: "horrible characters"; TRELLIS is ok for furniture).
-**Gemini picture -> 3D = Tripo Studio** (Pro, owner 2026-12-20), then Mixamo; steps in RESUME.md "2026-12-21 Heroine".
+**Gemini picture -> 3D = Tripo Studio** (Pro, owner 2026-12-20), then Mixamo: the portrait route, `portrait-route.md` beside this file.
 Never use for a game asset, even "just to try":
 - `generate-image.ps1 -Pose` (FLUX.1 dev ControlNet, non-commercial). For poses use `-InitImage <mannequin> -Denoise ...`.
 - `image_to_3d.py --engine pixal3d` (MoGe-2, CC-BY-NC-SA).
@@ -32,6 +33,9 @@ pictures from the owner's own account (the owner's choice; the cast's style come
 change: re-check them before a release (CHARACTER-PIPELINE lists them).
 
 ## Routes
+0. **A cast member with a painted portrait gets an own model (the route in use, 12 characters so far)**: read
+   `portrait-route.md` in this folder. Gemini T-pose views from the portrait → Tripo Studio → Mixamo rig, walk
+   and run → reduce, re-bake, paint, accessories as geometry → manifest, casting, checks, contact sheet.
 1. **New character from a description**: the factory (`create_character.py create <name> "<description>"`,
    ~10 min, run it in the background). For the CCQ look, LESSONS "stan v4" is the route that matched the
    cast: Gemini concept (T-pose, palms down, white background) → `image_to_3d.py` → `blender_autorig.py` →
@@ -96,6 +100,12 @@ little 33/45/22°); the posture audit's P.2 rows check it on the skinned mesh in
 curl can push fingertips into the thigh: re-run `posture.mjs --tune <id>` after any finger change.
 
 ## Rules
-- **One character at a time**: the owner confirms each one before the next is started.
+- **The lead session judges each character itself** from the contact sheet, orders fix rounds, and always sends
+  the owner the sheet (owner, 2026-12-23: "trust your instinct without asking me for the characters creation").
+  Several characters may be built in parallel (owner, 2026-12-24); rules in `portrait-route.md`.
 - Back up a character's GLBs before replacing them.
-- Never commit or push without asking — use the **release** skill.
+- Commit and push each finished character step after the full audit, without asking (owner, 2026-12-23); anything
+  else goes through the **release** skill.
+- **Keep this skill current** (owner, 2026-12-24): when a run teaches something that would change how the next
+  character is made (a new trap, a better setting, a changed owner rule), write it into `portrait-route.md` or
+  this file in the same piece of work, not only into a character's NOTES.
