@@ -13,6 +13,8 @@
 //   Both accept a plain string or { text, sting: true } — sting marks the
 //   line for the AUDIO-01 anomaly swell (max 3 lines game-wide; keep rare)
 //   nextHintByTier     — replaces npc.nextHint in the done state
+//   afterNo            — these fields instead, once the player has said no to
+//                        Maya (scene finaleNo) and until they say yes
 //   postPassOnceByTier — shown once as dialogue body after the NPC's test is
 //                        newly passed; string, or { text, speakerName,
 //                        speakerRole, speakerPortrait } for a relayed speaker.
@@ -55,13 +57,14 @@ window.STORY_LINES = {
       T2: '"Floor two now! Take a jumper, they keep it cold up there. And say hello to Ines when you pass. She comes in from school at half past three, and she asks about you."',
       T3: '"You have been talking to Ines. Good. {nod}Biscuit? These are the nice ones."',
       T4: '"You look tired. Sit down for five minutes, nobody will write it down. I made that rule myself."',
-      T5: '"So you know their names now. {lookdown}{pause:900}{back}I wrote to all six. The letters are in this drawer. Nobody ever told me to post them."',
+      T5: '"So you know their names now. {lookdown}{pause:900}{back}I wrote to all six. The letters are in this drawer. I still haven\'t posted one."',
       T6: '"Rena signed your form. She does not do that for everybody. {pause}Eat something before you go on. I mean it."',
       T7: {
         text: '"There was an empty line under your name. Now there isn\'t. {nod}{pause}And the letters are in the post, all six. I walked to the box myself."',
         heroReply: '"All six. Good."',
       },
     },
+    afterNo: { doneIntroByTier: { T0: '"The letters are in the post, all six. {pause}And the line on your badge is still empty. I like it, actually. Tea?"' } },
   },
 
   kenji: {
@@ -81,27 +84,23 @@ window.STORY_LINES = {
         heroReply: '"You were the first one to look at it."',
       },
     },
+    afterNo: { doneIntroByTier: { T0: '"Yo. Same badge. {pause}It fits."' } },
   },
 
   sarah: {
-    postPassOnceByTier: {
-      T1: {
-        text: '"You did better than the last one." {pause}{shake} "Don\'t mention this. To anyone. Especially not to me."',
-        heroThought: 'The last one. People here keep almost saying a name.',
-      },
-    },
     doneIntroByTier: {
       T1: '"You passed. I checked twice. {pause}That is good news. I\'m only saying it badly."',
       T2: '"You may get things wrong here and try again. I said it, and I meant it. Use it."',
       T3: '"Ines told you about the people at the cooler. {lookdown}{pause}{back}I should have done that."',
-      T4: '"Seven phone calls. I would like yours to be the last one I have to make."',
+      T4: '"You know now, and you came in anyway. {pause}The door is open. It was open for all of them, and I never said it."',
       T5: '"You have read the names. I phoned every one of them, and they all said yes. {pause}So did you."',
       T6: '"One more chapter. Nobody has decided anything about you. I wanted you to know that before you go on."',
       T7: {
-        text: '"You should have been told on the first day. I said so then, and I didn\'t say it loudly enough. {pause}I\'m sorry. And I\'m glad you picked up the phone."',
+        text: '"I told you again this morning, didn\'t I? I\'ll stop one day. {pause}I\'m glad you picked up the phone."',
         heroReply: '"So am I."',
       },
     },
+    afterNo: { doneIntroByTier: { T0: '"You said no. I phoned seven people, and you are the first one who got to choose. {nod}I\'m glad."' } },
   },
 
   ines: {
@@ -122,10 +121,11 @@ window.STORY_LINES = {
       T5: '"We have long division now. It takes forever. {pause}My dad\'s meeting takes longer."',
       T6: '"You keep going up, and you keep coming back down. {spin}The other ones didn\'t do that so many times. I counted."',
       T7: {
-        text: '"Mom is here when I come in now. And we\'re getting a real fish tank. With real fish, I checked."',
+        text: '"Mom is here when I come in now. And we\'re getting a fish tank. With real fish, I checked."',
         heroReply: '"How many fish?"',
       },
     },
+    afterNo: { introByTier: { T0: '"You didn\'t take the job, and you still came back. I wrote that down. {pause}Mom is here when I come in now."' } },
   },
 
   aisha: {
@@ -141,6 +141,7 @@ window.STORY_LINES = {
       T5: '"I gave all of them their first session. Same chair, same first question. {pause}I was told not to ask where they went. So I didn\'t ask."',
       T7: '"Those odd shortcuts on your desk? They\'re yours now. {nod}Change one, and see who notices!"',
     },
+    afterNo: { doneIntroByTier: { T0: '"Those odd shortcuts are yours now, job or no job! {nod}Try a new one and see."' } },
   },
 
   diana: {
@@ -151,6 +152,7 @@ window.STORY_LINES = {
       T5: '"Six files, each with a last day in it, and nobody answered a single one. That is not how you close a file. I have said so in writing."',
       T7: '"Every file has an answer in it now. I put them away this morning. {nod}Dated and signed."',
     },
+    afterNo: { doneIntroByTier: { T0: '"Every file has an answer in it now. Yours says: declined, with thanks. {nod}Dated and signed."' } },
   },
 
   // Maya only exists as an NPC from the finale onward; this is her
@@ -167,7 +169,7 @@ window.STORY_LINES = {
   // The new arrival at the doors, after the closing scene (epilogueArrival).
   newhire: {
     introByTier: {
-      T7: {
+      T0: {
         text: '"Dana Okonkwo told me to ask for you. She said I would get straight answers on the first day."',
         heroReply: '"You will. Sit down, and ask me anything."',
       },
@@ -195,6 +197,7 @@ window.STORY_LINES = {
       T5: '"Dana corrected me twice in one lesson, kid. She was right both times. I have kept the page."',
       T7: '"Dana has written to me! Two pages, and beautifully spelled. {pause}I do know your name, by the way. I say kid because I enjoy it."',
     },
+    afterNo: { doneIntroByTier: { T0: '"Dana has written to me! Two pages, and beautifully spelled. {pause}And you said no, I hear, kid. Splendid. So few people get to the end of that word."' } },
   },
 
   raj: {
@@ -242,30 +245,9 @@ window.STORY_LINES = {
     },
   },
 
-  'auto-ch06-test': {
-    postPassOnceByTier: {
-      T1: {
-        text: '"Oh — Marcus from IT pinged me. Says, quote, \'tell the new one: good ticket hygiene. Also tell them ticket numbers are load-bearing.\' No, I don\'t know what that means."',
-        heroThought: 'Load-bearing for what?',
-      },
-    },
-  },
-
   'auto-ch12-l03': {
     introByTier: {
       T1: '"The more a job can break, the more you plan it. {pause}Your plans go upstairs, by the way. I don\'t know who reads them. Somebody does."',
-    },
-  },
-
-  'auto-ch12-test': {
-    postPassOnceByTier: {
-      T2: {
-        text: '"Floor 2\'s open. Listen — the tests get… specific, up there. If a task ever feels like it was written for exactly one person in exactly one situation: it was. Do it well anyway. Someone reads every word you submit. *Every* word."',
-        speakerName: 'Sarah Chen',
-        speakerRole: 'Engineering Manager',
-        speakerPortrait: '👩‍💼',
-        heroThought: 'Every word. Who has that kind of time?',
-      },
     },
   },
 
@@ -324,9 +306,6 @@ window.STORY_LINES = {
     introAppendByTier: {
       T3: '"Marcus wrote the hands-on test. His note says: \'I have watched one login for three years. Long sessions, all night, never cleared. Do it better.\'"',
     },
-    postPassOnceByTier: {
-      T3: '"Note from Marcus: \'Good numbers. Better than hers, week one.\' …He didn\'t say whose."',
-    },
   },
 
   'auto-ch08-l01': {
@@ -370,9 +349,10 @@ window.STORY_LINES = {
     },
     doneIntroByTier: {
       T4: '"Choose the model. Write down the reason. The reason is the part I read."',
-      T5: '"Six audits before yours. One of the six used the largest model for every job. You did not. {pause}Floor 4 is open."',
+      T5: '"Floor 4 is open. {pause}I have six files on this desk. I am crossing out the word client in all six, by hand."',
       T7: '"Seven audits. Yours is the only one without a remark in red. {nod}Keep it that way."',
     },
+    afterNo: { doneIntroByTier: { T0: '"Seven audits. Six mistakes and one refusal. {pause}A refusal is not a mistake. I have written that down."' } },
   },
 
   'auto-ch10-l04': {
@@ -398,7 +378,7 @@ window.STORY_LINES = {
   'auto-ch13-l04': {
     introByTier: {
       T5: {
-        text: '"We build a plug today, and we write down what it may touch. Somebody on this floor once skipped the second part. The plug worked very well. Clearing up took forty minutes."',
+        text: '"We build a plug today, and we write down what it may touch. Somebody on this floor once skipped the second part. The plug worked very well. That was the problem."',
         heroThought: 'Somebody. That has to be one of the six.',
       },
     },
@@ -415,6 +395,7 @@ window.STORY_LINES = {
       T5: '"You gave that card away, and you left it alone. Most people take it back after a minute. I counted."',
       T7: '"I counted this morning. Eleven cards in to do, four active, two done. {nod}And they are not all hers any more."',
     },
+    afterNo: { doneIntroByTier: { T0: '"Your card is in the last column. It doesn\'t say hired, it says done. {nod}That\'s the column that counts."' } },
   },
 
   'auto-ch14-l03': {
@@ -431,6 +412,7 @@ window.STORY_LINES = {
       T6: '"Allow: your list. Ask: your list. Deny: everything I would deny. Your file holds when I leave the room. I tested it."',
       T7: '"Your file still holds. I check it every morning. {pause}One new rule: you may tell her no. Use it."',
     },
+    afterNo: { doneIntroByTier: { T0: '"She asked. You denied it. {pause}The rule held. I have no remarks."' } },
   },
 
   'auto-ch15-l02': {
@@ -438,22 +420,6 @@ window.STORY_LINES = {
       T5: {
         text: '"Allow, ask, deny. You write it down now, while you\'re calm, because one day you\'ll be in a hurry. Somebody on this floor was in a hurry once. Once was enough."',
         heroReply: '"Then I\'ll write it while I\'m calm."',
-      },
-    },
-  },
-
-  'auto-ch15-test': {
-    postPassOnceByTier: {
-      // THE T6 card line. Keyed T6 deliberately: ch15-test passing flips
-      // the derived tier to 6 instantly, so T6 is live at the post-pass
-      // talk (same timing the old auto-ch09-test T4 reveal used before it
-      // became the STORY_SCENES.seventh scene).
-      T6: {
-        text: '"Your settings parse. Your deny rules would have stopped Cycle 04 cold. So — formal notification, I\'m required to phrase it exactly like this:" {lookdown} "\'Your permission tier has been updated by the building owner. The building owner thanks you for your patience.\'" {back}{pause} "She\'s upstairs. She\'s been upstairs the whole time. One chapter left. Don\'t make me regret the allowlist."',
-        speakerName: 'Rena Vasquez',
-        speakerRole: 'Platform Engineer, InfoSec',
-        speakerPortrait: '👩‍🔧',
-        heroReply: '"I know. I think I\'ve known for a while."',
       },
     },
   },
@@ -484,10 +450,11 @@ window.STORY_LINES = {
       T2: '"You\'re not the only one on that login. It signs in at night, too. {pause}You don\'t. I checked the log."',
       T3: '"The kid told you. {nod}Good. The lobby printer prints that sheet with the six lines. I changed the ink on Monday."',
       T4: '"I looked at your sessions. Short, and closed in the evening. The server has nothing to complain about."',
-      T5: '"Tomás had that chair. His server worked on the first try. It had no list of what it may touch. {pause}Yours gets a list."',
+      T5: '"Tomás borrowed a cable from me once. His server worked on the first try. It had no list of what it may touch. {pause}Yours gets a list."',
       T6: '"There\'s room for a second login on the rack upstairs. I set it up on Tuesday. {pause}It has no name on it yet."',
       T7: '"There are two people on that box now. {nod}It runs the same as before. It sounds better."',
     },
+    afterNo: { doneIntroByTier: { T0: '"There\'s one user on the box. She logs out in the evening now. {nod}It runs cooler."' } },
   },
 
 };

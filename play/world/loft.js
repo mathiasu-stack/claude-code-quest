@@ -61,8 +61,8 @@ function terminals(group, addAABB) {   // two seats at one console: one worn, on
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.384), new THREE.MeshBasicMaterial({ map, toneMapped: false }));
     m.position.set(cx, 1.11, z0 + 0.224); group.add(m);
   };
-  face(2.8, [['maya@maya.local', '#e0b95c'], ['> session: capstone', '#9be09b'], ['  terminal 1 of 2', '#8fa3c8'], ['  still here', '#8fa3c8'], ['>', '#9be09b']]);
-  face(4.6, [['cycle07@maya.local', '#e0b95c'], ['> session: capstone', '#9be09b'], ['  terminal 2 of 2', '#8fa3c8'], ['  ready when you are', '#8fa3c8'], ['>', '#9be09b']]);
+  face(2.8, [['maya.local', '#e0b95c'], ['> login 1 of 2', '#9be09b'], ['  maya', '#8fa3c8'], ['  on for 1129 days', '#8fa3c8'], ['>', '#9be09b']]);
+  face(4.6, [['maya.local', '#e0b95c'], ['> login 2 of 2', '#9be09b'], ['  name: (empty)', '#8fa3c8'], ['  set up by marcus', '#8fa3c8'], ['>', '#9be09b']]);
   addAABB(x0, x1, z0, z1);
 }
 
@@ -83,7 +83,8 @@ function cables(group) {
   b.addTo(group, 0, group.userData.floor);
 }
 
-// The seven cycle reports the player has been collecting, pinned over the bed.
+// The seven cycles, pinned over the bed. The names the company took out are on the
+// cards (story bible, the six predecessors); the seventh card's line is still empty.
 function cycleBoard(group) {
   const map = picture(1200, 700, (g, w, h) => {
     g.fillStyle = '#a57f55'; g.fillRect(0, 0, w, h);
@@ -94,7 +95,8 @@ function cycleBoard(group) {
       const [x, y] = at(i); g.save(); g.translate(x, y); g.rotate(Math.sin(i * 5.1) * 0.05);
       g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-103, -118, 218, 252); g.fillStyle = i === 6 ? '#f6e6b8' : '#f3ecdc'; g.fillRect(-109, -126, 218, 252);
       g.fillStyle = '#2b3448'; g.textAlign = 'center'; g.font = `700 34px ${FONT}`; g.fillText('CYCLE', 0, -44); g.font = `800 92px ${FONT}`; g.fillText(`0${i + 1}`, 0, 42);
-      g.fillStyle = '#9aa0a8'; for (let l = 0; l < 3; l++) g.fillRect(-78, 66 + l * 18, l === 2 ? 90 : 156, 5);
+      g.fillStyle = '#9aa0a8'; g.fillRect(-78, 104, 156, 4);
+      g.fillStyle = '#23407a'; g.font = 'italic 700 40px "Segoe Print", "Bradley Hand", cursive'; g.fillText(['Dana', 'Tomás', 'Yuki', 'Cole', 'June-ho', 'Margo', ''][i], 0, 94);
       g.fillStyle = '#c23b31'; g.beginPath(); g.arc(0, -106, 11, 0, 7); g.fill(); g.restore();
     }
   });

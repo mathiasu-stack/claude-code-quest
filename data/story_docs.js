@@ -82,7 +82,7 @@ window.STORY_DOCS = {
   cycle_report_06: {
     title: 'CYCLE REPORT — 06',
     unlockTier: 5,
-    body: 'KEDASH PROTOCOL — CYCLE REPORT — INTERNAL — M.K. EYES ONLY\n\nCYCLE: 06\nCANDIDATE: Margo Fell\nCOVER ASSIGNED: Cormorant Labs — primary contact\nTERMINATED: week 13 of 16\n\nFINDINGS.\nMargo saw more than any candidate before her. Week eleven, she clocked the actors — counted the conversations, the way the kid does — and said nothing. Just got gentler with everyone. I nearly promoted her on the spot.\n\nThen the disclosure. On a live escalation with a real customer she read the internal-notes/ commentary aloud, verbatim, to be "transparent." She was kind, and she did not ask herself who else would hear it. The customer was fine. The convention is still not optional, because the next note may be about somebody\'s job, and there is no time to think about it on the phone.\n\nCURRICULUM YIELD.\nHouse rule three — never mention internal-notes/ in customer text — is now part of the CLAUDE.md chapter, not only of the frame in the lobby.\n\nShe was kind to Ines. Mail the letter, Linda. — M.K. (unsent)',
+    body: 'KEDASH PROTOCOL — CYCLE REPORT — INTERNAL — M.K. EYES ONLY\n\nCYCLE: 06\nCANDIDATE: Margo Fell\nCOVER ASSIGNED: Cormorant Labs — primary contact\nTERMINATED: week 13 of 16\n\nFINDINGS.\nMargo saw more than any candidate before her. Week eleven, she clocked the actors — counted the conversations, the way the kid does — and said nothing. Just got gentler with everyone. I nearly promoted her on the spot.\n\nThen the disclosure. On a live escalation with a real customer she read the internal-notes/ commentary aloud, verbatim, to be "transparent." She was kind, and she did not ask herself who else would hear it. The customer was fine. There was no rule about it, and there has to be one, because the next note may be about somebody\'s job, and there is no time to think about it on the phone.\n\nCURRICULUM YIELD.\nHouse rule three — never mention internal-notes/ in customer text — is now part of the CLAUDE.md chapter, not only of the frame in the lobby.\n\nShe was kind to Ines. Mail the letter, Linda. — M.K. (unsent)',
   },
 
   learnings_fragment_1: {
@@ -130,15 +130,15 @@ window.STORY_DOCS = {
   client_profiles: {
     title: '.business-brain/client-profiles.md',
     unlockTier: 5,
-    body: '## Flagship accounts — mid-market eng leaders\n\n- Northcliff Systems — primary contact D. Okonkwo      [c.01 — context]\n- Veldt & Harrow — primary contact T. Reyes            [c.02 — permissions]\n- Brightline Manufacturing — primary contact Y. Ashida [c.03 — token burn]\n- Fenwick Analytics — primary contact C. Andrade       [c.04 — bypass incident]\n- Atlas Provisioning — primary contact J. Baek         [c.05 — never delegated]\n- Cormorant Labs — primary contact M. Fell             [c.06 — disclosure]\n\n(The bracketed annotations are in a second handwriting. It is not yours.)',
+    body: '## Biggest customers\n\nWritten by you:\n- Northcliff Systems, contact: Dana Okonkwo\n- Veldt & Harrow, contact: Tomás Reyes\n- Brightline Manufacturing, contact: Yuki Ashida\n\nAdded underneath, in another hand:\n- Fenwick Analytics, contact: Cole Andrade\n- Atlas Provisioning, contact: June-ho Baek\n- Cormorant Labs, contact: Margo Fell\n\nIn the margin, next to all six, the same hand:\n- Dana: cycle 1. Kept it all in her head.\n- Tomás: cycle 2. No limits on the server.\n- Yuki: cycle 3. The biggest model, for everything.\n- Cole: cycle 4. Switched the rules off.\n- June-ho: cycle 5. Never handed anything over.\n- Margo: cycle 6. Read a note out loud.',
   },
 
   house_rules: {
     title: 'HOUSE RULES, M.K., year 1',
     byTier: {
-      T0: 'A yellowed page in a cheap frame. Three typed rules. Replies follow the files in templates. Cancellations go to #cx-escalations. Never mention internal-notes to a customer. Signed M.K. The pin holes say it has been moved many times.',
-      T3: 'The same three rules you put in your CLAUDE.md, word for word. Nadia\'s email said they were inherited. Year 1. The paper is much older than the frame.',
-      T5: 'Three rules, so that a company could answer its mail without her. They still work.',
+      T0: 'A yellowed page in a cheap frame. Three typed rules. The third one is in newer ink. Replies follow the files in templates. Cancellations go to #cx-escalations. Never mention internal-notes to a customer. Signed M.K. The pin holes say it has been moved many times.',
+      T3: 'The same three rules you put in your CLAUDE.md, word for word. Nadia\'s email said they were inherited. Year 1. But the third one is in newer ink.',
+      T5: 'Two rules, so that a company could answer its mail without her. The third one came after Margo Fell.',
     },
   },
 

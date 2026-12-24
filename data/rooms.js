@@ -131,7 +131,7 @@ window.ROOMS = [
     objects: [
       { type: 'builder', fn: 'lamp', pos: [-18.6, 0.822, 10.45], rotY: 0 },
       { type: 'builder', fn: 'cx_folder', pos: [-32.55, 0, -5], rotY: 1.5708 },
-      { type: 'builder', fn: 'readable_note', pos: [-25.4, 0.82, 10.35], rotY: 0.25, args: { doc: 'cut_letter', label: 'LETTER', variant: 'paper' } },
+      { type: 'builder', fn: 'readable_note', pos: [-19.3, 0.806, 10.35], rotY: 0.25, args: { doc: 'cut_letter', label: 'LETTER', variant: 'paper' } },
       { type: 'builder', fn: 'filing_cabinet', pos: [-32.55, 0, -6.6], rotY: 1.5708 },
       { type: 'builder', fn: 'filing_cabinet', pos: [-32.55, 0, -3.4], rotY: 1.5708 },
       { type: 'builder', fn: 'filing_cabinet', pos: [-32.55, 0, -1.8], rotY: 1.5708 },
@@ -418,7 +418,7 @@ window.ROOMS = [
     objects: [
       { type: 'builder', fn: 'tower_model', pos: [0, 0, 0] },
       { type: 'builder', fn: 'water_cooler', pos: [-1.5, 0, -6] },
-      { type: 'builder', fn: 'readable_note', pos: [-12.2, 0, 8.6], rotY: 0.3, args: { doc: 'usage_slip', label: 'USAGE', variant: 'paper' } },
+      { type: 'builder', fn: 'readable_note', pos: [-13, 0, 9.1], rotY: 0.3, args: { doc: 'usage_slip', label: 'USAGE', variant: 'paper' } },
       { type: 'builder', fn: 'readable_note', pos: [-11.6, 0, -14.2], rotY: 0.5, args: { doc: 'cycle_report_03', label: 'CYCLE 03', variant: 'folder' } },
       { type: 'builder', fn: 'readable_note', pos: [-12.2, 0, 12], rotY: -0.4, args: { doc: 'learnings_fragment_1', label: 'learnings.md', variant: 'paper' } },
       { type: 'builder', fn: 'readable_note', pos: [12, 0, 14], rotY: 0.7, args: { doc: 'client_profiles', label: 'CLIENTS', variant: 'folder' } },

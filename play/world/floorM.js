@@ -83,10 +83,10 @@ const LOG_POOL = [
   'maya.local: backup green',
   'seat-count: 1 (still)',
   'hook post-test → notify',
-  'tier check: T7 eligible',
+  'badge 07: line still empty',
   'ines.ping: "she asked again"',
   'reply-cache refresh: rena',
-  'nas: smoke test PASS',
+  'elevator: 15:30 sent, empty',
 ];
 
 function paintLog(x, lines) {
@@ -150,7 +150,7 @@ function paintBars(x, title) {
   paintFrame(x);
   x.fillStyle = GOLD; x.font = '700 10px monospace';
   x.fillText(title, 10, 16);
-  const vals = [0.9, 0.95, 0.88, 0.97, 0.92, 0.99, 0.96];
+  const vals = [0.88, 0.56, 0.38, 0.75, 0.94, 0.81, 1];   // the weeks in the cycle reports, out of 16
   vals.forEach((v, i) => {
     x.fillStyle = i === vals.length - 1 ? GOLD : 'rgba(143,163,200,0.7)';
     const h = v * 100;
@@ -226,7 +226,7 @@ function paintTerminal(x) {
   paintFrame(x);
   x.font = '10px monospace'; x.textBaseline = 'top';
   x.fillStyle = 'rgba(155,224,155,0.85)';
-  ['$ claude --resume', '  session: capstone', '  2 terminals attached', '$ ▍'].forEach((s, i) =>
+  ['elevator, today', '  15:30 sent to 1', '  passengers: 0', '$ ▍'].forEach((s, i) =>
     x.fillText(s, 8, 10 + i * 14));
 }
 
@@ -463,7 +463,7 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
     { paint: paintCamGrid },
     { paint: (x) => paintBigStat(x, 'ACTIVE SEATS', '1', 'since 1129 days') },
     { paint: paintDiff },
-    { paint: (x) => paintBars(x, 'CYCLE SCORES 01–07') },
+    { paint: (x) => paintBars(x, 'HOW FAR THEY GOT · 01–07') },
     { paint: paintTerminal },
     { paint: (x) => paintBigStat(x, 'UPTIME', '1129d', 'maya.local · nas') },
   ];

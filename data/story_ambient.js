@@ -53,9 +53,9 @@ window.STORY_AMBIENT = {
 
   // Post-finale set (epilogue ambience, replaces all of the above)
   postFinale: [
-    'They\'re keeping us on. Real jobs! I picked accounting. I have a calculator now.',
+    'They\'re keeping us on, with real jobs. I enquired about a theatre. They are thinking about it.',
     'Eight claps, every time, for three years. Yesterday I clapped eleven.',
-    'I won the bet! I\'m spending it on stickers.',
+    'The betting is closed. The money goes into stickers.',
     'We have a meeting next week. A real one. I had to ask what people do there.',
     'There\'s somebody new in the lobby. I told him where the good coffee is.',
     'Busy week. I mean it now.',

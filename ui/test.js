@@ -281,6 +281,10 @@ const _STORY_MEMO_SPEAKERS = {
 function appendStoryMemo(feedbackEl, ch) {
   const npcId = storyNpcIdForChapter(ch.id);
   const lines = window.STORY_LINES && window.STORY_LINES[npcId];
+  // Most chapters end with a short scene in the office: say who is waiting there.
+  const beat = (window.STORY_BEATS || []).find(b => b.after === ch.id);
+  const who = beat && window.STORY_SCENES?.[beat.scene]?.speaker;
+  if (who) { addStoryMemo(feedbackEl, { ...who, text: `${beat.call}.` }); return; }
   if (!lines || !lines.postPassOnceByTier) return;
   const S = storyApi();
   const tier = S.getTier();
@@ -296,10 +300,12 @@ function appendStoryMemo(feedbackEl, ch) {
   const fallback = _STORY_MEMO_SPEAKERS[ch.id] || { name: 'Your assessor', role: `Kedash Corp, ${ch.title}`, portrait: '🧑‍💼' };
   const name = (typeof v === 'object' && v.speakerName) || fallback.name;
   const role = (typeof v === 'object' && v.speakerRole) || fallback.role;
-  const portrait = (typeof v === 'object' && v.speakerPortrait) || fallback.portrait;
   const heroText = typeof v === 'object' ? (v.heroReply || v.heroThought || '') : '';
   const heroIsThought = typeof v === 'object' && !v.heroReply && !!v.heroThought;
+  addStoryMemo(feedbackEl, { name, role, text, heroText, heroIsThought });
+}
 
+function addStoryMemo(feedbackEl, { name, role, text, heroText = '', heroIsThought = false }) {
   const memo = document.createElement('div');
   memo.className = 'story-memo';
   memo.innerHTML = `

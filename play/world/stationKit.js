@@ -206,8 +206,8 @@ export class Kit {
     // Shown for good when the chapter's test is passed.
     this.seal = this.group(w / 2 - 0.22, top - 0.1, zb + 0.09, { s: 0 });
     this.part((b) => { b.add(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 20), C.gold, 0, 0, 0, { rx: Math.PI / 2 }); for (const s of [-1, 1]) b.box(C.green, s * 0.035, -0.13, -0.004, 0.045, 0.14, 0.006, { rz: s * 0.18 }); b.add(new THREE.CylinderGeometry(0.075, 0.075, 0.026, 20), C.green, 0, 0, 0, { rx: Math.PI / 2 }); b.box(C.paper, -0.022, -0.012, 0.016, 0.05, 0.016, 0.006, { rz: -0.8 }); b.box(C.paper, 0.014, 0.005, 0.016, 0.085, 0.016, 0.006, { rz: 0.95 }); }, 0, 0, 0, { on: this.seal });
-    this.card({ t: 'CERTIFIED', bg: C.gold, fg: '#2b1c08', size: 0.7, pad: 0.05 }, 0.34, 0.075, 0, -0.235, 0.035, { on: this.seal });
-    this.lamp(0, 0.125, 0.0, 0.028, LIT.green, { on: this.seal });
+    this.card({ t: 'CERTIFIED', bg: C.gold, fg: '#2b1c08', size: 0.7, pad: 0.05 }, 0.34, 0.075, 0, 0.15, 0.035, { on: this.seal });
+    this.lamp(0, 0.215, 0.03, 0.026, LIT.green, { on: this.seal });
     this.z = zb + 0.04;   // where things lie flat on the board
     return this;
   }

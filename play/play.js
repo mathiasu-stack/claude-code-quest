@@ -453,12 +453,12 @@ const PEOPLE_POOL = [
   { first: 'Huda',   last: 'Mahmoud',   rig: 'hijab_female' },
   { first: 'Layla',  last: 'Al-Rashid', rig: 'hijab_female' },
   // South Asian male
-  { first: 'Rohan',  last: 'Kapoor',     rig: 'sasian_male' },
+  { first: 'Rohan',  last: 'Bhatt',     rig: 'sasian_male' },
   { first: 'Nikhil', last: 'Singh',     rig: 'sasian_male' },
   { first: 'Vikram', last: 'Reddy',     rig: 'sasian_male' },
   { first: 'Arjun',  last: 'Rao',       rig: 'sasian_male' },
   // South Asian female
-  { first: 'Kavya',  last: 'Kapoor',     rig: 'sasian_female' },
+  { first: 'Kavya',  last: 'Bhatt',     rig: 'sasian_female' },
   { first: 'Uma',    last: 'Singh',     rig: 'sasian_female' },
   { first: 'Anjali', last: 'Reddy',     rig: 'sasian_female' },
   { first: 'Diya',   last: 'Rao',       rig: 'sasian_female' },
@@ -4904,7 +4904,7 @@ function closeTopPanel() {
     playUi('cancel'); closeElevatorModal(); return true;
   }
   const intro = document.getElementById('play-intro-overlay');
-  if (intro?.classList.contains('visible')) { intro.querySelector('.intro-btn')?.click(); return true; }
+  if (intro?.classList.contains('visible')) { introButton()?.click(); return true; }
   if (isSceneActive()) { abortScene(); return true; }
   if (dialogueEl?.classList.contains('visible')) { playUi('cancel'); closeDialogue(); return true; }
   return false;
@@ -4928,7 +4928,7 @@ function setupInput() {
     if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches?.('button:focus-visible, a:focus-visible, summary:focus-visible')) return;
     const talk = isKey(e, 'talk');
     if (talk && document.getElementById('play-intro-overlay')?.classList.contains('visible')) {
-      if (!e.repeat) document.querySelector('#play-intro-overlay .intro-btn')?.click();
+      if (!e.repeat) introButton()?.click();
       e.preventDefault();
       return;
     }
@@ -5250,6 +5250,8 @@ function showPrompt(raw = _promptRaw) {
 }
 
 // ─── Dialogue & intro ────────────────────────────────────────────────────────
+// The button of the card that shows (the phone call, then how to play).
+const introButton = () => document.querySelector('#play-intro-overlay [data-intro-story]:not([hidden]) .intro-btn, #play-intro-overlay [data-intro-play]:not([hidden]) .intro-btn');
 function showIntro() {
   const seen = localStorage.getItem('ccq_play_intro_seen') === '1';
   if (seen) return;
@@ -5266,7 +5268,7 @@ function showIntro() {
       <p>“I ask someone,” you said. The line went quiet. Then she gave you the job.</p>
       <p>The offer was signed by Maya Kedash. You looked her up: nobody has seen her for three years.</p>
       <p><strong>Why you?</strong></p>
-      <button class="btn-primary intro-next">Go in</button>
+      <button class="btn-primary intro-btn intro-next">Go in</button>
     </div>
     <div data-intro-play hidden>
     <div class="intro-eyebrow">DAY 1 AT KEDASH CORP</div>
@@ -5287,7 +5289,7 @@ function showIntro() {
   paintIntroKeys();
   overlay.classList.add('visible');
   inputLocked = true;
-  const go = card.querySelector('.intro-btn');
+  const go = card.querySelector('[data-intro-play] .intro-btn');
   go.onclick = () => {
     overlay.classList.remove('visible');
     inputLocked = false;
@@ -5841,11 +5843,13 @@ function pendingSceneFor(npc) {
 // `when` of a line: 'server', 'allPages', 'made:chNN-test', 'flag:<name>', '!' in front for not.
 function storyHolds(when) {
   if (!when) return true;
+  if (when.includes(' & ')) return when.split(' & ').every(storyHolds);
   if (when[0] === '!') return !storyHolds(when.slice(1));
   if (when === 'server') return isTestDone('ch16-test');
   if (when === 'allPages') return window.Progress.caseFileCount(getProgress()) >= window.Progress.CASE_FILE_TOTAL;
   if (when.startsWith('made:')) return !!window.Progress.isTestPassed(getProgress(), when.slice(5));
   if (when.startsWith('flag:')) return Story.getFlag(when.slice(5));
+  if (when.startsWith('scene:')) return Story.sceneSeen(when.slice(6));
   return false;
 }
 // What the player built in chapter 17 (ui/test.js keeps the pick), or ''.
@@ -7091,8 +7095,10 @@ function updateSecondObjective(dt, busy) {
     const story = storyCalls();
     if (!getObjectiveRef()) story.shift();   // the gold arrow has that one
     _calls = [...story.map(c => ({ c }))];
-    const st = _calls.length ? null : stations?.target();   // something to try in this room
-    if (!_calls.length) _calls = [st ? { st } : { side: true }];
+    // Something to try in this room comes first while the player is near it.
+    const st = stations?.target();
+    if (st && (!_calls.length || st.near)) _calls.unshift({ st });
+    if (!_calls.length) _calls = [{ side: true }];
   }
   const t = busy ? null : _calls[0]?.st || (_calls[0]?.side ? sideTarget() : storyTarget(_calls[0]?.c));
   const here = t && t.floor === currentFloor;
@@ -8403,9 +8409,11 @@ export async function start(host) {
     framed: () => !!dlgCam?.active,
     npcs: () => npcMeshes.filter(m => (m.userData.floor || 1) === currentFloor),
     mark: stageMark, calm: reducedMotion,
-    // TWIST 1's proof gets a camera of its own, on the faces at the water cooler.
-    stand: (name) => (name === 'cooler' ? new THREE.Vector3(-10.3, floorBaseY(1) + 1.75, 0.6) : null),
-    cinema: (on) => container?.classList.toggle('play-shot', on),
+    // Two shots with a camera of their own: the faces at the water cooler (twist 1) and the
+    // elevator Ines points at, which the lobby's floor sign hides from where she stands.
+    stand: (name) => (currentFloor !== 1 ? null : name === 'cooler' ? new THREE.Vector3(-8.1, floorBaseY(1) + 1.7, 0.9)
+      : name === 'elevator' ? new THREE.Vector3(5.6, floorBaseY(1) + 1.65, -6.2) : null),
+    cinema: (on) => container?.closest('.play-view')?.classList.toggle('play-shot', on),
     tap: () => { for (let i = 0; i < 4; i++) setTimeout(() => { try { playUi('hover'); } catch {} }, 60 + i * 210); },
   });
   // Scripted scene runner (SYS-03) — shares the dialogue card chrome.
@@ -8639,6 +8647,7 @@ function stageMark(name) {
   const y = floorBaseY(currentFloor);
   if (name === 'cooler') return new THREE.Vector3(-9.0, y + 1.5, -3.0);        // the pair standing at it
   if (name === 'portrait') return ceoPortraitGroup ? ceoPortraitGroup.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(-6.3, y + 2.4, -10.7);
+  if (name === 'board') return new THREE.Vector3(-2.9, y + 1.95, -6.2);       // floor M's seven cards
   if (name === 'monitors') return new THREE.Vector3((player?.position.x || 0) - 1, y + 2, -11.5);   // floor M's north wall
   if (name === 'elevator') return new THREE.Vector3(12.0, y + 1.25, -7.6);
   const m = _findNpcMesh(name);

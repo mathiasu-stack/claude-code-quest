@@ -117,7 +117,7 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 .play-view .link-btn { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
 
 /* A camera of its own for a moment ({watch:cooler}): no labels, no card. */
-.play-view.play-shot > :not(canvas):not(#play-fade):not(.play-canvas-wrap) { visibility: hidden !important; }
+.play-view.play-shot > :not(.play-canvas-host):not(.play-fade) { visibility: hidden !important; }
 
 /* A sheet of paper a character shows (scene beats with \`paper\`). */
 .play-view .dlg-paper.dlg-sheet { transform: none; white-space: pre-wrap; max-height: 34vh; overflow: auto; color: #263238; font: 500 14px/1.5 Consolas, "Courier New", monospace; }
@@ -288,7 +288,7 @@ export const showHudInfoOnce = (id) => !busy && performance.now() - lastAuto > T
 
 export function unmountHud() {
   closeHudInfo();
-  view?.classList.remove('play-busy', 'play-cinema');
+  view?.classList.remove('play-busy', 'play-cinema', 'play-shot');
   busy = false; lastAuto = -1e9; retried.clear();
   infos = {};
   observer?.disconnect();

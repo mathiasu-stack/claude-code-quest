@@ -10,7 +10,8 @@
 //   when      say the beat only if this holds (startStoryScene in play/play.js):
 //             'server' (chapter 16 passed), 'allPages' (all nine pages read),
 //             'made:chNN-test' (the hands-on test itself was passed),
-//             'flag:dana:wrote' (a remembered choice); '!' in front for not
+//             'flag:dana:wrote' (a remembered choice), 'scene:beat14' (seen);
+//             '!' in front for not, ' & ' for two at once
 //   action    a staging handler registered in play.js (registerSceneActions)
 //   paper     a sheet shown on the card ('{product}' = the chapter 17 product);
 //             thought: true is the player thinking
@@ -167,7 +168,7 @@ window.STORY_SCENES = {
         replies: ['A deadline.', 'Not here.'],
       },
       {
-        text: '"Cole Andrade was careful for eleven weeks and then he wasn\'t. He got one mistake, that was the rule." {lookdown}',
+        text: '"Cole Andrade was careful for a long time and then he wasn\'t. He got one mistake, that was the rule." {lookdown}',
       },
       {
         text: '{back}"It isn\'t the rule for you. You may fail any test here and take it again, as often as you need."',
@@ -242,6 +243,7 @@ window.STORY_SCENES = {
       {
         text: '"I put them in the mail I sent you. Would you write them back in for me, in ink?" {offer}',
         choices: ['Dana Okonkwo. Tomás Reyes. Yuki Ashida.'],
+        flags: ['names:written'],
       },
       {
         text: '"Beautifully spelled. A list without people in it is only furniture."',
@@ -277,7 +279,7 @@ window.STORY_SCENES = {
         choices: ['How did you know that?'],
       },
       {
-        text: '"There are only six, and then they start again. {offer}Stan does all six nine times before lunch."',
+        text: '"There are only six, and then they start again. {offer}Stan does all six nine times before I go up."',
         paper: 'THE 6 CONVERSACIONS',
         choices: ['They\'re… actors?'],
       },
@@ -300,7 +302,7 @@ window.STORY_SCENES = {
         flags: ['ines:promised', 'ines:honest'],
       },
       {
-        text: '{lookdown}"It still isn\'t done, by the way. I asked."',
+        text: '{lookdown}"It still isn\'t done, I asked."',
       },
     ],
   },
@@ -339,7 +341,7 @@ window.STORY_SCENES = {
     endLabel: 'Poor Alex.',
     beats: [
       {
-        text: '"Hey! You know what a skill is now, so look at this. I asked Alex Rivera what he had for lunch."',
+        text: '"Hey, look at this! I asked Alex Rivera what he had for lunch."',
         paper: 'Hi Aisha,\n\nI can help with cancellations, billing and logins.\nYou find all three in your dashboard.\n\nBest wishes,\nAlex, Kedash Support',
         choices: ['He didn\'t answer the question.', 'Greeting, answer, next step, sign-off.'],
         replies: ['No! So I asked him three more, and he never does.', 'Exactly! Every single time, I tried four.'],
@@ -372,7 +374,7 @@ window.STORY_SCENES = {
         text: '"You\'re the seventh."',
         action: 'seventh_sting',
       },
-      think('Six people before me. Cole Andrade. June-ho Baek. Margo Fell. I\'ve been reading their names since chapter 3.'),
+      think('Six people before me. Cole Andrade. June-ho Baek. Margo Fell. I\'ve been reading their names since chapter 4.'),
       {
         text: '"I made all seven phone calls. I\'d like yours to be the last one."',
         choices: ['Why me?', 'What happened to the other six?'],
@@ -395,11 +397,24 @@ window.STORY_SCENES = {
         text: '"You passed. You choose the model by the job and the price, and one of the six before you never did."',
       },
       {
+        when: 'flag:names:written',
         text: '"Elena says you corrected her client list. Which names did you write?"',
         choices: ['Dana Okonkwo, Tomás Reyes, Yuki Ashida.'],
       },
       {
+        when: 'flag:names:written',
         text: '"Correct. Open the file."',
+        choices: ['Open client-profiles.md'],
+      },
+      {
+        // Elena's scene after chapter 7 was missed: the names go in now.
+        when: '!flag:names:written',
+        text: '"Three names are missing from Elena\'s client list. They were in the mail she sent you."',
+        choices: ['Dana Okonkwo, Tomás Reyes, Yuki Ashida.'],
+      },
+      {
+        when: '!flag:names:written',
+        text: '"Correct. Write them in, and then read the file to the end."',
         choices: ['Open client-profiles.md'],
       },
       {
@@ -412,7 +427,7 @@ window.STORY_SCENES = {
       },
       {
         text: '"When a cycle ended, the person was filed as a client and the next one practised on them. We kept the mistakes and removed the names."',
-        choices: ['That\'s monstrous.', 'That\'s… actually good teaching.'],
+        choices: ['That\'s cruel.', 'That\'s… actually good teaching.'],
         replies: ['Yes. I signed all six files.', 'It is. I signed all six files, and it is still wrong.'],
         flags: ['twist2:monstrous', 'twist2:design'],
       },
@@ -501,11 +516,11 @@ window.STORY_SCENES = {
         text: '"You passed. You know what belongs under deny, and that it stays there when you are in a hurry."',
       },
       {
-        text: '"Cole knew the rule. He switched it off. I am allowed to say no to you, and I am not saying it."',
+        text: '"Cole knew the rule and switched it off. I may say no to you, and I am not saying it."',
       },
       {
         text: '"This is a formal notice. {lookdown}\'The owner of this building has changed your access. She thanks you for your patience.\'"',
-        choices: ['She is in the building?', 'Who is she?'],
+        choices: ['She is in the building?', 'Maya Kedash?'],
         replies: ['Yes.', 'Maya Kedash.'],
       },
       {
@@ -551,7 +566,12 @@ window.STORY_SCENES = {
     endLabel: 'I\'ll sit down.',
     beats: [
       {
+        when: 'made:ch17-test',
         text: '"You built something, and somebody can use it. That was the last thing on the list."',
+      },
+      {
+        when: '!made:ch17-test',
+        text: '"You know how to build something that somebody can use. That was the last thing on the list."',
       },
       {
         text: '"Show me your badge. That empty line, Linda left it open on all seven."',
@@ -596,14 +616,14 @@ window.STORY_SCENES = {
       },
       {
         when: 'flag:twist2:monstrous',
-        text: '"You told Priya Engelhardt it was monstrous. You were right, and you came up anyway."',
+        text: '"You told Priya Engelhardt it was cruel. You were right, and you came up anyway."',
       },
       {
         when: 'flag:twist2:design',
         text: '"You told Priya Engelhardt it was good teaching. I was proud of that for a minute, and then I thought of Dana."',
       },
       {
-        text: '"Six people came before you. I sent each of them away for a mistake I had made first." {lookdown}',
+        text: '{look:board}"Six people came before you. {back}I lost each of them over a mistake I had made first." {lookdown}',
         choices: ['Why me?'],
       },
       {
@@ -613,14 +633,18 @@ window.STORY_SCENES = {
         text: '"I have never done that. {pause:700}I\'m trying to do it now."',
       },
       {
-        when: 'server',
+        when: 'server & made:ch17-test',
         text: '"You can make a job run with nobody there, and then you built something for a person. I only ever managed the first half."',
         paper: '{product}',
       },
       {
-        when: '!server',
-        text: '"The last thing you built is for a person, and they can use it without you. I never managed that, everything here still needs me."',
+        when: '!server & made:ch17-test',
+        text: '"The last thing you built is for a person, and they can use it without you. I never managed that: the work runs without me, and nobody else knows how."',
         paper: '{product}',
+      },
+      {
+        when: '!made:ch17-test',
+        text: '"You know how to make something that other people can use without you. I never learned to let go of mine."',
       },
       {
         text: '"I need a second person who knows where everything is, and who is allowed to tell me no. On the badge it would say VP of AI."',
@@ -647,6 +671,12 @@ window.STORY_SCENES = {
         text: '"Thank you. {pause:700}I don\'t know what people do next, I never got this far."',
       },
       {
+        when: 'scene:beat14',
+        text: '"That\'s a card in your hand. {pause}In Sam\'s writing."',
+        paper: '15:30  LOBBY\nowner: M.',
+        choices: ['It\'s yours. He says nobody else can do it.'],
+      },
+      {
         text: '"It\'s nearly half past three. There\'s something downstairs I have put off for three years."',
       },
     ],
@@ -664,6 +694,12 @@ window.STORY_SCENES = {
       },
       {
         text: '"The chair stays open, and I won\'t read along any more. If you ever want it, you can come and tell me."',
+      },
+      {
+        when: 'scene:beat14',
+        text: '"That\'s a card in your hand. {pause}In Sam\'s writing."',
+        paper: '15:30  LOBBY\nowner: M.',
+        choices: ['It\'s yours. He says nobody else can do it.'],
       },
       {
         text: '"It\'s nearly half past three. {pause:600}Would you come down with me? I have never done the last part."',
@@ -709,7 +745,7 @@ window.STORY_SCENES = {
       },
       {
         speaker: MAYA,
-        text: '"I thought you would be angry with me. Then it was a week, and then it was three years."',
+        text: '"I thought you would be angry that I never came down. Then it was a week, and then it was three years."',
       },
       {
         speaker: { name: 'Ines Kedash', role: 'Age 9', portrait: '👧', as: 'Ines' },
@@ -736,14 +772,14 @@ window.STORY_SCENES = {
       {
         text: '"Nobody on that list ever got to say no, you know. {pause:600}Come in whenever you like, there\'s tea."',
       },
-      think('Why me? Because I ask. So I asked, and then she did.'),
+      think('Why me? Because I asked, and then she did.'),
     ],
   },
 
   // After "no", Maya in the lobby, as often as the player talks to her.
   mayaAgain: {
     id: 'mayaAgain',
-    promptLabel: 'Talk — the chair is still open',
+    promptLabel: 'Talk — The chair is still open',
     speaker: MAYA,
     beats: [
       {
@@ -788,7 +824,8 @@ window.STORY_FINALE = {
   lines: [
     { npc: 'linda', text: '"The line isn\'t empty any more. I had to use the small letters."' },
     { npc: 'linda', when: 'flag:offer:letters', text: '"And the six letters went out with the afternoon post, because you asked."' },
-    { npc: 'linda', when: '!flag:offer:letters', text: '"And I posted the six letters this afternoon. I didn\'t ask anybody."' },
+    { npc: 'linda', when: '!flag:offer:letters & !scene:finaleNo', text: '"And I posted the six letters this afternoon. I didn\'t ask anybody."' },
+    { npc: 'linda', when: 'scene:finaleNo', text: '"And the six letters are in the post already. She signed them herself."' },
     { npc: 'sarah', text: '"I would have told you on the first day. I\'ll tell you now, every day, until you\'re tired of hearing it."' },
     { npc: 'engelhardt', text: '"Seven cycles. One of you asked. I counted twice."' },
     { npc: 'elena', text: '"Well done, Dana. {pause:900}No, no. I know perfectly well who you are, kid."' },

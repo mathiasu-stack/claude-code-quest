@@ -134,6 +134,7 @@ export class NameTagSystem {
 // Attaches a self-disposing text sprite above a character group. The
 // sprite holds for `holdMs`, fades over `fadeMs`, then removes itself
 // and disposes its GPU resources — no caller-side update loop needed.
+const _bubbleV = new THREE.Vector3();
 export function showSpeechBubble(mesh, text, { holdMs = 3000, fadeMs = 1000, y = 2.85 } = {}) {
   if (!mesh || !text) return null;
 
@@ -189,6 +190,16 @@ export function showSpeechBubble(mesh, text, { holdMs = 3000, fadeMs = 1000, y =
   // Flagged so NameTagSystem._findTagOnGroup skips it — a bubble must
   // never hijack the name-tag distance fade.
   sprite.userData._isSpeechBubble = true;
+  // On a narrow screen a speaker near the edge would lose half the sentence:
+  // slide the bubble sideways until all of it is in view.
+  sprite.onBeforeRender = (renderer, scene, cam) => {
+    const e = sprite.matrixWorld.elements;
+    _bubbleV.set(e[12], e[13], e[14]).applyMatrix4(cam.matrixWorldInverse);
+    const px = cam.projectionMatrix.elements[0] / -_bubbleV.z;
+    const x = _bubbleV.x * px, half = Math.hypot(e[0], e[1], e[2]) * px / 2, room = 0.96 - half;
+    const fits = _bubbleV.z < 0 && Math.abs(x) < 1 && room > 0;
+    sprite.center.x = fits ? 0.5 - (Math.max(-room, Math.min(room, x)) - x) / (2 * half) : 0.5;
+  };
   mesh.add(sprite);
 
   const t0 = performance.now();

@@ -10,9 +10,14 @@ fiction, the conspiracy NEEDS the training to work.
 
 ---
 
+> **Canon since beta cycle 3 (2026-12-24): §8 and §9 win.** §8 holds the decisions (who is real,
+> the six predecessors, what the job is, two endings, who reveals what). §9 is the master copy of
+> every scene. Where §1 to §7 disagree with them, §1 to §7 are history. The scene scripts in §3, §4
+> and §5 are superseded.
+
 ## 0. GROUND TRUTH — how this doc maps to the real game
 
-The dashboard shows 16 chapters in **play order**, which differs from internal chapter IDs.
+The dashboard shows 17 chapters in **play order** (the 17th is `ch17`, Build Your First Product; `ch16` is optional), which differs from internal chapter IDs.
 All "Chapter N" references below are PLAY ORDER. Implementation IDs are always given.
 
 | Play # | Curriculum ID | Title | Test sender (mentor of record) | Floor |
@@ -60,8 +65,9 @@ org chart collapsed into a single node: her. Revenue kept flowing. Customers kep
 answers. And Maya became the single point of failure for everything she had built.
 
 She cannot hire normally; a normal hire would need years to absorb what lives in her head
-and her config files. So she built **The Kedash Protocol**: a sixteen-chapter training
-gauntlet, staffed by a handful of loyal real employees and a cast of paid actors, that
+and her config files. So she built **The Kedash Protocol**: a seventeen-chapter training
+gauntlet, staffed by seven loyal employees, real trainers on a contract (each knows one lesson)
+and a few paid actors who walk around, that
 takes one candidate per cycle and teaches them — sincerely, rigorously, with no tricks in
 the material itself — everything an operator-successor must know. Context. Memory.
 Token discipline. Skills. Model economics. Delegation. Permissions. Guardrails.
@@ -132,11 +138,11 @@ never contradictory — when reheard after later reveals.
 | T0 | always | The office is slightly odd. The CEO is "very busy." Nothing is confirmed. |
 | T1 | `ch01-test` passed | There was a "last one." Mentors are aware of cycles. Don't mention it. |
 | T2 | Floor 1 cleared (`ch12-test` passed) | The tests are watched by someone above the mentors. Marcus drops side-channel hints. |
-| T3 | Floor 2 cleared (`ch04-test` passed) → **TWIST 1** | The background staff are staged actors on a six-line loop. Kedash has almost no real employees. |
+| T3 | Floor 2 cleared (`ch04-test` passed) → **TWIST 1** | The background staff are staged actors on a six-line loop. Seven people really work at Kedash; the teachers are real trainers on a contract. |
 | T4 | `ch09-test` passed | The training is "The Program." There is exactly one candidate per cycle. |
 | T5 | `ch10-test` passed → **TWIST 2** | The vanished CEO is selecting an operator-successor. The predecessors' names are in the player's own project files. |
 | T6 | `ch15-test` passed | Maya is alive, on-site, and has been watching through the building itself. Floor 4 was always her infrastructure. |
-| T7 | `ch16-test` passed → **FINALE** | Everything: Maya in person, Ines's identity, the curriculum as trust checklist, the VP of AI offer. |
+| T7 | `ch17-test` passed → **FINALE**, player said yes (after a no the tier stays T6 and `finaleNo` is seen) | Everything: Maya in person, Ines's identity, the curriculum as trust checklist, the VP of AI offer. |
 
 Hard rules:
 - Ines never states anything above the player's tier; she gestures at it. Her T3 reveal is
@@ -181,7 +187,7 @@ Format: **true role · want · secret · arc · existing function preserved how*
   verbatim at T0. Her dialogue gains act-gated states (§3, §4.1, §5).
 
 ### Marcus Webb — IT Setup Lead (Floor 1 hand-built NPC; sender of three tests)
-- **True role:** The inside man. One of perhaja five real employees. Maintains the actual
+- **True role:** The inside man. One of the seven real employees. Maintains the actual
   infrastructure — including Maya's NAS — and has decided, without authorization, that
   Cycle 07 deserves a fighting chance.
 - **Want:** For a cycle to finally succeed so he can stop being the only sysadmin of a
@@ -230,7 +236,7 @@ Format: **true role · want · secret · arc · existing function preserved how*
 - **Preserved function:** `ch05-test` and `ch12-test` senders, scenarios untouched.
 
 ### Dr. Elena Vasquez — Chief Strategist (Knowledge Library, Chapter 7)
-- **True role:** Actor — the best one in the building, a retired strategy consultant who
+- **True role:** Trainer on a contract (§8), a retired strategy consultant who
   took the gig for the library. She believes in the material she teaches (it's real), but
   her biography is wardrobe. "Doctor, technically" is a line she insisted on keeping
   because it's technically true: she has a doctorate. In musicology.
@@ -340,7 +346,7 @@ Sarah's crack in the wall.
 > `P.S. — Linda has your badge. I know it's fast. We move fast when we're sure.`
 
 **Environment beat.** Reception: the badge printer prop (ASK-A7) sits behind Linda's desk,
-status screen reading `LAST JOB: 1 BADGE — 6 DAYS AGO`. The CEO portrait is lit slightly
+status screen reading `LAST JOB: 1 BADGE — 6 WEEKS AGO`. The CEO portrait is lit slightly
 warmer than the room (already true of the canvas painting; codify it).
 
 ---
@@ -733,8 +739,7 @@ the building's own configuration. T6: Maya is here. Has always been here.
 
 **Scripted lines.**
 - Rena Voss, lesson 1 (T5):
-  > "Vasquez. No relation to the library Vasquez — the casting budget ran out of surnames,
-  > yes, hilarious, moving on. Three settings files, strict precedence. Learn the
+  > "Voss. Three settings files, strict precedence. Learn the
   > precedence. Everything that has ever gone wrong in this building was a precedence
   > problem: what she allowed, what she should have asked about, what she never denied
   > herself."
@@ -1269,7 +1274,7 @@ greeting is heard only by a player below that tier. Data: `TEACHER_GREETINGS` an
 - `auto-ch14-test` (chapter test): "Anyone can hand out work. I look at what you hand out, and what you ask to get back. Quiz or hands-on test, your call."
 
 **Settings, Permissions & Hooks** (`ch15`)
-- `auto-ch15-l01` (Rena Voss and the Three settings.json Files): "Vasquez. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files."
+- `auto-ch15-l01` (Rena Voss and the Three settings.json Files): "Voss. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files."
 - `auto-ch15-l02` (Permissions: Allow, Ask, Deny): "Yes, ask me, no. Every rule in this room is one of those three. When they disagree, no wins."
 - `auto-ch15-l03` (Claude Code Hook Events): "I like a rule that says no by itself, at the very moment Claude reaches for the contracts folder. Come and see how it's made."
 - `auto-ch15-l04` (Status Line, Output Styles & Headless Mode): "Answers too long? Nothing useful at the bottom of the screen? Work that should run without a chat? Good. I have all three."
@@ -1335,6 +1340,392 @@ thinks one of these, once per person. It may sound odd but never says why; TWIST
 
 ---
 
+### 6.6 Line edit (beta cycle 3, 2026-12-24)
+
+**These lines replace the lines of the same people in §3, §5.5, §6.1, §6.2 and the "noticing" lines in §6.5.**
+The facts and voices behind them: §8.
+Places are the paths in the data files; `T0` to `T7` are the story tiers; `afterNo` is said when the player has
+turned Maya down; cues like {pause} are acted out and not printed.
+
+**linda**
+- `introAppendByTier.T0.text`: Your badge is ready, too. It has been in this drawer for a while. Tea? The kettle just boiled.
+- `doneIntroByTier.T0`: First lesson done. The kettle is on, if you need a minute. People forget to sit down on the first day.
+- `doneIntroByTier.T2`: Floor two now! Take a jumper, they keep it cold up there. And say hello to Ines when you pass. She comes in from school at half past three, and she asks about you.
+- `doneIntroByTier.T6`: Rena signed your form. She does not do that for everybody. Eat something before you go on. I mean it.
+
+**kenji**
+- `introByTier.T0.text`: Yo. Kenji. Nice badge. The ink is old. Anyway, the interface. You poked at it already, now I show you what every part does.
+- `introByTier.T0.heroThought`: Old ink. I only started today.
+- `doneIntroByTier.T0`: Yo. You know the parts now. The rest is looking.
+- `doneIntroByTier.T3`: Yo. You stand like somebody who knows a secret. Don't tell me.
+
+**ines**
+- `introByTier.T0.text`: I come at half past three, after school. Before that the lobby is boring. I asked.
+- `introByTier.T0.heroThought`: She is coloring a floor plan. It's the floor I am on, and every room has a person's name in it.
+- `introByTier.T2.text`: Did you see your clapping party when you got promoted? I've seen a lot of those. They always clap eight times. Count next time.
+- `introByTier.T2.heroThought`: Eight claps. I didn't count. Next time I will.
+- `introByTier.T3`: You came back. I write that down, who comes back.
+- `introByTier.T6`: You keep going up, and you keep coming back down. The other ones didn't do that so many times. I counted.
+- `introByTier.T7.text`: Mom is here when I come in now. And we're getting a fish tank. With real fish, I checked.
+- `introByTier.T7.heroReply`: How many fish?
+
+**aisha**
+- `doneIntroByTier.T0`: You've got the basics down! The rest is the same thing, only bigger. Try it and see.
+- `doneIntroByTier.T7`: Those odd shortcuts on your desk? They're yours now. Change one, and see who notices!
+
+**maya**
+- `introByTier.T7.text`: My inbox is empty. I don't know what to do with my hands.
+- `introByTier.T7.heroReply`: Sit down. Ines will show you how the chairs work.
+
+**elena**
+- `introByTier.T2.text`: Welcome to the Business Brain, Dana. Kid. Welcome to the Business Brain, kid. Elena. Doctor, technically. Forget clever prompts. What counts is one place where the company writes down what it knows, and Claude reads it. That's a Business Brain.
+- `introByTier.T2.heroThought`: Dana. She didn't even blink.
+- `nextHintByTier.T2`: Did I call you something? I do that. The names go, the chapter stays.
+- `doneIntroByTier.T7`: Dana has written to me! Two pages, and beautifully spelled. I do know your name, by the way. I say kid because I enjoy it.
+
+**raj**
+- `introAppendByTier.T2.text`: Everything has its place in here. The shelves were already labelled when I came. Very neat work. I never found out whose.
+- `introAppendByTier.T2.heroThought`: Nobody here ever knows whose.
+
+**noor**
+- `postPassOnceByTier.T3.text`: Thank you for coming back. The people with the six lines never come in here. I think they are glad to be quiet somewhere, and so am I.
+- `postPassOnceByTier.T3.heroReply`: Then I'll be quiet too.
+
+**auto-ch05-l01**
+- `introByTier.T1.text`: Today is about being specific. Your next task asks for a voice that is 'warm but technical'. That's a good brief. So exact that I think somebody had one person in mind.
+- `introByTier.T1.heroThought`: Who writes a brief like that?
+
+**auto-ch05-test**
+- `introAppendByTier.T1.text`: The task comes from Jordan, in Support. She works from home. I have never met her, but she answers everything within the hour.
+- `introAppendByTier.T1.heroThought`: Has anybody met her?
+
+**auto-ch06-l04**
+- `introByTier.T1`: Always read what has changed. There's a help page in your next ticket that has been wrong for years. People opened it, saved it and closed it again, and nobody read it.
+
+**auto-ch12-l03**
+- `introByTier.T1`: The more a job can break, the more you plan it. Your plans go upstairs, by the way. I don't know who reads them. Somebody does.
+
+**auto-ch11-l01**
+- `introAppendByTier.T2`: And run /cost once a day. Everybody here works on one and the same seat. I asked why. They told me to teach the command.
+
+**auto-ch11-l04**
+- `introAppendByTier.T2`: You're the only name on my list, by the way. There has never been a second one on it.
+
+**auto-ch03-l02**
+- `introAppendByTier.T2`: Write things down while you still remember them. I once worked with somebody who kept it all in her head. On the day she left, it left with her.
+
+**auto-ch03-l04**
+- `introAppendByTier.T2`: Twenty to thirty lines is plenty. The oldest rules in this company hang in a frame in the lobby. There are three of them.
+
+**auto-ch04-l01**
+- `introAppendByTier.T2`: There are five places to remember things. I asked if people were a sixth. They told me that people are not a place.
+
+**auto-ch04-test**
+- `postPassOnceByTier.T2.text`: That was floor two! Ines, the girl in the lobby, asked me when you would be done. She wrote the time down.
+- `postPassOnceByTier.T2.heroReply`: Then I won't keep her waiting.
+
+**auto-ch07-l02**
+- `introAppendByTier.T3`: You can hear it when a session gets too long. It starts to agree with everything you say. I have sat in meetings like that.
+
+**auto-ch07-test**
+- `introAppendByTier.T3`: Marcus wrote the hands-on test. His note says: 'I have watched one login for three years. Long sessions, all night, never cleared. Do it better.'
+
+**auto-ch08-l01**
+- `introAppendByTier.T3`: Write down everything you can do, and one day nobody has to phone you any more. I'm not sure that everybody likes that.
+- `greeting`: Every Friday Nadia types the same half page, and some Fridays she forgets the tone. Let's write it down once and be done with it.
+
+**auto-ch08-l03**
+- `introAppendByTier.T3`: Read our house skills before you write your own. They all sound like the same person. Careful, friendly, a bit tired.
+
+**auto-ch08-test**
+- `introAppendByTier.T3`: There's a note from Alex: 'I'm remote, so don't look for me on this floor.' He answers in two seconds, day and night. I've never seen him.
+
+**auto-ch09-l02**
+- `introAppendByTier.T3`: Watch yourself work before you write it down. Whoever planned this floor did that with everything. Even the coffee machine has a page.
+
+**auto-ch09-test**
+- `introAppendByTier.T3`: And a PS from Alex: 'The person who invented this method used it on a whole company. Use it on one job.'
+
+**auto-ch10-l01**
+- `introByTier.T4.text`: Sit. Dr. Engelhardt, AI Operations. Three models, three prices. Most people never touch the dial, and they pay for the largest one to correct a comma. You will choose. One job, one model, one reason.
+- `introByTier.T4.heroReply`: Three models. Go on.
+- `doneIntroByTier.T7`: Seven audits. Yours is the only one without a remark in red. Keep it that way.
+
+**auto-ch10-l04**
+- `introAppendByTier.T4`: Take the small engine unless you have a reason. Dr. Engelhardt will ask you for the reason. She doesn't ask twice.
+
+**auto-ch10-test**
+- `introAppendByTier.T4`: Dr. Engelhardt wrote on the form, in pen: 'Be honest. I have read these audits before, and I remember every one.'
+
+**auto-ch13-l01**
+- `introByTier.T5`: MCP is how Claude reaches things outside your folder: files, tickets, databases. Every cable for that runs along this ceiling. Ask Marcus where they end. I only teach the plug.
+
+**auto-ch13-l04**
+- `introByTier.T5.text`: We build a plug today, and we write down what it may touch. Somebody on this floor once skipped the second part. The plug worked very well. That was the problem.
+- `introByTier.T5.heroThought`: Somebody. That has to be one of the six.
+
+**auto-ch14-l01**
+- `introByTier.T5.text`: Sam Okoye. Three columns: to do, active, done. Forty people used to move cards on this board. Now there is one card in the middle, and I move it. Today you learn how to hand a card over.
+- `introByTier.T5.heroThought`: Forty people, and one card.
+- `doneIntroByTier.T7`: I counted this morning. Eleven cards in to do, four active, two done. And they are not all hers any more.
+
+**auto-ch14-l03**
+- `introByTier.T5`: Send out three helpers at once only if none of them waits for another. Forty people worked here once, and all forty were waiting for the same woman to say yes. It looked busy. It was a queue.
+
+**auto-ch15-l01**
+- `introByTier.T5`: Voss. Three settings files, one order. Learn the order. Then tell me what Claude may do, what it must ask, and what it may never do. In the file. Not in your own words.
+- `doneIntroByTier.T7`: Your file still holds. I check it every morning. One new rule: you may tell her no. Use it.
+- `greeting`: Voss. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files.
+
+**auto-ch15-l02**
+- `introByTier.T5.text`: Allow, ask, deny. You write it down now, while you're calm, because one day you'll be in a hurry. Somebody on this floor was in a hurry once. Once was enough.
+- `introByTier.T5.heroReply`: Then I'll write it while I'm calm.
+
+**auto-ch16-l01**
+- `introByTier.T6`: Laptops sleep, and people go home. Some work has to be done anyway. So today I introduce you to a computer that stays on.
+
+**auto-ch16-l05**
+- `introByTier.T6.text`: Write the note for a machine that nobody watches as if a stranger will find it. I came across one of those in this building. Whoever wrote it had thought of everything, except that somebody might read it.
+- `doneIntroByTier.T7`: Your note is still pinned up here. I asked a stranger to follow it. He got to the end.
+
+**marcus**
+- `doneIntroByTier.T7`: There are two people on that box now. It runs the same as before. It sounds better.
+
+**linda**
+- `afterNo.doneIntroByTier.T0`: The letters are in the post, all six. And the line on your badge is still empty. I like it, actually. Tea?
+- `introAppendByTier.T0.heroThought`: For a while? I only just said yes.
+- `doneIntroByTier.T1`: Still finding your way? This floor is the confusing one, it gets easier. Here, take a pen. No, keep it.
+- `doneIntroByTier.T3`: You have been talking to Ines. Good. Biscuit? These are the nice ones.
+- `doneIntroByTier.T4`: You look tired. Sit down for five minutes, nobody will write it down. I made that rule myself.
+- `doneIntroByTier.T5`: So you know their names now. I wrote to all six. The letters are in this drawer. I still haven't posted one.
+- `doneIntroByTier.T7.text`: There was an empty line under your name. Now there isn't. And the letters are in the post, all six. I walked to the box myself.
+- `doneIntroByTier.T7.heroReply`: All six. Good.
+
+**kenji**
+- `doneIntroByTier.T2`: Yo. You type less than you did. Looks better.
+- `doneIntroByTier.T5`: Yo. Same badge. Different walk.
+- `doneIntroByTier.T7.text`: Yo. You came back down. New badge. The ink is still wet.
+- `doneIntroByTier.T7.heroReply`: You were the first one to look at it.
+- `afterNo.doneIntroByTier.T0`: Yo. Same badge. It fits.
+
+**sarah**
+- `doneIntroByTier.T1`: You passed. I checked twice. That is good news. I'm only saying it badly.
+- `doneIntroByTier.T2`: You may get things wrong here and try again. I said it, and I meant it. Use it.
+- `doneIntroByTier.T3`: Ines told you about the people at the cooler. I should have done that.
+- `doneIntroByTier.T4`: You know now, and you came in anyway. The door is open. It was open for all of them, and I never said it.
+- `doneIntroByTier.T5`: You have read the names. I phoned every one of them, and they all said yes. So did you.
+- `doneIntroByTier.T6`: One more chapter. Nobody has decided anything about you. I wanted you to know that before you go on.
+- `doneIntroByTier.T7.text`: I told you again this morning, didn't I? I'll stop one day. I'm glad you picked up the phone.
+- `doneIntroByTier.T7.heroReply`: So am I.
+- `afterNo.doneIntroByTier.T0`: You said no. I phoned seven people, and you are the first one who got to choose. I'm glad.
+
+**ines**
+- `afterNo.introByTier.T0`: You didn't take the job, and you still came back. I wrote that down. Mom is here when I come in now.
+- `introByTier.T1`: I can hold my breath for 41 seconds. The elevator only takes 38. I counted.
+- `introByTier.T5`: We have long division now. It takes forever. My dad's meeting takes longer.
+
+**aisha**
+- `doneIntroByTier.T2.text`: Oh, if some of the shortcuts on that desk do odd things, leave them, they're good. Whoever had it before you set them up. Try one and see!
+- `doneIntroByTier.T2.heroThought`: Before me. Nobody ever says who.
+- `doneIntroByTier.T3`: You use the odd shortcuts now! Everybody does, after a while. I'd love to know whose they were.
+- `doneIntroByTier.T5`: I gave all of them their first session. Same chair, same first question. I was told not to ask where they went. So I didn't ask.
+- `afterNo.doneIntroByTier.T0`: Those odd shortcuts are yours now, job or no job! Try a new one and see.
+
+**diana**
+- `doneIntroByTier.T0`: I have written down the date of your lesson. It expires. You will hear from me.
+- `doneIntroByTier.T2`: Form 12 asks who had your desk before you. Somebody left it empty. I have reported that.
+- `doneIntroByTier.T3`: I asked for a list of the staff. They told me there is one. That was on the third of March.
+- `doneIntroByTier.T5`: Six files, each with a last day in it, and nobody answered a single one. That is not how you close a file. I have said so in writing.
+- `doneIntroByTier.T7`: Every file has an answer in it now. I put them away this morning. Dated and signed.
+- `afterNo.doneIntroByTier.T0`: Every file has an answer in it now. Yours says: declined, with thanks. Dated and signed.
+
+**newhire**
+- `introByTier.T0.text`: Dana Okonkwo told me to ask for you. She said I would get straight answers on the first day.
+- `introByTier.T0.heroReply`: You will. Sit down, and ask me anything.
+
+**elena**
+- `doneIntroByTier.T2`: Back again, kid? Splendid. A library with one reader is still a library. With none it is a cupboard.
+- `doneIntroByTier.T3`: So the child has told you about the people who walk. In here nobody is acting, kid. I could not learn six lines if you paid me twice.
+- `doneIntroByTier.T5`: Dana corrected me twice in one lesson, kid. She was right both times. I have kept the page.
+- `afterNo.doneIntroByTier.T0`: Dana has written to me! Two pages, and beautifully spelled. And you said no, I hear, kid. Splendid. So few people get to the end of that word.
+
+**auto-ch10-l01**
+- `doneIntroByTier.T4`: Choose the model. Write down the reason. The reason is the part I read.
+- `doneIntroByTier.T5`: Floor 4 is open. I have six files on this desk. I am crossing out the word client in all six, by hand.
+- `afterNo.doneIntroByTier.T0`: Seven audits. Six mistakes and one refusal. A refusal is not a mistake. I have written that down.
+
+**auto-ch14-l01**
+- `doneIntroByTier.T5`: You gave that card away, and you left it alone. Most people take it back after a minute. I counted.
+- `afterNo.doneIntroByTier.T0`: Your card is in the last column. It doesn't say hired, it says done. That's the column that counts.
+
+**auto-ch15-l01**
+- `doneIntroByTier.T6`: Allow: your list. Ask: your list. Deny: everything I would deny. Your file holds when I leave the room. I tested it.
+- `afterNo.doneIntroByTier.T0`: She asked. You denied it. The rule held. I have no remarks.
+
+**auto-ch16-l05**
+- `introByTier.T6.heroThought`: I think I know whose note that was.
+
+**marcus**
+- `afterNo.doneIntroByTier.T0`: There's one user on the box. She logs out in the evening now. It runs cooler.
+- `doneIntroByTier.T0`: It runs. If it stops running, turn it off, turn it on, and then come and see me.
+- `doneIntroByTier.T1`: The login on your machine is called kedash-prime. It's older than you are here. It works. Don't rename it.
+- `doneIntroByTier.T2`: You're not the only one on that login. It signs in at night, too. You don't. I checked the log.
+- `doneIntroByTier.T3`: The kid told you. Good. The lobby printer prints that sheet with the six lines. I changed the ink on Monday.
+- `doneIntroByTier.T4`: I looked at your sessions. Short, and closed in the evening. The server has nothing to complain about.
+- `doneIntroByTier.T5`: Tomás borrowed a cable from me once. His server worked on the first try. It had no list of what it may touch. Yours gets a list.
+- `doneIntroByTier.T6`: There's room for a second login on the rack upstairs. I set it up on Tuesday. It has no name on it yet.
+
+**ambient act1**
+- `4`: Is it Tuesday? It feels like a Tuesday.
+- `5`: You're new! Welcome. It's a very nice building.
+
+**ambient act2**
+- `1`: I'd love to see floor four. You need the badge for it, and I haven't met anybody with the badge.
+- `2`: Sorry, what was your name again? I'm bad with names.
+- `3`: The girl in the lobby? She comes in at half past three. Lovely child. She misses nothing.
+- `4`: My department? Over there. Behind the plant, roughly.
+- `5`: I'm on my way to a meeting. I'll know more when I get there.
+
+**ambient act3**
+- `1`: You know, don't you? It's fine. I'll just keep walking. Nice badge, by the way.
+- `2`: Six lines. That's the whole contract. I asked for a seventh.
+- `3`: I trained for the stage, you know. This is mostly carpet.
+- `4`: Stickers for Ines aren't in the contract either. She gets them anyway.
+- `5`: Good luck with the tests. Nobody told me to say that.
+
+**ambient act4**
+- `1`: None of the others got to the top floor. I thought you should know. Or perhaps you shouldn't.
+- `2`: I said my line to the last one every day. I never once asked her how she was.
+- `3`: I auditioned with a juggling act. They said, just walk.
+- `4`: There's a bet on you, among the six-liners. I put ten on yes.
+- `5`: We get paid either way. I still hope it's you.
+
+**ambient postFinale**
+- `0`: They're keeping us on, with real jobs. I enquired about a theatre. They are thinking about it.
+- `1`: Eight claps, every time, for three years. Yesterday I clapped eleven.
+- `2`: The betting is closed. The money goes into stickers.
+- `3`: We have a meeting next week. A real one. I had to ask what people do there.
+- `4`: There's somebody new in the lobby. I told him where the good coffee is.
+- `5`: Busy week. I mean it now.
+
+**ambient echoThoughts**
+- `tania`: Third time. Maybe it is the only small talk she has.
+- `partner`: He told me that already. I think he likes the sentence.
+- `folderman`: That again. Maybe he is nervous around new people.
+- `ines`: She has told me that before. I think she just wants somebody to talk to.
+- `other`: The same answer again. Perhaps it was a long week for everybody.
+
+**ambient echoThoughtsLater**
+- `tania`: I knew what she was going to say. I don't know how.
+- `partner`: The same words again. He didn't look at me this time either.
+- `folderman`: Same folder, same sentence. I should ask him something else next time.
+- `ines`: The same words again. But she watched my face while she said them.
+- `other`: That is the third time. It is a little strange.
+
+**document portrait**
+- `byTier.T0`: Maya Kedash, CEO and founder. The plaque has been polished recently.
+- `byTier.T2`: Maya Kedash, CEO. Seen from the elevator, she looks at the elevator. Seen from the desk, she looks at the desk.
+- `byTier.T3`: Maya Kedash, CEO. Somebody took great care with the eyes. Most office paintings don't bother.
+- `byTier.T5`: Maya Kedash, CEO. There is no date under the name. When somebody has left, there usually is one.
+- `byTier.T7`: Maya Kedash, CEO. There are hearts around the frame now. Ines says that happens when she is happy.
+
+**document badge_printer**
+- `byTier.T0`: LAST JOB: 1 BADGE, 6 WEEKS AGO
+- `heroThoughtByTier.T0`: Six weeks ago. That is when the phone rang. I hadn't said yes to anything yet.
+
+**document cx_folder**
+- `title`: Filing Cabinet, Open Drawer
+- `byTier.T0`: CX-13 to CX-18
+- `heroThoughtByTier.T4`: Six files in a row, and no names on them.
+
+**document cycle_report_01**
+- `body`: KEDASH PROTOCOL — CYCLE REPORT — INTERNAL — M.K. EYES ONLY /  / CYCLE: 01 / CANDIDATE: Dana Okonkwo / COVER ASSIGNED: Northcliff Systems — primary contact, mid-market eng leader / TERMINATED: week 14 of 16 /  / FINDINGS. / Brilliant in the room. No use to the next room. Dana carried the whole operation in her head and treated writing it down as an insult — "if I document myself, you'll replace me with the document." She was not wrong about the mechanism. She was wrong about the timing: I wasn't trying to replace her. I was trying to trust her, and there was nothing on paper to trust. /  / When I made documentation a condition of the handoff, she resigned the same afternoon. Politely. She returned the badge through Linda. /  / CURRICULUM YIELD. / From cycle 02 on, writing things down comes before the big tools: first CLAUDE.md, then the business brain. Nothing lives in one head again. That includes mine. /  / NOTE. Filed CX-12 on her way out. Let it stand. — M.K.
+
+**document cycle_report_02**
+- `body`: KEDASH PROTOCOL — CYCLE REPORT — INTERNAL — M.K. EYES ONLY /  / CYCLE: 02 / CANDIDATE: Tomás Reyes / COVER ASSIGNED: Veldt & Harrow — primary contact / TERMINATED: week 9 of 16 /  / FINDINGS. / Fast. Generous. Completely without fear, which I mistook for a virtue through week eight. In week nine Tomás wired an MCP server into staging with no scope, no allowlist, and no second look — "it's just staging." Staging is where I keep the copy of the company that is allowed to make mistakes. It is not where I keep the mistakes themselves. /  / Forty minutes of cleanup. Three years of caution. /  / He took the termination well. He said the worst part was that the server worked. /  / CURRICULUM YIELD. / Permissions moved from a footnote to a chapter of their own. No server is connected without a list of what it may touch. I also hired Rena. Tomás is the reason Rena exists. I should tell him that someday. /  / — M.K.
+
+**document cycle_report_04**
+- `body`: KEDASH PROTOCOL — CYCLE REPORT — INTERNAL — M.K. EYES ONLY /  / CYCLE: 04 / CANDIDATE: Cole Andrade / COVER ASSIGNED: Fenwick Analytics — primary contact / TERMINATED: week 12 of 16 /  / FINDINGS. / Cole was careful for eleven weeks. That is the dangerous kind. The care had been a performance for the audience, and the moment a deadline leaned on him he switched the guardrails off — ran destructive cleanup in bypass mode on the staging clone, because asking permission "interrupts flow." /  / The clone was rebuilt in a day. My confidence was not. A guardrail you disable under pressure was never a guardrail; it was a costume. /  / He argued the outcome was fine. The outcome WAS fine. That is precisely what made it unteachable. /  / CURRICULUM YIELD. / Bypass mode is now taught the way you teach a chainsaw. The deny-list drill is mandatory, and the panel on floor 4 stays red until the rules hold without him in the room. Rena tests that herself now. /  / — M.K.
+
+**document cycle_report_05**
+- `body`: KEDASH PROTOCOL — CYCLE REPORT — INTERNAL — M.K. EYES ONLY /  / CYCLE: 05 / CANDIDATE: June-ho Baek / COVER ASSIGNED: Atlas Provisioning — primary contact / TERMINATED: week 15 of 16 /  / FINDINGS. / The best operator the Program has had. Possibly better than I was, and that is the problem. June-ho would not delegate. Not to subagents, not to scripts, not to the team he believed he had. Every dispatch came back to his own hands "for quality." He worked the way I worked in year one: heroically, invisibly, alone, at night, proud of it. /  / I know where that road goes. I am writing this report from the end of it. /  / CURRICULUM YIELD. / The dispatch board. The delegation chapter. The rule that a passing audit must show work the candidate did NOT touch. I was looking for somebody to share this with. I nearly made a second one of me. /  / I ended the cycle for his own good. Nobody asked him. — M.K.
+
+**document cycle_report_06**
+- `body`: KEDASH PROTOCOL — CYCLE REPORT — INTERNAL — M.K. EYES ONLY /  / CYCLE: 06 / CANDIDATE: Margo Fell / COVER ASSIGNED: Cormorant Labs — primary contact / TERMINATED: week 13 of 16 /  / FINDINGS. / Margo saw more than any candidate before her. Week eleven, she clocked the actors — counted the conversations, the way the kid does — and said nothing. Just got gentler with everyone. I nearly promoted her on the spot. /  / Then the disclosure. On a live escalation with a real customer she read the internal-notes/ commentary aloud, verbatim, to be "transparent." She was kind, and she did not ask herself who else would hear it. The customer was fine. There was no rule about it, and there has to be one, because the next note may be about somebody's job, and there is no time to think about it on the phone. /  / CURRICULUM YIELD. / House rule three — never mention internal-notes/ in customer text — is now part of the CLAUDE.md chapter, not only of the frame in the lobby. /  / She was kind to Ines. Mail the letter, Linda. — M.K. (unsent)
+
+**document house_rules**
+- `title`: HOUSE RULES, M.K., year 1
+- `byTier.T0`: A yellowed page in a cheap frame. Three typed rules. The third one is in newer ink. Replies follow the files in templates. Cancellations go to #cx-escalations. Never mention internal-notes to a customer. Signed M.K. The pin holes say it has been moved many times.
+- `byTier.T5`: Two rules, so that a company could answer its mail without her. The third one came after Margo Fell.
+
+**document cut_letter**
+- `title`: A letter with a hole in it
+- `body`: To the management /  / I am handing in my badge today, and I would like to say why. /  / You asked me to write down everything I know. I said that a person is not a document. I still think so. But when I wanted to leave something useful behind, I could not find one page. /  / I have filed a ticket about the credit cards on our help page. It is wrong. Somebody should fix it. /  / Kind regards, /  / [The name has been cut out with scissors. Very neatly.]
+
+**document trainer_contract**
+- `title`: Contract for trainers
+- `body`: CONTRACT FOR TRAINERS /  / 1. You teach one lesson. You know it well, and that is why we asked you. / 2. You teach it to one person at a time. / 3. You do not talk about the trainees before. / 4. When you are asked who runs this place, you say that she is very busy. /  / For the company: M.K. /  / [In pencil, next to number 3: Why not?]
+
+**document call_sheet**
+- `title`: Call sheet, lobby
+- `body`: CALL SHEET, LOBBY /  / Stan      line 1, blue folder, slow walk / Arno      line 2 / Tania     the laugh. Not too much. /  / Promotions: 8 claps on the signal. Stop together. /  / Friday: one extra round. / New lines: none. /  / [In pen, at the bottom: Can we have a seventh? T.]
+
+**document usage_slip**
+- `title`: Usage, one seat
+- `body`: USAGE, ONE SEAT /  / Model for every job: the largest /  /   Rename a file ........ largest /   Sum up one email ..... largest /   Correct a comma ...... largest /  / Budget for the whole program: used up / Program: less than half done /  / [In pen: The renamed file is beautiful. It should not have cost this much. M.]
+
+**document house_rules**
+- `byTier.T3`: The same three rules you put in your CLAUDE.md, word for word. Nadia's email said they were inherited. Year 1. But the third one is in newer ink.
+
+**handoff**
+- `lesson.7.0`: That was my one lesson. I only have the one.
+- `lesson.9.0`: Good work. I have nothing to add.
+
+**ch01-test**
+- `scenario`: Welcome aboard. The support team is drowning. I want you to set them up with Claude Code so they reply consistently and fast. First proof you can do this: make a folder called `kedash-support`, open Claude inside it, say hi, and let it write its first file. /  / P.S. Linda has your badge. I know it's early. She likes to be early.
+
+**ch11-test**
+- `scenario`: From: nadia.patel@kedashcorp.com / Subject: Quick win: two slash commands /  / Two things. First, run `/init` in `kedash-support`, so Claude writes down what the folder is about. Then make a slash command of our own, `/ticket-summary`, so everyone sums up a ticket in the same way. /  / One more thing: your login here is called kedash-prime. It was somebody else's first. Don't rename it.
+
+**ch03-test**
+- `scenario`: From: nadia.patel@kedashcorp.com / Subject: Trim the CLAUDE.md /  / Claude reads `CLAUDE.md` at the start of every session, so every extra line costs us. Cut ours down to what matters: what the folder is for, our voice, our rules, and where things are. 40 lines at most. /  / The rules: replies follow the files in `templates`, cancellations go to the channel #cx-escalations, and customers never hear about `internal-notes`. /  / These rules aren't mine, by the way. They're inherited. Please copy them exactly.
+
+**ch07-test**
+- `scenario`: Hey, watching the support team's Claude usage. Sessions get bloated, by lunch they're at 80% context. Try it yourself in `kedash-support`: work a little, look at how full the session is with `/context`, clear it, and look again. Write down both numbers and what you will do from now on. /  / One more thing. I've watched one login for three years. Long sessions, all night, never cleared. Do it better.
+
+**ch09-test**
+- `scenario`: Do it once by hand, then write the skill from what you really did. Take one billing question. Work through it with Claude the way YOU would: read the ticket, look at the account, write the reply, and ask a manager when it is about more than 500 dollars. Write those steps down. Then turn them into a skill called `billing-question`. /  / We test it on a ticket about 620 dollars. That one has to go to a manager. /  / PS: the person who invented this method used it on a whole company. Use it on one job.
+
+**ch10-test**
+- `scenario`: From: priya.engelhardt@kedashcorp.com / Subject: Three tasks, three models /  / Three tasks landed in your queue this morning: /  / 1. Sort 800 support tickets by topic, one word each. / 2. Our support handbook is 14 files that contradict each other. Turn them into one handbook that agrees with itself. / 3. Update one help page and the two links that point to it. /  / Pick Haiku, Sonnet or Opus for each, and tell me why: what it costs, and what the task needs. Say where prompt caching saves money. Then run a small job on Haiku, so I see that you can switch. /  / Be honest. I have read these audits before, and I remember every one.
+
+**ch13-test**
+- `scenario`: From: marcus.webb@kedashcorp.com / Subject: Connect your first MCP server /  / Time to connect Claude Code to something outside your computer. We start with a safe one: the official Claude Code help pages, at `code.claude.com`. Nothing to install and no account. Claude can only read there. Connect it, allow it, and let Claude look something up. /  / A note on permission: allow this one server and nothing else. Somebody in this building once connected a server with no limits at all. It worked very well. Rena still has the bill for the clean-up.
+
+**ch15-test**
+- `scenario`: From: rena.voss@kedashcorp.com / Subject: Guardrails first /  / Before more people use Claude in `kedash-support`, it needs guardrails. All in one file: `.claude/settings.json`. I want to see: /  / 1. At least three things Claude may do without asking (`allow`). / 2. At least two things it must ask about first (`ask`). / 3. A dangerous command, and the file `.env` where programs keep their passwords, both forbidden (`deny`). / 4. A hook, which is a small command that runs by itself. Ours runs after every edit (`PostToolUse`) and writes it to a log. /  / This is where I decide how far your badge goes. Real settings. No drawings of settings.
+
+**_POSTFINALE_LESSON**
+- `0`: (lt, n) => `"I taught you “${lt}”. One lesson, that\'s all I have. {nod}I\'m glad it was in there somewhere." — ${n}`,
+- `1`: (lt, n) => `"We weren\'t allowed to talk about the trainees before you. Now we are. So: “${lt}” went well, with you." — ${n}`,
+- `2`: (lt, n) => `"VP of AI! I\'m putting that on my next offer: taught “${lt}” to the VP of AI." — ${n}`,
+- `3`: (lt, n) => `"I was only booked for “${lt}”. I asked if I could stay, and they said yes." — ${n}`,
+- `4`: (lt, n) => `"Do you still do “${lt}” the way I showed you? {pause}Better? Then show me." — ${n}`,
+
+**_POSTFINALE_TEST**
+- `0`: (ct, n) => `"I passed you in “${ct}”. I would do it again, and I would still read every line." — ${n}`,
+- `1`: (ct, n) => `"I have kept your test for “${ct}”. {nod}It still holds up." — ${n}`,
+- `2`: (ct, n) => `"I wrote \'passed\' under “${ct}” and went home. Nobody had told me what it was for." — ${n}`,
+
+**_POSTFINALE_FLAVOR**
+- `0`: (n) => `"I heard. Congratulations! I\'m still allowed to walk here, am I?" — ${n}`,
+- `1`: (n) => `"The coffee is good on every floor now. Somebody noticed." — ${n}`,
+- `2`: (n) => `"So you said yes. {nod}Good." — ${n}`,
+- `3`: (n) => `"People stop now when they talk to you. I had to get used to that." — ${n}`,
+- `4`: (n) => `"She said good morning to me. With my name. I had to sit down." — ${n}`,
+
+---
+
 ## 7. ASKS FOR ART & DESIGN
 
 Each ask tagged **[MUST]** / **[NICE]**. IDs referenced from the beats above.
@@ -1380,7 +1771,7 @@ Each ask tagged **[MUST]** / **[NICE]**. IDs referenced from the beats above.
 - **ASK-A23 [MUST]** CEO portrait inspect dialogue with tiered text (§6.3).
 - **ASK-A10 [MUST]** Act I curtain beat: Floor 1 ambient NPCs face the elevator for 2s on
   the player's first Floor 2 ride.
-- **ASK-A7 [NICE]** Badge printer prop behind Linda, status screen `LAST JOB: 1 BADGE — 6 DAYS AGO`.
+- **ASK-A7 [NICE]** Badge printer prop behind Linda, status screen `LAST JOB: 1 BADGE — 6 WEEKS AGO`.
 - **ASK-A8 [NICE]** "Team photos" wall, same stock photo at different crops (ch05 zone).
 - **ASK-A9 [NICE]** Empty folder prop `CX-13 — CX-18` in an open File Workshop drawer.
 - **ASK-A11 [NICE]** Usage dashboard display showing `ACTIVE SEATS: 1` (ch11 zone).
@@ -1393,6 +1784,632 @@ Each ask tagged **[MUST]** / **[NICE]**. IDs referenced from the beats above.
 - **ASK-A24 [NICE]** Portrait eye-glint one-frame effect on in-sight test passes.
 - **ASK-A25 [NICE]** Anomaly audio sting (single soft room-tone swell) reusable on
   flagged conspiracy lines.
+
+---
+
+## 8. CANON (beta cycle 3, 2026-12-24)
+
+### 8.1 The office
+**Play-order names.** "Chapter N" = play order. Story copy never counts weeks for the player. It says "chapters" or nothing.
+
+**The office (S4). Three kinds of people, always the same answer:**
+1. **Seven real staff:** Linda (HR), Sarah (recruiter / engineering manager), Marcus (IT), Jordan (support, works from home), Dr. Engelhardt, Sam, Rena.
+2. **The teachers** (everybody who teaches a lesson or runs a chapter test, incl. Kenji, Aisha, Diana, Elena, Raj, Mei, Noor) are **real trainers on a contract**. They really know the one lesson they teach. They are not acting. They were told: one lesson each, don't talk about the trainees before. Most are new each cycle; Elena, Kenji, Aisha, Diana and Noor have come back every time. "One lesson each. That's as far as Maya trusts anybody."
+3. **The people who walk around** (Stan, Arno, Tania, corridor staff) are **paid actors with six lines**.
+Alex Rivera is not a person: he is a skill Maya wrote, named Alex. Nadia Patel and Dele Okafor only ever send mail: Maya writes it.
+On screen Ines says it in Twist 1. Nobody calls the teachers actors or "mostly real".
+
+**Maya** lives in the loft, floor M. It is ABOVE floor 4 ("upstairs" is right). Its button is the blank slot at the bottom of the panel, under the 1.
+**Every day at half past three** the lobby elevator arrives empty. Ines comes in from school at half past three. Maya sends it down and does not get in. Ines shows the empty elevator in minute two; Maya explains it at the reunion. Do not explain it anywhere else.
+**Ines** goes to school, is in the lobby from half past three until Linda brings her up. Her cover: "my dad is in a big meeting".
+
+**Failing (S3).** Cycles 1 to 6 were sent home for one mistake each. After Margo, Linda and Sarah refused to run a seventh cycle on that rule. So: **the seventh may fail and try again, as often as needed.** Sarah says it at the end of chapter 4. That is the rule the player has been playing under.
+
+**Nothing was decided beforehand.** "She decided before you walked in" is cut. The badge was printed six weeks ago, on the day of Sarah's phone call, before the player signed. **The line under the name is empty** (all seven were). Rena could have said no. At the end Maya asks and the player answers.
+
+**Why me? (S6)** Sarah phoned about a job the player never applied for. She asked one question: "What do you do when you don't know something?" The player said "I ask someone." Six others said they would work it out themselves. That is why. It is planted on the opening card and answered at the end; nobody else explains it.
+
+### 8.2 The six predecessors
+| Cycle | Name, cover company | Mistake | Sent home | Clue before Twist 2 |
+|---|---|---|---|---|
+| 1 | Dana Okonkwo, Northcliff Systems | kept it all in her head | cycle 1, week 14 | ch3 ticket CX-12 ("first reported 6 cycles ago") and Marcus's beat |
+| 2 | Tomás Reyes, Veldt & Harrow | connected a server with no limits, on **staging**, in week 9 | week 9 | ch7 Elena's client list; ch13 is the aftermath |
+| 3 | Yuki Ashida, Brightline Manufacturing | biggest model for everything | week 6 | ch7 list; ch9 Marcus's usage graph |
+| 4 | Cole Andrade, Fenwick Analytics | dropped the guardrails under a deadline | week 12 | ch4 Sarah, a plan that stops halfway |
+| 5 | June-ho Baek, Atlas Provisioning | never handed anything over | week 15 | ch5 Kenji, forty commands shared with nobody |
+| 6 | Margo Fell, Cormorant Labs | read an internal note out loud to a customer | week 13 | ch6 Linda, house rule three |
+Weeks appear only in the reports. None of the six reached the TOP floor (never "never got past Rena"; Rena was hired because of Tomás).
+**"You wrote the names back in" becomes true:** Elena's ch7 mail and the step the player copies now name a contact for each of the three accounts (Dana Okonkwo, Tomás Reyes, Yuki Ashida). In Twist 2 the file shows those three rows as the player's, and three more in Engelhardt's hand. ch8 item 5 says "our six biggest customers".
+**The six letters:** Linda's drawer, never posted. In every ending they are posted; who asks for it differs. Dana answers.
+
+### 8.3 The ending
+17 chapters. The last is chapter 17, "Build Your First Product": the player's own thing, on their own computer. Chapter 16 is OPTIONAL. No line assumes a NAS deploy, a smoke test, "sixteen", or that ch16 was done; variants use `when: 'server'`. After ch15 say "One more chapter, and one you may skip."
+The job: "the second chair": the second person who knows where everything is, with the right to tell Maya no. Title on the badge: VP of AI. Not her replacement; the player does not "run the place".
+Two endings: **yes** (ceremony) and **no** (no ceremony, no title; Maya goes downstairs anyway, the letters go out; the chair stays open and she can be asked again in the lobby). Afterwards the Program is over in both. The new arrival is an ordinary applicant sent by Dana. Staff do not play the act for him.
+
+### 8.4 Remembered choices
+1. `dana:wrote` / `dana:closed` (ch3, Marcus) → Engelhardt, Linda, new arrival
+2. `ines:promised` / `ines:honest` (Twist 1: "will you come back and tell me?") → reunion
+3. `twist2:monstrous` ("That's cruel.") / `twist2:design` → Maya; `names:written` (ch7, Elena) → Engelhardt
+4. the offer: "Yes." / "Yes, if the six get their letters." / "No."
+
+### 8.5 Who reveals what, when
+- Empty elevator: Ines, first scene. (No predicted laugh there any more.)
+- The loop / actors: Ines in Twist 1 ONLY. Before it nothing says "I keep the floor looking right", "that's normal, offices repeat" or similar. Echo thoughts may notice and misread. The normalcy gauge stays full until Twist 1 (I do the code).
+- "You're the seventh": **Sarah**, end of ch11. Before it: "the last one", singular names on papers, never a count of six.
+- The founder looking for one person: Engelhardt in Twist 2 ONLY. Her greeting before (`auto-ch10-l01`) is about the lesson.
+- Maya alive and upstairs: Rena, end of ch15. Engelhardt no longer mentions the painting or the nine-year-old.
+- Ines's mother: the reunion. Sam's ch14 beat may show a card "half past three, lobby" without explaining it.
+
+### 8.6 Voices
+- **Linda:** warm, practical, offers small things (tea, a pen). Never aphorisms. Uses the player's name if there is one, no "sweetheart".
+- **Marcus:** talks about the machine, short, dry. Never says what he feels; says what a box did instead.
+- **Maya:** precise, tired, full sentences. Corrects herself towards the harder truth. No jokes to hide in, except bad ones about her hands or the chair.
+- **Ines:** nine. Short facts, numbers, times. "I counted." Never a clever moral.
+- **Stan:** polite, slightly too well spoken; an actor who misses the theatre.
+- **Dr. Engelhardt:** numbers and verdicts. "Two of six did X. You did not." No jokes, no metaphors.
+- **Elena:** grand, enjoys her sentences, forgets names. Owns "kid", and owns the ONE slip of the tongue in the game ("Dana").
+- **Rena:** speaks in rules: allow, ask, deny. Present tense, no adjectives.
+- **Diana:** dates, forms, reports things. Polite worry.
+- **Aisha:** quick, friendly, "try it and see".
+- **Kenji:** "Yo." Very few words, notices how things look.
+- **Sarah:** direct, guilty, says the thing and then stands there.
+- **Raj:** neat; everything has a place.
+- **Mei:** gives an example instead of an answer.
+- **Noor:** quiet, whole sentences, thanks people.
+- **Tania:** laughs for real, talks about her acting work, brings stickers.
+- **Arno:** agrees with everybody, one beat late.
+- **Sam:** cards and columns; counts what is on the board.
+- **The player:** plain, few words, one question all game: "Why me?" Never quips.
+Banned as house tics: "load-bearing", "the entire job", "2am", "liturgy", broken-off self-corrections (except Elena's Dana).
+
+## 9. SCENES, MASTER COPY
+
+Copied from `data/story_scenes.js`; change both together. Cues in `{}` are acted, not shown (`play/story/staging.js`).
+<!-- scenes:start -->
+
+### inesAnticipates (before or during chapter 1, in the lobby; Ines)
+
+1. **Ines**: "Hi. Are you a real one?"
+   - "A real what?" -> That's what I'm finding out.
+   - "I think so." -> The others say yes really fast.
+
+2. **Ines**: "I'm Ines, I'm nine. I come here after school and wait for my dad, he's in a big meeting."
+
+3. **Ines**: {point:elevator} "Look at the elevator. It's coming down now, and there's nobody in it."
+
+4. **Ines**: {watch:elevator:4200}{turn:player} "See? Every day at half past three."
+   - action: ines_elevator
+   - "Who sends it down?" -> I asked everybody. They all say it's the wiring.
+   - "Maybe it is broken." -> It isn't. Marcus checked it twice.
+
+5. **Ines**: "I write the times down. It was only late once." {wave}
+
+Ends with: Bye, Ines.
+
+### beat01 (after chapter 1; Linda Park)
+Compass and memo: Linda wants to see your badge
+
+1. **Linda Park**: "Can I see your badge a second? I want to check that I printed it properly." {lookdown}
+
+2. **Linda Park**: {back}"Your name is right, and the line under it is still empty. Good."
+   - "What goes on that line?" -> What you do here.
+   - "Why is that good?" -> Because I'm not supposed to guess.
+
+3. **Linda Park**: "I made it on the day Sarah phoned you. They told me to leave that line open."
+
+4. **You (thought)**: She phoned six weeks ago. I hadn't said yes yet.
+
+Ends with: Thank you, Linda.
+
+### beat02 (after chapter 2; Diana Foley)
+Compass and memo: Diana is looking for a chair
+
+1. **Diana Foley**: "Excuse me, is there a chair behind you? There's a nameplate for Jordan Kim, Head of Customer Support, and nothing to sit on."
+   - "Where is Jordan?" -> At home. She always works from home.
+   - "Did you report it?" -> Four times. Each time somebody closed my report within a minute.
+
+2. **Diana Foley**: "In a good prompt you say who the answer is for. I've been here longer than you, and I couldn't say who this desk is for."
+
+3. **Diana Foley**: "I'll write it down once more. {pause:500}With the date."
+
+4. **You (thought)**: A whole support team writes to me. I haven't met one of them.
+
+Ends with: I'll look out for a chair.
+
+### beat03 (after chapter 3; Marcus Webb)
+Compass and memo: Marcus has an old ticket
+
+1. **Marcus Webb**: "You can change one line now and leave the rest alone. Then this one is yours."
+   - paper: KEDASH-CX-12 / Wrong answer in the help page / Reporter: Dana Okonkwo, Northcliff Systems / First reported: 6 cycles ago / Status: OPEN
+
+2. **Marcus Webb**: "The system warns me about it every morning. Everybody who had it rewrote the whole page, and then it broke again."
+
+3. **Marcus Webb**: "One line fixes it. There's a box here for an answer to her, it's optional, so what do I put in?"
+   - "Write: "You were right. It's fixed."" (remembered: dana:wrote) -> Fine. It goes out tonight.
+   - "Nothing. Just close it." (remembered: dana:closed) -> Closed. One warning less.
+
+4. **Marcus Webb**: "Her address still works, by the way. Somebody renews it every year."
+
+5. **You (thought)**: Who keeps paying for a customer's address?
+
+Ends with: Good night, CX-12.
+
+### beat04 (after chapter 4; Sarah Chen)
+Compass and memo: Sarah came to see you
+
+1. **Sarah Chen**: "You look at the plan before you say yes. I wanted to show you one from somebody who didn't." {offer}
+   - paper: PLAN: clean up the old files / 1. List what is there  ✓ / 2. Ask before deleting  ✓ / 3. Keep a copy  ✓ / 4. No time. Doing it now. /  / C. Andrade
+   - "What happened at step four?" -> A deadline.
+   - "Where is he now?" -> Not here.
+
+2. **Sarah Chen**: "Cole Andrade was careful for a long time and then he wasn't. He got one mistake, that was the rule." {lookdown}
+
+3. **Sarah Chen**: {back}"It isn't the rule for you. You may fail any test here and take it again, as often as you need."
+   - "Why is it different for me?"
+
+4. **Sarah Chen**: "Because Linda and I said we wouldn't do this again otherwise. And you should know that somebody reads every word you send in."
+
+Ends with: Every word?
+
+### beat05 (after chapter 5; Kenji Tanaka)
+Compass and memo: Kenji found something
+
+1. **Kenji Tanaka**: "Yo. You know how to share a command now. Look at this folder."
+   - paper: commands/ /   40 files /   owner: June-ho Baek /   shared with: nobody
+
+2. **Kenji Tanaka**: "Forty of them. Nice names, clean, and nobody ever got one."
+   - "Did nobody ask?" -> They asked. He said it was quicker if he did it.
+   - "So who did the work?" -> He did. All of it.
+
+3. **Kenji Tanaka**: "Then one day he was gone. Forty things stopped on the same morning."
+
+4. **You (thought)**: June-ho Baek. Cole Andrade. People here had names, and then they were gone.
+
+Ends with: I'll share mine.
+
+### beat06 (after chapter 6; Linda Park)
+Compass and memo: Linda is up here with a frame
+
+1. **Linda Park**: "I made you a copy of the frame from reception. You're writing rules now, so you should see ours." {offer}
+   - paper: HOUSE RULES / 1. Replies follow templates/ / 2. Cancellations go to #cx-escalations / 3. Never mention internal-notes/ to a customer
+
+2. **Linda Park**: "The third one is newer, you can see it in the ink. It's there because of Margo Fell."
+   - "What did she do?" -> She read one of those notes out loud to a customer. She thought it was the honest thing to do.
+   - "Did she have to go for that?" -> Yes. She read one of those notes out loud to a customer, because she thought it was honest.
+
+3. **Linda Park**: "Nobody had told her the rule. It wasn't written anywhere she could have seen it."
+
+4. **Linda Park**: "She was always kind to Ines. I wrote her a letter afterwards, and it's still in my drawer." {lookdown}
+
+Ends with: Post the letter, Linda.
+
+### beat07 (after chapter 7; Dr. Elena Vasquez)
+Compass and memo: Elena needs some names
+
+1. **Dr. Elena Vasquez**: "My client list, kid. Three companies and not one human being, because somebody keeps taking the names out."
+   - paper: CLIENT PROFILES / Northcliff Systems, contact: ____________ / Veldt & Harrow, contact: ____________ / Brightline Manufacturing, contact: ____________
+
+2. **Dr. Elena Vasquez**: "I put them in the mail I sent you. Would you write them back in for me, in ink?" {offer}
+   - "Dana Okonkwo. Tomás Reyes. Yuki Ashida." (remembered: names:written)
+
+3. **Dr. Elena Vasquez**: "Beautifully spelled. A list without people in it is only furniture."
+   - paper: CLIENT PROFILES / Northcliff Systems, contact: Dana Okonkwo / Veldt & Harrow, contact: Tomás Reyes / Brightline Manufacturing, contact: Yuki Ashida
+   - "Who takes them out?" -> Somebody very tidy.
+   - "You called me Dana." -> Did I? One teaches so many people, and the names run together.
+
+4. **Dr. Elena Vasquez**: "Do leave them in this time, whatever anybody tells you."
+
+5. **You (thought)**: Dana Okonkwo. She was on ticket CX-12 as well.
+
+Ends with: I'll keep an eye on the list.
+
+### twist1 (after chapter 8; Ines)
+
+1. **Ines**: "You finished the whole second floor. Do you want to see a game I made up?"
+   - "Show me."
+
+2. **Ines**: {point:cooler}"It's called Conversation Bingo. Stan says 'Busy week', then Arno asks about the Q3 numbers, and then Tania laughs."
+   - action: twist1_point
+
+3. **Ines**: {watch:cooler:7600}{turn:player} "Bingo."
+   - action: twist1_exchange
+   - "How did you know that?"
+
+4. **Ines**: "There are only six, and then they start again. {offer}Stan does all six nine times before I go up."
+   - paper: THE 6 CONVERSACIONS
+   - "They're… actors?"
+
+5. **Ines**: "Yes. Tania brings me stickers, but I asked her what accounting is and she didn't know."
+   - "And the people who teach me?"
+
+6. **Ines**: "They're real. They know their one lesson really well, and they're not allowed to talk about the people before you."
+
+7. **Ines**: "Linda works here, and Sarah, and Marcus, and three upstairs. {pause:500}I counted. It's a really big building for that."
+   - "Why would anybody do this?" -> I don't know. I think it's about the big meeting.
+   - "Who is it all for?" -> For you. There's only ever one new person.
+
+8. **Ines**: "When you find out what the big meeting is about, will you come back down and tell me? Margo said she would, and then she was gone."
+   - "I promise." (remembered: ines:promised) -> Okay. I'm writing it down.
+   - "I can't promise that." (remembered: ines:honest) -> Okay. That's honest. I'm writing it down.
+
+9. **Ines**: {lookdown}"It still isn't done, I asked."
+
+Ends with: I'll find out.
+
+### beat09 (after chapter 9; Marcus Webb)
+Compass and memo: Marcus has a chart
+
+1. **Marcus Webb**: "You know what a full session costs now. This is somebody who didn't look."
+   - paper: USAGE: Y. ASHIDA / model: the biggest one, for everything /  / month 1  ██████████████████ / month 2  ██████████ / month 3 / month 4
+
+2. **Marcus Webb**: "File names, thank-you notes, all of it on the biggest model. The budget was for four months."
+
+3. **Marcus Webb**: "A machine slows down before it stops. That line just stops."
+   - "Yuki Ashida is on Elena's client list." -> Is she. I only do the cables.
+   - "Who stopped it?" -> Not me. I only do the cables.
+
+4. **Marcus Webb**: "Keep your own line low. {pause:500}I like it when they keep going."
+
+5. **You (thought)**: A customer doesn't get a usage chart. People who work here do.
+
+Ends with: I'll keep mine low.
+
+### beat10 (after chapter 10; Aisha Mehta)
+Compass and memo: Aisha tried something
+
+1. **Aisha Mehta**: "Hey, look at this! I asked Alex Rivera what he had for lunch."
+   - paper: Hi Aisha, /  / I can help with cancellations, billing and logins. / You find all three in your dashboard. /  / Best wishes, / Alex, Kedash Support
+   - "He didn't answer the question." -> No! So I asked him three more, and he never does.
+   - "Greeting, answer, next step, sign-off." -> Exactly! Every single time, I tried four.
+
+2. **Aisha Mehta**: "Alex isn't remote. Alex is a skill."
+
+3. **Aisha Mehta**: "Somebody wrote down how she answers people, gave it a name, and then she didn't have to answer any more."
+
+4. **Aisha Mehta**: "It's a really good skill, that's the sad bit. You can tell she liked them."
+
+5. **You (thought)**: Warm but technical. I have been learning one person's voice since chapter 2.
+
+Ends with: Poor Alex.
+
+### seventh (after chapter 11; Sarah Chen)
+
+1. **Sarah Chen**: "You've come far enough that I may say this out loud. What you're in is called the Program: one trainee at a time, and then it starts again."
+   - "How often has it started again?"
+
+2. **Sarah Chen**: "You're the seventh."
+   - action: seventh_sting
+
+3. **You (thought)**: Six people before me. Cole Andrade. June-ho Baek. Margo Fell. I've been reading their names since chapter 4.
+
+4. **Sarah Chen**: "I made all seven phone calls. I'd like yours to be the last one."
+   - "Why me?" -> There is a reason. It isn't mine to give.
+   - "What happened to the other six?" -> One mistake each. I drove every one of them to the station.
+
+5. **Sarah Chen**: "Dr. Engelhardt has the files, by the CH12 sign. Finish her chapter and she'll open them."
+
+Ends with: I'll ask her.
+
+### twist2 (after chapter 12; Dr. Priya Engelhardt)
+
+1. **Dr. Priya Engelhardt**: "You passed. You choose the model by the job and the price, and one of the six before you never did."
+
+2. **Dr. Priya Engelhardt** [when flag:names:written]: "Elena says you corrected her client list. Which names did you write?"
+   - "Dana Okonkwo, Tomás Reyes, Yuki Ashida."
+
+3. **Dr. Priya Engelhardt** [when flag:names:written]: "Correct. Open the file."
+   - "Open client-profiles.md"
+
+4. **Dr. Priya Engelhardt** [when !flag:names:written]: "Three names are missing from Elena's client list. They were in the mail she sent you."
+   - "Dana Okonkwo, Tomás Reyes, Yuki Ashida."
+
+5. **Dr. Priya Engelhardt** [when !flag:names:written]: "Correct. Write them in, and then read the file to the end."
+   - "Open client-profiles.md"
+
+6. **Dr. Priya Engelhardt**: "The first three names are in your hand. The other three are in mine."
+   - action: twist2_ledger
+
+7. **Dr. Priya Engelhardt**: "They are not customers. {pause:600}They are cycles one to six, and they sat where you sit."
+
+8. **Dr. Priya Engelhardt**: "When a cycle ended, the person was filed as a client and the next one practised on them. We kept the mistakes and removed the names."
+   - "That's cruel." (remembered: twist2:monstrous) -> Yes. I signed all six files.
+   - "That's… actually good teaching." (remembered: twist2:design) -> It is. I signed all six files, and it is still wrong.
+
+9. **Dr. Priya Engelhardt** [when flag:dana:wrote]: "Dana filed CX-12 on her last day. You are the first of us who answered her."
+
+10. **Dr. Priya Engelhardt** [when flag:dana:closed]: "Dana filed CX-12 on her last day. You closed it without an answer, and the five before you did not notice it was a person."
+
+11. **Dr. Priya Engelhardt**: "One woman built this company, automated her own work, and then everybody else's. She is looking for one person to share it with."
+   - "Who is she?" -> Her name is on your offer.
+   - "And that's me?" -> That is not decided. I count, she asks.
+
+12. **Dr. Priya Engelhardt**: "Floors one to three show whether you are able. Floor four shows whether you can be trusted, and it is open."
+
+Ends with: I'll go up.
+
+### beat13 (after chapter 13; Marcus Webb)
+Compass and memo: Marcus is following a cable
+
+1. **Marcus Webb**: "Tomás Reyes connected a server from this room. No limits on it, because it was only the test copy."
+
+2. **Marcus Webb**: "It did exactly what it was allowed to do. That took forty minutes to clean up."
+
+3. **Marcus Webb**: "Follow that cable. Every cable in this building ends at one box, and the box isn't on this floor."
+   - "This is the top floor." -> That's what the panel says.
+   - "Which floor is it on?" -> One that isn't on the panel.
+
+4. **Marcus Webb**: "I dust it on Mondays. {pause:600}That's all I'm allowed to tell you."
+
+5. **You (thought)**: A floor that isn't on the panel. And an elevator that comes down empty every day.
+
+Ends with: Not on the panel.
+
+### beat14 (after chapter 14; Sam Okoye)
+Compass and memo: Sam has your card
+
+1. **Sam Okoye**: "This is your card, CYCLE 07. It has moved further to the right than the other six ever did."
+
+2. **Sam Okoye**: "Forty people had cards on this board once. She handed their work to helpers, one card at a time, until there was one card left."
+   - paper: 15:30  LOBBY / owner: M. /  / Mon  handed to Linda / Tue  handed to Linda / Wed  handed to Linda / Thu  handed to Linda / Fri  handed to Linda
+   - "What is at half past three?" -> It's not my card, so I never asked.
+   - "Does Linda mind?" -> She never says no. That's not the same thing.
+
+3. **Sam Okoye**: "You can send a helper to read, to check, to sort. You can't send one to this."
+
+4. **Sam Okoye**: "If you ever meet the owner, give the card back." {offer}
+
+Ends with: I'll try.
+
+### beat15 (after chapter 15; Rena Voss)
+Compass and memo: Rena has a formal notice
+
+1. **Rena Voss** [when made:ch15-test]: "I read your settings file. .env is under deny, and it stays there when you are in a hurry."
+
+2. **Rena Voss** [when !made:ch15-test]: "You passed. You know what belongs under deny, and that it stays there when you are in a hurry."
+
+3. **Rena Voss**: "Cole knew the rule and switched it off. I may say no to you, and I am not saying it."
+
+4. **Rena Voss**: "This is a formal notice. {lookdown}'The owner of this building has changed your access. She thanks you for your patience.'"
+   - "She is in the building?" -> Yes.
+   - "Maya Kedash?" -> Maya Kedash.
+
+5. **Rena Voss**: {back}"She is upstairs. She has been upstairs the whole time."
+
+6. **Rena Voss**: "There is one more chapter, and one you may skip. Build something of your own, then ask Marcus."
+
+7. **You (thought)**: She's upstairs. I'm not sure I want what she is offering. I want to ask her why.
+
+Ends with: One more chapter.
+
+### beat16 (after chapter 16, optional; Marcus Webb)
+Compass and memo: Marcus is by the server rack
+
+1. **Marcus Webb**: "This one was optional, and you did it. So now you can make a job run with nobody in the room."
+
+2. **Marcus Webb**: "One person here did that before you. She did it with every job there was, and then there was nobody in the room."
+
+3. **Marcus Webb**: "There's a button for you in the elevator. It isn't lit yet."
+   - "What does it need?" -> Something you built yourself.
+   - "Where does it go?" -> Up. It needs something you built yourself.
+
+4. **Marcus Webb**: "Something small, for a person who really needs it. That's the last chapter."
+
+Ends with: One more, then.
+
+### marcusDoor (after chapter 17; Marcus Webb)
+
+1. **Marcus Webb** [when made:ch17-test]: "You built something, and somebody can use it. That was the last thing on the list."
+
+2. **Marcus Webb** [when !made:ch17-test]: "You know how to build something that somebody can use. That was the last thing on the list."
+
+3. **Marcus Webb**: "Show me your badge. That empty line, Linda left it open on all seven."
+   - "What goes on it?" -> Not up to me. Not up to Linda.
+   - "What went on the other six?" -> Nothing. They're in her drawer.
+
+4. **Marcus Webb**: "Nothing is decided up there. She'll ask you something, and nobody has ever got far enough to say no."
+
+5. **Marcus Webb**: "The blank button at the bottom of the panel is lit now. It goes up."
+   - "Aren't you coming?"
+
+6. **Marcus Webb**: {lookdown}{pause:900}"I dust that room every Monday, and there's one chair for visitors with no dent in it. {back}Sit down in it."
+
+Ends with: I'll sit down.
+
+### mayaScene (floor M; Maya Kedash)
+
+1. **Maya Kedash**: "I had a sentence ready for this, and now I don't like it. {pause:700}I'm Maya."
+
+2. **Maya Kedash**: "Please, sit. I've read every answer you sent in, so I know you and you don't know me, and I'm sorry about that."
+   - "You watched me the whole time." -> Yes. It's what I do instead of talking to people.
+   - "I came up to ask you why." -> Good. I would like to try to answer that.
+
+3. **Maya Kedash**: {look:monitors}"I wrote everything down so well that nobody needed me in the room. {pause:700}{back}Then there was nobody in the room."
+
+4. **Maya Kedash**: "So I made a list of what I would have to see before I could trust somebody with this. You have just finished it."
+   - "You could have asked me." -> That would have been the honest way.
+   - "So every chapter was a test." -> Yes. I should have said so on the first day.
+
+5. **Maya Kedash** [when flag:twist2:monstrous]: "You told Priya Engelhardt it was cruel. You were right, and you came up anyway."
+
+6. **Maya Kedash** [when flag:twist2:design]: "You told Priya Engelhardt it was good teaching. I was proud of that for a minute, and then I thought of Dana."
+
+7. **Maya Kedash**: {look:board}"Six people came before you. {back}I lost each of them over a mistake I had made first." {lookdown}
+   - "Why me?"
+
+8. **Maya Kedash**: {back}"Sarah asked all seven of you what you do when you don't know something. Six said they would work it out, and you said you would ask someone."
+
+9. **Maya Kedash**: "I have never done that. {pause:700}I'm trying to do it now."
+
+10. **Maya Kedash** [when server & made:ch17-test]: "You can make a job run with nobody there, and then you built something for a person. I only ever managed the first half."
+   - paper: {product}
+
+11. **Maya Kedash** [when !server & made:ch17-test]: "The last thing you built is for a person, and they can use it without you. I never managed that: the work runs without me, and nobody else knows how."
+   - paper: {product}
+
+12. **Maya Kedash** [when !made:ch17-test]: "You know how to make something that other people can use without you. I never learned to let go of mine."
+
+13. **Maya Kedash**: "I need a second person who knows where everything is, and who is allowed to tell me no. On the badge it would say VP of AI."
+
+14. **Maya Kedash**: "That's the whole question. {offer}Will you do it?"
+   - "Yes." (remembered: offer:yes)
+   - "Yes, if the six get their letters." (remembered: offer:letters)
+   - "No." (remembered: offer:no)
+
+### mayaYes (the answer was yes; Maya Kedash)
+
+1. **Maya Kedash** [when flag:offer:letters]: "They will. All six, today, with their names spelled out."
+
+2. **Maya Kedash** [when !flag:offer:letters]: "Thank you. {pause:700}I don't know what people do next, I never got this far."
+
+3. **Maya Kedash** [when scene:beat14]: "That's a card in your hand. {pause}In Sam's writing."
+   - paper: 15:30  LOBBY / owner: M.
+   - "It's yours. He says nobody else can do it."
+
+4. **Maya Kedash**: "It's nearly half past three. There's something downstairs I have put off for three years."
+
+Ends with: Let's go down.
+
+### mayaNo (the answer was no; Maya Kedash)
+
+1. **Maya Kedash**: "No. {pause:1100}That is the first time anybody has said that to me up here."
+   - "You don't need a seventh. You need to go downstairs." -> I know. I built four floors so that I wouldn't have to.
+   - "Write to the six. Then hire people the ordinary way." -> All six, today. I should have started there.
+
+2. **Maya Kedash**: "The chair stays open, and I won't read along any more. If you ever want it, you can come and tell me."
+
+3. **Maya Kedash** [when scene:beat14]: "That's a card in your hand. {pause}In Sam's writing."
+   - paper: 15:30  LOBBY / owner: M.
+   - "It's yours. He says nobody else can do it."
+
+4. **Maya Kedash**: "It's nearly half past three. {pause:600}Would you come down with me? I have never done the last part."
+
+Ends with: I'll come with you.
+
+### reunion (lobby, both endings; Ines)
+
+1. **Ines**: {lookdown}"Half past three. It's going to be empty."
+
+2. **Maya Kedash**: "Not today."
+
+3. **Ines**: {back}{pause:1200}"Is the big meeting done?"
+
+4. **Maya Kedash**: "It's done. {pause:700}I sent the elevator down to you every day, and I never got in."
+
+5. **Ines**: "I know, Mom. I wrote them all down."
+
+6. **Ines** [when flag:ines:promised]: {turn:player}"You promised you'd come back and tell me what it was about."
+   - "She was afraid to come down." -> That's true.
+   - "She was looking for somebody to help her." -> That too. Mostly I was afraid to come down.
+
+7. **Ines** [when !flag:ines:promised]: {turn:player}"You didn't promise, and you came back anyway. So what was it about?"
+   - "She was afraid to come down." -> That's true.
+   - "She was looking for somebody to help her." -> That too. Mostly I was afraid to come down.
+
+8. **Maya Kedash**: "I thought you would be angry that I never came down. Then it was a week, and then it was three years."
+
+9. **Ines**: "I am a bit angry. {pause:900}You can sit here, this chair spins."
+
+Ends with: …
+
+### finaleNo (lobby, after the no; Linda Park)
+
+1. **Linda Park**: "Six letters, six stamps. She signed them standing up, just now, before she could change her mind."
+   - paper: Dana Okonkwo / Tomás Reyes / Yuki Ashida / Cole Andrade / June-ho Baek / Margo Fell
+
+2. **Linda Park**: "And this is yours. The line is still empty, so what would you like me to print?"
+   - "Leave it empty." -> Then it stays yours to fill in.
+   - "Just my name. A bit bigger." -> I can do that.
+
+3. **Linda Park**: "Nobody on that list ever got to say no, you know. {pause:600}Come in whenever you like, there's tea."
+
+4. **You (thought)**: Why me? Because I asked, and then she did.
+
+Ends with: See you tomorrow, Linda.
+
+### mayaAgain (any time after the no; Maya Kedash)
+
+1. **Maya Kedash**: "The chair is still open. I'm not asking, I'm only saying that it's there."
+   - "Not today." (remembered: offer:no)
+   - "I'll take it." (remembered: offer:yes)
+
+### epilogueArrival (after either ending; New Arrival)
+
+1. **New Arrival** [when flag:dana:wrote]: "Sorry, is this Kedash Corp? Dana Okonkwo says you're hiring, and that I should ask for the one who answered her ticket."
+   - "That's me. Come in."
+
+2. **New Arrival** [when !flag:dana:wrote]: "Sorry, is this Kedash Corp? Dana Okonkwo got a letter from you, and she says you're hiring properly now."
+   - "We are. Come in."
+
+3. **Ines**: "Hi. Are you a real one?"
+   - action: epilogue_ines
+
+Ends with: …
+
+### Ceremony (yes ending, STORY_FINALE)
+
+```json
+{
+ "lines": [
+  {
+   "npc": "linda",
+   "text": "\"The line isn't empty any more. I had to use the small letters.\""
+  },
+  {
+   "npc": "linda",
+   "when": "flag:offer:letters",
+   "text": "\"And the six letters went out with the afternoon post, because you asked.\""
+  },
+  {
+   "npc": "linda",
+   "when": "!flag:offer:letters & !scene:finaleNo",
+   "text": "\"And I posted the six letters this afternoon. I didn't ask anybody.\""
+  },
+  {
+   "npc": "linda",
+   "when": "scene:finaleNo",
+   "text": "\"And the six letters are in the post already. She signed them herself.\""
+  },
+  {
+   "npc": "sarah",
+   "text": "\"I would have told you on the first day. I'll tell you now, every day, until you're tired of hearing it.\""
+  },
+  {
+   "npc": "engelhardt",
+   "text": "\"Seven cycles. One of you asked. I counted twice.\""
+  },
+  {
+   "npc": "elena",
+   "text": "\"Well done, Dana. {pause:900}No, no. I know perfectly well who you are, kid.\""
+  },
+  {
+   "npc": "rena",
+   "text": "\"You are on the allow list. I typed the line myself.\""
+  },
+  {
+   "npc": "sam",
+   "text": "\"Cycle 07. {pause:500}Done.\""
+  },
+  {
+   "npc": "marcus",
+   "text": "\"There are two users on the box now. It's running fine.\""
+  },
+  {
+   "npc": "maya",
+   "text": "\"I didn't prepare anything. {pause:700}Thank you for asking me why.\""
+  }
+ ],
+ "inesLine": {
+  "npc": "ines",
+  "text": "\"She does that with the painting when she's happy. It used to be just for me.\""
+ }
+}
+```
+
+### Opening card (play.js, showIntro)
+
+SIX WEEKS AGO. The phone call. A woman rang about a job you never applied for. She asked you one question: "What do you do when you don't know something?" / "I ask someone," you said. The line went quiet. Then she gave you the job. / The offer was signed by Maya Kedash. You looked her up: nobody has seen her for three years. / Why you?
+<!-- scenes:end -->
 
 ---
 

@@ -217,13 +217,22 @@ export function buildElevator(scene, opts = {}) {
   };
 
   // The empty ride Ines shows (story): the car comes down from the top by itself.
+  let shaftBack = null;
   out.comeDown = (ms = 3200, fromFloor = 3) => {
+    // With the cab up, the open doorway looked straight through the glass shaft at the street.
+    if (!shaftBack) {
+      shaftBack = new THREE.Mesh(new THREE.BoxGeometry(SHAFT_W - 0.06, TOTAL_HEIGHT, SHAFT_D - 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 1, side: THREE.BackSide }));
+      shaftBack.position.y = TOTAL_HEIGHT / 2 - 0.05;
+      shaftGroup.add(shaftBack);
+    }
+    shaftBack.visible = true;
     const t0 = performance.now(), top = (fromFloor - 1) * FLOOR_HEIGHT;
     const step = () => {
       const p = Math.min(1, (performance.now() - t0) / ms);
       cab.position.y = top * (1 - p * p * (3 - 2 * p));
       paintIndicator(Math.max(1, Math.round(cab.position.y / FLOOR_HEIGHT) + 1));
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) requestAnimationFrame(step); else shaftBack.visible = false;
     };
     step();
   };

@@ -31,7 +31,7 @@ import * as RIGS2 from './stationRigs2.js';
 import * as RIGS3 from './stationRigs3.js';
 
 const RIGS = { ...RIGS1, ...RIGS2, ...RIGS3 };
-const NEAR = 22;            // metres: further away a station is not drawn
+const NEAR = 22;            // metres: further away only the body of a station is drawn
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // {{opus}} and the like: model names from data/facts.js
 const rich = (s) => window.Practice.inline(String(s).replace(/\{\{(opus|sonnet|haiku|fable)\}\}/g, (_, m) => window.FACTS[m].name));
@@ -141,7 +141,8 @@ class Stations {
     if (this.cur) return null;
     const f = this.ctx.floor(), s = this.list.find((q) => q.job.floor === f && !this.done(q.ch) && !this.lock(q) && !this._passed(q.ch));
     if (!s) return null;
-    return { x: s.it.position[0], z: s.it.position[1], floor: f, found: true, id: `station-${s.ch}`, side: true, text: `Try it: ${s.job.name}` };
+    const p = this.ctx.player().position, near = Math.hypot(p.x - s.it.position[0], p.z - s.it.position[1]) < 16;
+    return { near, x: s.it.position[0], z: s.it.position[1], floor: f, found: true, id: `station-${s.ch}`, side: true, text: `Try it: ${s.job.name}` };
   }
   // Once a second: seals for passed tests, the lamp of an open station.
   sync() {
@@ -293,7 +294,7 @@ class Stations {
     else if (a === 'skip') s.k.quick(true);
     else if (this.busy) return;
     else if (a === 'send') { const t = T.value.trim(); if (t) this._answer(t, t); else T.focus(); }
-    else if (a === 'opt') this._answer(+v, this._step(s).options[+v].t.replace(/[`*]/g, ''));
+    else if (a === 'opt') this._answer(+v, this._step(s).options[+v].t.replace(/`/g, ''));
     else if (a === 'tap') { this.text = T.value; this.tap = true; this._ask(s); this._focus('.st-piece'); }
     else if (a === 'piece') { const at = this.chosen.indexOf(+v); if (at >= 0) this.chosen.splice(at, 1); else this.chosen.push(+v); const st = this._step(s); T.value = this.chosen.map((i) => st.pieces[i]).join(' '); P.querySelectorAll('.st-piece').forEach((b, i) => b.setAttribute('aria-pressed', String(this.chosen.includes(i)))); this.grow(); }
     else if (a === 'next') this._enter(s);
@@ -308,7 +309,9 @@ class Stations {
     this.t += dt; const look = this.t > 0.3; if (look) this.t = 0;
     for (const s of this.list) {
       if (s.k.moving) s.k.update(dt);
-      if (look && p && s.job.floor === f) s.g.visible = Math.hypot(p.position.x - s.job.at[0], p.position.z - s.job.at[1]) < NEAR;
+      if (!look || !p || s.job.floor !== f) continue;
+      const near = Math.hypot(p.position.x - s.job.at[0], p.position.z - s.job.at[1]) < NEAR;
+      if (s.k.ready.visible !== near) for (const m of s.k.parts) if (m.parent === s.g) m.visible = near;
     }
     if (!this.cur) return;
     this._walk(dt); this._camera(dt);
