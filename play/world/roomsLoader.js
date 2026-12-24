@@ -37,6 +37,7 @@ import * as THREE from 'three';
 import { makeDecoration, hasDecoration, whenDecoration, decorationFootprint } from '../decorations/decorationAssets.js';
 import { addContactShadow } from './furniture.js';
 import { isLowGraphics } from '../lighting/quality.js';
+import { gradeFurniture } from './surfaces.js';
 
 const REGISTRY = new Map();
 
@@ -112,6 +113,7 @@ export function loadRoom(scene, room, ctx = {}) {
     if (Array.isArray(obj.pos) && typeof obj.pos[1] === 'number' && obj.pos[1] !== 0) {
       node.userData._explicitY = true;
     }
+    if (room.floor > 1) gradeFurniture(node, room.floor);   // each floor's own wood and cloth
     if (!node.parent) scene.add(node);
     return node;
   };

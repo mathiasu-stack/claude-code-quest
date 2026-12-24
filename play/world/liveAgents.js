@@ -8,7 +8,9 @@
 //      parts of zones. They follow randomized waypoint loops. Cap is
 //      lower on mobile.
 //
-// All movement is simple lerps — no pathfinding, no collision.
+// Walkers steer around everybody else (GAP_M) and around furniture, wait when
+// there is no way past, and give up on a spot somebody already stands on.
+// No pathfinding: the routes below are laid through open floor.
 //
 // Public API:
 //   const live = new LiveAgents({ scene, npcMeshes, makeCharacter, isMobile });
@@ -63,11 +65,18 @@ const ROUTINES = {
   // they hold their cooler spots so TWIST 1's staging always finds them.
 };
 
+const GAP_M = 0.95;        // centre to centre; people are about 0.5 m wide
+const BODY_M = 0.28;       // clear of furniture
+const GIVE_UP_S = 5;       // stuck this long: go on to the next spot
+// Tried in turn: straight on, then ever further round, right side first (two
+// people who meet head-on both step to their right and pass).
+const TURNS = [0, -0.45, 0.45, -0.9, 0.9, -1.35, 1.35, -1.8, 1.8];
+
 // Neutral identities for the procedural library ambients — they become
 // E-to-talk flavor NPCs (SYS-04). Each identity bundles its rig so the
 // face matches the name (Dev Kapoor is sasian_male, not whatever a
 // hash of 'ambient-2' might pick).
-const AMBIENT_IDENTITIES = [
+export const AMBIENT_IDENTITIES = [
   { name: 'Dev Kapoor',      portrait: '🧑‍💼', rig: 'sasian_male' },
   { name: 'Marta Lindqvist', portrait: '👩‍💼', rig: 'western_female' },
   { name: 'Theo Brandt',     portrait: '👨‍💼', rig: 'western_male' },
@@ -75,7 +84,8 @@ const AMBIENT_IDENTITIES = [
 ];
 
 export class LiveAgents {
-  constructor({ scene, npcMeshes, makeCharacter, isMobile, makeNameTag, ambientLineForSlot, onSpawn }) {
+  constructor({ scene, npcMeshes, makeCharacter, isMobile, makeNameTag, ambientLineForSlot, onSpawn, colliders }) {
+    this.colliders = colliders || (() => []);
     this.onSpawn = onSpawn || null;
     this.scene = scene;
     this.npcMeshes = npcMeshes;
@@ -100,7 +110,6 @@ export class LiveAgents {
       if (!npc) continue;
       this.routineState[id] = {
         idx: 0,         // current waypoint index
-        progress: 0,    // 0..1 lerp from waypoint[idx-1] to waypoint[idx]
         dwellLeft: ROUTINES[id].waypoints[0].dwell,
         homePos: [npc.position.x, npc.position.z],
         homeFace: npc.rotation.y,
@@ -151,7 +160,8 @@ export class LiveAgents {
     // Spawn in the Library's south reading band (the library moved to
     // the west wing at center (-22,-22); the old coords pointed at its
     // former home south of reception and left agents wandering outside).
-    mesh.position.set(-27 + (seed % 3) * 4, 0, -16);
+    const waypoints = this._randomWaypoints(seed);
+    mesh.position.set(waypoints[0].pos[0], 0, waypoints[0].pos[1]);
     mesh.rotation.y = Math.random() * Math.PI * 2;
     // Ambient library agents belong to floor 1 — hide them when the
     // player rides up to upper floors.
@@ -185,9 +195,8 @@ export class LiveAgents {
     return {
       mesh,
       // Random rectangular waypoint loop within the library.
-      waypoints: this._randomWaypoints(seed),
+      waypoints,
       idx: 0,
-      progress: 0,
       dwellLeft: 4 + (seed % 5),
       speed: 1.0 + (seed % 3) * 0.2,
     };
@@ -214,7 +223,59 @@ export class LiveAgents {
     return wp;
   }
 
+  // One step of a walk towards (tx, tz). Returns 'there', 'walking' or 'waiting'.
+  _walk(mesh, tx, tz, speed, dt) {
+    const p = mesh.position, st = (mesh.userData._steer = mesh.userData._steer || { turn: 0, stuck: 0 });
+    const dist = Math.hypot(tx - p.x, tz - p.z);
+    if (dist < 0.08) { st.stuck = 0; return 'there'; }
+    const floor = mesh.userData.floor || 1;
+    const near = [];
+    for (const m of this.npcMeshes) {
+      if (m === mesh || (m.userData.floor || 1) !== floor) continue;
+      if (Math.hypot(m.position.x - p.x, m.position.z - p.z) < 3) near.push(m.position);
+    }
+    if (this._playerPos && Math.hypot(this._playerPos.x - p.x, this._playerPos.z - p.z) < 3 && Math.abs(this._playerPos.y - p.y) < 2) near.push(this._playerPos);
+    // Somebody stands on the spot: close by is good enough.
+    if (dist < GAP_M + 0.3 && near.some((o) => Math.hypot(o.x - tx, o.z - tz) < GAP_M)) { st.stuck = 0; return 'there'; }
+    const boxes = this.colliders().filter((c) => (c.floor ?? 1) === floor
+      && p.x > c.minX - 2 && p.x < c.maxX + 2 && p.z > c.minZ - 2 && p.z < c.maxZ + 2);
+    const inBox = (x, z) => boxes.some((c) => x > c.minX - BODY_M && x < c.maxX + BODY_M && z > c.minZ - BODY_M && z < c.maxZ + BODY_M);
+    const startedInside = inBox(p.x, p.z);   // a route that brushes furniture may finish
+    const clear = (x, z) => (startedInside || !inBox(x, z)) && near.every((o) => {
+      const d1 = Math.hypot(o.x - x, o.z - z);
+      return d1 >= GAP_M || d1 > Math.hypot(o.x - p.x, o.z - p.z) + 1e-4;   // already too close: only outwards
+    });
+    const step = Math.min(dist, speed * dt), look = Math.min(dist, 0.55);
+    const straight = Math.atan2(tx - p.x, tz - p.z);
+    let heading = null;
+    // Stay on the side taken last time while it works, or two walkers dither.
+    const order = st.turn ? [0, ...TURNS.filter((t) => t * st.turn > 0), ...TURNS.filter((t) => t * st.turn < 0)] : TURNS;
+    for (const t of order) {
+      const a = straight + t, sx = Math.sin(a), cz = Math.cos(a);
+      if (!clear(p.x + sx * step, p.z + cz * step) || !clear(p.x + sx * look, p.z + cz * look)
+        || !clear(p.x + sx * look / 2, p.z + cz * look / 2)) continue;
+      st.turn = t; heading = a; break;
+    }
+    if (heading === null) {
+      st.stuck += dt; st.turn = 0;
+      if (st.stuck > GIVE_UP_S) { st.stuck = 0; return 'there'; }
+      return 'waiting';
+    }
+    st.stuck = Math.max(0, st.stuck + (st.turn && Math.abs(st.turn) > 1.2 ? dt * 0.5 : -dt));
+    if (st.stuck > GIVE_UP_S) { st.stuck = 0; return 'there'; }
+    p.x += Math.sin(heading) * step;
+    p.z += Math.cos(heading) * step;
+    this._turnTo(mesh, heading, dt, 6);
+    return 'walking';
+  }
+
+  _turnTo(mesh, yaw, dt, rate) {
+    const d = yaw - mesh.rotation.y;
+    mesh.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * rate));
+  }
+
   update(dt, now, playerPos) {
+    this._playerPos = playerPos || null;
     // Run routines for named NPCs (sendTo overrides take precedence)
     for (const [id, routine] of Object.entries(ROUTINES)) {
       const npc = this.named[id];
@@ -263,6 +324,9 @@ export class LiveAgents {
     }
   }
 
+  // People with a routine of their own (play.js does not turn those).
+  moves(id) { return !!ROUTINES[id] || id === 'linda'; }
+
   // Kedash Protocol staging (TWIST1-01): route a routine NPC to an
   // absolute [x, z], hold there facing `face` for `holdSec`, then walk
   // back to waypoint 0 and resume the loop (avoids a position snap).
@@ -287,28 +351,16 @@ export class LiveAgents {
     if (ov.phase === 'go' || ov.phase === 'return') {
       const tx = ov.phase === 'go' ? ov.to[0] : routine.waypoints[0].pos[0];
       const tz = ov.phase === 'go' ? ov.to[1] : routine.waypoints[0].pos[1];
-      const dx = tx - npc.position.x;
-      const dz = tz - npc.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.08) {
+      if (this._walk(npc, tx, tz, speed, dt) === 'there') {
         if (ov.phase === 'go') {
           ov.phase = 'hold';
         } else {
           // Back home — resume the normal loop from waypoint 0.
           delete this.overrides[id];
           const st = this.routineState[id];
-          if (st) { st.idx = 0; st.progress = 0; st.dwellLeft = routine.waypoints[0].dwell; }
-          npc.rotation.y = routine.waypoints[0].face;
+          if (st) { st.idx = 0; st.dwellLeft = routine.waypoints[0].dwell; }
         }
-        return;
       }
-      const step = Math.min(dist, speed * dt);
-      npc.position.x += (dx / dist) * step;
-      npc.position.z += (dz / dist) * step;
-      const targetRot = Math.atan2(dx, dz);
-      let r = ((targetRot - npc.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
-      if (r < -Math.PI) r += Math.PI * 2;
-      npc.rotation.y += r * (1 - Math.exp(-dt * 4));
       return;
     }
     // phase === 'hold' — face the assigned direction, run down the timer.
@@ -324,73 +376,29 @@ export class LiveAgents {
     if (!wps?.length) return;
     // Rigs that know their clip's speed walk at this pace without skating.
     npc.userData.gltfChar?.setGroundSpeed?.(routine.speed || 1.2);
+    this._patrol(npc, routine.waypoints, state, routine.speed, dt);
+  }
+
+  // Stand for a while (turned the way the spot says), then walk to the next spot.
+  _patrol(mesh, wps, state, speed, dt) {
     if (state.dwellLeft > 0) {
       state.dwellLeft -= dt;
+      const face = wps[state.idx].face;
+      if (state.walked && face !== undefined) this._turnTo(mesh, face, dt, 4);
       return;
     }
-    const targetIdx = (state.idx + 1) % wps.length;
-    const fromX = wps[state.idx].pos[0];
-    const fromZ = wps[state.idx].pos[1];
-    const toX = wps[targetIdx].pos[0];
-    const toZ = wps[targetIdx].pos[1];
-    const dist = Math.hypot(toX - fromX, toZ - fromZ);
-    if (dist < 0.05) {
-      state.idx = targetIdx;
-      state.dwellLeft = wps[targetIdx].dwell;
-      return;
+    const next = (state.idx + 1) % wps.length;
+    const [tx, tz] = wps[next].pos;
+    if (this._walk(mesh, tx, tz, speed, dt) === 'there') {
+      state.idx = next;
+      state.walked = true;
+      state.dwellLeft = wps[next].dwell;
     }
-    state.progress += (routine.speed * dt) / dist;
-    if (state.progress >= 1) {
-      state.progress = 0;
-      state.idx = targetIdx;
-      state.dwellLeft = wps[targetIdx].dwell;
-      npc.position.x = toX;
-      npc.position.z = toZ;
-      npc.rotation.y = wps[targetIdx].face;
-      return;
-    }
-    npc.position.x = fromX + (toX - fromX) * state.progress;
-    npc.position.z = fromZ + (toZ - fromZ) * state.progress;
-    // Face direction of travel
-    const dx = toX - fromX;
-    const dz = toZ - fromZ;
-    const targetRot = Math.atan2(dx, dz);
-    let r = ((targetRot - npc.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
-    if (r < -Math.PI) r += Math.PI * 2;
-    npc.rotation.y += r * (1 - Math.exp(-dt * 4));
   }
 
   _stepAgent(agent, dt) {
-    const wps = agent.waypoints;
-    if (agent.dwellLeft > 0) {
-      agent.dwellLeft -= dt;
-      return;
-    }
-    const targetIdx = (agent.idx + 1) % wps.length;
-    const fromX = wps[agent.idx].pos[0];
-    const fromZ = wps[agent.idx].pos[1];
-    const toX = wps[targetIdx].pos[0];
-    const toZ = wps[targetIdx].pos[1];
-    const dist = Math.hypot(toX - fromX, toZ - fromZ);
-    if (dist < 0.05) {
-      agent.idx = targetIdx;
-      agent.dwellLeft = wps[targetIdx].dwell;
-      return;
-    }
-    agent.progress += (agent.speed * dt) / dist;
-    if (agent.progress >= 1) {
-      agent.progress = 0;
-      agent.idx = targetIdx;
-      agent.dwellLeft = wps[targetIdx].dwell;
-      agent.mesh.position.x = toX;
-      agent.mesh.position.z = toZ;
-      return;
-    }
-    agent.mesh.position.x = fromX + (toX - fromX) * agent.progress;
-    agent.mesh.position.z = fromZ + (toZ - fromZ) * agent.progress;
-    const dx = toX - fromX;
-    const dz = toZ - fromZ;
-    agent.mesh.rotation.y = Math.atan2(dx, dz);
+    agent.mesh.userData.gltfChar?.setGroundSpeed?.(agent.speed);
+    this._patrol(agent.mesh, agent.waypoints, agent, agent.speed, dt);
   }
 
   // Rebuild the id → mesh index after play.js respawns roster NPCs

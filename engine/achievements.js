@@ -2,13 +2,23 @@ const ACHIEVEMENTS = [
   { id: 'first-lesson', icon: '🌱', label: 'First Day on the Job', description: 'Complete your first lesson.' },
   { id: 'quiz-ace', icon: '🎯', label: 'Quick Study', description: 'Get a knowledge check right on the first try.' },
   { id: 'first-test-pass', icon: '🏅', label: 'Probation Cleared', description: 'Pass your first chapter test.' },
-  { id: 'first-try', icon: '⚡', label: 'Nailed It', description: 'Pass a chapter test on your first try.' },
+  { id: 'first-try', icon: '⚡', label: 'Nailed It', description: 'Pass a Hands-on test on your first try.' },
+  { id: 'quiz-first', icon: '📝', label: 'Read the Question', description: 'Pass a chapter Quiz on your first try.' },
   { id: 'perfectionist', icon: '💎', label: 'Perfectionist', description: 'Score 100% on a chapter test.' },
   { id: 'chapter-clear', icon: '📚', label: 'Module Complete', description: 'Finish all lessons and the test of a chapter.' },
-  { id: 'streak-3', icon: '🔥', label: 'Warming Up', description: '3-day learning streak.' },
-  { id: 'streak-7', icon: '🔥', label: 'On a Roll', description: '7-day learning streak.' },
-  { id: 'streak-30', icon: '🌋', label: 'Unstoppable', description: '30-day learning streak.' },
-  { id: 'graduated', icon: '🎓', label: 'VP of AI', description: 'Pass every chapter test.' },
+  { id: 'practice-chapter', icon: '⌨️', label: 'Hands on the Keys', description: 'Do every practice of one chapter.' },
+  { id: 'verified-run', icon: '🛡️', label: 'Seen to Work', description: 'Pass a Hands-on test that the game ran itself.' },
+  { id: 'garden-5', icon: '🌷', label: 'Green Thumb', description: 'Do five jobs in the Prompt Garden.' },
+  { id: 'garden-17', icon: '🌳', label: 'Head Gardener', description: 'Do all 17 jobs in the Prompt Garden.' },
+  { id: 'own-desk', icon: '🪴', label: 'Settled In', description: 'Buy five things from the Desk Shop.' },
+  { id: 'case-file', icon: '🗂️', label: 'Case Closed', description: 'Find and read all nine pages of the case file.' },
+  { id: 'side-quest', icon: '🌙', label: 'Night Shift', description: 'Pass the optional chapter, Remote & Headless Claude Code.' },
+  { id: 'graduated', icon: '🎓', label: 'VP of AI', description: 'Pass every chapter of the main course.' },
+  // No longer given (beta, 2026-12-24): a course of a few hours should not ask for
+  // 30 days in a row. Whoever has one keeps it.
+  { id: 'streak-3', retired: true, icon: '🔥', label: 'Warming Up', description: '3-day learning streak.' },
+  { id: 'streak-7', retired: true, icon: '🔥', label: 'On a Roll', description: '7-day learning streak.' },
+  { id: 'streak-30', retired: true, icon: '🌋', label: 'Unstoppable', description: '30-day learning streak.' },
 ];
 
 const ACHIEVEMENT_BY_ID = ACHIEVEMENTS.reduce((m, a) => { m[a.id] = a; return m; }, {});
@@ -20,6 +30,31 @@ function unlock(progress, id) {
   return next;
 }
 
+// Everything that can be read from the save itself: for things done outside a
+// lesson or a test (garden, practice, pages, shop), and again after those.
+// quiet: no message, for what an older save already had.
+function sweep(progress, { quiet = false } = {}) {
+  const all = window.CURRICULUM || [], paid = progress.practicePaid || [], P = Progress;
+  const passed = (ch) => P.isChapterTestPassed(progress, ch);
+  const garden = P.gardenJobsDone(progress);
+  const main = all.filter(ch => !ch.sideQuest), side = all.filter(ch => ch.sideQuest);
+  const earned = {
+    'practice-chapter': all.some(ch => { const l = ch.lessons.filter(x => window.PRACTICE?.[x.id]); return l.length > 0 && l.every(x => paid.includes(x.id)); }),
+    'verified-run': P.verifiedCount(progress) > 0,
+    'garden-5': garden >= 5,
+    'garden-17': garden >= 17,
+    'own-desk': P.ownedItemIds(progress).length >= 5,
+    'case-file': P.caseFileCount(progress) >= P.CASE_FILE_TOTAL,
+    'side-quest': side.length > 0 && side.every(passed),
+    graduated: main.length > 0 && main.every(passed),
+  };
+  for (const [id, ok] of Object.entries(earned)) {
+    if (!ok || P.hasAchievement(progress, id)) continue;
+    progress = quiet ? P.unlockAchievement(progress, id) : unlock(progress, id);
+  }
+  return progress;
+}
+
 function checkAfterLesson(progress, ch, lesson) {
   if (progress.completedLessons.length >= 1) {
     progress = unlock(progress, 'first-lesson');
@@ -29,7 +64,7 @@ function checkAfterLesson(progress, ch, lesson) {
   if (allLessonsDone && Progress.isChapterTestPassed(progress, ch)) {
     progress = unlock(progress, 'chapter-clear');
   }
-  return progress;
+  return sweep(progress);
 }
 
 function checkAfterTest(progress, ch, test, result, attemptsBefore, wasAlreadyPassed) {
@@ -39,7 +74,7 @@ function checkAfterTest(progress, ch, test, result, attemptsBefore, wasAlreadyPa
     progress = unlock(progress, 'first-test-pass');
   }
   if (attemptsBefore === 0 && !wasAlreadyPassed) {
-    progress = unlock(progress, 'first-try');
+    progress = unlock(progress, test.id === ch.theoreticalTest?.id ? 'quiz-first' : 'first-try');
   }
   if (result.score === 100) {
     progress = unlock(progress, 'perfectionist');
@@ -51,33 +86,33 @@ function checkAfterTest(progress, ch, test, result, attemptsBefore, wasAlreadyPa
     progress = unlock(progress, 'chapter-clear');
   }
 
-  // graduated: every chapter's test passed (either track counts)
-  const allTestsPassed = (window.CURRICULUM || []).every(c => Progress.isChapterTestPassed(progress, c));
-  if (allTestsPassed) {
-    progress = unlock(progress, 'graduated');
-  }
-
-  return progress;
+  return sweep(progress);
 }
 
-function checkAfterActivity(progress, streakBefore, streakAfter) {
-  if (streakAfter <= streakBefore) return progress;
-  if (streakAfter >= 3) progress = unlock(progress, 'streak-3');
-  if (streakAfter >= 7) progress = unlock(progress, 'streak-7');
-  if (streakAfter >= 30) progress = unlock(progress, 'streak-30');
-  return progress;
+// A new day. (It used to give the streak trophies.)
+function checkAfterActivity(progress) {
+  return sweep(progress, { quiet: true });
 }
 
 function checkAfterKnowledgeCheck(progress) {
   return unlock(progress, 'quiz-ace');
 }
 
+// Two at once wait for each other: they used to lie on top of one another.
+let _toastFree = 0;
 function showAchievementToast(achievement) {
   if (!achievement) return;
+  const wait = Math.max(0, _toastFree - Date.now());
+  _toastFree = Date.now() + wait + 4700;
+  if (wait) setTimeout(() => drawAchievementToast(achievement), wait);
+  else drawAchievementToast(achievement);
+}
+
+function drawAchievementToast(achievement) {
   const toast = document.createElement('div');
   toast.className = 'achievement-toast';
   toast.innerHTML = `
-    <div class="ach-toast-icon">${achievement.icon}</div>
+    <div class="ach-toast-icon">${window.Icons.trophy(achievement.id)}</div>
     <div class="ach-toast-body">
       <div class="ach-toast-eyebrow">Achievement unlocked</div>
       <div class="ach-toast-label">${achievement.label}</div>
@@ -96,6 +131,9 @@ function showAchievementToast(achievement) {
 
 window.Achievements = {
   ALL: ACHIEVEMENTS,
+  // What a trophy cabinet shows: a retired one only for whoever earned it.
+  shown: progress => ACHIEVEMENTS.filter(a => !a.retired || Progress.hasAchievement(progress, a.id)),
+  sweep,
   byId: id => ACHIEVEMENT_BY_ID[id],
   checkAfterLesson,
   checkAfterTest,

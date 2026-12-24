@@ -3,13 +3,15 @@
 //   • Hands-on test: the player builds something in their practice folder and
 //                  runs one command; Claude looks at it and answers fixed
 //                  checks plus this attempt's code. Graded on that answer only.
-//                  Pasted = "self-reported"; run by the local server = "verified".
+//                  Pasted = "self-reported" (60 % of the points, outlined Playbook
+//                  piece); run by the local server = "verified" (all of it). A
+//                  verified run can upgrade an earlier self-reported pass.
 //   • Quiz: 6 multiple-choice questions drawn from the chapter's pool. A failed
 //                  try means a short wait and other questions.
 // These two names are the only ones the player sees; both together are "the
 // chapter test". (In the code they are still practicalTest / theoreticalTest.)
-// Either one passes the chapter (Progress.isChapterTestPassed), and the points
-// are paid once per chapter, for whichever is passed first. The mode preference persists per
+// Either one passes the chapter (Progress.isChapterTestPassed). The points are kept
+// per chapter (Progress.payChapterTest). The mode preference persists per
 // chapter in localStorage so the player's choice sticks across reloads.
 
 const TEST_MODE_KEY_PREFIX = 'ccq_test_mode_';
@@ -43,7 +45,7 @@ const PLAYBOOK_PIECES = {
 function evidenceCriteria(test) {
   return test.evidence ? [{
     type: 'evidence', value: test.evidence, weight: 3, required: true,
-    description: 'A real Claude Code run with your code in it',
+    description: 'A Claude Code run with your code in it',
   }] : [];
 }
 
@@ -54,6 +56,7 @@ const RUN_PROBLEMS = {
   'cut-short': 'The output was cut short. Run the command in your terminal, not inside Claude, and copy everything from the first `{` to the last `}`.',
   'error-run': 'Claude Code stopped with an error. Read what it says in the output, fix that, and run the command again.',
   'incomplete': 'Parts of the output are missing. Copy everything from the first `{` to the last `}`.',
+  'numbers': 'The numbers in this output do not belong together. Run the command again and copy everything it prints, without changing it.',
   'no-code': 'Your code is not in Claude\'s answer. Copy the command from this page again, with the code at the end.',
   'old-code': 'This run has an older code in it. Copy the command from this page again and run it once more.',
   'reused': 'You already used this run for another test. Every test needs its own run: use the command on this page.',
@@ -107,7 +110,7 @@ function buildBrief(test, nonce, picker = '') {
   return `
     <section class="brief">
       <div class="brief-from">
-        <span class="brief-avatar" data-person="${_storyEscapeHtml(test.scenarioFrom)}">${test.scenarioAvatar}</span>
+        <span class="brief-avatar" data-person="${_storyEscapeHtml(test.scenarioFrom)}" aria-hidden="true">${Icons.svg('person')}</span>
         <span><strong>${test.scenarioFrom}</strong><br><small>${test.scenarioRole}</small></span>
       </div>
       <div class="brief-text">${inlineMd(test.scenario)}</div>
@@ -139,8 +142,6 @@ function buildBrief(test, nonce, picker = '') {
 }
 
 function buildHelp(test, nonce) {
-  const badge = test.id === 'ch01-test' && window.Story?.getFlag?.('lobby_badge_printed')
-    ? ' It is also printed at the lobby badge printer.' : '';
   return `
     <details class="brief-help">
       <summary>Need a hand?</summary>
@@ -150,7 +151,7 @@ function buildHelp(test, nonce) {
 [Environment]::SetEnvironmentVariable('PATH', ("\$currentPath;\$env:USERPROFILE\\.local\\bin" -replace ';+', ';').TrimStart(';'), 'User')</code></pre>The official <a href="https://code.claude.com/docs/en/troubleshoot-install" target="_blank" rel="noopener">install help</a> has the same fix and the one for Mac. The lesson "Installation &amp; Setup" in Chapter 1 explains each step.</li>
         <li>If the terminal says it can't find the file or folder, you are probably in the wrong place. Open a new terminal window and type <code>cd kedash-support</code>.</li>
         <li>Claude says NO to a check? Open Claude, tell it what is missing, and run the command again. You can try as often as you like.</li>
-        ${nonce ? `<li>Your code is <code>${nonce}</code>. It is already in the command.${badge}</li>` : ''}
+        ${nonce ? `<li>Your code is <code>${nonce}</code>. It is already in the command. After a try that does not pass, you get a new one.</li>` : ''}
       </ul>
     </details>`;
 }
@@ -302,9 +303,9 @@ function appendStoryMemo(feedbackEl, ch) {
   const memo = document.createElement('div');
   memo.className = 'story-memo';
   memo.innerHTML = `
-    <div class="story-memo-eyebrow">📎 Internal · Kedash Corp</div>
+    <div class="story-memo-eyebrow">${Icons.svg('clip')} Internal · Kedash Corp</div>
     <div class="story-memo-head">
-      <span class="story-memo-avatar" data-person="${_storyEscapeHtml(name)}">${portrait}</span>
+      <span class="story-memo-avatar" data-person="${_storyEscapeHtml(name)}" aria-hidden="true">${Icons.svg('person')}</span>
       <div class="story-memo-who">
         <span class="story-memo-name">${_storyEscapeHtml(name)}</span>
         <span class="story-memo-role">${_storyEscapeHtml(role)}</span>
@@ -389,7 +390,8 @@ function renderTest(chapterId, targetEl = null) {
 
   const fromPlay = !!window.App._currentParams?.fromPlay;
   const chapterPaid = Progress.isChapterTestPassed(progress, ch);
-  const chapterPP = Progress.chapterPoints(ch).test;
+  const paidPP = Progress.testPaid(progress, ch);
+  const fullPP = Progress.testPay(ch, true), basePP = Progress.testPay(ch, false);
 
   // Leaving the test: when the in-world overlay is open, CLOSE it (the play
   // scene is alive behind it) instead of navigating away. Otherwise fall
@@ -404,7 +406,7 @@ function renderTest(chapterId, targetEl = null) {
   function header(name, prevResult, testId) {
     return `
       <div class="test-header">
-        <div class="test-eyebrow">${ch.icon} ${ch.title} · Chapter test</div>
+        <div class="test-eyebrow">${Icons.chapter(ch.id)} ${ch.title} · Chapter test</div>
         <h1 class="test-title">${name}</h1>
         ${prevResult ? `<div class="prev-result ${prevResult.passed ? 'pass' : 'fail'}">
           ${prevResult.passed ? 'You passed this ✓' : 'Last try: not passed yet'} · Score: ${prevResult.score}%${prevResult.passed && PROOF_LABELS[Progress.testProof(testId, progress)] ? ` · ${PROOF_LABELS[Progress.testProof(testId, progress)]}` : ''}
@@ -418,15 +420,15 @@ function renderTest(chapterId, targetEl = null) {
     return `
       <div class="test-mode-toggle" role="tablist" aria-label="Quiz or Hands-on test">
         <button class="test-mode-btn ${mode === TEST_MODE_PRACTICAL ? 'active' : ''}" data-mode="${TEST_MODE_PRACTICAL}" role="tab" aria-selected="${mode === TEST_MODE_PRACTICAL}">
-          🛠 Hands-on test
+          ${Icons.svg('tools')} Hands-on test
         </button>
         <button class="test-mode-btn ${mode === TEST_MODE_THEORETICAL ? 'active' : ''}" data-mode="${TEST_MODE_THEORETICAL}" role="tab" aria-selected="${mode === TEST_MODE_THEORETICAL}">
-          📝 Quiz
+          ${Icons.svg('quiz')} Quiz
         </button>
       </div>
       <p class="test-mode-help">${chapterPaid
-        ? `You passed this chapter, and its ${chapterPP} PP are yours. You can still do the other test: it gives no more PP, but it is good practice.`
-        : `Pick one. The first one you pass earns ${chapterPP} PP and ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'finishes your training' : 'unlocks the next chapter'}.`}${ch.capstone ? '' : ' Only the Hands-on test adds a real file to your Playbook.'}</p>
+        ? `You passed this chapter and earned ${paidPP} of ${fullPP} PP. ${paidPP < fullPP ? `The other ${fullPP - paidPP} PP are for a Hands-on test that the game runs itself (in the downloaded game).` : 'You can still do both tests again for practice.'}`
+        : `Pick one. Either one ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'finishes your training' : ch.sideQuest ? 'finishes this optional chapter' : 'unlocks the next chapter'} and earns ${basePP} PP. If the game runs the Hands-on test itself (in the downloaded game), you earn all ${fullPP} PP.`}${ch.capstone ? '' : ' Only the Hands-on test adds a file to your Playbook.'}</p>
     `;
   }
 
@@ -465,12 +467,12 @@ function renderTest(chapterId, targetEl = null) {
     const innerHtml = `
       ${showMobileNote ? `
       <div class="mobile-practical-note">
-        <span class="mpn-icon">📱</span>
+        <span class="mpn-icon" aria-hidden="true">${Icons.svg('phone', { size: 24 })}</span>
         <div class="mpn-body">
-          <strong>On a phone?</strong> The Hands-on test needs a computer with Claude Code. The Quiz works right here. It gives the same PP and opens the next chapter. You can do the Hands-on test later, on a computer.
-          <button class="btn-primary mpn-switch" id="mpn-switch">📝 Take the Quiz</button>
+          <strong>On a phone?</strong> The Hands-on test needs a computer with Claude Code. The Quiz works right here and opens the next chapter. You can do the Hands-on test later, on a computer.
+          <button class="btn-primary mpn-switch" id="mpn-switch">Take the Quiz</button>
         </div>
-        <button class="mpn-dismiss" id="mpn-dismiss" aria-label="Dismiss">✕</button>
+        <button class="mpn-dismiss" id="mpn-dismiss" aria-label="Dismiss">${Icons.svg('close')}</button>
       </div>` : ''}
       ${buildBrief(test, nonce, buildTemplatePicker())}
       <section class="verify-box" id="verify-box" hidden></section>
@@ -505,7 +507,7 @@ function renderTest(chapterId, targetEl = null) {
       const paint = () => {
         const idx = parseInt(document.querySelector('input[name="product-template"]:checked')?.value || '0', 10);
         const t = window.PRODUCT_TEMPLATES[idx];
-        if (t && kitEl) kitEl.innerHTML = `📦 <strong>${t.name}</strong> is made of ${t.kit}.`;
+        if (t && kitEl) kitEl.innerHTML = `${Icons.svg('box')} <strong>${t.name}</strong> is made of ${t.kit}.`;
         // The message to copy names the picked product, so it can be sent as it is.
         main.querySelectorAll('.brief-product').forEach(el => {
           el.textContent = t ? t.name : PRODUCT_SLOT;
@@ -520,6 +522,7 @@ function renderTest(chapterId, targetEl = null) {
     document.getElementById('submit-test').addEventListener('click', () => {
       handleTestSubmit(ch, test);
     });
+    holdSubmit(test);
   }
 
   // Chapter 17 only: a radio catalog of the 18 product templates, rated
@@ -527,7 +530,7 @@ function renderTest(chapterId, targetEl = null) {
   // that fits their life; they build the rest later in the Product Lab.
   function buildTemplatePicker() {
     if (ch.id !== 'ch17' || !Array.isArray(window.PRODUCT_TEMPLATES)) return '';
-    const badge = { easy: '🟢 Easy', medium: '🟡 Medium', hard: '🔴 Hard' };
+    const badge = { easy: Icons.level(1, 'Easy'), medium: Icons.level(2, 'Medium'), hard: Icons.level(3, 'Hard') };
     const items = window.PRODUCT_TEMPLATES.map((t, i) => `
       <label class="ptpl-option" data-idx="${i}">
         <input type="radio" name="product-template" value="${i}" ${i === 0 ? 'checked' : ''} />
@@ -636,6 +639,23 @@ function renderTest(chapterId, targetEl = null) {
   else                                                   renderPractical();
 }
 
+// After a failed paste the button waits (same waits as the Quiz), with a countdown.
+function holdSubmit(test) {
+  const btn = document.getElementById('submit-test');
+  if (!btn) return;
+  let timer = null;
+  const tick = () => {
+    if (!btn.isConnected) { clearInterval(timer); return; }
+    const left = Progress.quizWaitMs(window.App.progress, test.id);
+    btn.disabled = left > 0;
+    btn.textContent = left > 0 ? `Next try in ${mmss(left)}` : 'Hand in →';
+    if (left <= 0) clearInterval(timer);
+  };
+  clearInterval(btn._ccqTimer);
+  tick();
+  if (btn.disabled) timer = btn._ccqTimer = setInterval(tick, 500);
+}
+
 // How sure is a pass? (Progress.testProof)
 const PROOF_LABELS = { verified: 'Checked by the game', unchecked: 'Checked on another computer', 'self-reported': 'Self-reported' };
 
@@ -663,7 +683,7 @@ async function offerVerifiedRun(ch, test, code) {
   if (!info?.available || !box) return;
   box.innerHTML = `
     <h2 class="brief-heading">Or let the game run it for you</h2>
-    <p>The game runs on your own computer, so it can do the last step itself. It starts Claude Code in <code>${_storyEscapeHtml(info.folder || 'kedash-support')}</code> with the command above and reads the answer. Nothing to paste, and your pass is marked <strong>checked by the game</strong>. It uses your own Claude account, like any run.</p>
+    <p>The game runs on your own computer, so it can do the last step itself. It starts Claude Code in <code>${_storyEscapeHtml(info.folder || 'kedash-support')}</code> with the command above and reads the answer. Nothing to paste, and your pass is marked <strong>checked by the game</strong>: you earn all the PP and a solid piece on your Playbook board. That also works for a test you already passed. It uses your own Claude account, like any run.</p>
     <button class="btn-primary" id="verify-run">Run it for me</button>
     <div class="verify-status" id="verify-status" role="status"></div>`;
   box.hidden = false;
@@ -694,32 +714,51 @@ async function offerVerifiedRun(ch, test, code) {
 function handleTestSubmit(ch, test, served = null) {
   const submission = served ? JSON.stringify(served.run) : document.getElementById('test-submission').value;
   let progress = window.App.progress;
+  // Another tab may have failed this test a moment ago.
+  if (!served && Progress.quizWaitMs(Progress.load(), test.id) > 0) { holdSubmit(test); return; }
+  const verified = !!served?.receipt && served.receipt.testId === test.id;
   const gradedCriteria = test.criteria.concat(evidenceCriteria(test));
   const result = Evaluator.evaluate(submission, gradedCriteria, test.minLength, test.passThreshold, {
     nonce: Progress.getTestNonce(progress, test.id),
     usedSessions: Progress.usedSessions(progress, test.id),
+    trusted: verified,
   });
+  if (result.problem === 'empty') { renderFeedback(result, test, false, ch, null); return; }   // not a try
 
   const levelBefore = window.Scoring ? Scoring.getLevel(progress.totalXP).label : null;
   const wasAlreadyPassed = Progress.isTestPassed(progress, test.id);
   result.chapterWasPassed = Progress.isChapterTestPassed(progress, ch);
   const attemptsBefore = progress.testResults[test.id]?.attempts || 0;
-  progress = Progress.recordTestResult(progress, test.id, result, test.xpReward);
+  // What was not verified before and is now: the solid piece, and the rest of the PP.
+  result.upgraded = result.passed && verified && result.chapterWasPassed && Progress.testProof(test.id, progress) !== 'verified';
+  if (result.passed) {
+    const paid = Progress.payChapterTest(progress, ch, verified);
+    progress = paid.progress;
+    result.pp = paid.gain;
+  }
+  progress = Progress.recordTestResult(progress, test.id, result, 0);
+  if (!served || result.passed) progress = Progress.recordQuizTry(progress, test.id, result.passed);
+  // A run that did not pass has used up its code. (No run in the paste: the
+  // player copied the wrong thing, and the run they made is still good.)
+  const spent = !result.passed && !['no-run', 'cut-short'].includes(result.problem);
+  if (spent) progress = Progress.rotateTestNonce(progress, test.id).progress;
 
   if (result.passed) {
     // Rotate the compliance code: a passed submission can't be replayed.
     progress = Progress.clearTestNonce(progress, test.id);
     progress = Progress.recordUsedRun(progress, test.id, result.run?.session_id);
-    if (served?.receipt) progress = Progress.recordReceipt(progress, served.receipt);
+    if (verified) progress = Progress.recordReceipt(progress, served.receipt);
   }
 
   progress = applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed);
 
-  // The run read the real file in the practice folder, so a pass adds the piece.
+  // Solid when the game's own run read the file, outlined when the player says so.
   const piece = PLAYBOOK_PIECES[ch.id];
-  if (piece && result.passed && !Progress.hasPlaybookPiece(progress, ch.id)) {
+  if (piece && result.passed) {
+    const had = Progress.hasPlaybookPiece(progress, ch.id);
     progress = Progress.recordPlaybookPiece(progress, ch.id);
-    result.playbookNote = `📦 Added to your Playbook: ${piece}.`;
+    if (verified && (!had || result.upgraded)) result.playbookNote = `${had ? 'Now solid' : 'Added'} in your Playbook: ${piece}. The game read the file itself.`;
+    else if (!had) result.playbookNote = `Added to your Playbook as self-reported (an outlined piece): ${piece}.`;
   }
 
   const streakBefore = progress.currentStreak || 0;
@@ -735,7 +774,16 @@ function handleTestSubmit(ch, test, served = null) {
   window.App.progress = progress;
   window.App.refreshSidebar();
 
+  // A new code means a new command on the page.
+  if (spent) renderTest(ch.id, document.querySelector('.test-view')?.parentElement);
   renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore);
+  if (!result.passed) {
+    holdSubmit(test);
+    if (spent) document.querySelector('#test-feedback .feedback-banner')?.insertAdjacentHTML('beforeend',
+      '<div class="feedback-required">You have a new code. Copy the command from this page again before you run it.</div>');
+    // The lesson window jumps to the top of a page that was drawn again.
+    if (spent) setTimeout(() => document.getElementById('test-feedback')?.scrollIntoView({ block: 'start' }), 60);
+  }
 }
 
 // MCQ submit mirrors handleTestSubmit closely, but reads selections from
@@ -767,7 +815,12 @@ function handleMcqSubmit(ch, theoreticalTest, attempt) {
   const wasAlreadyPassed = Progress.isTestPassed(progress, theoreticalTest.id);
   result.chapterWasPassed = Progress.isChapterTestPassed(progress, ch);
   const attemptsBefore = progress.testResults[theoreticalTest.id]?.attempts || 0;
-  progress = Progress.recordTestResult(progress, theoreticalTest.id, result, theoreticalTest.xpReward);
+  if (result.passed) {
+    const paid = Progress.payChapterTest(progress, ch, false);
+    progress = paid.progress;
+    result.pp = paid.gain;
+  }
+  progress = Progress.recordTestResult(progress, theoreticalTest.id, result, 0);
   progress = Progress.recordQuizTry(progress, theoreticalTest.id, result.passed);
   progress = Progress.recordQuizSeen(progress, theoreticalTest.id, attempt.drawn.map(q => q.id));
 
@@ -794,15 +847,10 @@ function handleMcqSubmit(ch, theoreticalTest, attempt) {
 // chapter-bonus XP, badge floor recompute, promotion ceremony flag.
 function applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed) {
   if (!result.passed) return progress;
-  // The chapter bonus is keyed by `${ch.id}_chapter_bonus` and recordTestResult
-  // pays each key once, so passing the second test of a chapter adds nothing.
+  // The points, chapter bonus included, are paid by Progress.payChapterTest.
   if (!wasAlreadyPassed) {
-    const chIdx = CURRICULUM.findIndex(c => c.id === ch.id);
-    const nextCh = CURRICULUM[chIdx + 1];
-    if (nextCh) {
-      progress = Progress.unlockChapter(progress, nextCh.id);
-    }
-    progress = Progress.recordTestResult(progress, ch.id + '_chapter_bonus', { passed: true, score: 100 }, ch.xpReward);
+    progress = Progress.unlockAfter(progress, ch);   // a side quest never blocks the way
+    progress = Progress.recordTestResult(progress, ch.id + '_chapter_bonus', { passed: true, score: 100 }, 0);
     // Recompute badge floor — if this test was the last chapter of its
     // floor, the player gains elevator access to the next floor.
     progress = Progress.applyBadgeBumpsIfDue(progress);
@@ -810,12 +858,13 @@ function applyChapterPassSideEffects(progress, ch, result, wasAlreadyPassed) {
   return progress;
 }
 
-// One reward per chapter: the test plus the chapter bonus, for the first pass.
-const passPP = (result, ch) => (result.passed && !result.chapterWasPassed ? Progress.chapterPoints(ch).test : 0);
+// What this pass paid (Progress.payChapterTest): the test plus the chapter bonus.
+const passPP = (result) => (result.passed ? result.pp || 0 : 0);
 function pointsText(result, ch) {
   if (!result.passed) return result.chapterWasPassed ? 'Your earlier pass of this chapter still counts.' : 'No PP this time. You can try again.';
-  const pp = passPP(result, ch);
-  return pp ? `+${pp} PP` : 'This chapter\'s PP were already paid, so there are no more. Your pass is saved.';
+  const pp = passPP(result), full = Progress.testPay(ch, true);
+  if (!pp) return 'This chapter\'s PP were already paid, so there are no more. Your pass is saved.';
+  return pp < full && !result.chapterWasPassed ? `+${pp} of ${full} PP` : `+${pp} PP`;
 }
 
 function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
@@ -854,8 +903,8 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
       <div class="feedback-xp">${xpText}</div>
     </div>
     ${result.playbookNote ? `<div class="next-hint-banner">${inlineMd(result.playbookNote)}</div>` : ''}
-    ${result.passed ? proofCard(test.id) : ''}
-    ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
+    ${result.passed ? proofCard(test.id, ch) : ''}
+    ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">${Icons.svg('pin')} <strong>Next stop:</strong> ${nextHint}</div>` : ''}
 
     <div class="score-bar-container">
       <div class="score-bar">
@@ -886,14 +935,14 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
 
     ${!result.passed && test.exemplar ? `
       <details class="exemplar-reveal">
-        <summary>💡 Show what a good result looks like</summary>
+        <summary>${Icons.svg('bulb')} Show what a good result looks like</summary>
         <div class="exemplar-body">${test.exemplar}</div>
       </details>
     ` : ''}
 
-    ${result.passed && !result.chapterWasPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
+    ${result.passed && !result.chapterWasPassed ? `<div class="unlock-notice">${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : ch.sideQuest ? 'Side quest done! “Remote Ops” now stands behind your title, and moonflowers grow in the Prompt Garden.' : 'Next chapter unlocked!'}</div>` : ''}
 
-    <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">🎮 ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
+    <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">${Icons.svg('door')} ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
   `;
 
   // This try is over: its code is used up. Opening the test again starts a new one.
@@ -913,11 +962,12 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
 }
 
 // What this pass is worth, said plainly.
-function proofCard(testId) {
+function proofCard(testId, ch) {
   const ok = Progress.isVerified(testId);
-  return `<div class="proof-card ${ok ? 'is-verified' : ''}"><strong>${ok ? '🛡️ Checked by the game.' : '👏 You did a real run.'}</strong> ${ok
+  const rest = Progress.testPay(ch, true) - Progress.testPaid(window.App.progress, ch);
+  return `<div class="proof-card ${ok ? 'is-verified' : ''}"><strong>${ok ? Icons.svg('shield') + ' Checked by the game.' : 'Self-reported.'}</strong> ${ok
     ? 'The game ran Claude Code on this computer and read the answer itself.'
-    : 'You ran Claude Code yourself and pasted its answer. The game cannot see your terminal, so it marks this pass "self-reported". It counts in full. (The downloaded game can also run this check by itself.)'}</div>`;
+    : `You pasted this answer. The game did not see the run, so it takes your word for it.${ch.sideQuest ? '' : ' The next chapter opens all the same.'}${rest > 0 ? ` In the downloaded game you can let the game run this test itself: that adds the other ${rest} PP${ch.capstone ? '' : ' and makes your Playbook piece solid'}.` : ''}`}</div>`;
 }
 
 const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -991,8 +1041,8 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
         <div class="mcq-result-row"><strong>${verdict}</strong>${show(pq.selected)}</div>
         ${result.passed ? `
         ${!pq.correct ? `<div class="mcq-result-row"><strong>The right answer:</strong>${show(pq.expected)}</div>` : ''}
-        ${pq.explanation ? `<div class="mcq-explanation">💡 ${(window.kcInline || String)(pq.explanation)}</div>` : ''}`
-        : !pq.correct ? `<div class="mcq-explanation">📖 ${lessonPointer(pq.explanation)}</div>` : ''}
+        ${pq.explanation ? `<div class="mcq-explanation">${(window.kcInline || String)(pq.explanation)}</div>` : ''}`
+        : !pq.correct ? `<div class="mcq-explanation">${lessonPointer(pq.explanation)}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -1003,7 +1053,7 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
       <div class="feedback-score">${result.correctCount} of ${result.total} right. You need ${Math.ceil(result.total * theoreticalTest.passThreshold / 100)}.</div>
       <div class="feedback-xp">${xpText}</div>
     </div>
-    ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
+    ${nextHint && !window.App._currentParams?.fromPlay ? `<div class="next-hint-banner">${Icons.svg('pin')} <strong>Next stop:</strong> ${nextHint}</div>` : ''}
 
     <div class="score-bar-container">
       <div class="score-bar">
@@ -1024,9 +1074,9 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
 
     ${!result.passed ? '<div id="quiz-wait"></div>' : ''}
 
-    ${result.passed && !result.chapterWasPassed ? `<div class="unlock-notice">🎉 ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : 'Next chapter unlocked!'}</div>` : ''}
+    ${result.passed && !result.chapterWasPassed ? `<div class="unlock-notice">${ch === CURRICULUM[CURRICULUM.length - 1] ? 'That was the last chapter. You did it!' : ch.sideQuest ? 'Side quest done! “Remote Ops” now stands behind your title, and moonflowers grow in the Prompt Garden.' : 'Next chapter unlocked!'}</div>` : ''}
 
-    <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">🎮 ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
+    <button class="btn-primary continue-cta" id="back-to-play-from-test" style="margin-top:16px">${Icons.svg('door')} ${window.App._currentParams?.fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
   `;
 
   // The form is used up. After a pass it stays readable next to the answers.
@@ -1049,7 +1099,7 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
 // of the chapter starts the promotion, the second test of it does not.
 function applyPassSideEffectsUi(result, test, ch, levelBefore) {
   if (result.passed) {
-    Lesson.showXpToast(passPP(result, ch));
+    Lesson.showXpToast(passPP(result));
     if (!result.chapterWasPassed) {
       try {
         sessionStorage.setItem('ccq_dance_for', test.id);

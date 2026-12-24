@@ -110,14 +110,16 @@ const _UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 // Is this object the result of a real `claude -p … --output-format json` run for
 // THIS attempt? Returns null when it is, else a short reason (shown to the
 // player in words by ui/test.js). Shape verified against Claude Code v2.1.355.
-// A determined person can still write such an object by hand; that is what
-// verified runs (POST /verify-run) are for.
+// A determined person can still write such an object by hand, so a pasted run is
+// only ever "self-reported"; verified runs (POST /verify-run) are the real proof.
+// context.trusted: the game made this run itself, so its numbers need no check.
 function _runProblem(o, spec, context) {
   if (typeof o.result !== 'string' || o.is_error !== false) return 'error-run';
   const real = _UUID_RE.test(String(o.session_id || '')) && o.duration_ms > 0 && o.num_turns >= 1
     && typeof o.total_cost_usd === 'number' && o.usage?.output_tokens > 0
     && o.modelUsage && typeof o.modelUsage === 'object' && Object.keys(o.modelUsage).length > 0;
   if (!real) return 'incomplete';
+  if (!context?.trusted && !_numbersFit(o)) return 'numbers';
   const nonce = context?.nonce;
   if (!nonce || !o.result.toLowerCase().includes(String(nonce).toLowerCase())) {
     return /KDQ-[0-9A-Z]{4}/i.test(o.result) ? 'old-code' : 'no-code';
@@ -127,6 +129,24 @@ function _runProblem(o, spec, context) {
   if (spec.modelIncludes && !Object.keys(o.modelUsage).some(m => m.toLowerCase().includes(String(spec.modelIncludes).toLowerCase()))) return 'wrong-model';
   if (spec.minSubagents && !(o.subagent_stats?.spawned >= spec.minSubagents)) return 'few-subagents';
   return null;
+}
+
+// Do the numbers in a pasted run belong together? Wide margins on purpose: an
+// honest run must never fail here, whatever the model, plan or language.
+function _numbersFit(o) {
+  const u = o.usage, n = (x) => (typeof x === 'number' && x > 0 ? x : 0);
+  // Claude Code always sends its own long instructions along (cached or not).
+  if (n(u.input_tokens) + n(u.cache_creation_input_tokens) + n(u.cache_read_input_tokens) < 1000) return false;
+  // Nobody writes 8 letters per token, or a thousand tokens per second.
+  if (u.output_tokens < o.result.length / 8 || o.duration_ms < u.output_tokens) return false;
+  const models = Object.values(o.modelUsage);
+  if (!models.every(m => m && typeof m === 'object')) return false;
+  if (models.reduce((s, m) => s + n(m.outputTokens), 0) < o.result.length / 8) return false;
+  if (models.every(m => typeof m.costUSD === 'number')) {
+    const sum = models.reduce((s, m) => s + m.costUSD, 0);
+    if (Math.abs(sum - o.total_cost_usd) > 0.01 + 0.2 * Math.max(sum, o.total_cost_usd)) return false;
+  }
+  return !(o.subagent_stats?.spawned > 0 && o.num_turns < 2);   // starting one takes a turn
 }
 
 // Finds the run in a paste → { run } or { problem } (the most helpful reason).

@@ -19,16 +19,17 @@ export function createLoadingOverlay() {
   Object.assign(root.style, {
     position: 'fixed', inset: '0', zIndex: '9999',
     display: 'none', alignItems: 'center', justifyContent: 'center',
-    background: 'rgba(15, 23, 42, 0.97)', color: '#e9eef3',
-    fontFamily: 'system-ui, -apple-system, sans-serif',
+    background: 'linear-gradient(180deg, #17223f, var(--k-ink-900, #0b1226))', color: 'var(--k-text, #e8edf8)',
+    fontFamily: 'var(--font-body, system-ui, sans-serif)',
     transition: calm ? 'none' : 'opacity 0.3s ease', opacity: '0',
   });
   root.innerHTML = `
     <div style="text-align:center;max-width:320px;padding:24px">
-      <div data-title style="font-size:18px;margin-bottom:14px;color:#f3e7d2"></div>
+      <div style="width:190px;margin:0 auto 26px">${window.Icons?.wordmark() || ''}</div>
+      <div data-title style="font:700 19px/1.3 var(--k-serif, Georgia, serif);margin-bottom:14px;color:var(--k-cream, #f8efd8)"></div>
       <div data-bar role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"
         style="width:260px;height:6px;background:rgba(255,255,255,0.16);border-radius:3px;overflow:hidden;margin:0 auto">
-        <div data-fill style="width:0%;height:100%;background:#c9a44c;${calm ? '' : 'transition:width 0.2s ease'}"></div>
+        <div data-fill style="width:0%;height:100%;background:var(--k-gold, #d9b45b);${calm ? '' : 'transition:width 0.2s ease'}"></div>
       </div>
       <div data-count aria-hidden="true" style="font-size:14px;margin-top:10px;color:#c3ccd8;min-height:20px"></div>
     </div>`;

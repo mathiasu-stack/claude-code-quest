@@ -1,22 +1,27 @@
 // playbookBoard.js — the capstone "Your Own Playbook" board.
 //
-// A wall-mounted board with one slot per chapter (4×4 = 16). Each slot lights
-// gold ONLY when the chapter's real file was pasted and recognised in the
-// hands-on test (hasPiece, Progress.hasPlaybookPiece) — a chapter pass alone
-// doesn't light it (owner, 2026-12-22). Never self-reported. Press E to inspect the
-// pack inventory (done / locked). Modelled on dispatchBoard.js.
+// A wall-mounted board with one slot per chapter (4×4 = 16). pieceState says what
+// the chapter's slot shows (Progress.playbookPieceState): 'verified' lights it in
+// solid gold (the game's own run read the file), 'self-reported' only draws a gold
+// outline (the player pasted the answer), 'none' leaves it dark, also after a Quiz
+// pass (owner, 2026-12-22). Press E for the list. Modelled on dispatchBoard.js.
 
 import * as THREE from 'three';
 import { registerInteractable } from '../interactables.js';
 
-function slotLabelTexture(text, lit) {
+function slotLabelTexture(text, state) {
+  const lit = state === 'verified', told = state === 'self-reported';
   const c = document.createElement('canvas');
   c.width = 256; c.height = 144;
   const x = c.getContext('2d');
   x.scale(2, 2);
   x.fillStyle = lit ? '#1c2a14' : '#10141c';
   x.fillRect(0, 0, 128, 72);
-  x.fillStyle = lit ? '#ffe39a' : '#c3ccd8';
+  if (told) {
+    x.strokeStyle = '#e0b95a'; x.lineWidth = 3; x.setLineDash([7, 4]);
+    x.strokeRect(4, 4, 120, 64);
+  }
+  x.fillStyle = lit || told ? '#ffe39a' : '#c3ccd8';
   x.font = '700 19px system-ui, sans-serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
@@ -67,7 +72,7 @@ export const PLAYBOOK_PIECES = [
   ['ch16', 'On its own', 'a job that runs by itself'],
 ];
 
-export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, hasPiece, onInteract, onComplete }) {
+export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, pieceState, onInteract, onComplete, optional = (chId) => !!(window.CURRICULUM || []).find((c) => c.id === chId)?.sideQuest }) {
   const g = new THREE.Group();
   g.position.set(position[0], 0, position[2]);
   g.rotation.y = rotY;
@@ -106,7 +111,7 @@ export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, hasPi
   for (let i = 0; i < 16; i++) {
     const [chId, tag, what] = pieces[i];
     const mat = new THREE.MeshStandardMaterial({
-      map: slotLabelTexture(tag, false),
+      map: slotLabelTexture(tag, 'none'),
       emissive: 0xc9a44c,
       emissiveIntensity: 0.06,
       roughness: 0.45,
@@ -114,7 +119,7 @@ export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, hasPi
     const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.34), mat);
     slot.position.set(COLS[i % 4], ROWS[Math.floor(i / 4)], 0.05);
     g.add(slot);
-    slots.push({ chId, tag, what, mat, lit: false });
+    slots.push({ chId, tag, what, mat, state: 'none' });
   }
 
   // Status LED.
@@ -134,7 +139,7 @@ export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, hasPi
     glowColor: 0xc9a44c,
     parent: scene,
     getPromptText: () => 'Press E to look at your Playbook',
-    onInteract: () => { if (onInteract) onInteract(slots.map(s => ({ chId: s.chId, what: s.what, done: !!s.lit }))); },
+    onInteract: () => { if (onInteract) onInteract(slots.map(s => ({ chId: s.chId, what: s.what, state: s.state, done: s.state !== 'none' }))); },
   });
   if (it?.glow) it.glow.userData.floor = floor;   // glow ring follows floor culling
 
@@ -147,20 +152,20 @@ export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, hasPi
       const k = 1 - Math.exp(-dt * 4);
       let litCount = 0;
       for (const s of slots) {
-        const done = !!(hasPiece && hasPiece(s.chId));
-        if (done) litCount++;
-        if (done !== s.lit) {            // re-paint the label once on transition
-          s.lit = done;
+        const state = (pieceState && pieceState(s.chId)) || 'none';
+        if (state !== 'none') litCount++;
+        if (state !== s.state) {         // re-paint the label once on transition
+          s.state = state;
           if (s.mat.map) s.mat.map.dispose();
-          s.mat.map = slotLabelTexture(s.tag, done);
+          s.mat.map = slotLabelTexture(s.tag, state);
           s.mat.map.colorSpace = THREE.SRGBColorSpace;
           s.mat.needsUpdate = true;
         }
-        const tgt = done ? 0.85 : 0.06;
+        const tgt = state === 'verified' ? 0.85 : state === 'self-reported' ? 0.14 : 0.06;
         s.mat.emissiveIntensity += (tgt - s.mat.emissiveIntensity) * k;
       }
       // "It's alive" beat — fire once the moment the whole pack is lit.
-      if (litCount === slots.length && !_completeFired) {
+      if (litCount && !_completeFired && slots.every((s) => s.state !== 'none' || optional(s.chId))) {
         _completeFired = true;
         if (onComplete) { try { onComplete(); } catch {} }
       }

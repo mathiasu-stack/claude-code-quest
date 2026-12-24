@@ -234,9 +234,9 @@ const WEST_PLANMODE_PRESET = {
 // off the elevator reads as "different floor" immediately.
 const FLOOR2_PRESET = {
   ambient: {
-    skyColor: 0xe9f1fb,
-    groundColor: 0x525a64,
-    intensity: 1.05,
+    skyColor: 0xe6f3fb,
+    groundColor: 0x56646a,
+    intensity: 1.12,
   },
   directional: {
     color: 0xf4f9ff,
@@ -265,13 +265,13 @@ const FLOOR2_PRESET = {
 // work-light — tungsten-leaning key from the opposite side of floor 2's.
 const FLOOR3_PRESET = {
   ambient: {
-    skyColor: 0xf4eee0,
-    groundColor: 0x585045,
-    intensity: 1.00,
+    skyColor: 0xffecd0,
+    groundColor: 0x5e4c3a,
+    intensity: 0.92,
   },
   directional: {
-    color: 0xffedd2,
-    intensity: 0.8,
+    color: 0xffdcaa,
+    intensity: 1.0,
     position: [10, 16, -6],
     castShadow: true,
     shadowMapSize: 1024,
@@ -291,17 +291,17 @@ const FLOOR3_PRESET = {
   },
 };
 
-// Zone 12 — Floor 4 labs. Cold clinical teal — the trust-examination floor
-// should feel a degree too sterile.
+// Zone 12: floor 4, Executive. Lamplight on dark wood, stone and brass. (It was
+// a cold teal before; the floor looked like the two below it.)
 const FLOOR4_PRESET = {
   ambient: {
-    skyColor: 0xdff0f2,
-    groundColor: 0x46525a,
-    intensity: 0.95,
+    skyColor: 0xffeedb,
+    groundColor: 0x6a5646,
+    intensity: 1.35,
   },
   directional: {
-    color: 0xe8f6f6,
-    intensity: 0.75,
+    color: 0xffdfb4,
+    intensity: 1.0,
     position: [8, 16, 10],
     castShadow: true,
     shadowMapSize: 1024,
@@ -309,16 +309,16 @@ const FLOOR4_PRESET = {
     shadowBias: -0.0005,
   },
   accents: [],
-  background: 0xd6e6ea,
-  fog: { color: 0xd6e6ea, near: 28, far: 80 },
+  background: 0xe6ddcf,
+  fog: { color: 0xe6ddcf, near: 32, far: 95 },
   postfx: {
     bloomStrength: 0.30,
     bloomRadius: 0.72,
     bloomThreshold: 0.90,
     vignette: 0.34,
-    grain: 0.03,
-    temperature: -0.016,
-    saturation: 0.98,
+    grain: 0.02,
+    temperature: 0.010,
+    saturation: 1.02,
   },
 };
 
@@ -329,8 +329,8 @@ const FLOOR4_PRESET = {
 const FLOORM_PRESET = {
   ambient: {
     skyColor: 0xf2e3ca,
-    groundColor: 0x5c4c3a,
-    intensity: 1.35,
+    groundColor: 0x6a5642,
+    intensity: 1.75,
   },
   directional: {
     color: 0xffdcae,

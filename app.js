@@ -202,7 +202,7 @@ const App = {
     const { overlay, close } = this.openModal(`
         <div class="${showDoor ? 'welcome-cols' : ''}">
           <div class="welcome-form">
-            <div class="modal-logo" aria-hidden="true">🏢</div>
+            <div class="modal-logo" aria-hidden="true">${Icons.wordmark()}</div>
             <h2 id="welcome-title">Welcome to Kedash Corp</h2>
             <p>You've been enrolled in the <strong>Claude Code Quest</strong> training programme.${needName ? ' Before we begin, what should we call you?' : ''}</p>
             ${needName ? '<input type="text" id="name-input" class="modal-input" placeholder="Your first name" aria-label="Your first name" maxlength="40" aria-describedby="name-hint"><p class="modal-hint" id="name-hint" role="alert" hidden>Please type your first name.</p>' : ''}
@@ -210,9 +210,9 @@ const App = {
             <p class="char-pick-title" id="char-pick-title">Who are you playing? <span class="char-pick-note">You choose once; your look changes as you level up.</span></p>
             <div class="char-pick" role="group" aria-labelledby="char-pick-title">
               <button type="button" class="char-card" aria-pressed="false" data-char="hero">
-                <img src="play/assets/characters/portraits/hero.jpg" alt="" width="120" height="160"><span>Hero</span></button>
+                <img src="play/assets/portraits/hero.webp" alt="" width="489" height="768"><span>Hero</span></button>
               <button type="button" class="char-card" aria-pressed="false" data-char="heroine">
-                <img src="play/assets/characters/portraits/heroine.jpg" alt="" width="120" height="160"><span>Heroine</span></button>
+                <img src="play/assets/portraits/heroine_base.webp" alt="" width="486" height="768"><span>Heroine</span></button>
             </div>` : ''}
             <button class="btn-primary modal-btn" id="start-btn">Continue →</button>
           </div>
@@ -383,61 +383,26 @@ const App = {
 
     main.innerHTML = `
       <div class="landing-view">
-        <div class="landing-skyline" aria-hidden="true">
-          <!-- Stylized Kedash tower silhouette, pure SVG so it inherits
-               the brand palette and scales without artifacts. -->
-          <svg viewBox="0 0 800 540" preserveAspectRatio="xMidYMax slice">
-            <defs>
-              <linearGradient id="ldgSky" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#162042"/>
-                <stop offset="60%" stop-color="#0a1230"/>
-                <stop offset="100%" stop-color="#05091e"/>
-              </linearGradient>
-              <linearGradient id="ldgTower" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#3a4a78"/>
-                <stop offset="100%" stop-color="#0e1830"/>
-              </linearGradient>
-              <radialGradient id="ldgMoon" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0%" stop-color="#ffefb6" stop-opacity="0.9"/>
-                <stop offset="60%" stop-color="#ffefb6" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#ffefb6" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <rect width="800" height="540" fill="url(#ldgSky)"/>
-            <!-- Moon / corporate sun -->
-            <circle cx="640" cy="120" r="120" fill="url(#ldgMoon)"/>
-            <circle cx="640" cy="120" r="38" fill="#fff5d0" opacity="0.75"/>
-            <!-- Distant towers -->
-            <g opacity="0.55">
-              <rect x="60"  y="320" width="60"  height="220" fill="#1a2444"/>
-              <rect x="130" y="280" width="46"  height="260" fill="#1a2444"/>
-              <rect x="730" y="290" width="50"  height="250" fill="#1a2444"/>
-            </g>
-            <!-- Kedash tower (center, taller) -->
-            <rect x="320" y="80" width="160" height="460" fill="url(#ldgTower)" stroke="#c9a44c" stroke-width="2"/>
-            <rect x="320" y="80" width="160" height="20"  fill="#c9a44c"/>
-            <rect x="386" y="60" width="28"  height="22"  fill="#c9a44c"/>
-            <!-- Window grid (warm office lights) -->
-            ${this._landingWindowGrid()}
-            <!-- Ground band -->
-            <rect x="0" y="500" width="800" height="40" fill="#05091e"/>
-            <!-- Gold accent strip -->
-            <rect x="320" y="498" width="160" height="3" fill="#c9a44c"/>
-          </svg>
+        <div class="landing-art" aria-hidden="true">
+          <img class="landing-room" src="ui/title/lobby.webp" alt="" width="1344" height="768">
+          <img class="landing-cast" src="ui/title/cast.webp" alt="" width="1500" height="840">
+          <div class="landing-shade"></div>
         </div>
 
         <div class="landing-content">
-          <div class="landing-logo" aria-hidden="true">🏢</div>
-          <h1 class="landing-title">CLAUDE CODE<br>QUEST</h1>
-          <div class="landing-subtitle">Kedash Corp · Training Programme</div>
+          <div class="landing-brand">${Icons.wordmark()}</div>
+          <div class="landing-subtitle">Training Programme</div>
+          <h1 class="landing-title">Claude Code<br>Quest</h1>
           <p class="landing-flavor">${subline}</p>
-          <button class="landing-play-btn" id="landing-play-btn">
-            <span class="landing-play-icon" aria-hidden="true">▶</span>
-            <span class="landing-play-label">${ctaLabel}</span>
-          </button>
-          <button class="landing-secondary-btn" id="landing-dashboard-btn">
-            View dashboard
-          </button>
+          <div class="landing-actions">
+            <button class="landing-play-btn" id="landing-play-btn">
+              <span class="landing-play-icon" aria-hidden="true">${Icons.svg('play')}</span>
+              <span class="landing-play-label">${ctaLabel}</span>
+            </button>
+            <button class="landing-secondary-btn" id="landing-dashboard-btn">
+              View dashboard
+            </button>
+          </div>
           <p class="landing-unofficial">Unofficial training game. Not affiliated with or endorsed by Anthropic.
             <button type="button" class="landing-about-btn" id="landing-about-btn">About and what you need</button></p>
           ${isReturning ? `
@@ -465,23 +430,6 @@ const App = {
     });
   },
 
-  _landingWindowGrid() {
-    // 8 columns × 18 rows of small office windows, ~70 % lit warm.
-    const cellW = 14, cellH = 18, ox = 332, oy = 110;
-    const out = [];
-    for (let r = 0; r < 18; r++) {
-      for (let c = 0; c < 8; c++) {
-        // Deterministic flicker pattern — seeded by r/c so the SVG is
-        // identical on every render but feels alive.
-        const lit = ((r * 7 + c * 11) % 13) > 4;
-        const fill = lit ? '#ffe28a' : '#0b1530';
-        const op = lit ? 0.85 : 1;
-        out.push(`<rect x="${ox + c * cellW}" y="${oy + r * cellH + (c%2?2:0)}" width="9" height="11" fill="${fill}" opacity="${op}"/>`);
-      }
-    }
-    return out.join('');
-  },
-
   renderPlayView() {
     const main = document.getElementById('main-content');
     const playerName = escHtml(this.progress?.playerName || 'New Hire');
@@ -490,11 +438,11 @@ const App = {
         <h1 class="sr-only">The 3D office</h1>
         <p class="sr-only">This is a 3D office you walk through. Every lesson and quiz is also on the dashboard, which works with a keyboard and a screen reader.</p>
         <div class="play-canvas-host" id="play-canvas-host" role="group" aria-label="3D view of the Kedash Corp office"></div>
-        <button class="play-back-btn" id="play-back-btn">← Dashboard</button>
+        <button class="play-back-btn" id="play-back-btn">${Icons.svg('back')} Dashboard</button>
         <div class="play-tier-badge" id="play-tier-badge">Level: ${this.getCurrentTierLabel()}</div>
         <div class="play-help">WASD or arrows to walk · Shift to run · Q / E turn the view · E next to someone to talk</div>
         <div class="play-badge-hud" id="play-badge-hud" title="Your badge: the floors you may visit">
-          <span class="badge-icon">🪪</span>
+          <span class="badge-icon" aria-hidden="true">${Icons.svg('badge')}</span>
           <span class="badge-label">F<span id="play-badge-level">1</span></span>
         </div>
         <div class="play-compass" id="play-compass">
@@ -502,6 +450,10 @@ const App = {
             <div class="play-compass-arrow" id="play-compass-arrow"></div>
           </div>
           <div class="play-compass-label" id="play-compass-label"></div>
+        </div>
+        <div class="play-compass2" id="play-compass2">
+          <span class="play-compass2-dial"><span class="play-compass2-arrow"></span></span>
+          <span class="play-compass2-label"></span>
         </div>
         <div class="play-elevator-modal" id="play-elevator-modal">
           <div class="elev-panel">
@@ -517,7 +469,7 @@ const App = {
           <div class="play-joystick-thumb" id="play-joystick-thumb"></div>
         </div>
         <button class="play-interact-btn" id="play-interact-btn">Talk</button>
-        <button class="play-jump-btn" id="play-jump-btn" aria-label="Jump">↑</button>
+        <button class="play-jump-btn" id="play-jump-btn" aria-label="Jump">${Icons.svg('up')}</button>
 
         <div class="play-intro-overlay" id="play-intro-overlay">
           <div class="intro-card" role="dialog" aria-labelledby="intro-title">
@@ -564,7 +516,7 @@ const App = {
   // Single progression ladder: the level label always comes from the PP
   // (totalXP) ladder in engine/scoring.js — no parallel "tier" names.
   getCurrentTierLabel() {
-    return window.Scoring ? Scoring.getLevelLabel(this.progress?.totalXP || 0) : 'New Hire';
+    return window.Scoring ? Scoring.getTitle(this.progress) : 'New Hire';
   },
 
   renderSidebar() {
@@ -580,9 +532,9 @@ const App = {
 
     sidebar.innerHTML = `
       <div class="sidebar-brand">
-        <div class="brand-logo" aria-hidden="true">🏢</div>
+        <div class="brand-logo" aria-hidden="true">${Icons.mark()}</div>
         <div>
-          <div class="brand-name">Kedash Corp</div>
+          <div class="brand-name">${Icons.wordmark()}</div>
           <div class="brand-sub">Claude Code Quest</div>
         </div>
         <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close menu">×</button>
@@ -590,26 +542,26 @@ const App = {
 
       <div class="sidebar-player" id="sidebar-player-info">
         <div class="player-name">${escHtml(progress.playerName || 'New Hire')}</div>
-        <div class="player-level">${level.label}${verifiedNote(progress)}</div>
+        <div class="player-level">${Scoring.getTitle(progress)}${verifiedNote(progress)}</div>
         <div class="player-xp">${Scoring.formatXP(progress.totalXP)}</div>
         <div class="player-pp-hint">PP = Performance Points. You earn them for lessons, practice and tests, and they raise your level.</div>
         <div class="level-bar">
           <div class="level-fill" style="width:${level.progressToNext}%"></div>
         </div>
-        ${level.next ? `<div class="level-next">Next: ${level.next.label}</div>` : '<div class="level-next">Max Level!</div>'}
-        ${Progress.getCurrentStreak(progress) > 0 ? `<div class="player-streak" title="Current daily streak"><span class="streak-flame" aria-hidden="true">🔥</span> ${Progress.getCurrentStreak(progress)}-day streak</div>` : ''}
+        ${level.next ? `<div class="level-next">Next: ${level.next.label}${level.nextChapter ? `, after chapter ${level.nextChapter}` : level.next.rank === 'Grade 10' ? ', at the very end' : ''}</div>` : '<div class="level-next">Max Level!</div>'}
+        ${Progress.getCurrentStreak(progress) > 0 ? `<div class="player-streak" title="Current daily streak"><span class="streak-flame" aria-hidden="true">${Icons.svg('flame')}</span> ${Progress.getCurrentStreak(progress)}-day streak</div>` : ''}
       </div>
 
       <nav class="sidebar-nav" id="sidebar-nav" aria-label="Pages and chapters">
         <button type="button" class="nav-item" data-nav="dashboard">
-          <span class="nav-icon" aria-hidden="true">🏠</span><span>Dashboard</span>
+          <span class="nav-icon" aria-hidden="true">${Icons.svg('home')}</span><span>Dashboard</span>
         </button>
         <button type="button" class="nav-item" data-nav="shop">
-          <span class="nav-icon" aria-hidden="true">🛍️</span><span>Desk Shop</span>
+          <span class="nav-icon" aria-hidden="true">${Icons.svg('shop')}</span><span>Desk Shop</span>
         </button>
         ${CURRICULUM.filter(ch => !Progress.isSideQuestChapter(ch)).map(navChapter).join('')}
         ${CURRICULUM.some(ch => Progress.isSideQuestChapter(ch)) ? `
-          <div class="nav-side-quest-header"><span aria-hidden="true">★</span> Side Quests</div>
+          <div class="nav-side-quest-header">Side quest (optional)</div>
           ${CURRICULUM.filter(ch => Progress.isSideQuestChapter(ch)).map(navChapter).join('')}
         ` : ''}
       </nav>
@@ -634,10 +586,10 @@ const App = {
       return `
         <button type="button" class="nav-item chapter-nav ${Progress.isSideQuestChapter(ch) ? 'nav-side-quest' : ''} ${unlocked ? '' : 'nav-locked'} ${passed ? 'nav-complete' : ''}"
              data-nav="chapter" data-chapter="${ch.id}" ${unlocked ? '' : `aria-disabled="true" title="${escHtml(Dashboard.lockReason(ch))}"`}>
-          <span class="nav-icon" aria-hidden="true">${unlocked ? ch.icon : '🔒'}</span>
+          <span class="nav-icon" aria-hidden="true">${unlocked ? Icons.chapter(ch.id) : Icons.svg('lock')}</span>
           <span class="nav-chapter-title">${ch.title}</span>
           ${unlocked ? '' : '<span class="sr-only">, locked</span>'}
-          ${passed ? '<span class="nav-tick" aria-hidden="true">✓</span><span class="sr-only">, passed</span>' : ''}
+          ${passed ? '<span class="nav-tick" aria-hidden="true">' + Icons.svg('check') + '</span><span class="sr-only">, passed</span>' : ''}
         </button>`;
     }
 
@@ -728,7 +680,7 @@ const App = {
   // so a stray click can't wipe a save; points at Export as the backup.
   showResetModal() {
     const { overlay, close } = this.openModal(`
-        <div class="modal-logo" aria-hidden="true">⚠️</div>
+        <div class="modal-logo" aria-hidden="true">${Icons.svg('warning')}</div>
         <h2 id="reset-title">Reset all progress?</h2>
         <p id="reset-desc">This wipes <strong>everything</strong>: PP, completed lessons, test results, story progress, purchases. It cannot be undone.</p>
         <p>Want a safety net? Use <strong>Export progress</strong> first to download a backup you can import later.</p>

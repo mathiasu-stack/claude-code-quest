@@ -6,7 +6,7 @@ window.CURRICULUM = [
   {
     id: 'ch01',
     title: 'Onboarding',
-    subtitle: 'Week 1: Meet Your AI Colleague',
+    subtitle: 'Chapter 1: Meet your AI colleague',
     icon: '🏢',
     xpReward: 200,
     lessons: [
@@ -396,7 +396,7 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
   {
     id: 'ch05',
     title: 'Effective Prompting',
-    subtitle: 'Week 2: Speaking the Right Language',
+    subtitle: 'Chapter 2: Ask so that you get what you meant',
     icon: '✍️',
     xpReward: 220,
     lessons: [
@@ -731,7 +731,7 @@ Do not touch the other answers.</code></pre>
   {
     id: 'ch06',
     title: 'Working with Files',
-    subtitle: 'Week 3: Hands on the Codebase',
+    subtitle: 'Chapter 3: Let Claude work on your files',
     icon: '📁',
     xpReward: 240,
     lessons: [
@@ -1089,7 +1089,7 @@ file you will touch.</code></pre>
   {
     id: 'ch12',
     title: 'Plan Mode',
-    subtitle: 'Week 4: Control the Execution',
+    subtitle: 'Chapter 4: See the plan before anything changes',
     icon: '🗂️',
     xpReward: 260,
     lessons: [
@@ -1520,7 +1520,7 @@ Add a step for faq.md.</code></pre>
   {
     id: 'ch11',
     title: 'Slash Commands & Workflow',
-    subtitle: 'Week 5: Power User Controls',
+    subtitle: 'Chapter 5: The few commands you use every week',
     icon: '🎮',
     xpReward: 280,
     lessons: [
@@ -1995,7 +1995,7 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
   {
     id: 'ch03',
     title: 'CLAUDE.md & Context Management',
-    subtitle: 'Week 6: Teaching Claude Your Ways',
+    subtitle: 'Chapter 6: Write down how you like things done',
     icon: '📋',
     xpReward: 300,
     lessons: [
@@ -2343,7 +2343,7 @@ Skills: type /skills to see them</code></pre>
   {
     id: 'ch02',
     title: 'Business Brain',
-    subtitle: 'Week 7: The Foundation Layer',
+    subtitle: 'Chapter 7: Put what your company knows in one folder',
     icon: '🧠',
     xpReward: 320,
     lessons: [
@@ -2640,7 +2640,7 @@ contradicts another file. Don't change anything.</code></pre>
   {
     id: 'ch04',
     title: 'The Memory Framework',
-    subtitle: 'Week 8: Where Context Lives',
+    subtitle: 'Chapter 8: Five places for what Claude should know',
     icon: '🗄️',
     xpReward: 340,
     lessons: [
@@ -2901,7 +2901,7 @@ contradicts another file. Don't change anything.</code></pre>
   {
     id: 'ch07',
     title: 'Token Efficiency & Sessions',
-    subtitle: 'Week 9: Working Lean',
+    subtitle: 'Chapter 9: Keep long conversations short and cheap',
     icon: '🪙',
     xpReward: 360,
     lessons: [

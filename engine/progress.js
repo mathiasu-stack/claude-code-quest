@@ -44,15 +44,22 @@ const DEFAULT_PROGRESS = {
   // { ch08: true }. A chapter pass alone doesn't count (owner, 2026-12-22).
   playbookPieces: {},
   // Level curve this save was made on, and the level it may never drop below.
-  levelCurve: 2,
+  levelCurve: 3,
   levelFloor: 0,
+  // Story pages the player has read (data/story_docs.js, the "case file"). The
+  // story itself keeps its own list; this one pays DOC_PP once per page.
+  docsRead: [],
+  // Hands-on stations finished in the 3D rooms, by chapter: { ch06: { at } }.
+  stations: {},
   // Which stored version this copy was made from (see "Two tabs" below).
   rev: '',
   // Signed receipts of verified runs, by practical-test id, and the Claude
   // session each hands-on pass came from (one run answers one test).
   receipts: {},
   usedRuns: {},
-  // Waiting time after a failed quiz: { [quizId]: { fails, until } }.
+  // What each chapter's test has paid so far: { ch01: 300 }. See payChapterTest.
+  testPaid: {},
+  // Waiting time after a failed quiz or a failed paste: { [testId]: { fails, until } }.
   quizLocks: {},
   // Questions the player already answered: { [quizId]: [question ids, latest last] }.
   quizSeen: {},
@@ -60,6 +67,9 @@ const DEFAULT_PROGRESS = {
 
 // The points curve before 2026-12-22 (levelCurve 1).
 const OLD_LEVEL_MINS = [0, 300, 800, 1500, 2500, 4000, 6000, 8000, 10000, 13000];
+// The curve from 2026-12-22 to 2026-12-24 (levelCurve 2). Its tenth title was
+// never earned with points, so it stops at Director.
+const CURVE2_LEVEL_MINS = [0, 300, 800, 1500, 2500, 4500, 7000, 10000, 14000];
 
 function loadProgress() {
   try {
@@ -78,7 +88,12 @@ function loadProgress() {
       p.levelFloor = OLD_LEVEL_MINS.filter(min => (p.totalXP || 0) >= min).length - 1;
       p.levelCurve = 2;
     }
-    const loaded = { ...DEFAULT_PROGRESS, ...p };
+    if (p.levelCurve < 3) {
+      const had = CURVE2_LEVEL_MINS.filter(min => (p.totalXP || 0) >= min).length - 1;
+      p.levelFloor = Math.max(p.levelFloor || 0, had);
+      p.levelCurve = 3;
+    }
+    const loaded = openPassedChapters({ ...DEFAULT_PROGRESS, ...p });
     if (!loaded.rev) loaded.rev = FIRST_REV;
     remember(loaded);
     return loaded;
@@ -176,6 +191,7 @@ function mergeField(key, base, mine, theirs) {
 
 // One entry both tabs changed: a test result, a knowledge check, a quiz lock…
 function mergeRecord(base, mine, theirs) {
+  if (typeof mine === 'number' && typeof theirs === 'number') return Math.max(mine, theirs);
   if (!mine || !theirs || typeof mine !== 'object' || typeof theirs !== 'object') return mine;
   if (Array.isArray(mine)) return [...new Set([...theirs, ...mine])];
   const out = { ...theirs, ...mine };
@@ -195,12 +211,19 @@ function earnedTwice(base, mine, theirs) {
       if (newly(p => !!p.knowledgeChecks?.[l.id]?.firstTry)) xp += KC_FIRST_TRY_PP;
     }
     // The chapter test pays once, also when each tab passed a different one.
-    if (newly(p => isChapterTestPassed(p, ch))) xp += ch.practicalTest?.xpReward || 0;
-    if (newly(p => !!p.testResults[ch.id + '_chapter_bonus']?.passed)) xp += ch.xpReward || 0;
+    xp += Math.max(0, Math.min(testPaid(mine, ch), testPaid(theirs, ch)) - testPaid(base, ch));
   }
+  for (const id of Object.keys(mine.knowledgeChecks || {})) {
+    if (id.startsWith('garden-') && newly(p => !!p.knowledgeChecks?.[id]?.correct)) xp += GARDEN_PP;
+  }
+  for (const id of Object.keys(mine.stations || {})) if (newly(p => !!p.stations?.[id])) xp += STATION_PP;
+  for (const id of mine.docsRead || []) if (newly(p => (p.docsRead || []).includes(id))) xp += DOC_PP;
   return xp;
 }
 const KC_FIRST_TRY_PP = 5; // ui/lesson.js
+const GARDEN_PP = 50;      // a Prompt Garden job (play/world/garden.js)
+const STATION_PP = 40;     // a hands-on station in a chapter room (play/world/stations.js)
+const DOC_PP = 25;         // a page of the case file (play/play.js)
 
 if (typeof window !== 'undefined' && window.addEventListener) {
   window.addEventListener('storage', (e) => {
@@ -232,6 +255,9 @@ function resetProgress() {
   // Story flags (Kedash Protocol) derive from progress — a fresh start
   // must also clear scene-seen / collectible / post-pass state.
   localStorage.removeItem('ccq_story');
+  // Nor may a new game stay quiet because an old one already had its promotions.
+  localStorage.removeItem('ccq_promotion_fired');
+  localStorage.removeItem('ccq_promotion_last_title');
   if (window.Story) window.Story.reset();
 }
 
@@ -299,6 +325,7 @@ function recordKnowledgeCheck(progress, lessonId, correct, firstTry) {
           ...existing,
           attempts: existing.attempts + 1,
           correct: existing.correct || correct,
+          until: correct ? 0 : Date.now() + KC_WAIT_MS,
         },
       },
     };
@@ -308,9 +335,15 @@ function recordKnowledgeCheck(progress, lessonId, correct, firstTry) {
     knowledgeChecks: {
       ...progress.knowledgeChecks,
       // firstTry = right on the very first attempt (a wrong first answer is not).
-      [lessonId]: { correct, firstTry: !!firstTry && !!correct, attempts: 1 },
+      [lessonId]: { correct, firstTry: !!firstTry && !!correct, attempts: 1, until: correct ? 0 : Date.now() + KC_WAIT_MS },
     },
   };
+}
+
+// After a wrong answer the options rest for a moment: time to read the passage.
+const KC_WAIT_MS = 10000;
+function knowledgeCheckWaitMs(progress, lessonId) {
+  return Math.max(0, Math.min(KC_WAIT_MS, (progress.knowledgeChecks[lessonId]?.until || 0) - Date.now()));
 }
 
 function isKnowledgeCheckPassed(progress, lessonId) {
@@ -359,6 +392,27 @@ function isChapterUnlocked(progress, chapterId) {
   return progress.unlockedChapters.includes(chapterId);
 }
 
+// Which chapter opens a chapter: the one before it on the main path. A side quest
+// never stands in the way (chapter 17 opens after 15; 16 is optional).
+function gateChapterOf(ch) {
+  const all = window.CURRICULUM || [];
+  for (let i = all.indexOf(ch) - 1; i >= 0; i--) if (!all[i].sideQuest) return all[i];
+  return null;
+}
+
+// Everything that opens when `ch` is passed.
+function unlockAfter(progress, ch) {
+  for (const next of window.CURRICULUM || []) if (gateChapterOf(next) === ch) progress = unlockChapter(progress, next.id);
+  return progress;
+}
+
+// Saves from before the side quest became optional: open what is already earned.
+function openPassedChapters(progress) {
+  if (typeof window === 'undefined') return progress;
+  for (const ch of window.CURRICULUM || []) if (isChapterTestPassed(progress, ch)) progress = unlockAfter(progress, ch);
+  return progress;
+}
+
 function isLessonComplete(progress, lessonId) {
   return progress.completedLessons.includes(lessonId);
 }
@@ -371,10 +425,8 @@ function isTestPassed(progress, testId) {
 // Every chapter has both a Practical (hands-on) test and a Theoretical
 // (MCQ) test. Either passing path counts as "chapter passed" for the
 // purposes of unlocking the next chapter and bumping the badge floor.
-// The points are the same for both and are paid once per chapter, for whichever
-// is passed first (recordTestResult), so the choice is just about format. The KDQ
-// compliance nonce stays scoped to the practical track (it proves a live
-// terminal session ran), but neither track is required to advance.
+// Neither track is required to advance, and how a pass was proven never matters
+// for that. It matters for the points: see payChapterTest.
 function chapterTestIds(chapter) {
   if (!chapter) return [];
   const practicalId = chapter.practicalTest?.id || `${chapter.id}-test`;
@@ -406,6 +458,30 @@ function chapterPoints(ch) {
   return { lessons, practice, checks, test, total: lessons + practice + checks + test };
 }
 
+// ── What a chapter test pays ─────────────────────────────────────────────
+// A VERIFIED run (the game started Claude Code itself) pays the test in full. A
+// pasted answer (SELF-REPORTED) and the Quiz pay 60 %: the game did not see the
+// run. A later verified run adds what is missing, once. Saves from before
+// testPaid existed were paid in full, and keep it.
+const UNVERIFIED_RATE = 0.6;
+
+function testPay(ch, verified) {
+  const full = (ch.practicalTest?.xpReward || 0) + (ch.xpReward || 0);
+  return verified ? full : Math.round(full * UNVERIFIED_RATE);
+}
+
+function testPaid(progress, ch) {
+  const paid = progress.testPaid?.[ch.id];
+  return typeof paid === 'number' ? paid : isChapterTestPassed(progress, ch) ? testPay(ch, true) : 0;
+}
+
+// Call BEFORE recordTestResult (which then gets 0 points). → { progress, gain }
+function payChapterTest(progress, ch, verified) {
+  const paid = testPaid(progress, ch);
+  const gain = Math.max(0, testPay(ch, verified) - paid);
+  return { gain, progress: { ...progress, totalXP: progress.totalXP + gain, testPaid: { ...progress.testPaid, [ch.id]: paid + gain } } };
+}
+
 // ── Playbook pieces ──────────────────────────────────────────────────────
 // Saves from before playbookPieces existed: a 100 % hands-on score means the
 // file was in the answer (it was one of the graded items).
@@ -419,6 +495,35 @@ function recordPlaybookPiece(progress, chapterId) {
   if (progress.playbookPieces?.[chapterId]) return progress;
   return { ...progress, playbookPieces: { ...progress.playbookPieces, [chapterId]: true } };
 }
+
+// 'none' | 'self-reported' (outlined: the player says so) | 'verified' (solid:
+// the game's own run read the file). Both count for whatever the Playbook opens.
+function playbookPieceState(progress, chapterId) {
+  if (verifiedRuns.is(`${chapterId}-test`, progress)) return 'verified';
+  return hasPlaybookPiece(progress, chapterId) ? 'self-reported' : 'none';
+}
+
+// ── The case file ────────────────────────────────────────────────────────
+// The readable pages of the story (the ones with a `body` in STORY_DOCS).
+const CASE_FILE_IDS = ['learnings_fragment_1', 'client_profiles', 'cycle_report_01', 'cycle_report_02', 'cycle_report_03',
+  'cycle_report_04', 'cycle_report_05', 'cycle_report_06', 'learnings_fragment_2'];
+const caseFileCount = (progress) => CASE_FILE_IDS.filter(id => (progress.docsRead || []).includes(id)).length;
+
+// The same progress object comes back when the page was read before.
+function recordDocRead(progress, docId) {
+  if (!CASE_FILE_IDS.includes(docId) || (progress.docsRead || []).includes(docId)) return progress;
+  return addBonusXP({ ...progress, docsRead: [...(progress.docsRead || []), docId] }, DOC_PP);
+}
+
+const isStationDone = (progress, chapterId) => !!progress?.stations?.[chapterId];
+// Pays once; the same progress object comes back when it was done before.
+function recordStationDone(progress, chapterId) {
+  if (isStationDone(progress, chapterId)) return progress;
+  return addBonusXP({ ...progress, stations: { ...progress.stations, [chapterId]: { at: new Date().toISOString() } } }, STATION_PP);
+}
+
+const gardenJobsDone = (progress) =>
+  Object.entries(progress.knowledgeChecks || {}).filter(([id, r]) => id.startsWith('garden-') && r?.correct).length;
 
 function addBonusXP(progress, amount) {
   return { ...progress, totalXP: progress.totalXP + amount };
@@ -488,6 +593,11 @@ function clearTestNonce(progress, testId) {
   return { ...progress, testNonces: next };
 }
 
+// After a failed try: that code is used up, the next command has a new one.
+function rotateTestNonce(progress, testId) {
+  return ensureTestNonce(clearTestNonce(progress, testId), testId);
+}
+
 // ── Verified runs ────────────────────────────────────────────────────────
 // When the game runs from the player's own computer, its server can run Claude
 // Code itself and sign a receipt (POST /verify-run in save_server.py). A pass
@@ -548,7 +658,7 @@ function usedSessions(progress, testId) {
   return Object.fromEntries(Object.entries(progress.usedRuns || {}).filter(([id]) => id !== testId).map(([id, sid]) => [sid, id]));
 }
 
-// ── Quiz waiting time ────────────────────────────────────────────────────
+// ── Waiting time after a failed quiz or a failed paste ───────────────────
 const QUIZ_WAITS = [30, 120, 300]; // seconds after the 1st, 2nd, 3rd+ failure
 const QUIZ_FORGET_MS = 12 * 3600 * 1000; // a new day starts from zero
 
@@ -689,6 +799,8 @@ window.Progress = {
   markLessonComplete,
   recordTestResult,
   unlockChapter,
+  unlockAfter,
+  gateChapterOf,
   isChapterUnlocked,
   isLessonComplete,
   isTestPassed,
@@ -696,6 +808,11 @@ window.Progress = {
   isTestCleared,
   hasPlaybookPiece,
   recordPlaybookPiece,
+  playbookPieceState,
+  testPay,
+  testPaid,
+  payChapterTest,
+  rotateTestNonce,
   chapterTestIds,
   recordActivity,
   getCurrentStreak,
@@ -703,7 +820,18 @@ window.Progress = {
   hasAchievement,
   recordKnowledgeCheck,
   isKnowledgeCheckPassed,
+  knowledgeCheckWaitMs,
   addBonusXP,
+  recordDocRead,
+  caseFileCount,
+  CASE_FILE_IDS,
+  CASE_FILE_TOTAL: CASE_FILE_IDS.length,
+  gardenJobsDone,
+  GARDEN_PP,
+  STATION_PP,
+  isStationDone,
+  recordStationDone,
+  DOC_PP,
   isProductBuilt,
   recordProductBuilt,
   purchaseItem,

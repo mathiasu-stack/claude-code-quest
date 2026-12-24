@@ -17,11 +17,11 @@
 //                   overlay re-reads via getProgress()).
 //   onClose()     → fired when the overlay is dismissed.
 
-const BADGE = { easy: '🟢 Easy', medium: '🟡 Medium', hard: '🔴 Hard' };
+const BADGE = { easy: window.Icons.level(1, 'Easy'), medium: window.Icons.level(2, 'Medium'), hard: window.Icons.level(3, 'Hard') };
 const GROUPS = [
-  { key: 'easy',   title: '🟢 Easy: just a laptop, no accounts or host' },
-  { key: 'medium', title: '🟡 Medium: one external piece, no sensitive data' },
-  { key: 'hard',   title: '🔴 Hard: many steps, with real guardrails' },
+  { key: 'easy',   title: 'Easy: just a laptop, no accounts or host' },
+  { key: 'medium', title: 'Medium: one external piece, no sensitive data' },
+  { key: 'hard',   title: 'Hard: many steps, with real guardrails' },
 ];
 
 // The composite criterion — identical to what ch17's test appends.
@@ -70,7 +70,7 @@ export function openProductLab({ getProgress, onBuilt, onClose } = {}) {
             <div class="plab-card-top">
               <span class="plab-badge plab-${esc(t.complexity)}">${BADGE[t.complexity] || esc(t.complexity)}</span>
               <span class="plab-name">${esc(t.name)}</span>
-              ${built ? '<span class="plab-trophy" title="Built">🏆</span>' : ''}
+              ${built ? '<span class="plab-trophy" title="Built">' + window.Icons.svg('trophy') + '</span>' : ''}
             </div>
             <div class="plab-aud">${esc(t.audience)} · ${esc(t.form)}</div>
             <div class="plab-blurb">${esc(t.blurb)}</div>
@@ -108,9 +108,9 @@ export function openProductLab({ getProgress, onBuilt, onClose } = {}) {
         <button class="plab-close" aria-label="Close">×</button>
         <button class="plab-back" data-back>← All products</button>
         <div class="plab-eyebrow">${BADGE[t.complexity] || esc(t.complexity)} · ${esc(t.form)}</div>
-        <h2 class="plab-title">${esc(t.name)} ${built ? '🏆' : ''}</h2>
+        <h2 class="plab-title">${esc(t.name)} ${built ? window.Icons.svg('trophy') : ''}</h2>
         <p class="plab-blurb">${esc(t.blurb)}</p>
-        <div class="plab-kit">📦 Paste ${esc(t.kit)}.</div>
+        <div class="plab-kit">Paste ${esc(t.kit)}.</div>
         <div class="plab-hint">The grader looks for at least <strong>three real shapes</strong> assembled into one kit — a <code>---</code> frontmatter skill/subagent, an <code>.mcp.json</code> or <code>settings.json</code>, the scheduled <code>claude -p</code> line, a numbered flow — not a description.</div>
         <textarea class="plab-textarea" rows="12" placeholder="Paste your build kit here…"></textarea>
         <div class="plab-warning" data-warning></div>
@@ -141,7 +141,7 @@ export function openProductLab({ getProgress, onBuilt, onClose } = {}) {
       // Success view (then back to catalog).
       _overlay.querySelector('.product-lab-card').innerHTML = `
         <div class="plab-success">
-          <div class="plab-success-trophy">🏆</div>
+          <div class="plab-success-trophy">${window.Icons.svg('trophy')}</div>
           <h2 class="plab-title">${esc(t.name)}: shipped</h2>
           <p class="plab-blurb">${wasBuilt ? 'Rebuilt. Nicely done. (No additional PP for a product you\'ve already shipped.)' : 'Built for the first time. <strong>+75 PP.</strong> It runs without you in the room.'}</p>
           <button class="btn-primary plab-done" data-back>← Build another</button>

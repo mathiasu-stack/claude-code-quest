@@ -25,6 +25,7 @@
 
 import * as THREE from 'three';
 import { clone as cloneSkeletal } from 'three/addons/utils/SkeletonUtils.js';
+import { dressCrowd, isCrowdRig } from './crowdLooks.js';
 
 // Mixamo's FBX→GLB conversion stamps a per-export instance number onto the
 // `mixamorig` bone prefix (e.g. `mixamorig4:Hips` in one file vs
@@ -147,7 +148,9 @@ export function makeGltfCharacter(look, assetLoader) {
   // it's stable across reloads. Gated on the manifest `statureVary` flag
   // so the established unique characters (hero/linda/marcus/ines) keep
   // their authored proportions.
-  if (entry?.statureVary && look._id) {
+  // The shared office bodies also get their own clothes, hair and build.
+  const crowd = dressCrowd(look, assetId, root);
+  if (!crowd && entry?.statureVary && look._id) {
     let h = 0;
     for (let i = 0; i < look._id.length; i++) h = (h * 31 + look._id.charCodeAt(i)) | 0;
     const t = (Math.abs(h) % 1000) / 1000;
@@ -463,6 +466,7 @@ export function makeGltfCharacter(look, assetLoader) {
   // tuned for the Meshy clips' splayed arms and would fold these arms
   // into the body, so it is skipped for such rigs.
   const ownArmMotion = !!ownEntry?.ownArmMotion;
+  const poolRig = isCrowdRig(assetId);
 
   // Mean of a quaternion track's keyframes (sign-aligned component sum,
   // renormalized — fine for the clustered rotations of a walk cycle).
@@ -618,6 +622,11 @@ export function makeGltfCharacter(look, assetLoader) {
 
   // Per-frame update. Pass dt seconds.
   function update(dt /*, now */) {
+    if (hopRest) {   // take the hop off again before the clip writes its pose
+      for (const [b, q] of hopRest.bones) b.quaternion.copy(q);
+      inst.root.position.y = hopRest.y;
+      hopRest = null;
+    }
     mixer.update(dt);
     const isLocomotion = (currentMotion === 'walk' || currentMotion === 'run' ||
                           currentMotion === 'walk_back' || currentMotion === 'run_back');
@@ -626,7 +635,14 @@ export function makeGltfCharacter(look, assetLoader) {
     const wTarget = isIdle ? 1 : 0;
     idleW += Math.max(-step, Math.min(step, wTarget - idleW));
     if ((isIdle || isLocomotion) && inst.skeleton) {
-      if (isLocomotion && !ownArmMotion) {
+      if (isLocomotion && poolRig) {
+        // The shared colleague rigs: their walk clips hold the arms away from
+        // the body, so swing about the hanging arms of the idle pose instead.
+        for (const boneName of ARM_CHAIN) {
+          const b = inst.skeleton.getBoneByName(boneName);
+          if (b && idlePose[boneName]) b.quaternion.slerp(idlePose[boneName], 0.6);
+        }
+      } else if (isLocomotion && !ownArmMotion) {
         // Blend the arm chain toward the captured rest quaternions by
         // SLERP — keeps the rest pose but lets the walk clip's natural
         // arm swing show through at reduced amplitude (the Meshy walk
@@ -671,6 +687,47 @@ export function makeGltfCharacter(look, assetLoader) {
         b.position[axis] = value * stanceFactor;
       }
     }
+    if (hopNow) applyHop(hopNow);
+  }
+
+  // A hop on the spot, posed on top of whatever the clip did this frame (no clip
+  // of its own). Bones turn about the character's left-right axis in world space,
+  // so no rig's bone axes matter. knees 0..1.2 rad of bend at the hip, arms back
+  // (+) or forward and up (-), toes 0..1 pointed, lean: chest forward.
+  let hopNow = null, hopRest = null, legs = null;
+  function setHop(p) { hopNow = p || null; }
+  function applyHop({ knees = 0, arms = 0, toes = 0, lean = 0 }) {
+    const sk = inst.skeleton;
+    if (!sk) return;
+    if (!legs) {
+      const find = (n) => sk.bones.find((b) => b.name === n || b.name.endsWith(n)) || null;
+      legs = { spine: find('Spine'), sides: ['Left', 'Right'].map((s) => ({ up: find(s + 'UpLeg'), low: find(s + 'Leg'), foot: find(s + 'Foot'), arm: find(s + 'Arm'), fore: find(s + 'ForeArm') })) };
+    }
+    hopRest = { bones: [], y: inst.root.position.y };
+    group.updateWorldMatrix(true, true);
+    group.getWorldQuaternion(_gq);
+    _fwd.set(1, 0, 0).applyQuaternion(_gq);
+    const turn = (b, angle) => {
+      if (!b?.parent || !angle) return;
+      hopRest.bones.push([b, b.quaternion.clone()]);
+      b.parent.updateWorldMatrix(true, false);
+      b.parent.getWorldQuaternion(_pq);
+      _rq.setFromAxisAngle(_fwd, angle);
+      b.quaternion.premultiply(_pq.clone().invert().multiply(_rq).multiply(_pq));
+    };
+    const a = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
+    let drop = 0;
+    for (const s of legs.sides) {
+      if (s.up && s.low && s.foot) {
+        s.up.getWorldPosition(a); s.low.getWorldPosition(c); s.foot.getWorldPosition(d);
+        drop = Math.max(drop, a.distanceTo(c) * (1 - Math.cos(knees)) + c.distanceTo(d) * (1 - Math.cos(knees * 0.85)));
+      }
+      turn(s.up, -knees); turn(s.low, knees * 1.85); turn(s.foot, -knees * 0.85 + toes * 0.6);
+      turn(s.arm, arms); turn(s.fore, -Math.abs(arms) * 0.7);
+    }
+    turn(legs.spine, lean);
+    // In the air the bend lifts the feet; on the ground it lowers the hips.
+    inst.root.position.y -= drop * (1 - Math.min(1, toes * 1.5)) / (group.scale.y || 1);
   }
 
   // Stash the look so existing systems (idleAnimations, dialogue,
@@ -717,6 +774,7 @@ export function makeGltfCharacter(look, assetLoader) {
     clips: inst.animations,
     setMotion,
     setGroundSpeed,
+    setHop,
     clipSpeeds,
     attachAt,
     holdInHand,

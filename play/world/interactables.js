@@ -37,9 +37,10 @@ export function registerInteractable({
   mesh, kind, position, radius = 1.6,
   onInteract, getPromptText, glowSize, glowColor = 0xffe0a0,
   parent, isGoal,   // isGoal(): true while the player's next step is here → wins over neighbours
+  isLocked,         // isLocked(): nothing to do here yet → loses to neighbours
 }) {
   const it = {
-    mesh, kind, position, radius, isGoal,
+    mesh, kind, position, radius, isGoal, isLocked,
     onInteract, getPromptText: getPromptText || (() => `Press E to use ${kind}`),
     glow: null, glowColor,
     isHovered: false,
@@ -109,7 +110,7 @@ export function nearestInteractable(playerPos, canSee) {
     const dx = playerPos.x - it.position[0];
     const dz = playerPos.z - it.position[1];
     const real = Math.hypot(dx, dz);
-    const d = real - (it.isGoal?.() ? 2.4 : 0);
+    const d = real - (it.isGoal?.() ? 2.4 : 0) + (it.isLocked?.() ? 3 : 0);
     if (real <= it.radius && d < bestDist) {
       // Objects on the other floors share this x/z, and a locked note has no
       // prompt text: either one used to take over "Talk to …" and leave E dead

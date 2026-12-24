@@ -23,12 +23,20 @@ function renderDashboard() {
 
   main.innerHTML = `
     <div class="dashboard">
-      <div class="dashboard-header">
-        <div class="welcome-block">
+      <!-- Who you are, how far you are, and the page's one Play button. -->
+      <section class="hero-card" aria-label="You and your progress">
+        <div class="hero-face" id="hero-face" aria-hidden="true"></div>
+        <div class="hero-who">
           <span class="welcome-eyebrow">Welcome back,</span>
           <h1 class="welcome-name">${escapeHtml(progress.playerName || 'New Hire')}</h1>
-          <span class="welcome-title">${level.label} · ${level.rank}</span>
+          <span class="welcome-title">${Scoring.getTitle(progress)} · ${level.rank}</span>
           ${verifiedLine(progress)}
+        </div>
+        <div class="hero-play">
+          <button class="btn-primary play-cta-btn" id="play-cta-btn">${Icons.svg('door')} Play in 3D</button>
+          <span class="play-cta-sub">${storyTier >= 1
+            ? 'Something is off at Kedash Corp. Your colleagues are choosing their words carefully…'
+            : 'Walk around the office, meet your colleagues, learn lessons in person.'}</span>
         </div>
         <div class="xp-summary">
           <div class="xp-big">${Scoring.formatXP(earned)}</div>
@@ -38,18 +46,7 @@ function renderDashboard() {
           </div>
           <div class="xp-sub">${pct}% of the course done</div>
         </div>
-      </div>
-
-      <div class="play-cta-row">
-        <button class="btn-primary play-cta-btn" id="play-cta-btn"><span aria-hidden="true">🎮</span> Play in 3D</button>
-        <span class="play-cta-sub">Walk around the office, meet your colleagues, learn lessons in person.</span>
-      </div>
-
-      ${storyTier >= 1 ? `
-      <div class="story-banner">
-        <span class="story-banner-text">🏢 Something is off at Kedash Corp. Your colleagues are choosing their words carefully…</span>
-        <button class="story-banner-btn" id="story-banner-btn">Continue in the office ▸</button>
-      </div>` : ''}
+      </section>
 
       ${renderTrophyCabinet(progress)}
 
@@ -61,19 +58,14 @@ function renderDashboard() {
 
       ${CURRICULUM.some(ch => Progress.isSideQuestChapter(ch)) ? `
         <h2 class="section-title side-quest-title">
-          <span class="side-quest-icon" aria-hidden="true">★</span> Side Quests
-          <span class="side-quest-tag">Specialist track · opens the final chapter</span>
+          <span class="side-quest-icon">${Icons.svg('star')}</span> Side quest
+          <span class="side-quest-tag">Optional, for a computer that is always on. It opens after chapter 15. You get PP, a trophy, a plant for the garden and “Remote Ops” behind your title.</span>
         </h2>
         <div class="chapter-grid side-quest-grid" role="list">
           ${CURRICULUM.filter(ch => Progress.isSideQuestChapter(ch))
             .map(ch => renderChapterCard(ch, progress)).join('')}
         </div>` : ''}
     </div>
-    <!-- Fallback FAB: fixed-position so it's reachable even if any
-         layout/cascade issue (Firefox Android) hides the inline CTA. -->
-    <button class="play-fab" id="play-fab-btn" aria-label="Play in 3D">
-      <span class="play-fab-icon">🎮</span><span class="play-fab-text">Play 3D</span>
-    </button>
   `;
 
   // The button in each card covers the whole card (.card-open in style.css), so
@@ -91,17 +83,22 @@ function renderDashboard() {
 
   const playBtn = document.getElementById('play-cta-btn');
   if (playBtn) playBtn.addEventListener('click', () => window.App.navigate('play'));
-  const fabBtn = document.getElementById('play-fab-btn');
-  if (fabBtn) fabBtn.addEventListener('click', () => window.App.navigate('play'));
-  const trophyPlayBtn = document.getElementById('trophy-play-btn');
-  if (trophyPlayBtn) trophyPlayBtn.addEventListener('click', () => window.App.navigate('play'));
-  const storyBannerBtn = document.getElementById('story-banner-btn');
-  if (storyBannerBtn) storyBannerBtn.addEventListener('click', () => window.App.navigate('play'));
+  showPlayerFace(progress);
+}
+
+// The player's painted portrait, in the clothes their level gives them. The
+// table is the 3D game's own (it imports nothing, so it is cheap to load here).
+async function showPlayerFace(progress) {
+  try {
+    const [{ playerRigId }] = await Promise.all([import('../play/characters/lookLadder.js'), Portraits.load()]);
+    const img = Portraits.image(playerRigId(progress));
+    if (img) document.getElementById('hero-face')?.replaceChildren(img);
+  } catch { /* no picture: the card works without it */ }
 }
 
 // Why a chapter is locked: chapters open in curriculum order.
 function lockReason(ch) {
-  const prev = CURRICULUM[CURRICULUM.indexOf(ch) - 1];
+  const prev = Progress.gateChapterOf(ch);
   return prev ? `To open it, pass “${prev.title}” first.` : 'It is not open yet.';
 }
 
@@ -118,19 +115,19 @@ function verifiedSummary(progress) {
     handsOn: proofs.filter(p => p !== 'quiz').length } : null;
 }
 
-// Says what the player did. Never a "0 of N": that read as an accusation right
-// after a real run (new-player playtest, 2026-12-22).
+// Says what the game knows: which runs it made itself, and which the player told
+// it about. A pasted pass is never called a real run (critic, cycle 2).
 function verifiedLine(progress) {
   const v = verifiedSummary(progress);
   if (!v?.handsOn) return '';
-  const done = `You passed ${v.handsOn} ${v.handsOn === 1 ? 'hands-on test' : 'hands-on tests'} with the real Claude Code.`;
-  return `<div class="welcome-verified">${done}${v.verified ? ` The game checked ${v.verified === v.handsOn ? (v.verified === 1 ? 'it' : 'them all') : v.verified} itself.` : ''}</div>`;
+  const own = v.handsOn - v.verified;
+  return `<div class="welcome-verified">Hands-on tests passed: ${[v.verified && `${v.verified} verified`, own && `${own} self-reported`].filter(Boolean).join(', ')}.</div>`;
 }
 
 const PROOF_BADGES = {
   verified: ['Hands-on test · checked by the game', 'The game ran Claude Code itself and read the answer.'],
   unchecked: ['Hands-on test · checked on another computer', 'The game checked this run on the computer where you did it.'],
-  'self-reported': ['Hands-on test · self-reported', 'You ran Claude Code yourself and pasted its answer.'],
+  'self-reported': ['Hands-on test · self-reported', 'You pasted the answer. The game did not see the run.'],
   quiz: ['Quiz', 'You passed this chapter with the Quiz.'],
 };
 
@@ -158,10 +155,10 @@ function renderChapterCard(ch, progress) {
 
   let statusBadge = '';
   if (!unlocked) {
-    statusBadge = `<span class="badge badge-locked"><span aria-hidden="true">🔒</span> Locked</span>
+    statusBadge = `<span class="badge badge-locked">${Icons.svg('lock')} Locked</span>
       <div class="card-lock-reason">${lockReason(ch)}</div>`;
   } else if (testPassed) {
-    statusBadge = '<span class="badge badge-complete"><span aria-hidden="true">✓</span> Complete</span> ' + verifiedBadge(progress, ch);
+    statusBadge = '<span class="badge badge-complete">' + Icons.svg('check') + ' Complete</span> ' + verifiedBadge(progress, ch);
   } else if (completedLessons > 0) {
     statusBadge = '<span class="badge badge-progress">In Progress</span>';
   } else {
@@ -171,16 +168,14 @@ function renderChapterCard(ch, progress) {
   const sideQuest = Progress.isSideQuestChapter(ch);
   return `
     <div class="chapter-card ${unlocked ? 'unlocked' : 'locked'} ${testPassed ? 'completed' : ''} ${sideQuest ? 'is-side-quest' : ''}" data-chapter="${ch.id}" role="listitem">
-      <div class="card-icon" aria-hidden="true">${ch.icon}</div>
+      <div class="card-icon" aria-hidden="true">${Icons.chapter(ch.id)}</div>
       <div class="card-body">
-        ${sideQuest ? '<div class="card-side-quest-tag"><span aria-hidden="true">★</span> Side Quest</div>' : ''}
         <div class="card-eyebrow">${ch.subtitle}</div>
         <h3 class="card-title"><button type="button" class="card-open" aria-describedby="card-status-${ch.id}" ${unlocked ? '' : 'aria-disabled="true"'}>${ch.title}</button></h3>
         <div class="card-meta">
           <span>${totalLessons} lessons</span>
           <span>${pp.total} PP in total</span>
         </div>
-        <div class="card-points">${pointsLine(pp)}</div>
         ${unlocked ? `
           <div class="card-progress">
             <div class="progress-bar" aria-hidden="true">
@@ -212,13 +207,13 @@ function renderChapterView(chapterId) {
     <div class="chapter-view">
       <button class="back-btn" id="back-to-dashboard">← Back to Dashboard</button>
       <div class="chapter-header">
-        <span class="chapter-icon" aria-hidden="true">${ch.icon}</span>
+        <span class="chapter-icon" aria-hidden="true">${Icons.chapter(ch.id)}</span>
         <div>
           <div class="chapter-eyebrow">${ch.subtitle}</div>
           <h1 class="chapter-title">${ch.title}</h1>
         </div>
       </div>
-      <p class="chapter-points">You can earn <strong>${pp.total} PP</strong> here: ${pointsLine(pp)}. PP are Performance Points; they raise your level. The garden job in the 3D office gives a few extra.</p>
+      <p class="chapter-points">You can earn <strong>${pp.total} PP</strong> here: ${pointsLine(pp)}. PP are Performance Points; they raise your level. Its job in the Prompt Garden gives ${Progress.GARDEN_PP} more.</p>
 
       <h2 class="sr-only">Lessons and chapter test</h2>
       <div class="lesson-list">
@@ -229,15 +224,15 @@ function renderChapterView(chapterId) {
               <span class="lesson-num"><span class="sr-only">Lesson </span>${idx + 1}</span>
               <span class="lesson-title">${l.title}</span>
               <span class="lesson-xp">+${l.xpReward} PP</span>
-              ${done ? '<span class="lesson-check"><span aria-hidden="true">✓</span><span class="sr-only">done</span></span>' : ''}
+              ${done ? '<span class="lesson-check">' + Icons.svg('check') + '<span class="sr-only">done</span></span>' : ''}
             </button>
           `;
         }).join('')}
         <button type="button" class="lesson-item test-item ${testLocked ? 'disabled' : ''} ${testPassed ? 'done' : ''}" id="open-test" ${testLocked ? 'aria-disabled="true"' : ''}>
-          <span class="lesson-num" aria-hidden="true">★</span>
+          <span class="lesson-num" aria-hidden="true">${Icons.svg('star')}</span>
           <span class="lesson-title">Chapter test: Quiz or Hands-on test</span>
-          <span class="lesson-xp">${testPassed ? '' : '+'}${pp.test} PP</span>
-          ${testPassed ? '<span class="lesson-check"><span aria-hidden="true">✓</span> Passed</span>' : (testLocked ? '<span class="lesson-locked-note">Complete lessons first</span>' : '')}
+          <span class="lesson-xp">${testPassed ? `${Progress.testPaid(progress, ch)} of ${pp.test} PP` : `up to +${pp.test} PP`}</span>
+          ${testPassed ? '<span class="lesson-check">' + Icons.svg('check') + ' Passed</span>' : (testLocked ? '<span class="lesson-locked-note">Complete lessons first</span>' : '')}
         </button>
         ${testPassed ? verifiedBadge(progress, ch) : ''}
       </div>
@@ -262,7 +257,7 @@ function renderChapterView(chapterId) {
 
 function renderTrophyCabinet(progress) {
   if (!window.Achievements) return '';
-  const all = Achievements.ALL;
+  const all = Achievements.shown(progress);
   const unlockedSet = new Set(progress.unlockedAchievements || []);
   const unlockedCount = all.filter(a => unlockedSet.has(a.id)).length;
   const streak = Progress.getCurrentStreak(progress);
@@ -272,9 +267,9 @@ function renderTrophyCabinet(progress) {
       <div class="trophy-header">
         <h2 class="trophy-title" id="trophy-title">Trophy Cabinet</h2>
         <div class="trophy-meta">
-          <button class="btn-primary trophy-play-btn" id="trophy-play-btn"><span aria-hidden="true">🎮</span> Play in 3D</button>
           <span class="trophy-count">${unlockedCount} / ${all.length} unlocked</span>
-          ${streak > 0 ? `<span class="trophy-streak"><span aria-hidden="true">🔥</span> ${streak}-day streak</span>` : ''}
+          <span class="trophy-count trophy-case" title="Pages other people left behind in the 3D office. They turn up as the story goes on. ${Progress.DOC_PP} PP each.">${Icons.svg('archive')} Case file: ${Progress.caseFileCount(progress)} of ${Progress.CASE_FILE_TOTAL} pages found</span>
+          ${streak > 0 ? `<span class="trophy-streak">${Icons.svg('flame')} ${streak}-day streak</span>` : ''}
         </div>
       </div>
       <div class="trophy-grid" role="list">
@@ -282,7 +277,7 @@ function renderTrophyCabinet(progress) {
           const got = unlockedSet.has(a.id);
           return `
             <div class="trophy ${got ? 'trophy-got' : 'trophy-locked'}" role="listitem">
-              <div class="trophy-icon" aria-hidden="true">${got ? a.icon : '🔒'}</div>
+              <div class="trophy-icon" aria-hidden="true">${Icons.trophy(a.id)}</div>
               <div class="trophy-label">${a.label}<span class="sr-only">${got ? ', unlocked' : ', not unlocked yet'}</span></div>
               <div class="trophy-desc">${a.description}</div>
             </div>

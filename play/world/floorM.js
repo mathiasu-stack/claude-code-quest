@@ -41,6 +41,8 @@
 //   must extend it (or special-case floor 5) before computing baseY.
 
 import * as THREE from 'three';
+import { isLowGraphics } from '../lighting/quality.js';
+import { furnishLoft, loftFloor } from './loft.js';
 
 // Room bounds (world XZ).
 const X_MIN = -3.0, X_MAX = 11.2;
@@ -59,7 +61,9 @@ const GOLD = '#c9a44c';
 
 function makeScreenCanvas() {
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 160;
+  const k = isLowGraphics() ? 2 : 3;   // the painters below work in 256 x 160
+  c.width = 256 * k; c.height = 160 * k;
+  c.getContext('2d').scale(k, k);
   return c;
 }
 
@@ -171,6 +175,10 @@ function paintFloorMap(x) {
   x.fillText('FLOOR PLAN · F1–F4', 10, 16);
   x.strokeStyle = 'rgba(143,163,200,0.7)';
   const cells = [[14, 28], [134, 28], [14, 92], [134, 92]];
+  const way = [[-40, 20], [-12, 8], [6, 16], [30, -6], [44, 12]];   // one gold line, floor after floor
+  x.strokeStyle = GOLD; x.lineWidth = 1.6; x.beginPath();
+  cells.forEach(([px, py]) => way.forEach(([a, b], k) => (k ? x.lineTo : x.moveTo).call(x, px + 54 + a, py + 32 + b)));
+  x.stroke(); x.lineWidth = 1; x.strokeStyle = 'rgba(143,163,200,0.7)';
   cells.forEach(([px, py], i) => {
     x.strokeRect(px, py, 108, 58);
     x.fillStyle = 'rgba(143,163,200,0.6)'; x.font = '9px monospace';
@@ -184,8 +192,13 @@ function paintCamGrid(x) {
   paintFrame(x);
   const cells = [[8, 8], [132, 8], [8, 84], [132, 84]];
   cells.forEach(([px, py], i) => {
-    x.fillStyle = '#101830';
-    x.fillRect(px, py, 116, 68);
+    // library, Operations, Architect, Executive: each in its own colours
+    const [wall, ground, thing] = [['#8a6a4a', '#6b4630', '#3f7d52'], ['#c9d6d8', '#6f9a9c', '#e8f2f2'], ['#8a4f38', '#b98a58', '#f0ebe0'], ['#3a2a22', '#4f2226', '#c9a44c']][i];
+    x.fillStyle = wall; x.fillRect(px, py, 116, 30);
+    x.fillStyle = ground; x.fillRect(px, py + 30, 116, 38);
+    x.fillStyle = thing; x.fillRect(px + 44, py + 22 - (i === 2 ? 8 : 0), 28, 18 + (i === 2 ? 8 : 0));
+    x.fillStyle = '#1a2233'; for (const fx of [20 + i * 5, 92 - i * 4]) { x.fillRect(px + fx, py + 34, 4, 12); x.beginPath(); x.arc(px + fx + 2, py + 31, 2.4, 0, 7); x.fill(); }
+    x.fillStyle = 'rgba(8,12,24,0.28)'; for (let l = 0; l < 68; l += 4) x.fillRect(px, py + l, 116, 1.4);
     x.fillStyle = '#d33';
     x.beginPath(); x.arc(px + 106, py + 10, 3, 0, 7); x.fill();
     x.fillStyle = 'rgba(143,163,200,0.6)'; x.font = '8px monospace';
@@ -388,8 +401,9 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
   // ── Shell ──────────────────────────────────────────────────────────
   const floorMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(X_MAX - X_MIN, Z_MAX - Z_MIN),
-    new THREE.MeshStandardMaterial({ color: 0x5d4a36, roughness: 0.85 }),  // worn wood, not office tile
+    loftFloor(),   // worn planks, 2 m a tile
   );
+  for (let i = 0, uv = floorMesh.geometry.attributes.uv; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (X_MAX - X_MIN) / 2, uv.getY(i) * (Z_MAX - Z_MIN) / 2);
   floorMesh.rotation.x = -Math.PI / 2;
   floorMesh.position.set(CX, 0, CZ);
   floorMesh.receiveShadow = true;
@@ -397,7 +411,7 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
 
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(X_MAX - X_MIN, Z_MAX - Z_MIN),
-    new THREE.MeshStandardMaterial({ color: 0x23242a, roughness: 0.95 }),
+    new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: 0.95 }),
   );
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(CX, WALL_H - 0.01, CZ);
@@ -429,6 +443,8 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
   addAABB(13.40, 13.60, DOOR_Z0, DOOR_Z1);
   addAABB(11.10, 13.50, -8.90, -8.70);
   addAABB(11.10, 13.50, -6.50, -6.30);
+
+  furnishLoft(group, addAABB);   // brick, rugs, terminals, cables, lamps (loft.js)
 
   // ── Monitor wall (north) ───────────────────────────────────────────
   const board = new THREE.Mesh(
@@ -573,7 +589,7 @@ export function buildFloorM({ baseY, floorIndex = 5 }) {
   const plantSlots = [
     { x: -2.4, z: -4.3, h: 1.2 },
     { x: -2.5, z: -8.4, h: 0.9 },
-    { x: 8.9, z: Z_MAX - 0.45, h: 0.8 },
+    { x: 7.55, z: Z_MAX - 0.4, h: 0.8 },
     { x: 10.5, z: Z_MIN + 0.7, h: 1.3 },
   ];
   // Decorations module loads async; swap procedural pots for GLB plants

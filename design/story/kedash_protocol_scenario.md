@@ -893,7 +893,7 @@ in-fiction `business-brain/client-profiles.md`.
 > in the pile."
 >
 > [That's monstrous.] / [That's… actually good curriculum design.] *(both available; she
-> answers both the same way:)*
+> opens with one sentence on the word picked, see §6.5, then says the same to both:)*
 >
 > ENGELHARDT: "It's both. Most load-bearing things are. Here is what I want you to take
 > upstairs: six capable people failed this program, and the program *kept their failures
@@ -1034,6 +1034,21 @@ gather/clap/toast/title-card-flip pipeline with the finale variant (ASK-A5):
   building's owner finally at ease: relief, welcome, family. Ines, watching the hearts:
   > INES: "She does that with the painting when she's happy. It used to be just for me."
 
+### 5.4b Variants (beta, 2026-12-24)
+
+Chapter 16 is optional and the nine pages are counted, so four lines have a second form.
+
+- Maya, "The job. Say it plainly.", when the player has not done chapter 16:
+  > "VP of AI. The second chair. Not my replacement — my *peer review.* You hold the keys I held alone. This rack is one of them: there is a second terminal on it now, two down from mine. You get the permissions, the hooks, the 2am pages, and the authority to tell me no. Especially the authority to tell me no." "At the very beginning I asked you to prove you could say hi to Claude. Prove you can do this: say yes to a person."
+- Marcus after the ending, when the player has not done chapter 16:
+  > "That box in the corner I dust every week? It outlived everyone who said it wouldn't." "VP of AI — and you still came back down to say hi. That's the part that actually matters, kid."
+- The player's thought after the New Arrival, all nine pages read:
+  > Dana. Tomás. Yuki. Cole. June-ho. Margo. Six people stood where you stand now, and you have read what every one of them left behind. Nobody was there to answer them. This time somebody is.
+- The same thought, pages missing:
+  > Six people stood where you stand now. You found only some of the pages they left behind, and you still do not know all their names. But you know what to say to the next one.
+- Linda, first hand-off, one added sentence:
+  > And when you want fresh air: the back door of this lobby leads to the Prompt Garden, where three small jobs are waiting.
+
 ### 5.5 Epilogue (post-ceremony ambient state)
 
 Permanent world state after the finale (ASK-A6):
@@ -1160,6 +1175,163 @@ Existing ceremonies are unchanged mechanically. Canon: the actors clap **eight t
 perfect sync** (Ines's pre-beat line, §4.1). If clap audio/anim counts are configurable,
 pin them; if not, the line still works as flavor. The finale variant (§5.4) is the
 payoff: ragged, real applause.
+
+### 6.5 Teacher greetings, hand-offs and noticing the repetition (beta cycle 2, 2026-12-24)
+
+Tier T0 copy: tied to the lesson, never to the conspiracy, so it is safe at any point. No facts about the
+speaker's life; who teaches a lesson depends on the generator. A teacher with a tier line in §3 keeps it; the
+greeting is heard only by a player below that tier. Data: `TEACHER_GREETINGS` and `STORY_HANDOFFS` in
+`data/story_lines.js`, `echoThoughts` in `data/story_ambient.js`, `replies` in `data/story_scenes.js`.
+
+**Effective Prompting** (`ch05`)
+- `auto-ch05-l02` (Providing Context): "Row 14 of the price list looks like a mistake. It isn't, but nothing in the file tells you that, and nothing tells Claude either."
+- `auto-ch05-l03` (Iterative Prompting): "First drafts don't scare me. Say something rough, look at what comes back, then say it better. It's also how I order lunch."
+- `auto-ch05-l04` (Anatomy of a Good Prompt): "Tell me what to do, to which file, and where to stop, and we'll get along fine. Claude is the same about it."
+- `auto-ch05-test` (chapter test): "I look at one thing: can you ask for something and actually get it? Take the Quiz or the hands-on test, you choose."
+
+**Working with Files** (`ch06`)
+- `auto-ch06-l01` (Reading Files with Claude Code): "An old phone number is hiding in three of our files. Please don't fix anything yet. First, we only look."
+- `auto-ch06-l02` (Making Targeted Edits): "One line out, one line in, finished. If you came for big dramatic changes I'll disappoint you, but your files will be fine."
+- `auto-ch06-l03` (Multi-file Operations & The Safe Refactor Playbook): "Our product has a new name, and forty files still use the old one. We can change all forty today. Calmly, and in the right order."
+- `auto-ch06-l05` (Test-driven Prompting): "I can't check "make it good". I can check "under 120 words". Bring me words I can check and we'll be friends."
+- `auto-ch06-test` (chapter test): "The right file changed, and nothing else touched. That's all I'm looking for, in the Quiz or in the hands-on test."
+
+**Plan Mode** (`ch12`)
+- `auto-ch12-l01` (What is Plan Mode?): "Sixty loose files need sorting, and nobody moves a single one until I've seen the list. Sit down, this is my favourite kind of afternoon."
+- `auto-ch12-l02` (Shift+Tab: Switching Modes): "Look at the bottom line of the screen. I always do, before I touch anything. It tells you how much Claude may do without asking."
+- `auto-ch12-l04` (Reviewing Plans Before Execution): "This plan to raise our prices is neat, numbered and very convincing. It also forgets a whole group of clients. Come and find them."
+- `auto-ch12-l05` (Course-Correcting: Esc, Checkpoints and /rewind): "Breathe. You can stop Claude halfway, and you can take back the edits it made. I'll show you which key."
+- `auto-ch12-test` (chapter test): "I'm not interested in fast. Show me that you can stop and think before Claude starts, in the Quiz or in the hands-on test."
+
+**Slash Commands & Workflow** (`ch11`)
+- `auto-ch11-l01` (Essential Slash Commands): "The list of commands is long. You need about six of them every week. The rest you can look up, and nobody will think less of you."
+- `auto-ch11-l02` (/init and Project Setup): "Claude can write the first page about your folder by itself, in a minute. It may also include a holiday letter nobody has used for three years. So we read it together."
+- `auto-ch11-l03` (/help, /skills and /agents: Discoverability): "Before you build anything, look in the cupboard. Somebody has probably built it already. It's the most useful lazy habit I know."
+- `auto-ch11-l04` (Session Hygiene): "By the afternoon there are three finished jobs lying around, all in the way of the fourth. I can't work like that, and neither can Claude."
+- `auto-ch11-l05` (Sharing What You Build: Plugins): "You made something useful, and now three colleagues want it. You could explain it three times. I'd rather put it in a box with a label on it."
+- `auto-ch11-l06` (Review Before You Ship: /diff and /code-review): "Claude says "price updated". I say, show me. A whole row is missing from that list, and nobody mentioned it."
+- `auto-ch11-test` (chapter test): "Knowing a command is nice. Knowing when you'd use it is better, and that's my department. Quiz or hands-on test, both are fine with me."
+
+**CLAUDE.md & Context Management** (`ch03`)
+- `auto-ch03-l01` (What is CLAUDE.md?): "Claude starts every new session without a clue who we are. Don't take it personally. We leave a note on the desk, and I'll show you how to write it."
+- `auto-ch03-l02` (The Context Window and Context Rot): "Picture a desk. Now put every paper from a whole working day on it, and find me the one that matters. That's our subject."
+- `auto-ch03-l03` (Writing a Lean CLAUDE.md): "A line that doesn't earn its place goes. I'm strict about that, which is why this introduction is so short."
+- `auto-ch03-l04` (CLAUDE.md as a Team Document): "A customer should get the same tone from you as from Jordan. One shared page can do that, if we all agree on what's in it."
+- `auto-ch03-test` (chapter test): "A short page, clear rules, nothing left over. Show me that you know what to leave out, in the Quiz or in the hands-on test."
+
+**The Memory Framework** (`ch04`)
+- `auto-ch04-l01` (The Five Memory Layers): "Everything has a place. Learn the five places once, and you stop writing the same thing down three times."
+- `auto-ch04-l02` (What Belongs Where): "If the same rule lives in two files, one of them will be wrong some day. I'd like to talk to you about that. Quite seriously."
+- `auto-ch04-test` (chapter test): "Here's a fact. Where does it belong? That's the whole game, and you can play it as a Quiz or as a hands-on test."
+
+**Token Efficiency & Sessions** (`ch07`)
+- `auto-ch07-l01` (Understanding the Context Window Budget): "Each time you press Enter, Claude goes over the whole desk again, every sheet of it. Once you've seen that, you'll want to tidy up."
+- `auto-ch07-l02` (When to Use /clear): "You've told Claude three times that it has the wrong months. Don't tell it a fourth time. Clear the desk, and start with what you know now."
+- `auto-ch07-l03` (/compact and Summaries): "Halfway through a big job you don't throw everything away. You keep a good summary, and you decide what goes in it."
+- `auto-ch07-l04` (Structuring Long Sessions): "Nobody finishes the yearly report in one sitting. Write half a page before you go home, and tomorrow you'll know exactly where you were."
+- `auto-ch07-test` (chapter test): "I look at what you keep on the desk and what you clear away. Take the Quiz, or the hands-on test that Marcus wrote."
+
+**Skills: Foundations** (`ch08`)
+- `auto-ch08-l01` (What Are Skills?): "Every Friday Priya types the same half page, and some Fridays she forgets the tone. Let's write it down once and be done with it."
+- `auto-ch08-l02` (Progressive Disclosure: Why Skills Beat Static Config): "A cookbook on the shelf is no trouble at all. Ten cookbooks open on the desk, and you'll put fish in the cake."
+- `auto-ch08-l03` (Writing Your First Skill): "You need a folder, a text file, and a few clear sentences. That's all a first skill is, so there's no reason to be nervous."
+- `auto-ch08-l04` (Hook-based Skills): "Asking Claude to remember something is a wish. I teach the other kind, the kind that happens every single time, like a door that shuts by itself."
+- `auto-ch08-test` (chapter test): "A good recipe works for someone who has never met the cook. That's what I check, with a Quiz or a hands-on test."
+
+**Skills: Methodology** (`ch09`)
+- `auto-ch09-l01` (Walk Before You Codify): "Do the job by hand first. Three times. After that I'll believe you know how it goes, and so will you."
+- `auto-ch09-l02` (Documenting a Workflow Run): "What exactly did you correct yesterday? You see, it's gone already. Five minutes of notes would have kept it."
+- `auto-ch09-l03` (Writing the Skill from Observation): "You have notes from three real runs, so the hard part is over. We only write down what worked. No inventing, please."
+- `auto-ch09-l04` (Closing the Loop with learnings.md): "Five colleagues use your skill, and one of them just found a hole in it. Wonderful. Fix it, and write down why."
+- `auto-ch09-test` (chapter test): "I can tell a recipe that was tried from one that was only imagined. Show me that you can too, in the Quiz or in the hands-on test that Alex wrote."
+
+**Choosing Your Model** (`ch10`)
+- `auto-ch10-l01` (Meet the Engines): "Engelhardt, AI Operations. Most people never touch the dial, and use the big engine to fix a typo. I am going to teach you to choose. Sit."
+- `auto-ch10-l02` (Switching Models, Fast Mode and Effort): "Two dials and a turbo button. Please don't press the turbo button before I've told you what it costs."
+- `auto-ch10-l03` (Cost Economics & Prompt Caching): "Last month's bill is on the wall, and half of it was avoidable. I'm not angry. I only want you to see which half."
+- `auto-ch10-l04` (Matching Model to Task): "Fixing a comma with the biggest engine is like taking the lorry to buy milk. There's a small card that puts a stop to that."
+- `auto-ch10-test` (chapter test): "The job, the engine, and a reason. If the reason is good, we'll understand each other. Take the Quiz, or the hands-on test from Dr. Engelhardt's email."
+
+**MCP Servers & Integrations** (`ch13`)
+- `auto-ch13-l01` (What is MCP?): "Claude can read every file in your folder and still have no idea what's in your calendar. Today we give it a plug."
+- `auto-ch13-l02` (Connecting MCP Servers): "Our first connection can't break anything. It's a shelf of help pages, for reading only. I like a first step to be boring."
+- `auto-ch13-l03` (Common MCP Use Cases): "Which tickets have waited more than five days? Once things are connected, you just ask that. In those words. Isn't that lovely?"
+- `auto-ch13-l04` (Building a Simple MCP Server): "We have an equipment list in a program from 2014, and nothing in the world plugs into it. So let's have a plug made."
+- `auto-ch13-test` (chapter test): "Connect it, check it, and know what it may touch. Those are my three. Quiz or hands-on test, as you prefer."
+
+**Subagents & Delegation** (`ch14`)
+- `auto-ch14-l01` (Sam Okoye and the Dispatch Board): "Sam Okoye. See this board? Every card is a helper with one job. I don't type any more. I dispatch."
+- `auto-ch14-l02` (Custom Subagent Types in .claude/agents/): "A helper without a job description helps with everything, badly. Let's write one that checks replies and leaves the rest alone."
+- `auto-ch14-l03` (Parallel vs Sequential Dispatch): "Before you send out three helpers at once, ask yourself one thing. Does any of them need what another one finds? If so, they queue."
+- `auto-ch14-l04` (Multi-Session Command Center): "Three windows, three projects, and one of them is waiting for your OK to delete forty files. It helps to know which one."
+- `auto-ch14-l05` (Agent Teams (Experimental)): "Most helpers only report to you. Mine argue with each other first. It's an experiment, it isn't cheap, and now and then it's exactly right."
+- `auto-ch14-l06` (Parallel Work: Worktrees and Background Sessions): "Claude is rewriting a page, and a customer needs one price on that same page changed now. Two pens, one sheet of paper. I know a way out."
+- `auto-ch14-test` (chapter test): "Anyone can hand out work. I look at what you hand out, and what you ask to get back. Quiz or hands-on test, your call."
+
+**Settings, Permissions & Hooks** (`ch15`)
+- `auto-ch15-l01` (Rena Vasquez and the Three settings.json Files): "Vasquez. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files."
+- `auto-ch15-l02` (Permissions: Allow, Ask, Deny): "Yes, ask me, no. Every rule in this room is one of those three. When they disagree, no wins."
+- `auto-ch15-l03` (Claude Code Hook Events): "I like a rule that says no by itself, at the very moment Claude reaches for the contracts folder. Come and see how it's made."
+- `auto-ch15-l04` (Status Line, Output Styles & Headless Mode): "Answers too long? Nothing useful at the bottom of the screen? Work that should run without a chat? Good. I have all three."
+- `auto-ch15-test` (chapter test): "A rule has to hold when you're not in the room. That's how I read yours, whether you take the Quiz or the hands-on test."
+
+**Remote & Headless Claude Code** (`ch16`)
+- `auto-ch16-l01` (Why Run Claude Code on a Remote Box?): "You close the laptop, and Claude stops too. So let me introduce you to a computer that never goes home."
+- `auto-ch16-l02` (SSH Access to Your Remote Box): "This computer has no screen, and you never have to go and visit it. We talk to it from here, through a line nobody else can read."
+- `auto-ch16-l03` (Installing Node.js and Claude Code): "You've installed Claude before. Now we do it on a machine that stands somewhere else. Read every message, skip nothing, and it goes quickly."
+- `auto-ch16-l04` (Persistent Sessions with tmux): "You're on the train, Claude is working, and here comes the tunnel. Normally that's the end of it. Not today."
+- `auto-ch16-l05` (Remote-Box CLAUDE.md and Final Integration): "Claude has just moved into a building it has never seen. Let's leave it a note: where things are, and that there is no screen."
+- `auto-ch16-l06` (Scheduled Automation with Human Gates): "Friday, six in the morning, and the report writes itself. At nine a person reads it before anyone else does. On that second part I don't bargain."
+- `auto-ch16-l07` (Remote Control: Your Machine, Your Phone): "Some people set up a whole server because they wanted to look at one thing from the sofa. Let me save you the trouble."
+- `auto-ch16-l08` (Recurring Work: /loop, /goal and /schedule): "Again and again, until it's done, or at eight o'clock sharp? Those are three different wishes, and there's a command for each."
+- `auto-ch16-test` (chapter test): "Work that nobody watches has to be set up better than work you're sitting next to. Quiz or hands-on test, and take your time over it."
+
+**Hand-offs.** The game finishes the sentence with the next person and lesson. Taken in play order.
+
+**After a lesson**
+- "Nicely done, you've got it. Next, go and see … for …"
+- "Good. That's one thing you won't have to look up any more. From here, go and see … for …"
+- "That's all of it. No small print. Now go and see … for …"
+- "You listened, I can tell. When you're ready, go and see … for …"
+- "Right, I'm happy with that. Don't stop while you're warm: go and see … for …"
+- "Lovely. Try it on a file of your own some time this week. But first, go and see … for …"
+- "And that was it. You can uncross your arms. Whenever you like, go and see … for …"
+- "That makes one tick on my list and one on yours. Your next stop: go and see … for …"
+- "Keep that one. You'll need it sooner than you think. After me, go and see … for …"
+- "Good work. I have nothing to add, and I looked. So go and see … for …"
+- "There, that wasn't so bad. Take a breath, then go and see … for …"
+
+**After a passed chapter test**
+- "That's a pass. Well earned. Next, go and see … for …"
+- "Passed. I'll put that in writing. From here, go and see … for …"
+- "You passed, and I don't give those away. Now go and see … for …"
+- "Passed. You may look a little pleased with yourself. After that, go and see … for …"
+- "That's the chapter done, signed and stamped. When you're ready, go and see … for …"
+
+**Noticing the repetition (T0–T2).** The third time a staff member (or Ines) gives the same answer, the player
+thinks one of these, once per person. It may sound odd but never says why; TWIST 1 does that.
+
+- Tania: *She said that before. Word for word.*
+- Arno Beck: *The same sentence. He even took a breath in the same place.*
+- Stan Vesely: *Third time. He hasn't changed a single word.*
+- Dev Kapoor: *I came back later, and I got the same answer.*
+- Marta Lindqvist: *Either I'm tired, or she just said that exactly the way she said it before.*
+- Theo Brandt: *I could say it along with him by now.*
+- Suki Tanabe: *The same words, and the same smile at the end of them.*
+- Ines: *The same words again. But she watched my face while she said them.*
+- other: *I've heard that before. Word for word.*
+
+**Replies to two-answer beats.** One sentence that answers the choice; the rest of the beat is unchanged.
+
+- `inesAnticipates`
+  - [Lucky guess.] → "Grown-ups always say that." …then "It's not a guess.…"
+  - [...how did you know that?] → "You asked how! Hardly anybody asks how." …then "It's not a guess.…"
+- `twist2`
+  - [That's monstrous.] → "Monstrous. Good. Keep hold of that word." …then "It's both.…"
+  - [That's… actually good curriculum design.] → "Good design. Fine. Don't stop at that word." …then "It's both.…"
+- `mayaScene`
+  - [It's a succession plan.] → "That's what it turns into, if it works." …then "It's my trust checklist.…"
+  - [It's a trust checklist.] → "Yes. You're the first one to call it by its name." …then "It's my trust checklist.…"
 
 ---
 

@@ -18,6 +18,7 @@
 //     past — closing early never burns the scene
 //
 // Beat shape: { speaker?: {name, role, portrait}, text, choices?: [..],
+//               replies?: [..] (one per choice, opens the NEXT beat's text),
 //               action?: 'handlerName', thought?: true (italic, the player
 //               thinking), paper?: 'text on a sheet shown on the card' }
 // Scene shape: { id, promptLabel?, speaker: {..}, beats: [..], endLabel? }
@@ -52,14 +53,20 @@ export function runScene(def, { pitch = 1.0, onComplete, onAbort } = {}) {
 
 // Advance to the next beat (E / Enter / Continue button). When the
 // typewriter is still revealing, the first press just skips to the full
-// text — the second press advances. Multi-choice beats require a click
-// (keyboard advance is a no-op) so the player actually picks a line.
+// text — the second press advances. On a beat with choices that takes the
+// highlighted (first) one; keys 1, 2, … pick any of them (chooseScene). A beat
+// stays for at least MIN_BEAT_MS, so nobody runs through a scene by accident.
+const MIN_BEAT_MS = 600;
+const tooSoon = () => performance.now() - active.shownAt < MIN_BEAT_MS;
 export function advanceScene() {
   if (!active) return;
   if (ctx.skipTypewriter()) return;              // reveal first
-  const beat = active.def.beats[active.idx];
-  if (beat.choices && beat.choices.length > 1) return;  // must click
-  _next();
+  chooseScene(0);
+}
+
+export function chooseScene(i) {
+  if (!active || tooSoon()) return;
+  ctx.getDialogueEl()?.querySelector(`.dlg-choice[data-choice="${i}"]`)?.click();
 }
 
 // Abort: close without marking seen. The trigger condition stays true,
@@ -72,7 +79,7 @@ export function abortScene() {
   if (onAbort) { try { onAbort(); } catch (e) { console.warn('[scene] onAbort failed', e); } }
 }
 
-function _next() {
+function _next(choice = 0) {
   if (!active) return;
   if (active.idx >= active.def.beats.length - 1) {
     // Final beat completed — THIS is the only path that resolves the scene.
@@ -82,6 +89,8 @@ function _next() {
     if (onComplete) { try { onComplete(); } catch (e) { console.warn('[scene] onComplete failed', e); } }
     return;
   }
+  // What the player picked is answered at the start of the next beat.
+  active.lead = active.def.beats[active.idx].replies?.[choice] || '';
   active.idx++;
   _renderBeat();
 }
@@ -100,6 +109,7 @@ function _esc(s) {
 }
 
 function _renderBeat() {
+  active.shownAt = performance.now();
   const { def, idx, pitch } = active;
   const beat = def.beats[idx];
   const sp = beat.speaker || def.speaker || { name: '???', role: '', portrait: '💬' };
@@ -108,8 +118,9 @@ function _renderBeat() {
   let buttonsHtml;
   if (beat.choices && beat.choices.length) {
     buttonsHtml = beat.choices
-      .map((c, i) => `<button class="btn-primary dlg-choice" data-choice="${i}">${_esc(c)}</button>`)
+      .map((c, i) => `<button class="${i ? 'btn-secondary' : 'btn-primary'} dlg-choice" data-choice="${i}">${beat.choices.length > 1 ? `<kbd class="dlg-key" aria-hidden="true">${i + 1}</kbd>` : ''}${_esc(c)}</button>`)
       .join('');
+    if (beat.choices.length > 1) buttonsHtml += `<div class="dlg-keyhint">Press ${beat.choices.map((_, i) => i + 1).join(' or ')}. Enter takes the first one.</div>`;
   } else {
     buttonsHtml = `<button class="btn-primary dlg-choice" data-choice="0">${
       _esc(isLast ? (def.endLabel || '…') : 'Continue →')
@@ -122,7 +133,7 @@ function _renderBeat() {
     <div class="dlg-card">
       <button class="dlg-close" aria-label="Close">×</button>
       <div class="dlg-header">
-        <div class="dlg-portrait">${sp.portrait || '💬'}</div>
+        <div class="dlg-portrait">${window.Icons.svg('person')}</div>
         <div class="dlg-who">
           <div class="dlg-name">${_esc(sp.name || '')}</div>
           <div class="dlg-role">${_esc(sp.role || '')}</div>
@@ -141,14 +152,16 @@ function _renderBeat() {
   // Each beat in its speaker's own voice (Ines, Marcus and Maya all used to
   // share the default one).
   try { ctx.setSpeaker?.(sp); } catch {}
-  ctx.startTypewriter(d.querySelector('[data-typewriter]'), beat.text || '', pitch);
+  const text = [active.lead, beat.text].filter(Boolean).join(' ');
+  ctx.startTypewriter(d.querySelector('[data-typewriter]'), text, pitch);
 
   d.querySelector('.dlg-close').onclick = () => abortScene();
   for (const btn of d.querySelectorAll('.dlg-choice')) {
-    btn.onclick = () => {
+    btn.onclick = (e) => {
+      if (e?.isTrusted && active && tooSoon()) return;   // a double click, a held key
       ctx.playUi('click');
       ctx.skipTypewriter();
-      _next();
+      _next(Number(btn.dataset.choice) || 0);
     };
   }
 

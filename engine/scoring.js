@@ -1,17 +1,26 @@
-// Points curve (2026-12-22, owner): the main path of chapters 1-16 gives about
-// 20,300 PP. The top title is not bought with points: "VP of AI" is awarded by
-// the ending (Maya's ceremony); its `min` only drives the progress bar.
+// Points curve 3 (beta, 2026-12-24): a new title every second chapter, and the
+// last one that is earned (Director) after chapter 15 or in the final chapter.
+//   chapter              1    3     5     7     9     11    13     15     17
+//   Quiz, no extras    550  1751  3390  4827  6362  8255  10445  13135  14305
+//   Quiz and extras    750  2141  3990  5597  7292  9390  11935  14775  15975
+//   verified, extras   950  2795  5170  7375  9740 12580  15985  19785  21465
+// (points after that chapter; extras = garden, practice, right first answers,
+// pages; without the optional chapter 16.) The points alone would let the last
+// row run ahead, so a title also waits for its chapter: 1, 3, 5 ... 15.
+// A save made on an older curve keeps its level (levelFloor, engine/progress.js).
+// The top title is not bought with points: "VP of AI" is awarded by the ending
+// (Maya's ceremony); its `min` only drives the progress bar.
 const LEVELS = [
   { min: 0,    label: 'New Hire',         rank: 'Grade 1' },
-  { min: 300,  label: 'Junior Associate', rank: 'Grade 2' },
-  { min: 800,  label: 'Associate',        rank: 'Grade 3' },
-  { min: 1500, label: 'Senior Associate', rank: 'Grade 4' },
-  { min: 2500, label: 'Consultant',       rank: 'Grade 5' },
-  { min: 4500, label: 'Senior Consultant',rank: 'Grade 6' },
-  { min: 7000, label: 'Manager',          rank: 'Grade 7' },
-  { min: 10000,label: 'Senior Manager',   rank: 'Grade 8' },
-  { min: 14000,label: 'Director',         rank: 'Grade 9' },
-  { min: 21000,label: 'VP of AI',         rank: 'Grade 10' },
+  { min: 500,  label: 'Junior Associate', rank: 'Grade 2' },
+  { min: 2000, label: 'Associate',        rank: 'Grade 3' },
+  { min: 3800, label: 'Senior Associate', rank: 'Grade 4' },
+  { min: 5400, label: 'Consultant',       rank: 'Grade 5' },
+  { min: 7000, label: 'Senior Consultant',rank: 'Grade 6' },
+  { min: 9100, label: 'Manager',          rank: 'Grade 7' },
+  { min: 11600,label: 'Senior Manager',   rank: 'Grade 8' },
+  { min: 13500,label: 'Director',         rank: 'Grade 9' },
+  { min: 15500,label: 'VP of AI',         rank: 'Grade 10' },
 ];
 
 const TOP = LEVELS.length - 1;
@@ -24,23 +33,44 @@ function finaleSeen() {
   } catch { return false; }
 }
 
+// Chapters of the main path passed so far. Title number n (1 = Junior Associate)
+// waits for chapter 2n - 1.
+const mainPassed = (progress) => (window.CURRICULUM || []).filter(c => !c.sideQuest && window.Progress?.isChapterTestPassed(progress, c)).length;
+const titleChapter = (idx) => (idx > 0 && idx < TOP ? 2 * idx - 1 : 0);
+
 // levelFloor: the level a save had reached on the old, lower points curve
 // (set once by engine/progress.js), so nobody is demoted.
 function getLevel(xp, progress = window.App?.progress) {
   let idx = 0;
-  for (let i = 0; i < TOP; i++) if (xp >= LEVELS[i].min) idx = i;
+  const passed = progress?.testResults && window.CURRICULUM?.length ? mainPassed(progress) : Infinity;
+  for (let i = 0; i < TOP; i++) if (xp >= LEVELS[i].min && passed >= titleChapter(i)) idx = i;
   idx = Math.max(idx, Math.min(TOP, progress?.levelFloor || 0));
   if (finaleSeen()) idx = TOP;
   const current = LEVELS[idx];
   const next = LEVELS[idx + 1] || null;
+  // The next title waits for this chapter (0 = only for points).
+  const nextChapter = next && passed < titleChapter(idx + 1) ? titleChapter(idx + 1) : 0;
   const progressToNext = next
     ? Math.max(0, Math.min(100, Math.round(((xp - current.min) / (next.min - current.min)) * 100)))
     : 100;
-  return { ...current, next, progressToNext };
+  return { ...current, next, nextChapter, progressToNext: nextChapter ? Math.min(90, progressToNext) : progressToNext };
 }
 
 function getLevelLabel(xp) {
   return getLevel(xp).label;
+}
+
+// Place on the ladder: 0 (New Hire) to 9 (VP of AI).
+function getLevelIndex(xp, progress = window.App?.progress) {
+  const { label } = getLevel(xp, progress);
+  return LEVELS.findIndex(l => l.label === label);
+}
+
+// The title as other people see it. The optional chapter 16 adds a suffix.
+function getTitle(progress = window.App?.progress) {
+  const label = getLevel(progress?.totalXP || 0, progress).label;
+  const side = (window.CURRICULUM || []).find(c => c.sideQuest);
+  return side && window.Progress?.isChapterTestPassed(progress, side) ? `${label}, Remote Ops` : label;
 }
 
 // How sure is this title? "verified" only when every chapter the player passed
@@ -68,7 +98,7 @@ function getTitleProof(progress = window.App?.progress) {
   const note = kind === 'none' ? ''
     : kind === 'verified' ? 'The game ran Claude Code on your computer and checked every chapter you passed.'
     : verified ? `${done} The game checked ${verified} of your runs itself.`
-    : passed.some(([, k]) => k !== 'quiz') ? `${done} Self-reported: you ran Claude Code yourself and pasted what it said.`
+    : passed.some(([, k]) => k !== 'quiz') ? `${done} Self-reported: the answers were pasted, so the game did not see the runs.`
     : passed.length ? `${done} Passed with the Quiz.` : '';
   return { title, kind, label: kind === 'none' ? title : `${title} (${kind})`, note, verified, passed: passed.length };
 }
@@ -77,4 +107,4 @@ function formatXP(xp) {
   return xp.toLocaleString() + ' PP';
 }
 
-window.Scoring = { getLevel, getLevelLabel, getTitleProof, formatXP };
+window.Scoring = { LEVELS, getLevel, getLevelLabel, getLevelIndex, getTitle, getTitleProof, formatXP };

@@ -47,7 +47,7 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true,
 let lines = [], errors = [];
 try {
   const page = await (await browser.newContext()).newPage();
-  await page.addInitScript(() => { try { localStorage.setItem('ccq_graphics', 'low'); } catch {} });
+  await page.addInitScript(() => { try { localStorage.setItem('ccq_graphics', 'high'); } catch {} });
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
   await page.goto(`http://127.0.0.1:${server.address().port}/?audit=world`, { waitUntil: 'networkidle' });
   await page.evaluate(() => App.navigate('play'));
@@ -65,15 +65,26 @@ try {
         const sceneId = T.pendingSceneFor(npc);
         T.openDialogue(npc);
         if (!T.isSceneActive()) { T.showHeroBeat(); T.closeDialogue(); return; }
-        const beats = window.STORY_SCENES[sceneId].beats.length;
-        for (let i = 1; i < beats; i++) dlg().querySelector('.dlg-choice').click();
-        dlg().querySelector('.dlg-close').click();
+        // Once per answer: a beat with `replies` has a different next line for each.
+        const { beats, endLabel } = window.STORY_SCENES[sceneId];
+        const takes = Math.max(1, ...beats.map((b) => b.replies?.length || 1));
+        for (let take = 0; take < takes; take++) {
+          if (take) T.openDialogue(npc);
+          for (let i = 1; i < beats.length; i++) {
+            const c = dlg().querySelectorAll('.dlg-choice');
+            if (c[0].textContent === endLabel) break;   // beats with an unmet `when` are left out
+            c[Math.min(take, c.length - 1)].click();
+          }
+          dlg().querySelector('.dlg-close').click();
+        }
         window.Story.markSceneSeen(sceneId);
         if (sceneId === 'mayaScene') window.Story.markSceneSeen('finale');
       }
     };
     const P = window.Progress;
-    for (const who of ['hero', 'heroine']) {
+    // The optional chapter changes what some people say, so: with and without it.
+    const side = window.CURRICULUM.find((c) => c.sideQuest);
+    for (const [who, withSide] of [['hero', true], ['heroine', true], ['hero', false], ['heroine', false]]) {
       localStorage.removeItem('ccq_story');
       P.reset?.(); window.Story.reset?.();
       window.App.progress = { ...P.load(), playerName: 'Test', playerCharacter: who };
@@ -90,15 +101,21 @@ try {
           if (n.id === 'newhire' && t < 7) continue;
           if (n.id === 'maya' && t < 6) continue;
           // a floor is rebuilt later than the tier changes: this act's line
-          talk(typeof n.ambientSlot === 'number' ? { ...n, intro: T.ambientLineForSlot(n.ambientSlot) } : n);
+          // three times before the twist: the player notices the repetition
+          for (let i = 0; i < (t < 3 ? 3 : 1); i++) talk(typeof n.ambientSlot === 'number' ? { ...n, intro: T.ambientLineForSlot(n.ambientSlot) } : n);
         }
         for (const n of met) { talk(n); talk(n); }
         for (const id of Object.keys(window.STORY_DOCS || {})) { T.openInspectCard(id); T.closeDialogue(); }
       };
       for (let step = 0; step < 200; step++) {
         newTier();
-        const ref = T.getObjectiveRef();
+        let ref = T.getObjectiveRef();
         if (!ref) break;
+        if (side && withSide && window.CURRICULUM.find((c) => c.id === ref.chapterId)?.capstone) {
+          const l = side.lessons.find((x) => !P.isLessonComplete(window.App.progress, x.id));
+          if (l) ref = { kind: 'lesson', chapterId: side.id, lessonId: l.id };
+          else if (!P.isTestCleared(window.App.progress, side.practicalTest.id)) ref = { kind: 'test', chapterId: side.id, testId: side.practicalTest.id };
+        }
         const npc = byStep(ref);
         if (npc) { talk(npc); talk(npc); }
         for (const n of npcs) if (n.chapterId === ref.chapterId && n !== npc && !met.includes(n)) talk(n);

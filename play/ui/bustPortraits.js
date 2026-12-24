@@ -18,7 +18,10 @@ export function clearBust(host) {
 //
 // The picture is a sibling of the card, not a child: the card scrolls when it is
 // tall, and a scrolling box would cut the picture off at its top edge.
-export function applyBust(portraitEl, file, onMissing) {
+//
+// `repaint(img)` may return another picture address to show instead: the shared
+// portraits in this person's own colours.
+export function applyBust(portraitEl, file, onMissing, repaint) {
   const card = portraitEl?.closest('.dlg-card');
   const host = card?.parentElement;
   if (!host) return false;
@@ -28,18 +31,27 @@ export function applyBust(portraitEl, file, onMissing) {
   if (!P.ready()) {
     // The list of pictures is still on its way: small face now, bust after.
     const mine = turn;
-    P.load().then(() => { if (mine === turn && card.isConnected && P.has(file)) place(host, card, file, onMissing); });
+    P.load().then(() => { if (mine === turn && card.isConnected && P.has(file)) place(host, card, file, onMissing, repaint); });
     return false;
   }
   if (!P.has(file)) return false;
-  place(host, card, file, onMissing);
+  place(host, card, file, onMissing, repaint);
   return true;
 }
 
-function place(host, card, file, onMissing) {
+function place(host, card, file, onMissing, repaint) {
   const img = window.Portraits.image(file);
   img.className = 'dlg-bust';
-  const show = () => img.classList.add('ready');
+  let painted = false;
+  const show = () => {
+    if (repaint && !painted) {
+      painted = true;
+      let url = null;
+      try { url = repaint(img); } catch (e) { console.warn('[portraits] repaint failed:', e); }
+      if (url) { img.onload = show; img.src = url; return; }
+    }
+    img.classList.add('ready');
+  };
   if (img.complete && img.naturalWidth) show();
   else img.onload = show;
   img.onerror = () => {

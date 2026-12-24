@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Claude Code Quest (unofficial training game)</title>
   <meta name="description" content="An unofficial story game that teaches Claude Code. Not affiliated with or endorsed by Anthropic.">
-  <link rel="stylesheet" href="style.css?v=20261223a">
+  <link rel="stylesheet" href="style.css?v=20261224a">
   <link rel="stylesheet" href="ui/practice.css?v=20261222a">
+  <!-- The look of the whole interface: tokens, panels, buttons. After the other two. -->
+  <link rel="stylesheet" href="ui/skin.css?v=20261224a">
+  <link rel="icon" type="image/svg+xml" href="ui/brand/kedash-mark.svg">
 </head>
 <body>
 
@@ -49,10 +52,10 @@
 
   <header id="mobile-header" class="mobile-header">
     <div class="mobile-header-brand">
-      <span aria-hidden="true">🏢</span>
-      <span>Claude Code Quest</span>
+      <img class="kedash-mark" src="ui/brand/kedash-mark.svg" alt="" width="32" height="32">
+      <span class="mh-name">Claude Code Quest</span>
     </div>
-    <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+    <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
   </header>
   <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
@@ -65,6 +68,8 @@
   <script src="engine/evaluator.js?v=20261203b"></script>
   <script src="engine/scoring.js?v=20260524d"></script>
   <script src="engine/portraits.js?v=20261223a"></script>
+  <!-- The drawn icon set, trophy art and wordmark (window.Icons); uses nothing else. -->
+  <script src="ui/icons.js?v=20261224a"></script>
 
   <!-- Data -->
   <script src="data/facts.js?v=20261203a"></script>
@@ -107,14 +112,14 @@
   <script src="data/story_ambient.js?v=20260610b"></script>
 
   <!-- Achievements (depends on Progress + CURRICULUM) -->
-  <script src="engine/achievements.js?v=20260614a"></script>
+  <script src="engine/achievements.js?v=20261224a"></script>
 
   <!-- UI -->
-  <script src="ui/dashboard.js?v=20261222a"></script>
+  <script src="ui/dashboard.js?v=20261224a"></script>
   <script src="ui/practice.js?v=20261222a"></script>
-  <script src="ui/lesson.js?v=20261222a"></script>
-  <script src="ui/test.js?v=20261223a"></script>
-  <script src="ui/shop.js?v=20261222a"></script>
+  <script src="ui/lesson.js?v=20261224a"></script>
+  <script src="ui/test.js?v=20261224a"></script>
+  <script src="ui/shop.js?v=20261224a"></script>
 
   <!-- 3D Play Mode (Three.js, ES module via importmap) -->
   <!-- Vendored three.js 0.169 — no CDN dependency, no offline failure mode.
@@ -130,10 +135,10 @@
     }
   }
   </script>
-  <script type="module" src="play/play.js?v=20261223a"></script>
+  <script type="module" src="play/play.js?v=20261224a"></script>
 
   <!-- App Bootstrap -->
-  <script src="app.js?v=20261222a"></script>
+  <script src="app.js?v=20261224a"></script>
 
 </body>
 </html>

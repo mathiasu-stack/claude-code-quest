@@ -61,6 +61,21 @@ window.STORY_AMBIENT = {
     'Busy week. For real this time.',
   ],
 
+  // The third time someone gives the same answer, the player notices (scenario
+  // §6.5). Once per person, and only before TWIST 1 explains the loop. These
+  // may sound odd, but never say why: no "actor", "script" or "loop".
+  echoThoughts: {
+    tania: 'She said that before. Word for word.',
+    partner: 'The same sentence. He even took a breath in the same place.',
+    folderman: 'Third time. He hasn\'t changed a single word.',
+    'ambient-0': 'I came back later, and I got the same answer.',
+    'ambient-1': 'Either I\'m tired, or she just said that exactly the way she said it before.',
+    'ambient-2': 'I could say it along with him by now.',
+    'ambient-3': 'The same words, and the same smile at the end of them.',
+    ines: 'The same words again. But she watched my face while she said them.',
+    other: 'I\'ve heard that before. Word for word.',
+  },
+
   // Resolve the active set for a story tier (see storyState.deriveTier).
   setForTier(tier) {
     if (tier >= 7) return this.postFinale;

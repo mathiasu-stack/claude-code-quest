@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { placeCompoundChild } from '../world/compoundChildren.js';
+import { drawWordmark } from '../world/brand.js';
 import { reducedMotion } from '../ui/motion.js';
 
 const OWNER = 'reception_centerpiece';
@@ -102,13 +103,11 @@ export function buildReceptionCenterpiece(scene, decoTickers) {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 256;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#0a0a14'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#14203a'; ctx.fillRect(0, 0, c.width, c.height);
   ctx.strokeStyle = '#c9a44c'; ctx.lineWidth = 10;
   ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
-  ctx.fillStyle = '#ffd76b';
-  ctx.font = '900 130px "Cinzel", "Trajan Pro", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('KEDASH', c.width / 2, c.height * 0.42);
+  drawWordmark(ctx, c.width / 2, c.height * 0.40, 104);
   ctx.fillStyle = '#fff8e0';
   ctx.font = '44px "Segoe UI", system-ui, sans-serif';
   ctx.fillText('Empowering Engineers Since Now™', c.width / 2, c.height * 0.78);

@@ -76,12 +76,14 @@ function ensureBuilt(host) {
     el('div', { class: 'lo-title', id: 'lo-title' }, ['Lesson']),
     el('div', { class: 'lo-actions' }, [
       (() => {
-        const b = el('button', { class: 'lo-min-btn', type: 'button', 'aria-label': 'Minimize' }, ['—']);
+        const b = el('button', { class: 'lo-min-btn', type: 'button', 'aria-label': 'Minimize' }, []);
+        b.innerHTML = window.Icons.svg('minus');
         b.addEventListener('click', () => _api.toggleMinimize());
         return b;
       })(),
       (() => {
-        const b = el('button', { class: 'lo-close-btn', type: 'button', 'aria-label': 'Close' }, ['×']);
+        const b = el('button', { class: 'lo-close-btn', type: 'button', 'aria-label': 'Close' }, []);
+        b.innerHTML = window.Icons.svg('close');
         b.addEventListener('click', () => _api.close());
         return b;
       })(),
@@ -125,8 +127,8 @@ const _api = {
     // Set the dynamic skin metadata.
     const ch = window.CURRICULUM?.find(c => c.id === info.chapterId);
     const lesson = ch?.lessons.find(l => l.id === info.lessonId);
-    document.getElementById('lo-eyebrow').textContent =
-      ch ? `${ch.icon} ${ch.title}` : 'Chapter';
+    document.getElementById('lo-eyebrow').innerHTML =
+      ch ? `${window.Icons.chapter(ch.id)} ${ch.title}` : 'Chapter';
     document.getElementById('lo-title').textContent =
       isTest ? 'Chapter test' : (lesson ? lesson.title : 'Lesson');
 

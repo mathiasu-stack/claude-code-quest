@@ -41,7 +41,83 @@ const FAMILIES = {
   walnut_panel:      { file: 'walnut_panel.jpg',      scale: 1.2, flat: 0x7b5638, roughness: 0.58, bump: 0.4 },
   acoustic_ceiling:  { file: 'acoustic_ceiling.jpg',  scale: 1.2, flat: 0xe6e2d9, roughness: 0.95 },
   wall_plaster:      { file: 'wall_plaster.jpg',      scale: 3.0, flat: 0xefece6, roughness: 0.92 },
+  brick:             { draw: drawBrick,               scale: 1.2, flat: 0x9a6248, roughness: 0.95, bump: 0.8 },
 };
+
+// Running-bond brick, 1.2 m square, drawn once (floor 3). Seeded, so it is the
+// same wall on every visit.
+function drawBrick() {
+  const S = isLowGraphics() ? 512 : 1024, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d'), rows = 16, cols = 5, h = S / rows, w = S / cols, gap = S / 128;
+  g.fillStyle = '#b3a692'; g.fillRect(0, 0, S, S);
+  let n = 7;
+  const rnd = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+  for (let r = 0; r < rows; r++) {
+    for (let k = 0; k < cols; k++) {
+      const x = k * w + (r % 2) * w / 2, l = 38 + rnd() * 14, tone = `hsl(${13 + rnd() * 9} ${30 + rnd() * 16}% ${l}%)`;
+      for (const ox of [0, -S]) {
+        if (ox && x + w <= S) continue;
+        g.fillStyle = tone; g.fillRect(x + ox + gap / 2, r * h + gap / 2, w - gap, h - gap);
+        g.fillStyle = 'rgba(255,235,210,0.10)'; g.fillRect(x + ox + gap / 2, r * h + gap / 2, w - gap, gap * 0.6);
+        g.fillStyle = 'rgba(30,12,6,0.16)'; g.fillRect(x + ox + gap / 2, (r + 1) * h - gap * 1.1, w - gap, gap * 0.6);
+      }
+    }
+  }
+  for (let i = 0; i < 5000; i++) { g.fillStyle = rnd() > 0.5 ? 'rgba(255,240,220,0.07)' : 'rgba(40,16,8,0.09)'; g.fillRect(rnd() * S, rnd() * S, S / 340, S / 340); }
+  return c;
+}
+
+// ─── Grades ─────────────────────────────────────────────────────────────────
+// One walnut picture, four woods: the texture's colour is re-graded in the
+// shader (saturation, gain per channel, lift), so the floors differ without a
+// single new file. Also used on the furniture models (gradeFurniture).
+const GRADES = {
+  ash:    { sat: 0.18, gain: [3.4, 3.55, 3.5], lift: 0.12 },    // floor 2: pale, cool
+  ply:    { sat: 0.85, gain: [3.3, 2.9, 2.5], lift: 0.02 },    // floor 3: light plywood
+  ebony:  { sat: 0.65, gain: [0.62, 0.50, 0.44], lift: 0.008 },   // floor 4: near black
+  steel:  { sat: 0.10, gain: [2.2, 2.5, 2.7], lift: 0.03 },
+  rust:   { sat: 0.12, gain: [5.4, 1.9, 0.95], lift: 0.012 },
+  linen:  { sat: 0.30, gain: [0.95, 0.99, 1.02], lift: 0 },
+  canvas: { sat: 0.55, gain: [0.80, 0.58, 0.38], lift: 0 },
+  oxblood: { sat: 0.15, gain: [0.24, 0.045, 0.045], lift: 0.004 },
+  onyx:   { sat: 0.2, gain: [0.9, 0.75, 0.7], lift: 0.002 },
+};
+export function applyGrade(m, name) {
+  const g = GRADES[name];
+  if (!g) return m;
+  m.userData.grade = name;
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.ccqSat = { value: g.sat };
+    shader.uniforms.ccqGain = { value: new THREE.Vector3(...g.gain) };
+    shader.uniforms.ccqLift = { value: g.lift };
+    shader.fragmentShader = 'uniform float ccqSat, ccqLift; uniform vec3 ccqGain;\n' + shader.fragmentShader.replace('#include <map_fragment>',
+      '#include <map_fragment>\n  diffuseColor.rgb = clamp( mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, ccqSat ) * ccqGain + ccqLift, 0.0, 0.92 );');
+  };
+  m.customProgramCacheKey = () => 'ccq-grade';
+  return m;
+}
+
+// The furniture kit in each floor's own wood and cloth. Models share their
+// materials between copies, so there is one graded copy per model and floor.
+const WOODEN = /^(kit_(desk|table|credenza|shelving|coffee|printer)|bookshelf|table_lamp)/, SOFT = /^kit_(armchair|chair)/, PALE = /^kit_sofa/;
+const FLOOR_FURNITURE = { 2: ['ash', 'steel', 'linen'], 3: ['ply', 'rust', 'canvas'], 4: ['ebony', 'onyx', 'oxblood'] };
+const _graded = new Map();
+export function gradeFurniture(root, floor) {
+  const set = FLOOR_FURNITURE[floor];
+  if (!set) return;
+  root.traverse((o) => {
+    const id = o.userData.decorationId;
+    const grade = !id ? null : WOODEN.test(id) ? set[0] : SOFT.test(id) ? set[1] : PALE.test(id) ? set[2] : null;
+    if (!grade) return;
+    o.traverse((p) => {
+      if (!p.isMesh || Array.isArray(p.material) || !p.material?.isMeshStandardMaterial || p.material.userData.grade) return;
+      const key = `${p.material.uuid}|${grade}`;
+      if (!_graded.has(key)) _graded.set(key, applyGrade(p.material.clone(), grade));
+      p.material = _graded.get(key);
+    });
+  });
+}
 
 // ─── Rooms ──────────────────────────────────────────────────────────────────
 // floor      family for the floor; floorTint multiplies its colour
@@ -56,6 +132,9 @@ const FAMILIES = {
 // light      colour of the ceiling light panels
 // zones      what breaks up the bare floor, see ZONE KINDS below
 // services   true = ducts and copper pipes under the ceiling along the walls
+// woodGrade, floorGrade  a name in GRADES: another wood out of the same picture
+// panelTop   height of the wall panels; accentFamily = family of the accent wall
+// lights     'square' panels, 'strip' = long lines, 'spots' = small warm downlights
 // path       { from, to }: a stone path with brass strips along z, from the room's middle
 // decor      what hangs on the clear wall stretches: { back: [...], side: [...] },
 //            each a list of { at, kind }, at = distance from the middle of the
@@ -64,6 +143,7 @@ const FAMILIES = {
 const DEFAULTS = {
   floor: 'carpet_tiles', floorTint: 0xffffff, border: 0xb0a89e, accent: '#1a2744', accentWall: 'back',
   wall: 0xf1e9da, panel: 'walnut_panel', panelTint: 0xffffff, trimTint: 0xe6d8cc, ceiling: 'acoustic_ceiling', light: 0xfff3df,
+  lights: 'square', panelTop: 1.0, ceilingTint: 0xffffff, ceilingGlow: 0.22,
   decor: { back: [{ at: 3.75, kind: 'pinboard' }], side: [{ at: 3.75, kind: 'art' }, { at: 11.25, kind: 'art' }] },
 };
 
@@ -95,8 +175,12 @@ const zonesSouthEast = (tint, divider = 'planter') => [['rug', 2.7, 7.3, 8.3, 13
 const BENCH_RUG = (tint) => ['rug', 1.4, 1.7, 8.4, 4.5, tint];   // under floor 2's rows of desks
 
 // What a floor's rooms share, so each floor reads as one place.
-const FLOOR3 = { border: 0xa39a8e, panelTint: 0xcdbfb4, trimTint: 0xa89a90 };                    // workshops: darker wood and stone
-const FLOOR4 = { border: 0xa6a7a8, wall: 0xe9e8e4, panelTint: 0xe2dcd8, trimTint: 0xc4b8b0, light: 0xf0f4ff };   // labs and servers: cooler
+// Operations: a control room. Pale ash, cool white, teal, lines of white light.
+const FLOOR2 = { border: 0xa9b4b8, wall: 0xe3eaec, woodGrade: 'ash', trimTint: 0xd4d8d8, light: 0xeef7ff, lights: 'strip', ceilingTint: 0xf2f7fa };
+// Architect: a drawing studio. Brick, plywood, a dark open ceiling, blueprint blue.
+const FLOOR3 = { border: 0x9c8b78, wall: 0xeaddc9, woodGrade: 'ply', trimTint: 0xb9a48c, accentFamily: 'brick', ceiling: 'wall_plaster', ceilingTint: 0x4a433d, ceilingGlow: 0.10, light: 0xffdfb0, lights: 'spots', services: true };
+// Executive: a boardroom floor. Ebony panels to head height, dark stone, oxblood and brass.
+const FLOOR4 = { border: 0x6a645e, wall: 0xa3ab9c, woodGrade: 'ebony', trimTint: 0xffe9d8, panelTop: 2.42, ceiling: 'wall_plaster', ceilingTint: 0x6b5a4c, ceilingGlow: 0.10, light: 0xffd9a0, lights: 'spots', coffers: true };
 const WORKSHOP_DECOR = { back: [{ at: 3.75, kind: 'toolboard' }], side: [{ at: 3.75, kind: 'toolboard' }, { at: 11.25, kind: 'art' }] };
 const SERVER_DECOR = { back: [{ at: 3.75, kind: 'statusboard' }, { at: 11.25, kind: 'art' }], side: [{ at: 3.75, kind: 'art' }, { at: 11.25, kind: 'statusboard' }] };
 const ROOM_SURFACES = {
@@ -108,20 +192,20 @@ const ROOM_SURFACES = {
     zones: [['rug', -4.5, -4.5, 4.5, 4.5, 0x6f6488], ['planter', -10.4, 2, -7.9, 2], ['planter', 7.9, 2, 10.4, 2], ['planter', -10.4, -2, -7.9, -2], ['planter', 7.9, -2, 10.4, -2],
       ['column', -7.4, -9.5], ['column', 7.4, -9.5], ['column', -7.4, 9.5], ['column', 7.4, 9.5]] },
   // Floor 2
-  ch11: { floor: 'carpet_tiles', floorTint: 0xe8e1d6, accent: '#283593', zones: [BENCH_RUG(0x7d8796), ...zonesNorthWest(0x7d8796)] },
-  ch03: { floor: 'walnut_planks', accent: '#5d4037', zones: [BENCH_RUG(0xa08f80), ...zonesElevator(0xa08f80)] },
-  ch02: { floor: 'polished_concrete', floorTint: 0xd6d2ca, accent: '#2f5d50', zones: [['rug', 1.2, 1.7, 3.6, 4.5, 0x86938b], ...zonesWest(0x86938b)] },   // Business Brain has no colour in ZONE_THEMES_BY_ID
-  ch04: { floor: 'carpet_tiles', floorTint: 0xb4c6d8, accent: '#1565c0', zones: [BENCH_RUG(0x6c7a8b), ...zonesSouthEast(0x6c7a8b)] },
+  ch11: { ...FLOOR2, floor: 'carpet_tiles', floorTint: 0x9fb0b4, paint: 0x1f5a66, zones: [BENCH_RUG(0x4f7f86), ...zonesNorthWest(0x4f7f86)] },
+  ch03: { ...FLOOR2, floor: 'walnut_planks', floorGrade: 'ash', paint: 0x2b6f78, zones: [BENCH_RUG(0x8fa3a6), ...zonesElevator(0x8fa3a6)] },
+  ch02: { ...FLOOR2, floor: 'polished_concrete', floorTint: 0xd3dadc, paint: 0x1f6a5e, zones: [['rug', 1.2, 1.7, 3.6, 4.5, 0x5e8a84], ...zonesWest(0x5e8a84)] },   // Business Brain has no colour in ZONE_THEMES_BY_ID
+  ch04: { ...FLOOR2, floor: 'carpet_tiles', floorTint: 0x8fa9ae, paint: 0x24506e, zones: [BENCH_RUG(0x44687c), ...zonesSouthEast(0x44687c)] },
   // Floor 3
-  ch07: { ...FLOOR3, floor: 'walnut_planks', paint: 0x5a4358, zones: zonesNorthWest(0x7f7084) },
-  ch08: { ...FLOOR3, floor: 'polished_concrete', floorTint: 0xc4b9ac, paint: 0x865444, services: true, zones: zonesElevator(0x8f7f74, 'partition'), decor: WORKSHOP_DECOR },
-  ch09: { ...FLOOR3, floor: 'carpet_tiles', floorTint: 0xa2b0b4, paint: 0x305a62, zones: zonesWest(0x6a7e80) },
-  ch10: { ...FLOOR3, floor: 'polished_concrete', floorTint: 0xa49c92, paint: 0xa1703c, services: true, zones: zonesSouthEast(0x8c7f6c, 'partition'), decor: WORKSHOP_DECOR },
+  ch07: { ...FLOOR3, floor: 'walnut_planks', floorGrade: 'ply', paint: 0x2f4f7c, zones: zonesNorthWest(0x3f5f8c) },
+  ch08: { ...FLOOR3, floor: 'polished_concrete', floorTint: 0xbfae9a, paint: 0x2f4f7c, zones: zonesElevator(0x9a5f42, 'partition'), decor: WORKSHOP_DECOR },
+  ch09: { ...FLOOR3, floor: 'walnut_planks', floorGrade: 'ply', paint: 0x2f4f7c, zones: zonesWest(0x3f5f8c) },
+  ch10: { ...FLOOR3, floor: 'polished_concrete', floorTint: 0xa9977f, paint: 0x2f4f7c, zones: zonesSouthEast(0x9a5f42, 'partition'), decor: WORKSHOP_DECOR },
   // Floor 4
-  ch13: { ...FLOOR4, floor: 'raised_floor', paint: 0x33596a, zones: zonesNorthWest(0x75838f, [['screen', 8.9, 5.0, 8.9, 8.4]]), decor: SERVER_DECOR },
-  ch14: { ...FLOOR4, floor: 'carpet_tiles', floorTint: 0x8f9cb0, paint: 0x91553f, zones: zonesElevator(0x8c7a72), decor: { side: DEFAULTS.decor.side } },   // the dispatch board hangs at 3.75
-  ch15: { ...FLOOR4, floor: 'polished_concrete', floorTint: 0xd2d6d4, paint: 0x3c675f, zones: zonesWest(0x7a8b87) },
-  ch16: { ...FLOOR4, floor: 'access_floor', floorTint: 0xd4d6d8, paint: 0x2f3e58, zones: zonesSouthEast(0x56627a, 'screen'), decor: { ...SERVER_DECOR, back: SERVER_DECOR.back.slice(0, 1) } },   // racks stand at 11.25
+  ch13: { ...FLOOR4, floor: 'cream_stone', floorTint: 0x6d6a68, paint: 0x3c2024, zones: zonesNorthWest(0x5c2a2e, [['screen', 8.9, 5.0, 8.9, 8.4]]), decor: SERVER_DECOR },
+  ch14: { ...FLOOR4, floor: 'carpet_tiles', floorTint: 0x6b3438, paint: 0x3c2024, zones: zonesElevator(0xa08a68), decor: { side: DEFAULTS.decor.side } },   // the dispatch board hangs at 3.75
+  ch15: { ...FLOOR4, floor: 'carpet_tiles', floorTint: 0x41594e, paint: 0x23392f, zones: zonesWest(0xa08a68) },
+  ch16: { ...FLOOR4, floor: 'access_floor', floorTint: 0x8b8a8a, paint: 0x23392f, zones: zonesSouthEast(0x5c2a2e, 'screen'), decor: { ...SERVER_DECOR, back: SERVER_DECOR.back.slice(0, 1) } },   // racks stand at 11.25
 };
 
 export function surfaceThemeFor(chapterId) {
@@ -166,8 +250,21 @@ export function preloadSurfaces(chapterIds) {
   for (const id of chapterIds) {
     const t = surfaceThemeFor(id);
     if (t) for (const n of [t.floor, 'stone_border', t.panel, t.ceiling, 'wall_plaster', 'rug_wool']) if (n) names.add(FAMILIES[n].file);
+    if (t?.accentFamily) drawn(FAMILIES[t.accentFamily]);
   }
   return Promise.all([...names].map(loadFile));
+}
+
+// A family with a `draw` makes its own picture.
+function drawn(f) {
+  if (!_textures.has(f.draw)) {
+    const tex = new THREE.CanvasTexture(f.draw());
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = isLowGraphics() ? 2 : 8;
+    _textures.set(f.draw, tex);
+  }
+  return _textures.get(f.draw);
 }
 
 // ─── Materials ──────────────────────────────────────────────────────────────
@@ -200,9 +297,9 @@ function indoorEnv() {
 }
 const ENV_STRENGTH = 0.42;   // strength of the indoor fill, the same on high and low
 
-function familyMaterial(name, { tint = 0xffffff, glow = 0 } = {}) {
-  const tex = _textures.get(FAMILIES[name].file) || null;
-  const key = `${name}|${new THREE.Color(tint).getHexString()}|${glow}|${tex ? 1 : 0}|${isLowGraphics() ? 'low' : 'high'}`;
+export function familyMaterial(name, { tint = 0xffffff, glow = 0, grade = '' } = {}) {
+  const tex = FAMILIES[name].draw ? drawn(FAMILIES[name]) : _textures.get(FAMILIES[name].file) || null;
+  const key = `${name}|${new THREE.Color(tint).getHexString()}|${glow}|${grade}|${tex ? 1 : 0}|${isLowGraphics() ? 'low' : 'high'}`;
   if (_materials.has(key)) return _materials.get(key);
   const f = FAMILIES[name];
   const color = new THREE.Color(tint);
@@ -217,16 +314,17 @@ function familyMaterial(name, { tint = 0xffffff, glow = 0 } = {}) {
     m.emissiveMap = tex;
     m.emissiveIntensity = glow;
   }
+  if (grade) applyGrade(m, grade);
   _materials.set(key, m);
   return m;
 }
 
-function plainMaterial(name, props) {
+export function plainMaterial(name, props) {
   const key = `${name}|${isLowGraphics() ? 'low' : 'high'}`;
   if (!_materials.has(key)) _materials.set(key, new THREE.MeshStandardMaterial({ envMap: indoorEnv(), envMapIntensity: ENV_STRENGTH, ...props }));
   return _materials.get(key);
 }
-const brass = () => plainMaterial('brass', { color: 0xb08d4a, roughness: 0.42, metalness: 0.55, envMapIntensity: 0.9 });
+export const brass = () => plainMaterial('brass', { color: 0xb08d4a, roughness: 0.42, metalness: 0.55, envMapIntensity: 0.9 });
 const whiteTrim = () => plainMaterial('trim', { color: 0xe9e2d3, roughness: 0.75 });
 const lightPanel = (hex = 0xfff3df) => plainMaterial(`panel${hex}`, {
   color: 0xffffff, emissive: hex, emissiveIntensity: 0.75, roughness: 0.6,
@@ -243,7 +341,7 @@ export function mutedAccent(hex) {
 }
 
 // ─── Merged boxes with texture coordinates in metres ────────────────────────
-class Batch {
+export class Batch {
   constructor() { this.byMat = new Map(); }
 
   _for(mat) {
@@ -448,9 +546,9 @@ function dressWall(b, wall, theme, wallH, paint) {
   };
   const plaster = FAMILIES.wall_plaster.scale;
   const wood = theme.panel ? FAMILIES[theme.panel].scale : 1;
-  const panelMat = theme.panel && familyMaterial(theme.panel, { tint: theme.panelTint });
-  const trimMat = theme.panel ? familyMaterial(theme.panel, { tint: theme.trimTint }) : whiteTrim();
-  const panelTop = theme.panel ? PANEL_TOP : 0;
+  const panelMat = theme.panel && familyMaterial(theme.panel, { tint: theme.panelTint, grade: theme.woodGrade });
+  const trimMat = theme.panel ? familyMaterial(theme.panel, { tint: theme.trimTint, grade: theme.woodGrade }) : whiteTrim();
+  const panelTop = theme.panel ? theme.panelTop : 0;
 
   const opens = (wall.openings || [])
     .map((o) => ({ ...o, l: o.at - o.w / 2, r: o.at + o.w / 2 }))
@@ -499,7 +597,8 @@ function dressWall(b, wall, theme, wallH, paint) {
     if (!door) box(trimMat, o.l - c, o.r + c, o.bottom - 0.03, o.bottom + 0.022, -depth, 0.10, wood, true);
     if (o.mullion) box(trimMat, o.at - o.mullion / 2 - 0.004, o.at + o.mullion / 2 + 0.004, o.bottom, o.top, -depth - 0.004, 0.004, wood);
   }
-  const hang = (mat, a0, a1, y0, y1, d0, d1) => box(mat, a0, a1, y0, y1, d0, d1, wood);
+  const proud = panelTop > HANG_Y0 ? 0.034 : 0;   // tall panels: the pictures hang on them, not behind them
+  const hang = (mat, a0, a1, y0, y1, d0, d1) => box(mat, a0, a1, y0, y1, d0 + (d0 > 0.02 ? proud : 0), d1 + proud, wood);
   for (const d of wall.decor || []) HANGINGS[d.kind](hang, trimMat, d.at, d.v || 0, familyMaterial('wall_plaster', { tint: accentPaint(theme) }));
   if (wall.crown) box(trimMat, from, to, wallH - 0.14, wallH - 0.01, 0, 0.07, wood, true);
   if (theme.services && !low) {
@@ -559,7 +658,7 @@ function footprint(z) {
 function buildZones(scene, b, zones, theme, wallH, y0, floor) {
   const low = isLowGraphics();
   const wood = theme.panel || 'walnut_panel', ws = FAMILIES[wood].scale;
-  const panel = familyMaterial(wood, { tint: theme.panelTint }), trim = familyMaterial(wood, { tint: theme.trimTint });
+  const panel = familyMaterial(wood, { tint: theme.panelTint, grade: theme.woodGrade }), trim = familyMaterial(wood, { tint: theme.trimTint, grade: theme.woodGrade });
   for (const z of zones) {
     if (z.kind === 'rug') {
       const layer = (mat, inset, y) => b.box(mat, z.x0 + inset, z.x1 - inset, 0, y, z.z0 + inset, z.z1 - inset, FAMILIES.rug_wool.scale);
@@ -609,7 +708,7 @@ function buildZones(scene, b, zones, theme, wallH, y0, floor) {
       // when it stands between the camera and the player (fadeColumns).
       const mats = [];
       for (const m of own.addTo(scene, y0, floor)) {
-        m.material = m.material.clone();
+        m.material = applyGrade(m.material.clone(), m.material.userData.grade);
         m.material.transparent = true;   // always, because switching it recompiles the shader
         m.userData.noCameraWall = true;
         mats.push(m.material);
@@ -706,7 +805,7 @@ export function dressRoom(scene, { theme, rect, y0 = 0, wallH = 3.8, floor = 1, 
 
   // Floor: the field, then a 1 m stone border with a brass inlay between.
   const [ix0, ix1, iz0, iz1] = [x0 + 1, x1 - 1, z0 + 1, z1 - 1];
-  const field = familyMaterial(theme.floor, { tint: theme.floorTint }), edge = familyMaterial('stone_border', { tint: theme.border });
+  const field = familyMaterial(theme.floor, { tint: theme.floorTint, grade: theme.floorGrade }), edge = familyMaterial('stone_border', { tint: theme.border });
   const f = FAMILIES.stone_border.scale;
   b.plane(field, ix0, ix1, iz0, iz1, 0, FAMILIES[theme.floor].scale, false, FAMILIES[theme.floor].turn);
   if (theme.path) {
@@ -730,9 +829,28 @@ export function dressRoom(scene, { theme, rect, y0 = 0, wallH = 3.8, floor = 1, 
   // Ceiling: 0.6 m tiles that glow a little (nothing lights a ceiling from
   // below here, so it came out near black), with 1.2 m light panels on the grid.
   const cy = wallH - 0.01;
-  if (theme.ceiling) b.plane(familyMaterial(theme.ceiling, { glow: 0.22 }), x0, x1, z0, z1, cy, FAMILIES[theme.ceiling].scale, true);
+  if (theme.ceiling) b.plane(familyMaterial(theme.ceiling, { tint: theme.ceilingTint, glow: theme.ceilingGlow, grade: FAMILIES[theme.ceiling].file === FAMILIES.walnut_panel.file ? theme.woodGrade : '' }), x0, x1, z0, z1, cy, FAMILIES[theme.ceiling].scale, true);
+  const lamp = lightPanel(theme.light);
   const centres = (lo, hi) => { const n = Math.round((hi - lo) / 6); return Array.from({ length: n }, (_, i) => Math.round((lo + (hi - lo) * (i + 0.5) / n) / 0.6) * 0.6); };
-  for (const px of theme.ceiling ? centres(x0, x1) : []) {
+  if (theme.ceiling && theme.lights === 'strip') {   // three long lines of light along x
+    for (const pz of centres(z0, z1)) {
+      const [a, c, r] = [x0 + 1.6, x1 - 1.6, 0.11];
+      b.plane(lamp, a, c, pz - r, pz + r, cy - 0.012, 1, true);
+      for (const s of [-1, 1]) b.box(whiteTrim(), a, c, cy - 0.03, cy, Math.min(pz + s * r, pz + s * (r + 0.04)), Math.max(pz + s * r, pz + s * (r + 0.04)));
+    }
+  }
+  if (theme.ceiling && theme.lights === 'spots') {   // small brass-ringed downlights, 3 m apart
+    const at = (lo, hi) => { const n = Math.round((hi - lo) / 3); return Array.from({ length: n }, (_, i) => lo + (hi - lo) * (i + 0.5) / n); };
+    for (const px of at(x0, x1)) for (const pz of at(z0, z1)) {
+      b.box(brass(), px - 0.17, px + 0.17, cy - 0.05, cy, pz - 0.17, pz + 0.17);
+      b.plane(lamp, px - 0.13, px + 0.13, pz - 0.13, pz + 0.13, cy - 0.052, 1, true);
+    }
+  }
+  if (theme.coffers && !low) {   // shallow brass-edged bays between the downlights
+    for (let x = x0 + 3; x < x1 - 0.1; x += 3) b.box(brass(), x - 0.02, x + 0.02, cy - 0.012, cy, z0, z1);
+    for (let z = z0 + 3; z < z1 - 0.1; z += 3) b.box(brass(), x0, x1, cy - 0.012, cy, z - 0.02, z + 0.02);
+  }
+  for (const px of theme.ceiling && theme.lights === 'square' ? centres(x0, x1) : []) {
     for (const pz of centres(z0, z1)) {
       const r = 0.6, e = 0.05;
       b.plane(lightPanel(theme.light), px - r, px + r, pz - r, pz + r, cy - 0.012, 1, true);
@@ -744,7 +862,7 @@ export function dressRoom(scene, { theme, rect, y0 = 0, wallH = 3.8, floor = 1, 
   }
 
   const paint = familyMaterial('wall_plaster', { tint: theme.wall });
-  const accent = familyMaterial('wall_plaster', { tint: accentPaint(theme) });
+  const accent = theme.accentFamily ? familyMaterial(theme.accentFamily) : familyMaterial('wall_plaster', { tint: accentPaint(theme) });
   for (const w of walls) {
     dressWall(b, w, theme, wallH, w.accent ? accent : paint);
     if (!w.openings?.some((o) => o.bottom > 0 && !o.bare)) continue;
@@ -757,11 +875,17 @@ export function dressRoom(scene, { theme, rect, y0 = 0, wallH = 3.8, floor = 1, 
     scene.add(stop);
   }
 
-  // A low beam under the ceiling closes the room off where it has no wall.
+  // Where the room has no wall, a line of light set flush into the ceiling runs
+  // over the walkway. It used to be a beam 24 cm deep: the camera rides 40 cm
+  // under the ceiling, so the beam filled the top of the screen as a beige wedge.
   for (const s of openSides) {
-    const lo = Math.min(s.at, s.at + s.into * 0.2), hi = Math.max(s.at, s.at + s.into * 0.2);
-    if (s.axis === 'x') b.box(whiteTrim(), x0, x1, wallH - 0.24, wallH, lo, hi);
-    else b.box(whiteTrim(), lo, hi, wallH - 0.24, wallH, z0, z1);
+    const strip = (mat, d0, d1, y) => {
+      const lo = Math.min(s.at + s.into * d0, s.at + s.into * d1), hi = Math.max(s.at + s.into * d0, s.at + s.into * d1);
+      if (s.axis === 'x') b.plane(mat, x0, x1, lo, hi, y, 1, true);
+      else b.plane(mat, lo, hi, z0, z1, y, 1, true);
+    };
+    strip(lamp, 0, 0.07, cy - 0.006);
+    strip(brass(), 0.07, 0.10, cy - 0.006);
   }
   b.addTo(scene, y0, floor);
 }
@@ -781,7 +905,7 @@ export function dressPartitions(scene, { chapterId, entries, y0 = 0, floor = 1 }
     const mid = alongX ? x : z, across = alongX ? z : x, axis = alongX ? 'x' : 'z';
     for (const into of [-1, 1]) dressWall(b, { axis, face: across + into * thick, into, from: mid - len - 0.03, to: mid + len + 0.03 }, theme, h - 0.005, paint);
     // ends, and a wooden cap when the wall stops short of the ceiling
-    const trim = familyMaterial(theme.panel, { tint: theme.trimTint }), wood = FAMILIES[theme.panel].scale;
+    const trim = familyMaterial(theme.panel, { tint: theme.trimTint, grade: theme.woodGrade }), wood = FAMILIES[theme.panel].scale;
     const put = (a0, a1, yy0, yy1, t) => (alongX ? b.box(trim, a0, a1, yy0, yy1, z - t, z + t, wood) : b.box(trim, x - t, x + t, yy0, yy1, a0, a1, wood));
     for (const s of [-1, 1]) put(Math.min(mid + s * len, mid + s * (len + 0.035)), Math.max(mid + s * len, mid + s * (len + 0.035)), 0, h, thick + 0.035);
     if (h < 3.5) put(mid - len - 0.06, mid + len + 0.06, h - 0.005, h + 0.04, thick + 0.06);

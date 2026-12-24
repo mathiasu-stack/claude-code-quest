@@ -220,7 +220,7 @@
       "available": true,
       "tags": ["female", "ceo", "pantsuit", "heels", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
-      "idlePose": {"arm": [0.37, -0.96, 0.02], "forearm": [0.03, -0.98, 0.24], "hand": [0.0, -0.97, 0.2]},
+      "idlePose": {"arm": [0.28, -0.96, 0.02], "forearm": [0.09, -0.98, 0.24], "hand": [0.036, -0.97, 0.2]},
       "walkArmSpread": {"walk": 4, "run": 0},
       "clipSpeeds": {"walk": 1.69, "run": 4.4},
       "extraAnimations": ["maya_walk.glb", "maya_run.glb"]
@@ -231,7 +231,7 @@
       "available": true,
       "tags": ["female", "strategist", "velvet-jacket", "scarf", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
-      "idlePose": {"arm": [0.27, -0.96, 0.02], "forearm": [0.09, -0.98, 0.24], "hand": [0.07, -0.97, 0.2]},
+      "idlePose": {"arm": [0.21, -0.96, 0.02], "forearm": [0.15, -0.98, 0.24], "hand": [0.106, -0.97, 0.2]},
       "walkArmSpread": {"walk": 2, "run": 0},
       "clipSpeeds": {"walk": 1.66, "run": 4.33},
       "extraAnimations": ["elena_walk.glb", "elena_run.glb"]
@@ -308,7 +308,7 @@
       "available": true,
       "tags": ["female", "east-asian", "red-jacket", "pixie-cut", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
-      "idlePose": {"arm": [0.42,-0.96,0.02], "forearm": [-0.03,-0.98,0.24], "hand": [-0.05,-0.97,0.2]},
+      "idlePose": {"arm": [0.39,-0.96,0.02], "forearm": [-0.03,-0.98,0.24], "hand": [-0.05,-0.97,0.2]},
       "walkArmSpread": {"walk":2,"run":0},
       "clipSpeeds": {"walk": 1.65, "run": 4.31},
       "extraAnimations": ["mei_walk.glb", "mei_run.glb"]
@@ -330,7 +330,7 @@
       "available": true,
       "tags": ["female", "african", "blue-turtleneck", "curly-bun", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
-      "idlePose": {"arm": [0.36,-0.96,0.02], "forearm": [0.05,-0.98,0.24], "hand": [0.0,-0.97,0.2]},
+      "idlePose": {"arm": [0.3,-0.96,0.02], "forearm": [0.11,-0.98,0.24], "hand": [0.036,-0.97,0.2]},
       "walkArmSpread": {"walk":4,"run":2},
       "clipSpeeds": {"walk": 1.60, "run": 4.17},
       "extraAnimations": ["sarah_walk.glb", "sarah_run.glb"]

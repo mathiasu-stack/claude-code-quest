@@ -4,16 +4,21 @@
 // standard dialogue card; `choices` are the player's bracketed responses
 // from the scenario script (clicking any choice advances), `action`
 // names a staging handler registered in play.js (registerSceneActions).
+// `replies` (same order as `choices`) is a sentence that opens the next beat
+// and answers what the player picked; the rest of the beat is the same.
 // What the characters do is written as cues in curly brackets, see
 // story_lines.js ("STAGE CUES"); `paper` is a sheet shown on the card, and
 // `thought: true` is the player thinking.
+// `when` says a beat only if something is so: 'allPages' (all nine pages of the
+// case file read), 'server' (chapter 16 passed), '!' in front for not
+// (startStoryScene in play/play.js).
 //
 // TWIST 1 copy comes from design/story/kedash_protocol_scenario.md
 // §4.1 — "Six Conversations". TWIST 2 is verbatim from §4.2 — "The
 // Customer Ledger" (the ledger itself opens in the document viewer via
 // the 'twist2_ledger' action; its text lives in story_docs.js).
 // The finale chain (marcusDoor / mayaScene / epilogueArrival /
-// finaleCeremony) is verbatim from §5.1–§5.5.
+// finaleCeremony) is verbatim from §5.1–§5.5. The `replies` are from §6.5.
 
 window.STORY_SCENES = {
 
@@ -38,6 +43,7 @@ window.STORY_SCENES = {
         text: '{watch:cooler:2600}{turn:player} "See? My dad\'s meeting is taking forever. I have a lot of time to watch the office."',
         action: 'inesAnticipates_laugh',
         choices: ['Lucky guess.', '...how did you know that?'],
+        replies: ['Grown-ups always say that.', 'You asked how! Hardly anybody asks how.'],
       },
       {
         text: '"It\'s not a guess. It\'s just what happens here." {lookdown}{pause}{back} "You\'ll see more soon. The longer you stay, the more of it you see. Bye!" {wave}',
@@ -141,6 +147,7 @@ window.STORY_SCENES = {
       {
         text: '"Dana Okonkwo. {pause:500}Tomás Reyes. {pause:500}Yuki Ashida. {pause:500}Cole Andrade. {pause:500}June-ho Baek. {pause:500}Margo Fell." {pause:1200} "Not customers. Candidates. Cycles one through six. When a cycle ends, the candidate becomes a customer profile — pain points and all — and the next candidate practices on them without knowing it. You\'ve been writing support replies to your predecessors since week three. Ticket CX-12? Dana filed that wording herself, on her way out. She thought the next person deserved one true thing in the pile."',
         choices: ['That\'s monstrous.', 'That\'s… actually good curriculum design.'],
+        replies: ['Monstrous. Good. Keep hold of that word.', 'Good design. Fine. Don\'t stop at that word.'],
       },
       {
         text: '"It\'s both. Most load-bearing things are. Here is what I want you to take upstairs: six capable people failed this program, and the program *kept their failures and threw away their names* — until you wrote the names back in, by hand, as homework. She doesn\'t keep them out of cruelty. She keeps them because she cannot let herself forget what each one cost." {pause} "Elena calls every candidate Dana at least once. She thinks I haven\'t noticed. I notice everything; it\'s my whole personality."',
@@ -183,6 +190,7 @@ window.STORY_SCENES = {
       {
         text: '"Every submission. Every diff. Every time you ran /cost without being told." {look:monitors}{pause:900}{back} "I built this company on one trick: write it down well enough and you never need to be in the room. It worked. It worked so well that one day I looked up and I was the only one left in *any* room. Customers happy. Dashboards green. And every single thread of it terminating in me. I am the single point of failure of my own life. So — the training program. You want to know what it really is."',
         choices: ['It\'s a succession plan.', 'It\'s a trust checklist.'],
+        replies: ['That\'s what it turns into, if it works.', 'Yes. You\'re the first one to call it by its name.'],
       },
       {
         text: '"It\'s my trust checklist. Sixteen weeks, in the exact order I learned it the hard way." {nod} "Can you write context down — CLAUDE.md, the brain, the memory layers — so the company lives outside one skull. Can you stay lean when no one\'s metering you. Can you turn your own competence into skills someone else could run. Can you tell Opus-work from Haiku-work, because that\'s just *judgment* wearing a price tag. Can you delegate — really delegate, dispatch and trust the summaries. And the last one, the one I failed: can you write your own allow, ask, deny — and then *honor it.* Rena says yours would have stopped Cycle 04. Rena does not say things like that."',
@@ -193,7 +201,13 @@ window.STORY_SCENES = {
         choices: ['The job. Say it plainly.'],
       },
       {
+        when: 'server',
         text: '"VP of AI. The second chair. Not my replacement — my *peer review.* You hold the keys I held alone: the NAS you just deployed to is this rack; your capstone session is still open on it, two terminals down from mine. You get the permissions, the hooks, the 2am pages, and the authority to tell me no. Especially the authority to tell me no." {offer}{pause} "Sixteen chapters ago I asked you to prove you could say hi to Claude. Prove you can do this: say yes to a person."',
+        choices: ['Yes.'],
+      },
+      {
+        when: '!server',   // the optional chapter 16 was not done
+        text: '"VP of AI. The second chair. Not my replacement — my *peer review.* You hold the keys I held alone. This rack is one of them: there is a second terminal on it now, two down from mine. You get the permissions, the hooks, the 2am pages, and the authority to tell me no. Especially the authority to tell me no." {offer}{pause} "At the very beginning I asked you to prove you could say hi to Claude. Prove you can do this: say yes to a person."',
         choices: ['Yes.'],
       },
       {
@@ -216,6 +230,19 @@ window.STORY_SCENES = {
       {
         speaker: { name: 'Ines', role: 'Visitor, age 9', portrait: '👧' },
         text: '{watch:ines:1500} "Are you a real engineer?"',
+      },
+      // Which of the two depends on the case file (all nine pages read or not).
+      {
+        when: 'allPages',
+        thought: true,
+        speaker: { name: 'You', role: '', portrait: '💭' },
+        text: 'Dana. Tomás. Yuki. Cole. June-ho. Margo. Six people stood where you stand now, and you have read what every one of them left behind. Nobody was there to answer them. This time somebody is.',
+      },
+      {
+        when: '!allPages',
+        thought: true,
+        speaker: { name: 'You', role: '', portrait: '💭' },
+        text: 'Six people stood where you stand now. You found only some of the pages they left behind, and you still do not know all their names. But you know what to say to the next one.',
       },
     ],
   },

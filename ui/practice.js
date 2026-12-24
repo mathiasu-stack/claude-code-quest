@@ -238,11 +238,23 @@
     const P = window.Progress;
     const save = window.App?.progress;
     if (!P?.addBonusXP || !save || (save.practicePaid || []).includes(lessonId)) return 0;
-    const next = { ...P.addBonusXP(save, REWARD_PP), practicePaid: [...(save.practicePaid || []), lessonId] };
+    let next = { ...P.addBonusXP(save, REWARD_PP), practicePaid: [...(save.practicePaid || []), lessonId] };
+    if (window.Achievements?.sweep) next = window.Achievements.sweep(next);
     P.save(next);
     window.App.progress = next;
     try { window.App.refreshSidebar?.(); } catch { /* sidebar not on screen */ }
     return REWARD_PP;
+  }
+
+  // Where the player is in each practice, for this browser session: closing the
+  // lesson (or switching Windows / Mac) must not cost the steps already done.
+  const STEP_KEY = 'ccq_practice_step';
+  const readSteps = () => { try { return JSON.parse(sessionStorage.getItem(STEP_KEY)) || {}; } catch { return {}; } };
+  function keepStep(lessonId, st) {
+    const all = readSteps();
+    if (st?.i > 0) all[lessonId] = { i: st.i, totalMisses: st.totalMisses, helped: st.helped };
+    else delete all[lessonId];
+    try { sessionStorage.setItem(STEP_KEY, JSON.stringify(all)); } catch { /* storage blocked */ }
   }
 
   // ── View ────────────────────────────────────────────────────────────────
@@ -271,12 +283,15 @@
 
   function run(root, container, lesson, data) {
     const st = { i: 0, misses: 0, totalMisses: 0, helped: false, keys: [], mode: null, last: '' };
+    const kept = readSteps()[lesson.id];
+    if (kept?.i > 0 && kept.i < data.steps.length) Object.assign(st, kept);
     const usesShell = data.steps.some((s) => s.at === 'shell' && !s.shell);
     root.setAttribute('aria-labelledby', 'pt-title');
     root.innerHTML = `
       <div class="pt-head">
         <span class="pt-label">Try it</span>
         <span class="pt-count" id="pt-count"></span>
+        <button type="button" class="pt-link" id="pt-restart" hidden>Start again</button>
         ${isDone(lesson.id) ? '<span class="pt-done-badge">✓ Practised</span>' : ''}
       </div>
       <h2 class="pt-title" id="pt-title" tabindex="-1">${inline(data.title)}</h2>
@@ -310,22 +325,15 @@
     }));
 
     // In the 3D game Esc closes the lesson window. A step that asks for Esc must
-    // get the key wherever the focus is, and a practice in progress asks once
-    // before it is lost. Runs before every other Esc listener; removes itself
-    // when this practice is gone or was started again.
+    // get the key wherever the focus is. (Closing loses nothing: see keepStep.)
+    // Runs before every other Esc listener; removes itself when this practice is
+    // gone or was started again.
     const onEsc = (e) => {
       if (!root.isConnected || root._ptEsc !== onEsc) { window.removeEventListener('keydown', onEsc, true); return; }
       if (e.key !== 'Escape' || !root.offsetParent || document.querySelector('.modal-overlay')) return;
       const input = $('pt-input');
       const take = () => { e.preventDefault(); e.stopPropagation(); };
-      if (data.steps[st.i].keys && input && !input.value) { take(); if (!e.repeat) st.press('esc'); return; }
-      if (st.started && !st.warned && root.closest('.lesson-overlay')) {
-        take();
-        st.warned = true;
-        const p = document.createElement('p');
-        p.textContent = 'Press Esc again to close the lesson. This practice would then start from the beginning.';
-        coach.appendChild(p);
-      }
+      if (data.steps[st.i].keys && input && !input.value) { take(); if (!e.repeat) st.press('esc'); }
     };
     root._ptEsc = onEsc;
     window.addEventListener('keydown', onEsc, true);
@@ -365,9 +373,11 @@
     // ── one step ──
     function showStep() {
       const step = data.steps[st.i];
-      st.misses = 0; st.keys = []; st.pieces = []; st.warned = false;
+      st.misses = 0; st.keys = []; st.pieces = [];
       st.mode = step.mode || step.start || null;
       $('pt-count').textContent = `Step ${st.i + 1} of ${data.steps.length}`;
+      $('pt-restart').hidden = st.i === 0;
+      keepStep(lesson.id, st);
       $('pt-say').innerHTML = list(step.say).map((p) => `<p>${inline(perShell(p))}</p>`).join('');
       if (step.clear) screen.innerHTML = '';
       print(step.screen);
@@ -574,7 +584,6 @@
     }
 
     function success(step, r) {
-      st.started = true;
       print(step.reply);
       sound('kcCorrect');
       say('good', inline(r.say || step.good || ''));
@@ -598,7 +607,8 @@
     }
 
     function finish() {
-      st.started = false;
+      keepStep(lesson.id, null);
+      $('pt-restart').hidden = true;
       const pp = recordDone(lesson.id, st.totalMisses, st.helped);
       container.querySelector('#practice-nudge')?.remove();
       $('pt-count').textContent = 'Finished';
@@ -610,6 +620,14 @@
       if (pp) sound('ppPing');   // no toast: it would cover this text on a phone
     }
 
+    $('pt-restart').addEventListener('click', () => { keepStep(lesson.id, null); run(root, container, lesson, data); root.querySelector('.pt-title')?.focus({ preventScroll: true }); });
+    // Coming back: the terminal shows what happened in the steps before this one.
+    for (const step of data.steps.slice(0, st.i)) {
+      if (step.clear) screen.innerHTML = '';
+      print(step.screen);
+      if (typeof step.answer === 'string') print(`${promptSign(step)} ${fill(step.answer)}`);
+      print(step.reply);
+    }
     showStep();
   }
 
@@ -618,12 +636,12 @@
     const reset = window.Progress.reset;
     window.Progress.reset = function () {
       const out = reset.apply(this, arguments);
-      try { localStorage.removeItem(STORE_KEY); } catch { /* storage blocked */ }
+      try { localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STEP_KEY); } catch { /* storage blocked */ }
       shellChoice = null;
       return out;
     };
   }
 
   window.PRACTICE = window.PRACTICE || {};
-  window.Practice = { mount, placeholderHtml, nudgeHtml, isDone, check, canonCommand, STORE_KEY, REWARD_PP };
+  window.Practice = { mount, placeholderHtml, nudgeHtml, isDone, recordDone, inline, check, canonCommand, STORE_KEY, REWARD_PP };
 })();

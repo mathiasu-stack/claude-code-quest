@@ -23,6 +23,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkeletal } from 'three/addons/utils/SkeletonUtils.js';
 import { loadModel, raise, PRIO } from '../loadQueue.js';
+import { prepareCrowdRig } from './crowdLooks.js';
 
 const MANIFEST_URL = 'play/assets/characters/manifest.json';
 const ASSET_DIR = 'play/assets/characters/';
@@ -131,6 +132,7 @@ export class AssetLoader {
         if (!gltf) { this._files.delete(url); return null; }   // a later request may try again
         for (const sub of subs) if (sub) gltf.animations.push(...(sub.animations || []));
         plainTextures(gltf.scene);
+        prepareCrowdRig(entry.id, gltf.scene);
         return gltf;
       }));
     }

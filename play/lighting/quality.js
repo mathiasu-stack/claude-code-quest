@@ -62,12 +62,24 @@ export function isAutoDowngraded() {
   return getGraphicsMode() === 'auto' && _autoLow;
 }
 
+const TOUCH_RATIOS = [2, 1.6, 1.25, 1];
+let _touchStep = 0;
+
+// Smooth edges. Desktop: with the full pipeline. Touch: unless the player or the
+// hardware probe chose low; the tile-based GPUs of phones do it almost for free.
+export function wantsAntialias() {
+  return !isLowGraphics() || (isMobile() && getGraphicsMode() !== 'low' && !_autoLow);
+}
+
 // Pixel ratio is the single biggest lever: at DPR 2 the renderer fills four
 // fragments for every one at DPR 1, and a weak GPU feels that before it feels
 // any amount of geometry. Supersedes the copy in mobile.js.
 export function effectivePixelRatio() {
   const dpr = window.devicePixelRatio || 1;
-  if (isMobile()) return Math.min(1.25, dpr);
+  // Touch screens are held close and have two or three pixels per CSS pixel:
+  // 1.25 looked like stairs. Start at 2 and let the sampler below step it down
+  // on a phone that drops frames. 'low' stays at the cheap setting.
+  if (isMobile()) return Math.min(getGraphicsMode() === 'low' || _autoLow ? 1.25 : TOUCH_RATIOS[_touchStep], dpr);
   return isLowGraphics() ? 1 : Math.min(2, dpr);
 }
 
@@ -154,6 +166,32 @@ export function noteLoadHitch(nowMs = performance.now()) {
   _badFrames = 0;
 }
 
+// Touch: the time between frames (a phone's GPU is the limit, and the time spent
+// in our own code does not show it). Two bad windows in a row step the pixel ratio
+// down one notch. 30 fps counts as fine: that is a phone's battery saver.
+const TOUCH_BAD_MS = 38, TOUCH_WINDOW = 60;
+let _lastNow = 0, _badWindows = 0;
+export function noteTouchFrame(nowMs) {
+  const gap = nowMs - _lastNow;
+  _lastNow = nowMs;
+  if (!isMobile() || getGraphicsMode() !== 'auto' || _autoLow || _touchStep >= TOUCH_RATIOS.length - 1) return false;
+  if (!_firstSampleAt) _firstSampleAt = nowMs;
+  if (gap > 400 || nowMs - _firstSampleAt < WARMUP_MS || nowMs < _quietUntil) { _frames = _badFrames = 0; return false; }
+  _frames++;
+  if (gap > TOUCH_BAD_MS) _badFrames++;
+  if (_frames < TOUCH_WINDOW) return false;
+  const bad = _badFrames / _frames >= 0.5;
+  _frames = _badFrames = 0;
+  _badWindows = bad ? _badWindows + 1 : 0;
+  if (_badWindows < 2) return false;
+  _badWindows = 0;
+  // Skip notches this screen never had (a tablet with one pixel per CSS pixel).
+  const was = effectivePixelRatio();
+  while (_touchStep < TOUCH_RATIOS.length - 1 && effectivePixelRatio() >= was) _touchStep++;
+  _quietUntil = nowMs + 1500;
+  return effectivePixelRatio() < was;
+}
+
 // Returns true exactly once, on the frame the verdict flips to low, so the
 // caller can apply the parts of the tier that are safe to change live.
 export function noteFrameTime(frameMs, nowMs) {
@@ -187,4 +225,6 @@ export function resetSampler() {
   _badFrames = 0;
   _fired = false;
   _quietUntil = 0;
+  _badWindows = 0;
+  _touchStep = 0;
 }

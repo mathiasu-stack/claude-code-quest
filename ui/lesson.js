@@ -21,7 +21,7 @@ function renderVideoLinks(videos) {
   const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
   return `
     <div class="video-links">
-      <div class="video-links-label">▶ Watch</div>
+      <div class="video-links-label">Watch</div>
       ${list.map(v => `
         <a class="video-link" href="${esc(v.url + (start(v) ? '&t=' + start(v) + 's' : ''))}" target="_blank" rel="noopener noreferrer">
           <span class="video-link-title">${esc(v.title)}${start(v) ? ` <span class="video-link-start">(from ${mmss(start(v))})</span>` : ''}</span>
@@ -43,7 +43,8 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
   const progress = window.App.progress;
   const alreadyDone = Progress.isLessonComplete(progress, lessonId);
   // The knowledge check gates "Mark as Complete": only a CORRECT answer
-  // resolves it (unlimited retries — wrong answers invite another try).
+  // resolves it. After a wrong one the lesson shows where the answer is, the
+  // options rest for 10 s, and from the second miss on the question changes.
   const checkResolved = !lesson.check || Progress.isKnowledgeCheckPassed(progress, lessonId);
   const lessonIdx = ch.lessons.findIndex(l => l.id === lessonId);
   const fromPlay = !!window.App._currentParams?.fromPlay;
@@ -58,7 +59,7 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
 
       <div class="lesson-header">
         <div class="lesson-meta-top">
-          <span class="chapter-tag">${ch.icon} ${ch.title}</span>
+          <span class="chapter-tag">${Icons.chapter(ch.id)} ${ch.title}</span>
           <span class="lesson-position">Lesson ${lessonIdx + 1} of ${ch.lessons.length}</span>
           <span class="xp-badge">+${lesson.xpReward} PP</span>
         </div>
@@ -85,7 +86,7 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
       <div class="lesson-footer">
         ${alreadyDone
           ? `<div class="already-done">✓ You've completed this lesson</div>
-             <button class="btn-primary continue-cta" id="back-to-play">🎮 ${fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
+             <button class="btn-primary continue-cta" id="back-to-play">${Icons.svg('door')} ${fromPlay ? 'Return to the office' : 'Back to the 3D world'}</button>
              ${fromPlay ? '' : buildContinueCta(ch, lessonId)}`
           : `${window.Practice?.nudgeHtml(lesson.id) || ''}
              <button class="btn-primary complete-btn ${checkResolved ? '' : 'is-locked'}" id="mark-complete" ${checkResolved ? '' : 'disabled'}>
@@ -231,8 +232,8 @@ function completeLesson(ch, lesson) {
     // from the dashboard, the button stays so the user can choose.
     wrapper.innerHTML = `
       <div class="already-done">✓ Lesson complete!${fromPlay ? ' Heading back to the office…' : ''}</div>
-      ${nextHint && !fromPlay ? `<div class="next-hint-banner">📍 <strong>Next stop:</strong> ${nextHint}</div>` : ''}
-      <button class="btn-primary continue-cta" id="back-to-play">🎮 ${fromPlay ? 'Return to the office now' : 'Back to the 3D world'}</button>
+      ${nextHint && !fromPlay ? `<div class="next-hint-banner">${Icons.svg('pin')} <strong>Next stop:</strong> ${nextHint}</div>` : ''}
+      <button class="btn-primary continue-cta" id="back-to-play">${Icons.svg('door')} ${fromPlay ? 'Return to the office now' : 'Back to the 3D world'}</button>
       ${fromPlay ? '' : buildContinueCta(ch, lesson.id)}
     `;
     btn.replaceWith(...Array.from(wrapper.childNodes));
@@ -274,9 +275,95 @@ function _shuffleIndexes(n) {
 // the curriculum data without needing to re-shuffle.
 const _kcDisplayOrder = new Map();
 
+// The question to ask now: the lesson's own one, and after two wrong answers the
+// others about this lesson from the chapter's quiz (one answer only), in turn.
+function currentCheck(lesson, progress) {
+  const record = progress.knowledgeChecks?.[lesson.id];
+  const misses = record && !record.correct ? record.attempts : 0;
+  if (misses < 2) return lesson.check;
+  const ch = CURRICULUM.find(c => c.lessons.includes(lesson));
+  const others = (ch?.theoreticalTest?.questionPool || [])
+    .filter(q => q.type !== 'multi' && q.correctIndexes?.length === 1 && String(q.explanation).startsWith(`Lesson "${lesson.title}"`))
+    .map(q => ({ question: q.prompt, options: q.options, correctIndex: q.correctIndexes[0], explanation: q.explanation }));
+  return [...others, lesson.check][(misses - 2) % (others.length + 1)];
+}
+
+// The part of the lesson that answers a question: the block that shares the most
+// telling words with the right answer and its explanation. Rare words count more.
+function findPassage(content, c) {
+  if (!content) return null;
+  const words = (s) => new Set((String(s).replace(/<[^>]+>/g, ' ').toLowerCase().match(/[\p{L}\d/_.-]{3,}/gu) || [])
+    .map(w => w.replace(/^[.\-_]+|[.\-_]+$/g, '').replace(/(ing|ed|es|s)$/, '')).filter(w => w.length > 2));
+  const blocks = [...content.querySelectorAll('p, li, tr, pre, blockquote, dd, .callout')]
+    .filter(el => !el.querySelector('p, li, tr, pre') && el.textContent.trim().length > 20)
+    .map(el => ({ el, words: words(el.textContent) }));
+  if (!blocks.length) return null;
+  const weight = (w) => Math.log((blocks.length + 1) / (1 + blocks.filter(b => b.words.has(w)).length));
+  const wanted = new Map();
+  for (const [text, k] of [[c.question, 0.5], [c.explanation, 1], [c.options[c.correctIndex], 1.5]]) {
+    for (const w of words(text)) wanted.set(w, Math.max(wanted.get(w) || 0, k * weight(w)));
+  }
+  let best = null;
+  for (const b of blocks) {
+    let score = 0;
+    for (const w of b.words) score += wanted.get(w) || 0;
+    score /= Math.pow(b.words.size + 6, 0.35);   // a long block matches more by chance
+    if (!best || score > best.score) best = { el: b.el, score };
+  }
+  return best.el;
+}
+
+function showPassage(content, c) {
+  clearPassage();
+  const el = findPassage(content, c);
+  if (!el) return false;
+  el.classList.add('kc-passage');
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'btn-secondary kc-back';
+  back.textContent = 'Back to the question ↓';
+  back.addEventListener('click', () => document.getElementById('kc-block')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  // Not inside a list or a table: after the whole thing.
+  (el.closest('table, ul, ol, dl') || el).after(back);
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return true;
+}
+function clearPassage() {
+  document.querySelectorAll('.kc-passage').forEach(el => el.classList.remove('kc-passage'));
+  document.querySelectorAll('.kc-back').forEach(el => el.remove());
+}
+
+// The rest after a wrong answer: a countdown, then the options (or a new question).
+function restCheck(ch, lesson, asked) {
+  const block = document.getElementById('kc-block');
+  if (!block) return;
+  const buttons = [...block.querySelectorAll('.kc-option')];
+  buttons.forEach(b => { b.disabled = true; });
+  const note = document.createElement('div');
+  note.className = 'kc-rest';
+  note.setAttribute('role', 'status');
+  block.querySelector('#kc-feedback').appendChild(note);
+  const other = currentCheck(lesson, window.App.progress) !== asked;
+  const tick = () => {
+    if (!block.isConnected) { clearInterval(timer); return; }
+    const left = Progress.knowledgeCheckWaitMs(window.App.progress, lesson.id);
+    if (left > 0) { note.textContent = `${other ? 'A new question' : 'You can answer again'} in ${Math.ceil(left / 1000)} s.`; return; }
+    clearInterval(timer);
+    if (other) {
+      block.outerHTML = buildKnowledgeCheck(lesson, window.App.progress, false);
+      bindKnowledgeCheck(ch, lesson);
+    } else {
+      note.remove();
+      buttons.forEach(b => { b.disabled = false; });
+    }
+  };
+  const timer = setInterval(tick, 250);
+  tick();
+}
+
 function buildKnowledgeCheck(lesson, progress, lessonAlreadyDone) {
   if (!lesson.check) return '';
-  const c = lesson.check;
+  const c = lessonAlreadyDone ? lesson.check : currentCheck(lesson, progress);
   const record = progress.knowledgeChecks?.[lesson.id];
   const passed = !!record?.correct;
   const attempted = !!record;
@@ -293,7 +380,7 @@ function buildKnowledgeCheck(lesson, progress, lessonAlreadyDone) {
   return `
     <div class="knowledge-check ${locked ? 'kc-locked' : ''}" id="kc-block">
       <div class="kc-header">
-        <span class="kc-icon">🎯</span>
+        <span class="kc-icon" aria-hidden="true">${Icons.svg('target')}</span>
         <span class="kc-label">Knowledge Check</span>
         ${passed ? '<span class="kc-badge correct">✓ Correct</span>' : (attempted ? '<span class="kc-badge resolved">Try again</span>' : '')}
       </div>
@@ -332,12 +419,15 @@ function bindKnowledgeCheck(ch, lesson) {
       handleCheckAnswer(ch, lesson, idx);
     });
   });
+  // The lesson was closed and opened again while the options rested.
+  if (Progress.knowledgeCheckWaitMs(window.App.progress, lesson.id) > 0) restCheck(ch, lesson, currentCheck(lesson, window.App.progress));
 }
 
 function handleCheckAnswer(ch, lesson, chosenIdx) {
-  const c = lesson.check;
-  const correct = chosenIdx === c.correctIndex;
   let progress = window.App.progress;
+  if (Progress.isKnowledgeCheckPassed(progress, lesson.id) || Progress.knowledgeCheckWaitMs(progress, lesson.id) > 0) return;
+  const c = currentCheck(lesson, progress);
+  const correct = chosenIdx === c.correctIndex;
   const wasFirstAttempt = !progress.knowledgeChecks?.[lesson.id];
   const alreadyPassed = Progress.isKnowledgeCheckPassed(progress, lesson.id);
 
@@ -370,8 +460,7 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
       if (i === c.correctIndex) btn.classList.add('kc-correct');
     });
   } else {
-    // Wrong answer: highlight the miss but keep all options live for a retry.
-    // Don't reveal the correct option or the explanation.
+    // Wrong answer: mark the miss, without giving the right one or the reason away.
     block.querySelectorAll('.kc-option').forEach(btn => {
       btn.classList.remove('kc-wrong');
       if (Number(btn.dataset.idx) === chosenIdx) btn.classList.add('kc-wrong');
@@ -387,6 +476,8 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
   header.appendChild(badge);
 
   const fb = document.getElementById('kc-feedback');
+  clearPassage();
+  const shown = !correct && showPassage(block.closest('.lesson-view')?.querySelector('.lesson-content'), c);
   fb.innerHTML = correct
     ? `
     <div class="kc-result correct">
@@ -396,9 +487,10 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
   `
     : `
     <div class="kc-result wrong">
-      <strong>✗ Not quite.</strong> Take another look at the lesson and try again. The right answer unlocks the button below.
+      <strong>✗ Not quite.</strong> ${shown ? 'The part of the lesson to read again is marked in gold.' : 'Take another look at the lesson.'} The right answer unlocks the button below.
     </div>
   `;
+  if (!correct) restCheck(ch, lesson, c);
 
   if (bonus) {
     showXpToast(bonus);
@@ -478,4 +570,4 @@ function formatVerifyDate(dateStr) {
   return `${day} ${months[month - 1]} ${year}`;
 }
 
-window.Lesson = { renderLesson, showXpToast, injectCopyButtons };
+window.Lesson = { findPassage, renderLesson, showXpToast, injectCopyButtons };

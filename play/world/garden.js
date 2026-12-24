@@ -2,8 +2,8 @@
 //
 // Sprout, a small garden robot, does exactly what it is told. The player builds
 // an instruction by stepping on stones (one per row), rings the bell and watches
-// it carried out word for word. One job per chapter (gardenRounds.js); a job
-// opens when its chapter is passed. A job done right plants something for good.
+// it carried out word for word. One job per chapter (gardenRounds.js);
+// three are open from the start, and one more with every chapter passed. A job done right plants something for good.
 //
 // Parts: gardenLayout.js (where), gardenKit.js (plants and props),
 // gardenStage.js (Sprout and its verbs), gardenRounds.js (the jobs).
@@ -11,7 +11,7 @@
 // registerStaticColliders, garden.update(dt) in loop, garden.dispose() in stop.
 //
 // Progress: a job done right is saved as knowledgeChecks['garden-<chapter>'] in
-// the player's save (so export, import and reset work) with 10 PP, once.
+// the player's save (so export, import and reset work) with 50 PP, once.
 // localStorage `ccq_garden` only remembers which "new job" message was shown.
 //
 // Rendering: no lights, no shadow casters. Everything is made or loaded after
@@ -28,54 +28,55 @@ import { playUi, playDialogueBlip, playClearanceChime, playKcCorrectTone, playPp
 import { Brush, REWARDS, hedge, ivy, tree, rng, paintMaterial, SUN } from './gardenKit.js';
 import { GardenStage, loadModel } from './gardenStage.js';
 import { ROUNDS } from './gardenRounds.js';
+import { GardenExtras } from './gardenExtras.js';
 import { GARDEN, STONES, stoneAt, PLAY_AREA, BOARD, NOTICE, BELL, BENCH, SHED, PATHS, HOME, gardenColliders } from './gardenLayout.js';
 
-const PP = 10, LS_KEY = 'ccq_garden', TEX = 'play/assets/garden/';
+const PP = window.Progress?.GARDEN_PP || 50, OPEN_AT_START = 3, LS_KEY = 'ccq_garden', TEX = 'play/assets/garden/';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const CSS = `
-.gd-panel { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(700px, calc(100% - 24px)); z-index: 11; box-sizing: border-box; padding: 12px 14px 12px; background: #fbf5e4; color: #33271a; border: 2px solid #8a5a35; border-radius: 14px; box-shadow: 0 8px 26px rgba(20,14,6,.38); font-size: 14px; line-height: 1.42; max-height: calc(100% - 28px); overflow-y: auto; }
+.gd-panel { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(700px, calc(100% - 24px)); z-index: 11; box-sizing: border-box; padding: 14px 16px; font-size: 14px; line-height: 1.42; max-height: calc(100% - 28px); overflow-y: auto; }
 .gd-panel[hidden], .gd-bubble[hidden] { display: none; }
-.gd-panel h3 { margin: 0; font: 700 16px/1.25 Georgia, "Times New Roman", serif; color: #2f5a2c; }
+.gd-panel h3 { margin: 0; font: 700 19px/1.25 var(--k-serif); color: var(--k-cream); }
 .gd-panel p { margin: 4px 0 0; }
 .gd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .gd-panel button { font: inherit; cursor: pointer; }
-.gd-panel button:focus-visible { outline: 3px solid #d9a441; outline-offset: 2px; }
-.gd-link { background: none; border: 0; padding: 4px 0; color: #2f5a2c; font-weight: 600; text-decoration: underline; white-space: nowrap; }
+.gd-panel button:focus-visible { outline: 3px solid var(--k-gold); outline-offset: 2px; }
+.gd-link { background: none; border: 0; padding: 4px 0; color: var(--k-gold-hi); font-weight: 600; text-decoration: underline; white-space: nowrap; }
 .gd-ask { margin-top: 8px !important; font-weight: 700; }
-.gd-how { font-weight: 400; color: #5f523d; }
+.gd-how { font-weight: 400; color: var(--k-muted); }
 .gd-opts { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 8px; margin-top: 6px; }
-.gd-opt { min-height: 44px; display: flex; gap: 8px; align-items: center; text-align: left; padding: 7px 10px; background: #fffdf6; color: inherit; border: 2px solid #cbb48c; border-radius: 9px; line-height: 1.3; }
-.gd-opt b { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e9dcbd; color: #5a4326; text-align: center; font-size: 13px; line-height: 22px; }
-.gd-opt[aria-pressed="true"] { border-color: #3d7a36; background: #eaf5df; box-shadow: inset 0 0 0 1px #3d7a36; }
-.gd-opt[aria-pressed="true"] b { background: #3d7a36; color: #fff; }
-.gd-foot { display: flex; align-items: center; gap: 12px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #e3d5b4; }
-.gd-line { flex: 1; font: 600 15px/1.35 Georgia, "Times New Roman", serif; }
+.gd-opt { min-height: 44px; display: flex; gap: 8px; align-items: center; text-align: left; padding: 7px 10px; background: var(--k-ink-700); color: inherit; border: 1.5px solid var(--k-hair); border-radius: 6px; line-height: 1.3; }
+.gd-opt b { flex: none; width: 22px; height: 22px; border-radius: 50%; background: rgba(217,180,91,.2); color: var(--k-gold-hi); text-align: center; font-size: 13px; line-height: 22px; }
+.gd-opt[aria-pressed="true"] { border-color: var(--k-gold); background: rgba(217,180,91,.18); box-shadow: inset 0 0 0 1px var(--k-gold); }
+.gd-opt[aria-pressed="true"] b { background: var(--k-gold); color: var(--k-ink-900); }
+.gd-foot { display: flex; align-items: center; gap: 12px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--k-hair); }
+.gd-line { flex: 1; font: 600 15px/1.35 var(--font-body); }
 .gd-rows { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
-.gd-row { flex: 1 1 128px; min-height: 40px; text-align: left; padding: 3px 9px 4px; background: transparent; color: inherit; border: 2px solid #dccba4; border-radius: 9px; font: 600 14px/1.25 Georgia, "Times New Roman", serif !important; }
-.gd-row small { display: block; font: 600 12px/1.3 system-ui, sans-serif; color: #5f523d; }
-.gd-row[aria-current="true"] { border-color: #b97a10; background: #ffeebb; box-shadow: inset 0 0 0 1px #b97a10; }
+.gd-row { flex: 1 1 128px; min-height: 40px; text-align: left; padding: 3px 9px 4px; background: transparent; color: inherit; border: 1.5px dashed var(--k-hair); border-radius: 6px; font: 600 14px/1.25 var(--font-body) !important; }
+.gd-row small { display: block; font: 600 12px/1.3 system-ui, sans-serif; color: var(--k-muted); }
+.gd-row[aria-current="true"] { border: 1.5px solid var(--k-gold); background: rgba(217,180,91,.18); }
 .gd-rows .gd-note { flex: 1 0 100%; min-height: 0; }
-.gd-btn { flex: none; min-height: 40px; padding: 7px 16px; border-radius: 9px; border: 2px solid #3d7a36; background: #3d7a36; color: #fff; font-weight: 700 !important; }
-.gd-btn.second { background: transparent; color: #2f5a2c; }
-.gd-btn[aria-disabled="true"] { background: #d8ceb6; border-color: #c4b898; color: #5e523c; }
+.gd-btn { flex: none; min-height: 40px; padding: 7px 16px; border-radius: 6px; border: 1px solid var(--k-gold-lo); background: var(--k-btn); color: var(--k-ink-900); font-weight: 700 !important; }
+.gd-btn.second { background: transparent; border-color: var(--k-line); color: var(--k-gold-hi); }
+.gd-btn[aria-disabled="true"] { background: transparent; border: 1px dashed var(--k-hair); color: #a2aeca; }
 .gd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.gd-why { border-left: 4px solid #d9a441; padding-left: 10px; margin-top: 8px !important; }
+.gd-why { border-left: 3px solid var(--k-gold); padding-left: 10px; margin-top: 8px !important; }
 .gd-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; max-height: 236px; overflow-y: auto; }
-.gd-list button { width: 100%; min-height: 40px; text-align: left; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbb48c; background: #fffdf6; color: inherit; }
-.gd-list button.locked { background: #efe6d0; color: #5f523d; border-style: dashed; }
-.gd-list small { display: block; font-size: 12px; color: #5f523d; }
-.gd-note { min-height: 20px; font-weight: 600; color: #8a3d12; }
+.gd-list button { width: 100%; min-height: 40px; text-align: left; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--k-hair); background: var(--k-ink-700); color: inherit; }
+.gd-list button.locked { background: transparent; color: #a2aeca; border-style: dashed; }
+.gd-list small { display: block; font-size: 12px; color: var(--k-muted); }
+.gd-note { min-height: 20px; font-weight: 600; color: var(--k-gold-hi); }
 .gd-bar { display: flex; align-items: center; gap: 14px; }
-.gd-bubble { position: absolute; z-index: 10; transform: translate(-50%, -100%); max-width: min(280px, 76vw); width: max-content; padding: 9px 14px; background: #fffdf6; color: #2c2417; border: 2px solid #4d8a42; border-radius: 16px; font: 600 15px/1.35 Georgia, "Times New Roman", serif; text-align: center; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
-.gd-bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 13px; height: 13px; margin-left: -7px; background: #fffdf6; border: solid #4d8a42; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.gd-black { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: #14160f; color: #fbf5e4; font: 600 26px/1.4 Georgia, "Times New Roman", serif; text-align: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.gd-bubble { position: absolute; z-index: 10; transform: translate(-50%, -100%); max-width: min(280px, 76vw); width: max-content; padding: 9px 14px; background: var(--k-sheet); color: #232a3a; border: 1.5px solid var(--k-gold-lo); border-radius: 10px; font: 600 15px/1.35 var(--font-body); text-align: center; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+.gd-bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 13px; height: 13px; margin-left: -7px; background: var(--k-sheet); border: solid var(--k-gold-lo); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.gd-black { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: var(--k-ink-900); color: var(--k-cream); font: 600 26px/1.4 var(--k-serif); text-align: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .35s; }
 .gd-black.on { opacity: 1; }
 .play-view.gd-open .play-help { display: none !important; }
 .play-view.gd-open .play-prompt { bottom: calc(var(--gd-h, 190px) + 26px) !important; }
 .play-view.gd-act .play-prompt, .play-view.gd-act .play-joystick, .play-view.gd-act .play-jump-btn, .play-view.gd-act .play-interact-btn { display: none !important; }
-.play-view.gd-act .play-compass, .play-view.gd-act .play-normalcy { visibility: hidden; }   /* Sprout's bubble needs the room */
+.play-view.gd-act .play-compass, .play-view.gd-act .play-compass2, .play-view.gd-act .play-normalcy { visibility: hidden; }   /* Sprout's bubble needs the room */
 @media (max-width: 700px) {
   .gd-opts { grid-template-columns: 1fr; gap: 5px; }
   .gd-opt { min-height: 40px; padding: 5px 9px; }
@@ -150,6 +151,7 @@ class Garden {
   constructor(ctx) {
     this.ctx = ctx; this.low = isLowGraphics();
     this.root = new THREE.Group(); this.root.name = 'garden_root'; ctx.scene.add(this.root);
+    this.extras = new GardenExtras(ctx, this.root, () => this.paint);
     this.picks = []; this.keyed = new Set(); this.mode = 'build'; this.viewRow = 0; this.onCell = ''; this.t = 0;
     this.state = {}; try { this.state = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch {}
     this._ground();
@@ -334,8 +336,11 @@ class Garden {
   _key(r) { return `garden-${r.ch}`; }
   _cleared(r) { return !!window.Progress?.isKnowledgeCheckPassed?.(this.ctx.progress(), this._key(r)); }
   _chapter(r) { return (window.CURRICULUM || []).find((c) => c.id === r.ch); }
-  _open(r) { return r === ROUNDS[0] || this._cleared(r) || this.ctx.chapterPassed(this._chapter(r)); }
-  _chapterName(r) { const i = (window.CURRICULUM || []).indexOf(this._chapter(r)); return `Chapter ${i + 1}: ${this._chapter(r)?.title || ''}`; }
+  // In the order of the list: 3 at the start, one more per chapter passed.
+  _passed() { return (window.CURRICULUM || []).filter((c) => this.ctx.chapterPassed(c)).length; }
+  _needs(r) { return Math.max(0, ROUNDS.indexOf(r) + 1 - OPEN_AT_START - this._passed()); }   // chapters still to pass
+  _open(r) { return !this._needs(r) || this._cleared(r); }
+  _opensAfter(r) { const n = this._needs(r); return `opens when you have passed ${n === 1 ? 'one more chapter' : `${n} more chapters`}`; }
   _firstJob() { return ROUNDS.find((r) => this._open(r) && !this._cleared(r)) || ROUNDS[0]; }
   setRound(r) { this.round = r; this._layout(); this._drawBoard(); this._setStage(); this.mode = 'build'; this._paint(); }
   _setStage() { if (!this.stage || !this.loaded) return; this.stage.reset(); this.stage.home(); if (this.round.set) this.stage.run(this.round.set, { fast: true }); }
@@ -428,7 +433,7 @@ class Garden {
   async _reward(R) {
     const Pr = window.Progress;
     if (this._cleared(R)) return false;
-    try { const p = Pr.addBonusXP(Pr.recordKnowledgeCheck(window.App.progress, this._key(R), true, false), PP); window.App.progress = p; Pr.save(p); window.App.refreshSidebar?.(); } catch (e) { console.warn('[garden] save failed', e); }
+    try { const p = Pr.addBonusXP(Pr.recordKnowledgeCheck(window.App.progress, this._key(R), true, false), PP); const q = window.Achievements?.sweep ? window.Achievements.sweep(p) : p; window.App.progress = q; Pr.save(q); window.App.refreshSidebar?.(); } catch (e) { console.warn('[garden] save failed', e); }
     const w = REWARDS[R.ch]; if (!w) return true;
     const b = new Brush(51); w.build(b);
     const g = new THREE.Group(), m = new THREE.Mesh(b.geometry(), this.paint); m.position.set(-w.at[0], 0, -w.at[1]); g.position.set(w.at[0], 0, w.at[1]); g.add(m); g.scale.setScalar(0.01); this.root.add(g);
@@ -439,7 +444,8 @@ class Garden {
     return true;
   }
   _solid(w) { const [x, z] = w.at, [a, d] = w.solid; return { minX: x - a / 2, maxX: x + a / 2, minZ: z - d / 2, maxZ: z + d / 2, floor: 1 }; }
-  colliders() { return [...gardenColliders(), ...ROUNDS.filter((r) => REWARDS[r.ch]?.solid && this._cleared(r)).map((r) => this._solid(REWARDS[r.ch]))]; }
+  syncExtras() { this.extras?.sync(); }
+  colliders() { return [...gardenColliders(), ...(this.extras?.colliders() || []), ...ROUNDS.filter((r) => REWARDS[r.ch]?.solid && this._cleared(r)).map((r) => this._solid(REWARDS[r.ch]))]; }
 
   _leaveResult(what) {
     const res = this.result; this.result = null; this.mode = what === 'list' ? 'list' : 'build'; this.ctx.setLocked(false); this.note = '';
@@ -477,7 +483,7 @@ class Garden {
     window.addEventListener('keydown', this.onKey, true);
   }
   choose(r) {
-    if (!this._open(r)) { this.note = `“${r.name}” opens after ${this._chapterName(r)}.`; this._paint(); announceGuide(this.note); sound('pop'); return; }
+    if (!this._open(r)) { this.note = `“${r.name}” ${this._opensAfter(r)}.`; this._paint(); announceGuide(this.note); sound('pop'); return; }
     this.note = ''; this.setRound(r); this.panel.scrollTop = 0;
   }
   _paint() {
@@ -504,7 +510,7 @@ class Garden {
       if (!touch) setTimeout(() => this.panel?.querySelector('.gd-btn')?.focus({ preventScroll: true }), 30);
     } else {
       P.innerHTML = `<div class="gd-head"><h3>Garden jobs</h3><button type="button" class="gd-link" data-a="close">Back to the stones</button></div><p class="gd-note" role="status">${esc(this.note || '')}</p>
-        <ul class="gd-list">${ROUNDS.map((r, i) => { const open = this._open(r), done = this._cleared(r); return `<li><button type="button" class="${open ? '' : 'locked'}" data-a="job=${i}"><b>${esc(r.name)}</b><small>${done ? `Done. Planted: ${esc(r.plant)}` : open ? 'Ready' : `Opens after Chapter ${(window.CURRICULUM || []).indexOf(this._chapter(r)) + 1}`}</small></button></li>`; }).join('')}</ul>`;
+        <ul class="gd-list">${ROUNDS.map((r, i) => { const open = this._open(r), done = this._cleared(r); return `<li><button type="button" class="${open ? '' : 'locked'}" data-a="job=${i}"><b>${esc(r.name)}</b><small>${done ? `Done. Planted: ${esc(r.plant)}` : open ? 'Ready' : cap(this._opensAfter(r))}</small></button></li>`; }).join('')}</ul>`;
     }
     this._height();
   }
@@ -534,6 +540,7 @@ class Garden {
     const p = player.position, dist = Math.hypot(p.x, Math.max(0, 11 - p.z));
     if (this.t > 0.6) this._grown ||= this._begin();
     if (this.ready && (dist < 7.5 || p.z > 11)) this._models ||= this._load().catch((e) => console.warn('[garden]', e));
+    if (this.loaded) this.extras.wearHat(this.stage?.sprout);
     this._newJobMessage();
     const outside = p.z > 10.6 && p.x > -11;
     if (this.swing > 0 || this._bellMoving) { this.swing = Math.max(0, (this.swing || 0) - dt * 0.55); this._bellMoving = this.swing > 0; this.bell.rotation.z = Math.sin(this.t * 11) * 0.5 * this.swing; }

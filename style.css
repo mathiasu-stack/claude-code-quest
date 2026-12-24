@@ -269,24 +269,6 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
   color: var(--gold);
   margin: 0;
 }
-.trophy-play-btn {
-  margin-right: auto;
-  padding: 8px 14px !important;
-  font-size: 13px !important;
-  width: auto !important;
-  min-height: 36px !important;
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-}
-@media (max-width: 768px) {
-  .trophy-play-btn {
-    width: 100% !important;
-    margin-right: 0;
-    margin-bottom: 8px;
-    justify-content: center;
-  }
-}
 .trophy-meta {
   display: flex;
   gap: 16px;
@@ -1091,17 +1073,6 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
   .welcome-name { font-size: 22px; }
 }
 
-.play-cta-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 12px 0 24px;
-  padding: 14px 18px;
-  background: linear-gradient(135deg, rgba(26,39,68,0.04), rgba(201,164,76,0.08));
-  border: 1px solid rgba(201,164,76,0.4);
-  border-radius: var(--radius);
-  flex-wrap: wrap;
-}
 .play-cta-btn {
   flex-shrink: 0;
 }
@@ -1116,11 +1087,6 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
    description, regardless of how `.btn-primary { width: 100% }` (set in
    the touch-target media query) interacts with flex-wrap. */
 @media (max-width: 768px) {
-  .play-cta-row {
-    display: block !important;
-    margin: 8px 0 20px;
-    padding: 14px;
-  }
   .play-cta-btn {
     display: block !important;
     width: 100% !important;
@@ -1136,37 +1102,7 @@ a.reset-btn { display: block; box-sizing: border-box; text-align: center; text-d
   }
 }
 
-/* Fallback FAB — fixed-position Play button on the dashboard, hidden in
-   play mode + on lesson/test pages (those replace #main-content content,
-   so the button is removed from DOM). Visible on all viewports as a
-   guaranteed entry point — fixes Firefox Android cases where the inline
-   CTA fails to render. */
-.play-fab {
-  position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  right: 20px;
-  z-index: 60;
-  background: var(--gold);
-  color: var(--navy-dark);
-  border: 2px solid var(--navy);
-  border-radius: 999px;
-  padding: 14px 22px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 8px 22px rgba(0,0,0,0.25);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  -webkit-tap-highlight-color: transparent;
-}
-.play-fab:hover { background: var(--gold-light); }
-.play-fab:active { transform: translateY(1px); }
-.play-fab-icon { font-size: 18px; }
 
-/* Hide the FAB whenever play mode is active. */
-body.in-play .play-fab { display: none !important; }
 
 /* ==================== PLAY MODE (3D) ==================== */
 
@@ -2943,8 +2879,6 @@ html.reduce-motion .dlg-bust.ready { animation: none; }
   z-index: 5;
 }
 
-.landing-skyline { position: absolute; inset: 0; pointer-events: none; }
-.landing-skyline svg { width: 100%; height: 100%; display: block; }
 
 .landing-content {
   position: relative;
@@ -2963,11 +2897,6 @@ html.reduce-motion .dlg-bust.ready { animation: none; }
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
 }
 
-.landing-logo {
-  font-size: 52px;
-  margin-bottom: 4px;
-  filter: drop-shadow(0 2px 6px rgba(201,164,76,0.55));
-}
 
 .landing-title {
   margin: 4px 0 0;
@@ -3618,12 +3547,6 @@ body.is-admin .lesson-todo-shot {
 .story-memo-hero.is-thought { font-style: italic; color: var(--gray-400); }
 .story-memo-foot { margin-top: 10px; font-size: 11px; font-style: italic; color: var(--gray-400); border-top: 1px dashed var(--gray-200); padding-top: 8px; }
 
-/* ── dashboard story banner ── */
-.story-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; padding: 10px 16px; background: linear-gradient(90deg, var(--navy), var(--navy-light)); color: var(--white); border-radius: var(--radius); border: 1px solid rgba(245,166,35,0.35); }
-.story-banner-text { flex: 1; font-size: 13px; }
-.story-banner-btn { flex-shrink: 0; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--navy); background: var(--gold); border: none; border-radius: 6px; cursor: pointer; }
-.story-banner-btn:hover { background: var(--gold-light); }
-@media (max-width: 720px) { .story-banner { flex-direction: column; align-items: flex-start; } }
 
 /* Evidence gate (practical tests) */
 .criterion-required { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-size: 11px; background: var(--navy, #1a2744); color: #fff; vertical-align: middle; }
@@ -3840,3 +3763,18 @@ html.reduce-motion :is(.btn-primary, .chapter-card, .trophy, .landing-play-btn, 
 .quiz-wait .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 .verify-box .brief-heading { margin-top: 0; padding-top: 0; border-top: 0; }
 .verify-box .btn-primary:disabled { opacity: 0.55; cursor: progress; }
+
+/* ── beta cycle 2, rules: self-reported passes, waits, keys, elevator reasons ── */
+.kc-passage { background: #fdf0c4; box-shadow: 0 0 0 6px #fdf0c4, -8px 0 0 4px var(--gold); border-radius: 2px; scroll-margin: 90px; }
+.kc-back { display: block; margin: 14px 0 18px; }
+.kc-rest { margin-top: 8px; font-weight: 600; }
+.kc-option:disabled { cursor: default; }
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.dlg-key { display: inline-block; min-width: 20px; margin-right: 8px; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font: inherit; font-size: 12px; opacity: 0.8; }
+.dlg-keyhint { flex-basis: 100%; font-size: 13px; opacity: 0.8; }
+body[data-ccq-input="touch"] .dlg-key, body[data-ccq-input="touch"] .dlg-keyhint { display: none; }
+.play-elevator-modal .elev-floor-btn.locked { flex-wrap: wrap; }
+.play-elevator-modal .elev-why { flex-basis: 100%; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.badge-printer-slip .slip-face { float: right; width: 58px; height: 72px; overflow: hidden; border-radius: 3px; background: #e4d9b4; }
+.badge-printer-slip .slip-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+.badge-printer-slip .slip-code { overflow-wrap: anywhere; }

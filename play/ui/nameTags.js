@@ -1,96 +1,121 @@
-// nameTags.js — per-frame fade + (desktop) occlusion for character labels.
-// Linear distance falloff between FULL_RANGE and FADE_RANGE.
-// Closest NPC to the camera gets a slight emphasis bump (alpha +0.15).
+// nameTags.js — name labels over people's heads.
+// A tag shows when its owner is within SHOW_M of the player and in sight (no
+// wall between them and the player, nor between the tag and the camera). It is
+// drawn at a readable size at any distance, and tags that would cover each
+// other are stacked; one that finds no room is left out until it does.
 // Also exports showSpeechBubble — a transient overhead text sprite used
 // by story scenes (TWIST 1 staged exchange).
 
 import * as THREE from 'three';
 
-const FULL_RANGE = 6.5;   // fully opaque within this distance
-const FADE_RANGE = 12;    // invisible beyond this distance
-const EMPHASIS_BUMP = 0.18;
+const SHOW_M = 8;            // from the player
+const HIDE_M = 8.6;          // a little farther, so a tag at the edge does not blink
+const MIN_PX = 12, MAX_PX = 18;   // letter size on screen (CSS pixels)
+const CANVAS_H = 96;         // makeNpcNameTag's canvas (512 x 96), letters `userData.fontPx` high
+const SIGHT_MS = 180;        // how often one person's line of sight is checked again
 
 export class NameTagSystem {
-  constructor({ camera, npcMeshes, walls, mobile }) {
+  // player: () => Object3D; walls: () => meshes that hide people behind them.
+  constructor({ camera, npcMeshes, player, walls }) {
     this.camera = camera;
     this.npcMeshes = npcMeshes;
-    // Walls used for raycast occlusion (desktop only). Pass an array of
-    // Mesh objects that are opaque; the system will skip occlusion check
-    // entirely if this list is empty.
-    this.walls = walls || [];
-    this.mobile = !!mobile;
-    this._raycaster = new THREE.Raycaster();
-    this._tmpDir = new THREE.Vector3();
-    this._tmpTarget = new THREE.Vector3();
+    this.player = player || (() => null);
+    this.walls = walls || (() => []);
+    this._ray = new THREE.Raycaster();
+    this._dir = new THREE.Vector3();
+    this._from = new THREE.Vector3();
+    this._pos = new THREE.Vector3();
+    this._last = 0;
+  }
+
+  _blocked(from, to, walls) {
+    this._dir.subVectors(to, from);
+    const len = this._dir.length();
+    if (len < 0.3) return false;
+    this._ray.set(from, this._dir.multiplyScalar(1 / len));
+    this._ray.near = 0.1;
+    this._ray.far = len - 0.15;
+    return this._ray.intersectObjects(walls, false).length > 0;
+  }
+
+  _inSight(m, tagPos, walls) {
+    const p = this.player()?.position;
+    if (!walls.length || !p) return true;
+    if (this._blocked(this.camera.position, tagPos, walls)) return false;
+    this._from.set(p.x, p.y + 1.5, p.z);
+    return !this._blocked(this._from, this._pos.set(m.position.x, m.position.y + 1.5, m.position.z), walls);
   }
 
   // keepOut: screen rectangles (the touch buttons) no tag may be drawn over.
-  update(keepOut = [], view = null) {
-    if (!this.camera || !this.npcMeshes?.length) return;
-    const cam = this.camera;
-    let closest = null;
-    let closestDist = Infinity;
+  // hidden: nobody needs a label now (a conversation, a scene).
+  update(keepOut = [], view = null, hidden = false) {
+    if (!this.camera || !this.npcMeshes?.length || !view?.height) return;
+    const cam = this.camera, now = performance.now();
+    const dt = Math.min(0.1, (now - this._last) / 1000);
+    this._last = now;
+    const p = this.player()?.position;
+    const walls = hidden ? [] : this.walls().filter((w) => w.visible);
+    cam.updateMatrixWorld();
+    const tanHalf = Math.tan(cam.fov * Math.PI / 360);
+    const shown = [];
     for (const m of this.npcMeshes) {
       const tag = this._findTagOnGroup(m);
       if (!tag) continue;
+      const u = tag.userData;
+      const d = p ? Math.hypot(p.x - m.position.x, p.z - m.position.z) : Infinity;
+      if (hidden || !m.visible || d > (u._want ? HIDE_M : SHOW_M)) { u._want = false; this._fade(tag, dt, hidden || !m.visible); continue; }
       // Rigs load after the NPC spawns: re-fit the tag height once the
       // rig is there (cheap bone lookup, tried at most every 1 s per NPC).
-      if (!tag.userData._fit && m.visible) {
-        const now = performance.now();
-        if (!(tag.userData._fitTry > now - 1000)) {
-          tag.userData._fitTry = now;
-          const h = nameTagHeight(m, 0.28, null);
-          if (h != null) { tag.position.y = h; tag.userData._fit = true; }
-        }
+      if (!u._fit && !(u._fitTry > now - 1000)) {
+        u._fitTry = now;
+        const h = nameTagHeight(m, 0.28, null);
+        if (h != null) { tag.position.y = h; u._fit = true; }
       }
-      tag.getWorldPosition(this._tmpTarget);
-      const d = this._tmpTarget.distanceTo(cam.position);
-      if (d < closestDist) { closestDist = d; closest = m; }
-      tag.userData._distance = d;
+      if (!u._size) u._size = { x: tag.scale.x, y: tag.scale.y };
+      const at = tag.getWorldPosition(u._at || (u._at = new THREE.Vector3()));
+      if (!(u._sightAt > now)) { u._sight = this._inSight(m, at, walls); u._sightAt = now + SIGHT_MS * (0.8 + Math.random() * 0.4); }
+      const v = this._pos.copy(at).applyMatrix4(cam.matrixWorldInverse);
+      const depth = -v.z;
+      if (!u._sight || depth < 0.4) { u._want = false; this._fade(tag, dt, depth < 0.4); continue; }
+      // Letter size: as large as it would be out there, but always readable.
+      const pxPerM = view.height / (2 * tanHalf * depth);
+      const font = u.fontPx || 36;
+      const wantPx = Math.min(MAX_PX, Math.max(MIN_PX, u._size.y * (font / CANVAS_H) * pxPerM));
+      const hPx = wantPx * CANVAS_H / font;
+      const s = hPx / (pxPerM * u._size.y);
+      tag.scale.set(u._size.x * s, u._size.y * s, 1);
+      v.applyMatrix4(cam.projectionMatrix);
+      const x = view.left + (v.x + 1) / 2 * view.width, y = view.top + (1 - v.y) / 2 * view.height;
+      const w = (u.textShare || 0.92) * u._size.x * s * pxPerM;
+      shown.push({ tag, d, x, y, w, h: wantPx * 1.25, hPx });
     }
-
-    for (const m of this.npcMeshes) {
-      const tag = this._findTagOnGroup(m);
-      if (!tag) continue;
-      const d = tag.userData._distance;
-      let alpha;
-      if (d <= FULL_RANGE) alpha = 1;
-      else if (d >= FADE_RANGE) alpha = 0;
-      else alpha = 1 - (d - FULL_RANGE) / (FADE_RANGE - FULL_RANGE);
-
-      // Occlusion: only on desktop, only if alpha > 0.
-      if (!this.mobile && alpha > 0 && this.walls.length > 0) {
-        tag.getWorldPosition(this._tmpTarget);
-        this._tmpDir.subVectors(this._tmpTarget, cam.position).normalize();
-        this._raycaster.set(cam.position, this._tmpDir);
-        // Far = distance to tag minus tiny epsilon
-        this._raycaster.far = this._tmpTarget.distanceTo(cam.position) - 0.05;
-        const hit = this._raycaster.intersectObjects(this.walls, false);
-        if (hit && hit.length > 0) alpha = Math.min(alpha, 0.1);
+    // Nearest first; each following tag steps up until it is clear.
+    shown.sort((a, b) => a.d - b.d);
+    const placed = [];
+    for (const t of shown) {
+      const u = t.tag.userData;
+      const hits = (y, list) => list.some((r) => t.x + t.w / 2 > r.left && t.x - t.w / 2 < r.right && y + t.h / 2 > r.top && y - t.h / 2 < r.bottom);
+      let lift = 0;
+      while (lift <= t.h * 2.2 && hits(t.y - lift, placed)) lift += t.h / 4;
+      const ok = lift <= t.h * 2.2 && !hits(t.y - lift, keepOut);
+      if (ok) {
+        const y = t.y - lift;
+        placed.push({ left: t.x - t.w / 2 - 4, right: t.x + t.w / 2 + 4, top: y - t.h / 2 - 1, bottom: y + t.h / 2 + 1 });
+        u._lift = u._lift === undefined || u._alpha < 0.05 ? lift : u._lift + (lift - u._lift) * Math.min(1, dt * 10);
+        t.tag.center.set(0.5, 0.5 - u._lift / t.hPx);
       }
-
-      // Emphasize the closest NPC.
-      if (m === closest && alpha > 0) alpha = Math.min(1, alpha + EMPHASIS_BUMP);
-
-      // A tag right in front of the camera fills the screen; one under a touch
-      // button hides its label.
-      if (d < 2.2) alpha *= Math.max(0, (d - 1.4) / 0.8);
-      if (alpha > 0 && view && keepOut.length && m.visible) {
-        const v = tag.getWorldPosition(this._tmpTarget).project(cam);
-        const x = view.left + (v.x + 1) / 2 * view.width, y = view.top + (1 - v.y) / 2 * view.height;
-        // Half the tag's size on screen.
-        const px = view.height / (2 * Math.tan(cam.fov * Math.PI / 360) * d);
-        const w = tag.scale.x * px / 2, h = tag.scale.y * px / 2;
-        if (keepOut.some((r) => x + w > r.left && x - w < r.right && y + h > r.top && y - h < r.bottom)) alpha = 0;
-      }
-
-      // Apply
-      if (tag.material && tag.material.opacity !== alpha) {
-        tag.material.opacity = alpha;
-        tag.material.transparent = true;
-      }
-      tag.visible = alpha > 0.02;
+      u._want = ok;
+      this._fade(t.tag, dt, false);
     }
+  }
+
+  // Ease towards shown or hidden (about 0.15 s), or drop it at once.
+  _fade(tag, dt, now) {
+    const u = tag.userData, to = u._want ? 1 : 0;
+    const a = u._alpha === undefined || now ? to : u._alpha + Math.sign(to - u._alpha) * Math.min(Math.abs(to - u._alpha), dt * 7);
+    u._alpha = a;
+    if (tag.material.opacity !== a) tag.material.opacity = a;
+    tag.visible = a > 0.02;
   }
 
   // The tag was added in spawnNPC just above the head (nameTagHeight), directly to the character
@@ -103,8 +128,6 @@ export class NameTagSystem {
     }
     return null;
   }
-
-  setWalls(arr) { this.walls = arr; }
 }
 
 // ─── Transient speech bubble (Kedash Protocol, TWIST1-01 staging) ────────────

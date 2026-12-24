@@ -189,7 +189,7 @@ export function whenDecoration(id, prio = PRIO.FLOOR) {
 // What the reception's builders need before they run: models in view during
 // the first second, which their builder cannot place later. Everything else in
 // the building is placed when it arrives.
-const LOBBY_IDS = ['reception_desk', 'plant', 'door', 'floor_tile', 'window', 'kit_sofa'];
+const LOBBY_IDS = ['reception_desk', 'plant', 'door', 'window', 'kit_sofa'];
 export function preloadDecorations() {
   return Promise.all(LOBBY_IDS.map((id) => whenDecoration(id, PRIO.START)));
 }

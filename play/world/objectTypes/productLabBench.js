@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { registerInteractable } from '../interactables.js';
 
-export function buildProductLabBench({ scene, position, rotY = 0, floor = 1, isUnlocked, stepLabel, onInteract, onFirstUnlock }) {
+export function buildProductLabBench({ scene, position, rotY = 0, floor = 1, isUnlocked, stepLabel, lockedText, onInteract, onFirstUnlock }) {
   const g = new THREE.Group();
   g.position.set(position[0], 0, position[2]);
   g.rotation.y = rotY;
@@ -59,7 +59,7 @@ export function buildProductLabBench({ scene, position, rotY = 0, floor = 1, isU
     getPromptText: () => ((isUnlocked && isUnlocked())
       ? 'Press E to open the Product Lab'
       : (stepLabel && stepLabel()) ? `Press E: ${stepLabel()}`
-      : 'Press E: Product Lab (for the final chapter)'),
+      : lockedText ? lockedText() : 'Press E: Product Lab (for the final chapter)'),
     onInteract: () => { if (onInteract) onInteract(); },
   });
   if (it?.glow) it.glow.userData.floor = floor;

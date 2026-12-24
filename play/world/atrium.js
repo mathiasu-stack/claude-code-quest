@@ -25,6 +25,8 @@ import {
   glassClear, glassFrosted, darkStone, brass, polishedChrome, coveLight,
 } from '../materials/modernLibrary.js';
 import { placeCompoundChild } from './compoundChildren.js';
+import { lobbyFloorMaterial } from './lobby.js';
+import { drawWordmark } from './brand.js';
 
 const OWNER = 'atrium';
 
@@ -41,7 +43,7 @@ export function buildAtrium(scene, opts = {}) {
   const mobile = !!opts.mobile;
   const out = { tickers: [], objects: [] };
 
-  // ── 1. Marble floor overlay (Bug D — floor seam fix).
+  // ── 1. Terrazzo floor overlay, drawn in lobby.js (Bug D — floor seam fix).
   // Previous tuning had this 22×22 plane at y=0.005 spanning the full
   // Reception (z=-11..+11). At the doorway (z=+11) it met the Library
   // floor (y=0) head-on, leaving a visible 5mm vertical seam right
@@ -52,7 +54,7 @@ export function buildAtrium(scene, opts = {}) {
   // above the marble.
   const marbleFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(ROOM_W, ROOM_D),
-    marbleWhite(),
+    lobbyFloorMaterial(),
   );
   marbleFloor.rotation.x = -Math.PI / 2;
   marbleFloor.position.set(0, 0.001, 0);
@@ -195,33 +197,20 @@ export function buildAtrium(scene, opts = {}) {
   const logoBacking = new THREE.Mesh(
     new THREE.BoxGeometry(7.8, 1.5, 0.04),
     new THREE.MeshStandardMaterial({
-      color: 0xc8ccd2, metalness: 0.85, roughness: 0.35,
-      emissive: 0x6699ff, emissiveIntensity: 0.10,
+      color: 0x14203a, metalness: 0.1, roughness: 0.5,
     }),
   );
   logoBacking.position.set(0, 5.6, -10.85);
   placeCompoundChild(scene, logoBacking, OWNER, 'logo_backing');
   out.objects.push(logoBacking);
 
-  // The wordmark — backlit KEDASH text with a soft blue halo, painted
-  // onto a TRANSPARENT canvas (no opaque dark fill — fixes Bug C).
+  // The wordmark on a transparent canvas (no opaque dark fill: Bug C).
   const wmCanvas = document.createElement('canvas');
   wmCanvas.width = 1024; wmCanvas.height = 256;
   const wctx = wmCanvas.getContext('2d');
   wctx.clearRect(0, 0, wmCanvas.width, wmCanvas.height);
-  // Backlight glow halo (transparent over transparent → clean alpha).
-  const grad = wctx.createRadialGradient(wmCanvas.width / 2, wmCanvas.height / 2, 50,
-                                         wmCanvas.width / 2, wmCanvas.height / 2, 600);
-  grad.addColorStop(0, 'rgba(180, 220, 255, 0.55)');
-  grad.addColorStop(1, 'rgba(180, 220, 255, 0.00)');
-  wctx.fillStyle = grad;
-  wctx.fillRect(0, 0, wmCanvas.width, wmCanvas.height);
-  // KEDASH wordmark — dark text reads cleanly against the silver backing.
-  wctx.fillStyle = '#1a2230';
-  wctx.font = 'bold 200px serif';
-  wctx.textAlign = 'center';
-  wctx.textBaseline = 'middle';
-  wctx.fillText('KEDASH', wmCanvas.width / 2, wmCanvas.height / 2);
+  // The house wordmark (brand.js), gold on the navy backing.
+  drawWordmark(wctx, wmCanvas.width / 2, wmCanvas.height / 2, 128);
   const wmTex = new THREE.CanvasTexture(wmCanvas);
   wmTex.colorSpace = THREE.SRGBColorSpace;
   const logoPlane = new THREE.Mesh(

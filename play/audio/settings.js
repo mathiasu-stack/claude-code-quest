@@ -39,11 +39,15 @@ function row(labelText, value, mute, onValueInput, onMuteToggle) {
   });
   slider.addEventListener('input', () => onValueInput(slider.valueAsNumber / 100));
   const muteBtn = el('button', { class: `aud-mute ${mute ? 'on' : ''}`, type: 'button' });
-  muteBtn.textContent = mute ? '🔇' : '🔊';
+  const paint = (off) => {
+    muteBtn.innerHTML = window.Icons.svg(off ? 'mute' : 'sound');
+    muteBtn.setAttribute('aria-label', `${off ? 'Unmute' : 'Mute'} ${labelText}`);
+  };
+  paint(mute);
   muteBtn.addEventListener('click', () => {
     const next = !muteBtn.classList.contains('on');
     muteBtn.classList.toggle('on', next);
-    muteBtn.textContent = next ? '🔇' : '🔊';
+    paint(next);
     onMuteToggle(next);
   });
   return el('div', { class: 'aud-row' }, [
@@ -100,7 +104,7 @@ export function mountAudioSettings(parent) {
 
   // Floating gear button
   const gear = el('button', { id: BUTTON_ID, class: 'play-audio-gear', type: 'button', 'aria-label': 'Settings: controls, sound and graphics' });
-  gear.textContent = '⚙';
+  gear.innerHTML = window.Icons.svg('gear');
   parent.appendChild(gear);
 
   // Popover (hidden by default)
@@ -131,7 +135,7 @@ export function mountAudioSettings(parent) {
 
     // Music mode: calm (short phrases with long silences) is the default.
     panel.appendChild(choiceRow(
-      '🎵 Music',
+      'Music mode',
       [['calm', 'Calm'], ['full', 'Full'], ['off', 'Off']],
       audio.getMusicMode(),
       (mode) => audio.setMusicMode(mode),
@@ -143,7 +147,7 @@ export function mountAudioSettings(parent) {
     // Character voices (Web Speech API TTS) on/off — gated separately from
     // the 'voice' channel volume above (muting Voice also silences TTS).
     panel.appendChild(toggleRow(
-      '🗣 Character voices',
+      'Character voices',
       isVoiceEnabled(),
       (on) => setVoiceEnabled(on),
     ));
@@ -151,7 +155,7 @@ export function mountAudioSettings(parent) {
     // Neural (cloud) voices vs the on-device fallback. ON = human-sounding
     // Azure voices (needs the server key; small per-line cost, cached).
     panel.appendChild(toggleRow(
-      '✨ Natural voice (cloud)',
+      'Natural voice (cloud)',
       isCloudVoiceEnabled(),
       (on) => setCloudVoiceEnabled(on),
     ));
@@ -161,7 +165,7 @@ export function mountAudioSettings(parent) {
     // player is already reaching for the gear when things feel wrong.
     panel.appendChild(el('div', { class: 'aud-title aud-title-sub' }, ['Graphics']));
     panel.appendChild(choiceRow(
-      '🎚 Quality',
+      'Quality',
       [['auto', 'Auto'], ['high', 'High'], ['low', 'Low']],
       getGraphicsMode(),
       (mode) => { setGraphicsMode(mode); rebuild(); },

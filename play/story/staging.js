@@ -127,14 +127,21 @@ export function createStage(deps) {
     const total = move * 2 + shot.hold;
     const w = Math.min(1, shot.t / move, Math.max(0, (total - shot.t) / move));
     const e = w * w * (3 - 2 * w);
-    cam.quaternion.copy(shot.from).slerp(shot.to, e);
-    cam.fov = shot.fov + (shot.zoom - shot.fov) * e;
+    if (deps.framed?.()) {
+      // A conversation shot (ui/dialogueCamera.js) sets the camera every frame: start from that.
+      const to = q1.setFromRotationMatrix(new THREE.Matrix4().lookAt(cam.position, shot.at, UP));
+      cam.quaternion.slerp(to, e);
+      cam.fov += (shot.zoom - cam.fov) * e;
+    } else {
+      cam.quaternion.copy(shot.from).slerp(shot.to, e);
+      cam.fov = shot.fov + (shot.zoom - shot.fov) * e;
+    }
     cam.updateProjectionMatrix();
     if (shot.t >= total) shot = null;
   }
   function cutShot() {
     const cam = deps.camera();
-    if (shot && cam) { cam.quaternion.copy(shot.from); cam.fov = shot.fov; cam.updateProjectionMatrix(); }
+    if (shot && cam && !deps.framed?.()) { cam.quaternion.copy(shot.from); cam.fov = shot.fov; cam.updateProjectionMatrix(); }
     shot = null;
   }
 
@@ -164,7 +171,7 @@ export function createStage(deps) {
         const from = cam.quaternion.clone();
         const look = new THREE.Matrix4().lookAt(cam.position, m, UP);
         const far = cam.position.distanceTo(m);
-        shot = { from, to: new THREE.Quaternion().setFromRotationMatrix(look), t: 0, hold: hold / 1000, fov: cam.fov,
+        shot = { from, at: m.clone(), to: new THREE.Quaternion().setFromRotationMatrix(look), t: 0, hold: hold / 1000, fov: cam.fov,
           zoom: Math.max(26, Math.min(cam.fov, THREE.MathUtils.radToDeg(2 * Math.atan(2.4 / far)))) };
         return hold + (deps.calm() ? 0 : 700);
       }

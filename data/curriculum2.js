@@ -8,7 +8,7 @@ window.CURRICULUM.push(
   {
     id: 'ch08',
     title: 'Skills: Foundations',
-    subtitle: 'Week 10: Reusable Workflows',
+    subtitle: 'Chapter 10: Write a recipe once, use it every week',
     icon: '⚡',
     xpReward: 380,
     lessons: [
@@ -363,7 +363,7 @@ in this folder. Show me the file.</code></pre>
   {
     id: 'ch09',
     title: 'Skills: Methodology',
-    subtitle: 'Week 11: Build Skills That Actually Work',
+    subtitle: 'Chapter 11: Do it by hand first, then write the recipe',
     icon: '🔬',
     xpReward: 400,
     lessons: [
@@ -720,7 +720,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
   {
     id: 'ch10',
     title: 'Choosing Your Model',
-    subtitle: 'Week 12: Opus, Sonnet, Haiku, and When to Switch',
+    subtitle: 'Chapter 12: Which AI for which job, and what it costs',
     icon: '🧠',
     xpReward: 460,
     lessons: [
@@ -1108,7 +1108,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
   {
     id: 'ch13',
     title: 'MCP Servers & Integrations',
-    subtitle: 'Week 13: Connecting the World',
+    subtitle: 'Chapter 13: Connect Claude to your other programs',
     icon: '🔌',
     xpReward: 440,
     lessons: [
@@ -1433,7 +1433,7 @@ show me how to test it.</code></pre>
   {
     id: 'ch14',
     title: 'Subagents & Delegation',
-    subtitle: 'Week 14: Many Hands, One Orchestrator',
+    subtitle: 'Chapter 14: Send out helpers and get one answer back',
     icon: '🧑‍🤝‍🧑',
     xpReward: 480,
     lessons: [
@@ -1891,7 +1891,7 @@ claude stop ID         # stop one</code></pre>
   {
     id: 'ch15',
     title: 'Settings, Permissions & Hooks',
-    subtitle: 'Week 15: Guardrails for the Platform Team',
+    subtitle: 'Chapter 15: Decide what Claude may do, and what never',
     icon: '🛡️',
     xpReward: 520,
     lessons: [
@@ -2299,7 +2299,7 @@ exit 0</code></pre>
   {
     id: 'ch16',
     title: 'Remote & Headless Claude Code',
-    subtitle: 'Side Quest: Run Claude Code on any always-on box',
+    subtitle: 'Chapter 16: Let Claude work while your laptop is closed',
     icon: '🖥️',
     xpReward: 500,
     // Side quests sit outside the main path. They don't gate floor

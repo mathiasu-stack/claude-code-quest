@@ -18,7 +18,7 @@
 window.CURRICULUM.push({
   id: 'ch17',
   title: 'Build Your First Product',
-  subtitle: 'Capstone: Point your Playbook at one real thing and ship it',
+  subtitle: 'Chapter 17: Build one real thing that helps somebody',
   icon: '🚀',
   xpReward: 600,
   capstone: true,
@@ -27,7 +27,7 @@ window.CURRICULUM.push({
       id: 'ch17-l01', title: 'From Competence to Product', xpReward: 150, videos: [],
       lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
       content: `<h2>A Toolbox Is Not a House</h2>
-<p>In sixteen chapters you filled a toolbox: a CLAUDE.md, a skill, a subagent, rules, a command that runs by itself. The course calls it your <strong>Playbook</strong>. But a toolbox that never builds anything is just heavy.</p>
+<p>In fifteen chapters you filled a toolbox: a CLAUDE.md, a skill, a subagent, rules, and with the optional chapter also a command that runs by itself. The course calls it your <strong>Playbook</strong>. But a toolbox that never builds anything is just heavy.</p>
 <p>Now you build <strong>one real thing</strong> with it. Something small that helps a real person: you, your mother, a colleague, the football club.</p>
 <h3>What a "product" is here</h3>
 <p>Not an app with a logo. A folder that does one job, again and again. An example, the shopping helper:</p>
