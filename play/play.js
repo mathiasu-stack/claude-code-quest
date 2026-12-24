@@ -604,9 +604,9 @@ function personFor(chapterIdx, slot) {
 
 // Mentors the lessons and story scenes call by name. Without this they were
 // played by whoever the generator picked ("I'm Engelhardt", said Luca Conti).
-// No `rig`: the model comes from npcCasting.js (Rena).
+// No `rig`: the model comes from npcCasting.js (Rena, Priya).
 const STORY_MENTORS = {
-  'ch10-l01': { first: 'Dr. Priya', last: 'Engelhardt', rig: 'western_female', role: 'Head of AI Operations', portrait: '👩‍🔬' },
+  'ch10-l01': { first: 'Dr. Priya', last: 'Engelhardt', role: 'Head of AI Operations', portrait: '👩‍🔬' },
   'ch14-l01': { first: 'Sam', last: 'Okoye', rig: 'african_male', role: 'Head of Engineering', portrait: '👨‍💼' },
   'ch15-l01': { first: 'Rena', last: 'Vasquez', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧' },
 };

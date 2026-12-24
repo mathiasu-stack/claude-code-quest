@@ -8,6 +8,18 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## PRIYA ENGELHARDT 3D MODEL (2026-12-24)
+
+Dr. Priya Engelhardt has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\priya_engelhardt\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/priya_engelhardt.glb`, `priya_engelhardt_walk.glb`, `priya_engelhardt_run.glb`. Manifest: new entry `priya_engelhardt`.
+- `npcCasting.js`: `auto-ch10-l01` uses it (fallback `western_female`, now worn only by the generic colleagues).
+- `play/play.js`: no `rig` on her `STORY_MENTORS` line (it would override the casting).
+- The glasses (thin silver frame, no lenses) and ear studs are real geometry on the Head bone.
+- Posture passes; gait fails 22 rows (raw Mixamo clips; Rena 16, Diana 17, Stan 29), so no audit flags in her entry.
+- Revert: put `rig: 'western_female'` back on her `STORY_MENTORS` line, remove the `auto-ch10-l01` casting line, her manifest entry and the three files.
+
 ## RENA 3D MODEL (2026-12-23)
 
 Rena Vasquez has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
