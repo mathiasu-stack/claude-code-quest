@@ -8,6 +8,17 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## AISHA 3D MODEL (2026-12-24)
+
+Aisha Mehta has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\aisha\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/aisha.glb`, `aisha_walk.glb`, `aisha_run.glb`. Manifest: new entry `aisha`.
+- `npcCasting.js`: `aisha` uses it (fallback `sasian_female`, now worn only by the generic colleagues).
+- The headphones round her neck are real geometry on the upper spine bone.
+- Posture passes; gait fails 19 rows (raw Mixamo clips, like Priya's 22), so no audit flags in her entry.
+- Revert: point the `aisha` casting line back at `sasian_female`, remove her manifest entry and the three files.
+
 ## PRIYA ENGELHARDT 3D MODEL (2026-12-24)
 
 Dr. Priya Engelhardt has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
