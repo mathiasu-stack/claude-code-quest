@@ -152,7 +152,7 @@ export function ch02(k) {
 // Four pigeonholes for knowledge, and ten colleagues who see it, or do not.
 export function ch04(k) {
   k.frame({ title: 'The pigeonholes', back: 0x33475c });
-  const H = [['Skill', 'a recipe'], ['CLAUDE.md', 'shared by all ten'], ['Business Brain', 'about the company'], ['Claude\'s notes', 'only for me']], X = (i) => -0.93 + i * 0.62;
+  const H = [['Skill', 'a recipe'], ['CLAUDE.md', 'shared by all ten'], ['Business Brain', 'about the company'], ['CLAUDE.local.md', 'only for me']], X = (i) => -0.93 + i * 0.62;
   k.still((b) => { b.box(C.oakD, 0, 1.44, -0.16, 2.5, 0.72, 0.22); for (let i = 0; i < 4; i++) b.box(0x1c1209, X(i), 1.37, -0.045, 0.56, 0.5, 0.01); for (let i = 0; i < 5; i++) b.box(C.oak, -1.24 + i * 0.62, 1.44, -0.03, 0.03, 0.72, 0.06); b.box(C.oak, 0, 1.09, -0.03, 2.5, 0.03, 0.08); });
   H.forEach(([a, c], i) => k.card({ lines: [[a, '#f6e3b4'], [c, '#d8c8a8']], bg: C.oakD, size: 0.36 }, 0.54, 0.15, X(i), 1.71, -0.04));
   const lamps = H.map((_, i) => k.lamp(X(i) + 0.22, 1.56, -0.02, 0.022));

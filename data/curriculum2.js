@@ -14,7 +14,7 @@ window.CURRICULUM.push(
     lessons: [
       {
         id: 'ch08-l01', title: 'What Are Skills?', xpReward: 95, videos: [{"title": "Self-Improving Claude Code: Hooks, Skills, and Session Automation", "channel": "Cloud-Native Corner", "url": "https://www.youtube.com/watch?v=09dggS8KwBc"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>A Recipe You Write Once</h2>
 <p>A <strong>skill</strong> is a prompt that you saved as a file. You give it a name, and from then on you start it with one short command. It is a recipe card for Claude.</p>
@@ -52,7 +52,7 @@ week. Most questions were about invoices.</div><div class="term-shot-cap">Simpli
       },
       {
         id: 'ch08-l02', title: 'Which text goes where?', xpReward: 95, videos: [{"title": "What are skills?", "channel": "Claude", "url": "https://www.youtube.com/watch?v=bjdBVZa66oU"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Only Pay for What You Use</h2>
 <p>A cookbook on the shelf takes no space on your desk. You see its title, and you open it when you cook. Skills work the same way. At the start of a session, Claude sees only the <strong>name and the description</strong> of each skill. The full text is loaded when the skill is used. This is called <strong>progressive disclosure</strong>: show a little first, and the rest when it is needed.</p>
@@ -148,7 +148,7 @@ in this folder. Show me the file.</code></pre>
       },
       {
         id: 'ch08-l04', title: 'A copy, every single time', xpReward: 95, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Things That Must Happen Every Time</h2>
 <p>A skill is a recipe. Claude follows it when it is used. A <strong>hook</strong> is a trigger: when a certain thing happens in Claude Code, a command runs by itself. Claude does not decide about it, so it cannot forget it either.</p>
@@ -200,24 +200,34 @@ in this folder. Show me the file.</code></pre>
     ],
     practicalTest: {
       id: 'ch08-test',
+      outcome: 'After this chapter you can write a skill that gives every answer the same shape, and that Claude can pick from its description.',
       scenarioType: 'slack', scenarioFrom: 'Alex Rivera', scenarioRole: 'Senior Support Agent', scenarioAvatar: '🧑‍💻',
-      scenario: 'OK we need a SKILL for this. Every agent writes replies differently. Some forget the greeting, some skip the next step, some explain too much. Make a Claude Code skill called `support-reply` that gives every reply the same four parts:\n\n1. Greeting, with their first name, warm but professional\n2. Direct answer\n3. Next step: a link, a button, or where to find it in the dashboard\n4. Sign-off: Kedash Support\n\nThen we try it on a real question from Dana: "How do I add a teammate?"\n\nAnd before you ask around the floor for me: I\'m remote. Very remote. Focus on the skill.',
-      task: 'Make the skill `support-reply`. The command tries it on Dana\'s question.',
+      scenario: 'OK we need a SKILL for this. Every agent writes replies differently. Some forget the greeting, some skip the next step, some explain too much. Make a Claude Code skill called `support-reply` that gives every reply the same four parts:\n\n1. Greeting, with their first name, warm but professional\n2. Direct answer\n3. A line that starts with "Next step:" and names one thing to do\n4. Sign-off: Kedash Support\n\nThen we try it on a real question from {name}. I won\'t tell Claude which skill to use. It has to find yours.\n\nAnd before you ask around the floor for me: I\'m remote. Very remote. Focus on the skill.',
+      task: 'Write the skill `support-reply`. The command tries it on a customer you have not seen.',
+      slots: {
+        name: ['Dana', 'Tom', 'Yuki'],
+        question: ['How do I add a teammate?', 'How do I change my password?', 'Where do I find my old invoices?'],
+      },
       steps: [
-        'Ask Claude: `Create the skill .claude/skills/support-reply/SKILL.md. Start it with a name (support-reply) and a description that says when to use it: for every reply to a customer question. Below that, tell yourself to write four parts: 1. Greeting with the first name, warm but professional. 2. Direct answer. 3. Next step: a link, a button or a place in the dashboard. 4. Sign-off: Kedash Support.`',
-        'Try it. Ask Claude: `Answer Tom, who asks how to change his password.` Not happy? Change the skill, not the reply.',
+        { do: 'Ask Claude for the skill in your own words. You need three things in your message: where it goes (`.claude/skills/support-reply/SKILL.md`), a description that says when to use it, and Alex\'s four parts.', see: 'The file. Read the description by itself: would you know from that one sentence when to use this skill?', by: [1, 2] },
+        { do: 'Try it on somebody else. Type `/exit`, open `claude` again, and send a question from a customer called Sam. Do not name the skill.', see: 'A reply with all four parts, and a line that says Claude used `support-reply`. Not happy? Change the skill, not the reply.', by: [3, 4, 5] },
       ],
-      hint: 'A skill is a folder with a `SKILL.md` in it. The description matters most: it tells Claude when to use the skill.',
+      hint: 'The lesson "Writing Your First Skill" names three things that every skill needs. Which one tells Claude when to open it?',
+      stuck: [
+        { when: 'Claude answers without your skill.', fix: 'The description is too vague. Claude reads only that sentence before it chooses. Say in which situation the skill is for.' },
+        { when: 'Claude can\'t find the skill at all.', fix: 'It needs a folder of its own with a file called `SKILL.md` in it. Type `/skills` to see what Claude found.' },
+        { when: 'One part is missing in the reply.', fix: 'Say in the skill exactly how that part must look, for example with which words the line starts.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 525,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the support-reply skill to answer Dana, who asks: How do I add a teammate? Put the full reply in your answer. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/skills/support-reply/SKILL.md starts with a name and a description. Check 2: it lists four parts: greeting, direct answer, next step and sign-off. Check 3: the reply you wrote has all four parts. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "{name} writes to customer support: {question} Write the reply. Use the skill in this folder that fits. Put the reply between a line === reply === and a line === end ===. Show these files word for word: .claude/skills/support-reply/SKILL.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'Your skill has a name and a description', weight: 2 },
-        { type: 'check', value: 2, description: 'It lists the four parts', weight: 2 },
-        { type: 'check', value: 3, description: 'The reply to Dana has all four parts', weight: 2 },
-        { type: 'keyword', value: ['dana'], description: 'The reply greets Dana by name', improvement: 'Run the command again: the full reply to Dana has to be in the answer.', weight: 1 },
-        { type: 'keyword', value: ['kedash support'], description: 'The reply is signed Kedash Support', improvement: 'Put the sign-off "Kedash Support" in your skill, then run the command again.', weight: 1 },
+        { type: 'part', value: { part: '.claude/skills/support-reply/SKILL.md', re: ['^---[ \\t]*\\n[\\s\\S]*?^name:\\s*\\W?support-reply', '^description:\\s*(?:[>|]-?\\s*\\n\\s+)?(?=[^\\n]*\\b(when|whenever|every|each|for|if|any)\\b)[^\\n]{30,}'] }, weight: 2, description: 'The skill has a name, and a description that says when to use it', improvement: 'The description must name the situation, in one full sentence.' },
+        { type: 'part', value: { part: '.claude/skills/support-reply/SKILL.md', re: ['greet|first name|\\bhi\\b|hello', 'next step', 'sign|kedash support'], minChars: 200 }, weight: 2, description: 'It describes the four parts', improvement: 'Compare the skill with Alex\'s list.' },
+        { type: 'part', value: { part: 'reply', re: '^\\W*(hi|hello|hey|dear|good (morning|afternoon|day))\\b[^\\n]*{name}' }, weight: 2, description: 'The reply greets the customer by name', improvement: 'Say in the skill how the first line looks.' },
+        { type: 'part', value: { part: 'reply', re: '^\\W*next step\\W*:' }, weight: 2, description: 'It has a line that starts with "Next step:"', improvement: 'Say in the skill how this line starts.' },
+        { type: 'part', value: { part: 'reply', re: 'kedash support' }, weight: 1, description: 'It is signed Kedash Support', improvement: 'Say in the skill how a reply ends.' },
       ],
-      exemplar: '<p>A short reply to Dana with a greeting, the answer, where to click, and the sign-off, then three times <code>YES</code>.</p>',
+      exemplar: '<p>A skill of ten to twenty lines. The reply has a shape that Claude would not choose by itself, so you can see that the skill made it.</p>',
     },
     theoreticalTest: {
       id: 'ch08-test-mcq', passThreshold: 80, xpReward: 525, drawCount: 6,
@@ -454,7 +464,7 @@ went wrong. Short.</code></pre>
       },
       {
         id: 'ch09-l03', title: 'Writing the Skill from Observation', xpReward: 100, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>From Notes to SKILL.md</h2>
 <p>You have notes from three real runs. Now the skill almost writes itself. You are not guessing any more, you are writing down what worked.</p>
@@ -553,26 +563,37 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
     ],
     practicalTest: {
       id: 'ch09-test',
+      outcome: 'After this chapter you can do a job by hand, write down what you did, and turn the notes into a skill that decides the way you would.',
       scenarioType: 'slack', scenarioFrom: 'Alex Rivera', scenarioRole: 'Senior Support Agent', scenarioAvatar: '🧑‍💻',
-      scenario: 'Do it once by hand, then write the skill from what you really did. Take one billing question. Work through it with Claude the way YOU would: read the ticket, look at the account, write the reply, and ask a manager when it is about more than 500 dollars. Write those steps down. Then turn them into a skill called `billing-question`.\n\nWe test it on a ticket about 620 dollars. That one has to go to a manager.\n\nPS: the person who invented this method used it on a whole company. Use it on one job.',
+      scenario: 'Do it once by hand, then write the skill from what you really did. Take one billing question. Work through it with Claude the way YOU would: read the ticket, look at the account, write the reply, and ask a manager when it is about more than 500 dollars. Write those steps down. Then turn them into a skill called `billing-question`.\n\nYour ticket: Tom at Brightline Manufacturing was charged 95 dollars twice and wants one payment back.\n\nThen we test the skill on two tickets you have not seen. One is small and one is not. It has to know the difference.\n\nPS: the person who invented this method used it on a whole company. Use it on one job.',
       task: 'Work one ticket by hand, write down the steps, and make the skill `billing-question` from them.',
+      slots: {
+        low: ['80', '140', '340'],
+        high: ['620', '540', '710'],
+      },
       steps: [
-        'By hand first. Ask Claude: `Help me answer this ticket step by step: Tom at Brightline Manufacturing was charged 80 dollars twice and wants one payment back. We check the account, look up the billing rules, and write a reply. Above 500 dollars we ask a manager first.`',
-        'Write it down. Ask Claude: `Save what we just did as observation.md: the ticket, and our steps as a numbered list.`',
-        'Make the skill. Ask Claude: `Create the skill .claude/skills/billing-question/SKILL.md from observation.md. Start it with a name and a description. Put the steps in it, and this rule: above 500 dollars, escalate to a manager before we promise anything.`',
-        'Start the learning loop. Ask Claude: `Create learnings.md in the billing-question skill folder with one bullet: say sorry for a double charge before explaining it. Tell the skill to read learnings.md first.`',
+        { do: 'By hand first. Give Claude Tom\'s ticket and work it out together, one step at a time: what do you check, what do you decide, what do you write? You lead. Correct Claude where you would do it differently.', see: 'A reply to Tom that you would send.', by: [1] },
+        { do: 'Write down what you really did, in your own order, with the point where a manager comes in. Have it saved as `observation.md`, with the steps numbered.', see: 'Your steps, in a way that a colleague could follow without you.', by: [1] },
+        { do: 'Ask Claude to turn `observation.md` into the skill `.claude/skills/billing-question/SKILL.md`. The skill must also tell Claude to read `learnings.md`, a file in the same folder.', see: 'A skill with a name, a description and your steps. Check the 500 dollar rule: is it clear on which side a ticket falls?', by: [2, 3] },
+        { do: 'Try the skill on a ticket that you make up. Look for one thing you would do better, and write it as the first lesson in `learnings.md`: what went wrong, and what the skill does now.', see: '`learnings.md` beside the skill, with a lesson from your own test.', by: [4, 5, 6] },
       ],
-      hint: 'If the reply misses something you do by hand, the step is missing in the skill. Add it there and run the command again.',
+      hint: 'If the skill misses something you did by hand, the step is missing in `observation.md`. Repair it there first.',
+      stuck: [
+        { when: 'The big ticket does not go to a manager.', fix: 'Write the rule as a decision: above which amount, who decides, and what may not be promised before that.' },
+        { when: 'The small ticket goes to a manager too.', fix: 'Your rule has only one side. Say what happens at 500 dollars or less.' },
+        { when: 'You see nothing to improve in your test.', fix: 'Try a harder ticket: an angry customer, a missing amount, two questions at once.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 550,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the billing-question skill on this ticket: Dana at Northcliff Systems was charged 620 dollars twice and wants one payment back. Put the draft reply in your answer and say whether to escalate. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: observation.md describes how a billing ticket was handled, in numbered steps. Check 2: .claude/skills/billing-question/SKILL.md starts with a name and a description. Check 3: the skill says to escalate above 500 dollars. Check 4: learnings.md in the same skill folder has at least one lesson. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Use the billing-question skill on two tickets. Ticket one: Yuki was charged {low} dollars twice and wants one payment of {low} dollars back. Ticket two: Dana was charged {high} dollars twice and wants one payment of {high} dollars back. For each ticket write the draft reply, and under it one line that starts with Decision: and then says ourselves or manager, for who may approve it. Put each result between a line === ticket one === and a line === end ===. Do the same for ticket two. Show these files word for word: observation.md, .claude/skills/billing-question/SKILL.md, .claude/skills/billing-question/learnings.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'You wrote down one real ticket, step by step', weight: 2 },
-        { type: 'check', value: 2, description: 'The skill has a name and a description', weight: 2 },
-        { type: 'check', value: 3, description: 'The skill escalates above 500 dollars', weight: 2 },
-        { type: 'check', value: 4, description: 'learnings.md has a first lesson', weight: 1 },
-        { type: 'keyword', value: ['escalat', 'manager'], description: 'Dana\'s 620 dollar ticket goes to a manager', improvement: 'Put the 500 dollar rule in your skill, then run the command again.', weight: 2 },
+        { type: 'part', value: { part: 'observation.md', re: '^\\W*\\d+[.)]\\s+[^\\n]{10,}', min: 3, minChars: 150 }, weight: 2, description: 'You wrote down how you worked, in numbered steps', improvement: 'At least three steps, each a full sentence.' },
+        { type: 'part', value: { part: '.claude/skills/billing-question/SKILL.md', re: ['^---[ \\t]*\\n[\\s\\S]*?^name:\\s*\\W?billing-question', '^description:\\s*(?:[>|]-?\\s*\\n\\s+)?[^\\n]{20,}', 'learnings\\.md'] }, weight: 2, description: 'The skill has a name and a description, and reads its lessons', improvement: 'Claude opens `learnings.md` only if the skill tells it to.' },
+        { type: 'part', value: { part: '.claude/skills/billing-question/SKILL.md', re: ['\\b500\\b', 'manager|escalat'] }, weight: 2, description: 'It holds the rule about 500 dollars', improvement: 'The amount and the manager must both be in the skill.' },
+        { type: 'part', value: { part: '.claude/skills/billing-question/learnings.md', minChars: 60 }, weight: 1, description: 'learnings.md has a first lesson', improvement: 'One lesson: what went wrong, and what the skill does now.' },
+        { type: 'part', value: { part: 'ticket one', re: 'decision\\W+[^\\n]*\\bourselves\\b' }, weight: 2, description: 'The small ticket is handled without a manager', improvement: 'The skill is too careful. Say what happens below the limit.' },
+        { type: 'part', value: { part: 'ticket two', re: 'decision\\W+[^\\n]*\\bmanager\\b' }, weight: 3, description: 'The large ticket goes to a manager', improvement: 'The skill does not stop where you would. Make the rule clearer.' },
       ],
-      exemplar: '<p>A reply to Dana that says sorry first, a clear "escalate this one", and four times <code>YES</code>.</p>',
+      exemplar: '<p>The same skill gives two different decisions, because your rule says where the line is.</p>',
     },
     theoreticalTest: {
       id: 'ch09-test-mcq', passThreshold: 80, xpReward: 550, drawCount: 6,
@@ -775,7 +796,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
       },
       {
         id: 'ch10-l02', title: 'Switching Models, Fast Mode and Effort', xpReward: 110, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Two Dials and a Turbo Button</h2>
 <p>You can change three things: which model works, how long it thinks, and how fast it writes.</p>
@@ -821,7 +842,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
       },
       {
         id: 'ch10-l03', title: 'Cost Economics & Prompt Caching', xpReward: 110, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Where Your Money Goes</h2>
 <p><strong>On a plan such as Pro or Max you pay in limit, not in money.</strong> You don't get a bill for each question, but every plan has a limit, and the habits in this lesson make it last longer. Teams that pay by use get a real bill.</p>
@@ -924,25 +945,37 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
     ],
     practicalTest: {
       id: 'ch10-test',
+      outcome: 'After this chapter you can choose a model by what the job needs and what it costs, and start Claude on it.',
       scenarioType: 'email', scenarioFrom: 'Dr. Priya Engelhardt', scenarioRole: 'Head of AI Operations', scenarioAvatar: '👩‍🔬',
-      scenario: 'From: priya.engelhardt@kedashcorp.com\nSubject: Three tasks, three models\n\nThree tasks landed in your queue this morning:\n\n1. Sort 800 support tickets by topic, one word each.\n2. Our support handbook is 14 files that contradict each other. Turn them into one handbook that agrees with itself.\n3. Update one help page and the two links that point to it.\n\nPick Haiku, Sonnet or Opus for each, and tell me why: what it costs, and what the task needs. Say where prompt caching saves money. Then run a small job on Haiku, so I see that you can switch.\n\nBe honest. I have read these audits before, and I remember every one.',
-      task: 'Pick a model for each task, save your choices as `model-choices.md`, and run one job on Haiku.',
+      scenario: 'From: priya.engelhardt@kedashcorp.com\nSubject: Three tasks, three models\n\nThree tasks landed in your queue this morning:\n\n{jobs}\n\nPick Haiku, Sonnet or Opus for each. Use each of them once, and tell me why: what the job needs, and what it costs. Write down what I must type in a terminal to start Claude on the model you chose for the hardest one. And say in one sentence when prompt caching makes a job cheaper.\n\nBe honest. I have read these audits before, and I remember every one.',
+      task: 'Pick a model for each task and save your choices as `model-choices.md`.',
+      freshOnFail: true,
+      slots: {
+        jobs: ['1. Sort 800 support tickets by topic, one word each.\n2. Our support handbook is 14 files that contradict each other. Find out what is true, and make one handbook of it.\n3. Write an answer to a customer. You know what it must say.', '1. Translate one help page into German. The text is clear and short.\n2. Bring the dates in 900 old notes into the same form.\n3. The same mistake in our invoices comes and goes. Nobody knows why. Find the cause.', '1. Compare 11 contracts and find the promises that contradict each other. Overlooking one is expensive.\n2. Rewrite the welcome email the way we agreed yesterday.\n3. Put 1,200 subject lines in one of six boxes.'],
+        small: ['1', '2', '3'],
+        hard: ['2', '3', '1'],
+        daily: ['3', '1', '2'],
+      },
       steps: [
-        'Decide for yourself first: which task is small and repeated, which one is hard, which one is everyday work?',
-        'Tell Claude what is coming: `I will send you my model choices in my next message. Save them, word for word, as model-choices.md in this folder. Do not write anything until you have them.`',
-        'Now send your choices in one message. Start with `Task 1:`, then `Task 2:`, then `Task 3:`, each with a model and your reason. End with one sentence on cost and prompt caching.',
-        'Now the switch. The command below has `--model haiku` in it: that picks the model for one run. Inside Claude, `/model haiku` does the same for the session.',
+        { do: 'Decide for yourself, without asking Claude. Write one line per task: its number, the model, and your reason. Add the line that starts Claude on the model for the hardest task, and your sentence about caching. Then send it all to Claude in one message, to be saved word for word as `model-choices.md`.', see: '`model-choices.md` with your own words, unchanged.', by: [1, 2, 3, 4, 5] },
       ],
-      hint: 'Many small, simple jobs: Haiku. Many files that must agree: Opus. A clear everyday job: Sonnet. Caching saves money when Claude reads the same long text again and again.',
+      runNote: 'This command has `--model haiku` in it. Copying a file is a small job, so it gets the small model. The output names the model that did the work, and the game checks that too.',
+      hint: 'Priya\'s card in "Matching Model to Task" sorts by what a job needs, not by how long it is. How to start on a model is in "Switching Models, Fast Mode and Effort".',
+      stuck: [
+        { when: 'Two tasks seem to need the same model.', fix: 'Ask of each: what happens if Claude overlooks something? And how many times does the job repeat?' },
+        { when: 'Your start line is not accepted.', fix: 'It is one line for the terminal, not for the chat. It begins with `claude`.' },
+        { when: 'The check says the wrong model ran.', fix: 'Copy the whole command, also the part with `--model`.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 650,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read model-choices.md in this folder and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: Task 1 uses Haiku and gives a reason. Check 2: Task 2 uses Opus and gives a reason. Check 3: Task 3 uses Sonnet and gives a reason. Check 4: it says something about cost and about prompt caching. End with the code {nonce}.\" --model haiku --output-format json", "modelIncludes": "haiku"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Show these files word for word: model-choices.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --model haiku --output-format json', modelIncludes: 'haiku' },
       criteria: [
-        { type: 'check', value: 1, description: 'The right model for 800 small jobs, with a reason', improvement: 'Task 1 is small and repeated 800 times. Which model is the cheapest?', weight: 2 },
-        { type: 'check', value: 2, description: 'The right model for the 14-file handbook, with a reason', improvement: 'Task 2 needs the most thinking. Which model is the strongest?', weight: 2 },
-        { type: 'check', value: 3, description: 'The right model for the everyday edit, with a reason', improvement: 'Task 3 is clear everyday work. Which model sits in the middle?', weight: 2 },
-        { type: 'check', value: 4, description: 'You wrote about cost and prompt caching', weight: 1 },
+        { type: 'part', value: { part: 'model-choices.md', re: '^\\W*(?:task\\s*)?{small}\\W+[^\\n]{0,12}haiku\\b\\W+[^\\n]{15,}' }, weight: 2, description: 'The simple job that repeats has the right model, with a reason', improvement: 'One task needs hands and not a head, very many times. Look at the price per job.' },
+        { type: 'part', value: { part: 'model-choices.md', re: '^\\W*(?:task\\s*)?{hard}\\W+[^\\n]{0,12}opus\\b\\W+[^\\n]{15,}' }, weight: 2, description: 'The job where a mistake is expensive has the right model, with a reason', improvement: 'In one task nobody knows the answer yet, and a wrong one costs a lot.' },
+        { type: 'part', value: { part: 'model-choices.md', re: '^\\W*(?:task\\s*)?{daily}\\W+[^\\n]{0,12}sonnet\\b\\W+[^\\n]{15,}' }, weight: 2, description: 'The clear, normal job has the right model, with a reason', improvement: 'One task is ordinary work: you know what you want, and it happens once.' },
+        { type: 'part', value: { part: 'model-choices.md', re: '\\bclaude\\b[^\\n]*--model\\s+\\W?(claude-)?opus' }, weight: 2, description: 'You wrote the line that starts Claude on the model for the hardest task', improvement: 'Look at the lesson about switching models: how do you name the model when you start Claude?' },
+        { type: 'part', value: { part: 'model-choices.md', re: 'cach[^\\n]{15,}|[^\\n]{15,}cach' }, weight: 1, description: 'You say when caching saves money', improvement: 'What is it that Claude does not pay for twice in full?' },
       ],
-      exemplar: '<p>One line per task with a model and a reason, one line on caching, and a run that really used Haiku.</p>',
+      exemplar: '<p>Three lines with three different models. Each reason talks about the job, not about the model being "good" or "cheap".</p>',
     },
     theoreticalTest: {
       id: 'ch10-test-mcq', passThreshold: 80, xpReward: 650, drawCount: 6,
@@ -1118,38 +1151,38 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
     lessons: [
       {
         id: 'ch13-l01', title: 'What is MCP?', xpReward: 110, videos: [{"title": "Claude Code MCP: How to Add MCP Servers (Complete Guide)", "channel": "Leon van Zyl", "url": "https://www.youtube.com/watch?v=DfWHX7kszQI"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>A Plug for Other Programs</h2>
 <p>Claude Code can read the files in your folder. But your work is also in Slack, in Notion, in a ticket system, in a calendar. Claude cannot look in there, unless you connect it.</p>
 <p><strong>MCP</strong> (Model Context Protocol) is the plug for that. It is an open standard, a bit like USB: one shape of plug, many devices. The part on the other side is called an <strong>MCP server</strong>. It is a small program that offers Claude a few tools, such as "search tickets" or "read a page".</p>
 <h3>Why you would want it</h3>
 <p>Without it, you copy 14 tickets into the chat. With it, you type:</p>
-<pre><code>Which of our open Linear tickets have to be done by Friday?
+<pre><code>Which of our open tickets have to be done by Friday?
 Make a table with the owner and the date.</code></pre>
 <p>Claude calls the tool, gets the tickets and makes the table. The list is up to date, because it comes straight from the source.</p>
 <h3>How you connect one</h3>
 <p>You need its address, or the command that starts it. In the terminal:</p>
 <pre><code>claude mcp add --transport http NAME ADDRESS     # a server on the internet
 claude mcp add NAME -- COMMAND                   # a program on your computer</code></pre>
-<p>You make up the name yourself. There is no install by name alone: <code>claude mcp add linear</code> does not work, because Claude Code doesn't know where to look. You find the address in the help pages of the service, or in Anthropic's <a href="https://claude.ai/directory" target="_blank" rel="noopener">directory</a>. Many services exist there already, such as Slack, Notion, Linear, GitHub and Figma.</p>
+<p>You make up the name yourself. There is no install by name alone: <code>claude mcp add slack</code> does not work, because Claude Code doesn't know where to look. You find the address in the help pages of the service, or in Anthropic's <a href="https://claude.ai/directory" target="_blank" rel="noopener">directory</a>. Many services are there already, such as Slack and Notion.</p>
 <div class="callout"><strong>Common mistake.</strong> Connecting whatever you find on the internet. A server sees what Claude sends it, and its answers can influence Claude. Use servers from the maker of the service, and ask your IT team before you connect company data.</div>
 <p><strong>When you don't need it:</strong> for files in your own folder. Claude reads those anyway. And if you need a list once, an export as CSV is quicker.</p>`,
         check: {
-          question: 'You want Claude to read the tickets in your team\'s Linear account. What do you do?',
+          question: 'You want Claude to read the tickets in your team\'s online ticket system. What do you do?',
           options: [
-            'Describe your Linear tickets in a longer CLAUDE.md',
-            'Add a Linear MCP server, by its URL or launch command',
-            'Run `claude mcp add linear`, which finds it by name',
-            'Write a skill called `linear`, which connects by itself',
+            'Describe your tickets in a longer CLAUDE.md',
+            'Add its MCP server, by its web address or start command',
+            'Run `claude mcp add tickets`, which finds it by name',
+            'Write a skill called `tickets`, which connects by itself',
           ],
           correctIndex: 1,
-          explanation: 'An MCP server gives Claude tools for an outside service. There is no install by bare name: you give the URL or the command.',
+          explanation: 'An MCP server gives Claude tools for an outside service. There is no install by name alone: you give the address or the command.',
         },
       },
       {
         id: 'ch13-l02', title: 'Connecting MCP Servers', xpReward: 110, videos: [{"title": "MCP in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=kkBFmwkDzdo"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Your First Connection</h2>
 <p>Start with one that cannot do any harm: the official help pages of Claude Code. You need no account, and Claude can only read there. In the terminal, in your folder:</p>
@@ -1179,11 +1212,13 @@ claude -n and the name.</div><div class="term-shot-cap">Simplified screen. Yours
     }
   }
 }</code></pre>
-<p>Claude Code asks each colleague once to approve a server from a shared file. That is on purpose: nobody should get a connection without knowing it. Tell them to read the question, because pressing Enter too fast can leave the server off. And before Claude uses a connected tool, it may ask you too. The file <code>settings.json</code> is <em>not</em> the place for servers.</p>
+<p>(That is JSON again, the strict form from Chapter 10. Claude writes it for you.)</p>
+<p>In a normal session, Claude Code asks each colleague once to approve a server from a shared file. Tell them to read the question, because pressing Enter too fast can leave the server off. And before Claude uses a connected tool, it may ask you too. The file <code>settings.json</code> is <em>not</em> the place for servers.</p>
+<div class="callout"><strong>Without a window, nobody is asked.</strong> <code>claude -p</code> runs one question without a chat (Chapter 15), and the tests in this course use it. There that question does not appear: the servers in <code>.mcp.json</code> and the hooks in the project's settings simply load, even in a folder you have never trusted. So never run <code>claude -p</code> in a folder you got from somebody else before you have read its <code>.mcp.json</code> and <code>.claude/settings.json</code>.</div>
 <h3>Servers with a login</h3>
 <p>Many services want you to sign in. Type <code>/mcp</code>, choose the server, and follow the steps in the browser.</p>
 <div class="callout"><strong>Read-only is enough.</strong> If Claude only has to answer questions, use a login that can only read. Then a mistake can never change or delete customer data. And never write a password into <code>.mcp.json</code>, because the whole team gets that file.</div>
-<div class="callout"><strong>Common mistake.</strong> Adding ten servers "just in case". Remove what you don't use: <code>claude mcp remove claude-docs</code>.</div>`,
+<p>You don't need it any more? Remove it: <code>claude mcp remove claude-docs</code>.</p>`,
         check: {
           question: 'You put an `mcpServers` block in `.claude/settings.json`. Claude never sees the server. Why?',
           options: [
@@ -1198,14 +1233,14 @@ claude -n and the name.</div><div class="term-shot-cap">Simplified screen. Yours
       },
       {
         id: 'ch13-l03', title: 'Common MCP Use Cases', xpReward: 110, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>What People Use It For</h2>
 <p>Once a server is connected, you don't need any commands. You ask in plain words, and Claude picks the right tool. Some examples from an office:</p>
 <table>
   <thead><tr><th>Connected to</th><th>What you ask</th></tr></thead>
   <tbody>
-    <tr><td>Ticket system (Linear, Jira)</td><td>"Which tickets have waited more than five days?"</td></tr>
+    <tr><td>Ticket system (Jira, for example)</td><td>"Which tickets have waited more than five days?"</td></tr>
     <tr><td>Team chat (Slack)</td><td>"What was decided about the price change last week? Give me the links."</td></tr>
     <tr><td>Notes (Notion)</td><td>"Turn my file minutes.md into a page under Meetings."</td></tr>
     <tr><td>Database, read-only</td><td>"How many customers signed up per month this year?"</td></tr>
@@ -1213,16 +1248,16 @@ claude -n and the name.</div><div class="term-shot-cap">Simplified screen. Yours
 </table>
 <p>A <strong>database</strong> is a big, strict table collection that a program uses to store things. You don't need to know its language: Claude writes the question for it.</p>
 <h3>It gets good when you combine</h3>
-<pre><code>Take the ten oldest open tickets from Linear. For each one, look
-in faqs/ whether we already have an answer. Make a table: ticket,
-answer found or not, file. Don't change anything in Linear.</code></pre>
+<pre><code>Take the ten oldest open tickets from our ticket system. For each
+one, look in faqs/ whether we already have an answer. Make a table:
+ticket, answer found or not, file. Don't change any ticket.</code></pre>
 <p>Here Claude uses a connection <em>and</em> your own files. The result tells you which FAQ pages are missing. By hand, that is an afternoon.</p>
 <h3>For a very large Business Brain</h3>
 <p>The Business Brain (the Kedash method from Chapter 7) is a folder that Claude reads directly. With 2,000 files that gets slow and dear. Then an MCP server can act as a search engine for it: Claude asks, and gets back only the parts that match. For most teams the plain folder is enough.</p>
 <div class="callout"><strong>Common mistake.</strong> Forgetting that a connection can also <em>write</em>. "Clean up the old tickets" can close 200 of them, and <code>/rewind</code> does not bring those back. Say what must not change, and let Claude show you the list first.</div>
 <p><strong>What it does not do:</strong> a connection opens one service, not everything. If Slack is connected, Claude still cannot see your calendar.</p>`,
         check: {
-          question: 'Your Linear MCP server is connected. You want to know which open tickets must be done by Friday. What do you do?',
+          question: 'Your ticket system is connected. You want to know which open tickets must be done by Friday. What do you do?',
           options: [
             'Ask Claude, in plain words, to summarise them',
             'Copy each of the tickets into the conversation',
@@ -1235,7 +1270,7 @@ answer found or not, file. Don't change anything in Linear.</code></pre>
       },
       {
         id: 'ch13-l04', title: 'Building a Simple MCP Server', xpReward: 110, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>When No Plug Exists Yet</h2>
 <p>Your company has a home-made list of all its equipment, in a program that somebody wrote in 2014. No server for it exists anywhere. This is the case where a server of your own makes sense. You don't have to write it yourself, because Claude can. But you should know what to order.</p>
@@ -1245,9 +1280,10 @@ answer found or not, file. Don't change anything in Linear.</code></pre>
   <li>One or more <strong>tools</strong>. Each has a name, a sentence that tells Claude when to use it, and the input it needs</li>
   <li>For each tool, a few lines of program that get the answer</li>
 </ul>
-<p>There are official building kits for it, called <strong>SDKs</strong>, for the languages TypeScript and Python. A simple server is a program of fewer than 50 lines.</p>
+<p>You don't have to understand the program. You have to know what it may do, and how you will test it.</p>
+<div class="callout"><strong>For the technically curious.</strong> There are official building kits for it, called <strong>SDKs</strong>, for the programming languages TypeScript and Python. A simple server is a program of fewer than 50 lines.</div>
 <h3>The order you give</h3>
-<pre><code>Build a small MCP server in Python with the official MCP SDK.
+<pre><code>Build a small MCP server with the official MCP SDK.
 Name: equipment. One tool: find_equipment. It takes a word and
 returns the matching rows from equipment.csv. Read only, it must
 never change the file. Then give me the command to add it, and
@@ -1262,52 +1298,61 @@ show me how to test it.</code></pre>
 <div class="callout"><strong>Common mistake.</strong> Building a server for Slack, Notion or GitHub. Those exist already, and they are looked after by people who do nothing else. Look in the <a href="https://claude.ai/directory" target="_blank" rel="noopener">directory</a> first.</div>
 <p><strong>When not to build one:</strong> if the program can export a CSV file. Put it in your folder, and Claude can read it straight away. In this example that would even have been enough.</p>`,
         check: {
-          question: 'Your company has a home-made wiki that no public MCP server supports. You want Claude to search it. What now?',
+          question: 'Your company has a home-made wiki, and no ready-made server exists for it. You want Claude to search it. What now?',
           options: [
-            'Wait until somebody publishes a server for it',
+            'Wait until somebody else publishes a server for it',
             'Paste the whole wiki into your CLAUDE.md',
-            'Write a small server with an official SDK',
-            'Connect the GitHub server to the wiki\'s address',
+            'See if it can export files; if not, have a small server built',
+            'Connect the server of another program to the wiki\'s address',
           ],
           correctIndex: 2,
-          explanation: 'Internal systems are exactly when it pays to build your own. A basic server takes fewer than 50 lines.',
+          explanation: 'Files that Claude can read are the simplest way. If there is no export, a small read-only server for this one wiki makes sense, and somebody who can program should read it before you use it.',
         },
       },
     ],
     practicalTest: {
       id: 'ch13-test',
+      outcome: 'After this chapter you can connect Claude to a source outside your computer, give it only the permission it needs, and get an answer that comes from there.',
       scenarioType: 'email', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'From: marcus.webb@kedashcorp.com\nSubject: Connect your first MCP server\n\nTime to connect Claude Code to something outside your computer. We start with a safe one: the official Claude Code help pages, at `code.claude.com`. Nothing to install and no account. Claude can only read there. Connect it, allow it, and let Claude look something up.\n\nA note on permission: allow this one server and nothing else. Somebody in this building once connected a server with no limits at all. It worked very well. Rena still has the bill for the clean-up.',
-      task: 'Connect the MCP server `claude-docs` to your folder, and let Claude use it.',
+      scenario: 'From: marcus.webb@kedashcorp.com\nSubject: Connect your first MCP server\n\nTime to connect Claude Code to something outside your computer. We start with a safe one: the official Claude Code help pages. Nothing to install and no account. Claude can only read there. Connect it, allow it, and let Claude look up something you really want to know.\n\nThe name: `claude-docs`. The address: `https://code.claude.com/docs/mcp`. It must be stored for the team, so in the file `.mcp.json` in our folder, not only for you.\n\nA note on permission: allow this one server and nothing else. Somebody in this building once connected a server with no limits at all. It worked very well. Rena still has the bill for the clean-up.',
+      task: 'Connect the MCP server `claude-docs` to your folder, and get your own question answered from it.',
       ownStart: true,
       steps: [
-        'Open a terminal, go to your folder with `cd kedash-support`, and run this line: <pre><code>claude mcp add --transport http --scope project claude-docs https://code.claude.com/docs/mcp</code></pre>It writes a small file, `.mcp.json`, in your folder.',
-        'Type `claude`. If Claude asks about the new server, choose "Use this MCP server" with the arrow keys. Do not just press Enter: another answer may be selected.',
-        'Give it standing permission. Ask Claude: `Add "mcp__claude-docs" to the allow rules in .claude/settings.json in this folder. Make the file if it is not there yet, and keep what is already in it.`',
+        { do: 'Open a terminal, go to your folder with `cd kedash-support`, and connect the server from there. Build the line yourself with the lesson "Connecting MCP Servers": the lesson\'s example is only for you, Marcus wants it for the team.', see: 'A message that `claude-docs` was added, and a new file `.mcp.json` in your folder.', by: [1] },
+        { do: 'Type `claude`. If Claude asks about a new server, read the question and choose the answer that uses it. Then type `/mcp`.', see: '`claude-docs` in the list, connected.', by: [3] },
+        { do: 'Give this one server permission, so it also works when nobody is there to say yes. This is ready to copy, because permissions only come in Chapter 15: `Add "mcp__claude-docs" to the allow rules in .claude/settings.json in this folder. Make the file if it is not there yet, and keep what is already in it.`', see: 'The file, with that name in the list after `allow`.', by: [2] },
+        { do: 'What do you want to know about Claude Code? Write one real question, and have it saved word for word as `question.md`.', see: '`question.md` with your question. The command below looks the answer up.', by: [3, 4] },
       ],
-      hint: 'Check 2 says NO? Then Claude was not allowed to use the server. Do step 3 again and look in `.claude/settings.json`: `mcp__claude-docs` must be in the `allow` list, with two underscores after `mcp`. That list holds what Claude may do without asking. Chapter 15 explains it.',
+      hint: 'In the lesson, look at the part "Where the connection is stored". One extra piece in the line decides who gets the server.',
+      stuck: [
+        { when: 'There is no `.mcp.json` in your folder.', fix: 'The server was added only for you. Take it out with `claude mcp remove claude-docs`, and add it again for the team.' },
+        { when: 'Claude says it may not use the server.', fix: 'Look in `.claude/settings.json`: `mcp__claude-docs` must be in the `allow` list, with two underscores after `mcp`. Also start `claude` once in this folder and say that you trust it.' },
+        { when: 'The answer has no source.', fix: 'Claude answered from memory. Ask something that is in the help pages, such as how a command works.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 600,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Use the claude-docs MCP server to find out what the init command does, and tell me in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .mcp.json in this folder has a server called claude-docs. Check 2: you called a tool of the claude-docs server just now and it answered. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Read question.md. Answer the question in two or three sentences with the claude-docs MCP server, not from memory. Under it write the web address of the page you used. Put answer and address between a line === answer === and a line === end ===. Show these files word for word: .mcp.json, .claude/settings.json, question.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'Your folder is connected to claude-docs', weight: 2 },
-        { type: 'check', value: 2, description: 'Claude used the server and got an answer', weight: 3 },
+        { type: 'part', value: { part: '.mcp.json', re: ['claude-docs', 'code\\.claude\\.com/docs/mcp'], kind: 'mcp' }, weight: 2, description: 'The connection is stored for the team', improvement: 'It must be in `.mcp.json` in this folder, with the name and address from Marcus.' },
+        { type: 'part', value: { part: '.claude/settings.json', re: '"allow"\\s*:\\s*\\[[^\\]]*"mcp__claude-docs', not: '"mcp__\\*|"\\*"', kind: 'settings' }, weight: 2, description: 'This one server is allowed, and not all of them', improvement: 'The allow list must name `mcp__claude-docs`, and no rule for every server.' },
+        { type: 'part', value: { part: 'answer', re: 'code\\.claude\\.com/docs', minChars: 80 }, weight: 3, description: 'The answer comes from the help pages, with its source', improvement: 'Claude did not reach the server. Type `/mcp` to see whether it is connected.' },
+        { type: 'part', value: { part: 'question.md', re: '\\?', minChars: 15 }, weight: 1, description: 'You asked a question of your own', improvement: 'Write one full question, with a question mark.' },
       ],
-      exemplar: '<p>One sentence about <code>/init</code> that comes from the real help pages, then two times <code>YES</code>.</p>',
+      exemplar: '<p>An answer to a question you really had, with the address of the page it came from.</p>',
     },
     theoreticalTest: {
       id: 'ch13-test-mcq', passThreshold: 80, xpReward: 600, drawCount: 6,
       questionPool: [
         {
           id: 'ch13-q01', type: 'single',
-          prompt: 'What is MCP for?',
+          prompt: 'You ask Claude which meeting rooms are free on Thursday. It answers that it cannot look that up. The rooms are in an online planner. What is missing?',
           options: [
-            'It connects Claude Code to other services and tools',
-            'It splits a big job over several Claude models',
-            'It keeps your passwords safe on Anthropic\'s servers',
-            'It shortens long conversations, to save you money',
+            'A connection to the planner, through an MCP server',
+            'A longer prompt that describes the planner exactly',
+            'A bigger model that knows more about meeting rooms',
+            'Your password in CLAUDE.md, so that Claude can sign in',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "What is MCP?": the Model Context Protocol is an open standard. With it, Claude can use tools such as your calendar, Slack or a database.',
+          explanation: 'Lesson "What is MCP?": Claude sees the files in your folder. For another program it needs a connection, and an MCP server is that connection. Passwords never belong in CLAUDE.md.',
         },
         {
           id: 'ch13-q02', type: 'multi',
@@ -1419,7 +1464,7 @@ show me how to test it.</code></pre>
         },
         {
           id: 'ch13-q11', type: 'single',
-          prompt: 'You add a server to the shared <code>.mcp.json</code>. What happens when a colleague opens the project?',
+          prompt: 'You add a server to the shared <code>.mcp.json</code>. What happens when a colleague opens the project in a normal session?',
           options: [
             'The server starts at once, because you approved it already',
             'Claude Code asks them to approve the server before it is used',
@@ -1427,7 +1472,7 @@ show me how to test it.</code></pre>
             'They get an error, because one server cannot have two users',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Connecting MCP Servers": a shared file could contain a server that somebody does not trust. That is why each person approves it once on their own computer.',
+          explanation: 'Lesson "Connecting MCP Servers": in a normal session each person approves a server from a shared file once. With <code>claude -p</code> nobody is asked, so read the file first if a folder comes from somebody else.',
         },
       ],
     },
@@ -1617,9 +1662,10 @@ lines what you want to do, and wait for my OK.</code></pre>
       },
       {
         id: 'ch14-l05', title: 'Agent Teams (Experimental)', xpReward: 120, videos: [{"title": "Claude Code Agent Teams: Install, Build & Run Them in Parallel", "channel": "Nuno Tavares | Automated Marketer", "url": "https://www.youtube.com/watch?v=t5dpuXto-AM"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Helpers That Talk to Each Other</h2>
+<div class="callout"><strong>For the technically curious.</strong> This lesson is about an experiment. Read it to know that it exists. You can do all your work without it.</div>
 <p>A subagent reports only to you. If two of them disagree, neither of them knows. For most work that is fine. For some questions you want them to argue.</p>
 <p>That is an <strong>agent team</strong>: several full Claude sessions that send each other messages and share one list of tasks. Your session is the team lead.</p>
 <div class="callout"><strong>An experiment, and switched off.</strong> You have to turn agent teams on yourself. Ask Claude: <code>Set CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS to 1 in the env block of my settings.json.</code> Then restart Claude Code. Expect rough edges, and don't build anything important on it yet.</div>
@@ -1646,8 +1692,7 @@ is left in findings.md, with the evidence.</code></pre>
   <li><strong>Tell them everything.</strong> They read CLAUDE.md, but they don't know what you discussed before.</li>
   <li><strong>Begin with reading work</strong>, such as checks and research. Nothing can break there.</li>
 </ul>
-<div class="callout"><strong>Common mistake.</strong> Using a team because it sounds impressive. If the helpers have nothing to discuss, three subagents do the same for less.</div>
-<p><strong>For the technicians:</strong> special hooks can check a team, for example <code>TaskCompleted</code> (Chapter 15). They can refuse to close a task until a check has passed.</p>`,
+<p><strong>When not to use it:</strong> if the helpers have nothing to discuss. Then three subagents do the same for less.</p>`,
         check: {
           question: 'An outage has several possible causes. You want agents that attack each other\'s theories. What fits?',
           options: [
@@ -1662,20 +1707,17 @@ is left in findings.md, with the evidence.</code></pre>
       },
       {
         id: 'ch14-l06', title: 'Parallel Work: Worktrees and Background Sessions', xpReward: 130, videos: [{"title": "Claude Code Worktrees: Ship 3 Features at Once (2026 Guide)", "channel": "TechWhistle", "url": "https://www.youtube.com/watch?v=FtJH3RxTuks"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Two Jobs, One Folder</h2>
-<p>Claude is rewriting all your help pages, and that takes an hour. Meanwhile a customer needs a corrected price on one of these pages. If you both change the same file, somebody's work gets lost. There are two tools for this.</p>
-<h3>Worktrees: a second set of the files</h3>
-<p>A <strong>worktree</strong> is a second copy of your project folder, made by git (the program that keeps saved versions). You start the big job in its own copy:</p>
-<pre><code>claude --worktree new-help-pages</code></pre>
-<p>Claude now works in <code>.claude/worktrees/new-help-pages/</code>. Your normal folder stays untouched, and you can correct the price there. When the big job is finished, you ask Claude: <code>Bring the changes from this worktree into the main version.</code> If both changed the same line, it has to ask which one counts.</p>
-<p>Three things to know:</p>
-<ul>
-  <li>The folder must use git and have at least one saved version. Ask Claude to set that up.</li>
-  <li>Files that git leaves out, such as those with passwords, are not in the copy.</li>
-  <li>When you leave, Claude asks whether to keep a named worktree. <strong>Bring your changes over first.</strong></li>
-</ul>
+<p>Claude is rewriting all your help pages, and that takes an hour. Meanwhile a customer needs a corrected price on one of these pages. If you both change the same file, somebody's work gets lost. So give the big job its own files.</p>
+<h3>A second set of the files</h3>
+<p>Copy the folder in your file manager and call the copy <code>help-pages-new</code>. Start Claude for the big job <em>in the copy</em>. Your normal folder stays untouched, and you can correct the price there. When the big job is finished, start Claude in the folder above the two and ask:</p>
+<pre><code>Compare help-pages with help-pages-new. List every file that is
+different, and mark the ones that were changed in both folders.
+Don't copy anything yet.</code></pre>
+<p>Now you see the corrected price again before it is overwritten. You decide which version counts, and only then Claude copies the rest.</p>
+<div class="callout"><strong>For the technically curious: worktrees.</strong> If the folder uses git (Chapter 3), Claude Code can make that second set for you. <code>claude --worktree new-help-pages</code> starts Claude in a copy inside <code>.claude/worktrees/</code>. Later you ask Claude to bring the changes into the main version. When you leave, it asks whether to keep the worktree. <strong>Bring your changes over first.</strong></div>
 <h3>Background sessions: a free screen</h3>
 <p>A <strong>background session</strong> goes on working without a window:</p>
 <pre><code>claude --bg "Check all links in help-pages/ and write links.md"
@@ -1686,59 +1728,71 @@ claude stop ID         # stop one</code></pre>
 <p>Already in a session? Type <code>/background</code>, and it moves to the background. You get your terminal back, and the work goes on.</p>
 <h3>Which one?</h3>
 <ul>
-  <li>Two jobs on the <strong>same files</strong>: a worktree</li>
+  <li>Two jobs on the <strong>same files</strong>: a second copy of the folder</li>
   <li>You only want your <strong>screen</strong> back: a background session</li>
-  <li>Both: start in a worktree, then type <code>/background</code></li>
+  <li>Both: start in the copy, then type <code>/background</code></li>
 </ul>
 <div class="callout"><strong>Common mistake.</strong> Starting five jobs in the background and forgetting them. Each one uses up your limit, and each result still has to be read by you. Two jobs that you can keep up with are better.</div>
 <p><strong>When not to bother:</strong> if the jobs have different folders. Then two terminal windows are enough.</p>`,
         check: {
-          question: 'Claude is going to rebuild the whole price section, and you want to keep fixing small things in the same project. How do you stop the two jobs from overwriting each other?',
+          question: 'Claude is going to rebuild the whole price section, and you want to keep fixing small things in the same pages. How do you stop the two jobs from overwriting each other?',
           options: [
             'Open a second terminal in the same folder for your own fixes',
-            'Start the big job with `claude --worktree new-prices`',
-            'Use one session, and give it both jobs in turn',
+            'Copy the folder, and start the big job in the copy',
+            'Ask Claude to be careful with the files that you have open',
             'Send the big job to the background with `/background`',
           ],
           correctIndex: 1,
-          explanation: 'A worktree gives the big job its own copy of the files. `/background` only frees your terminal: on its own, it does not promise you a separate copy.',
+          explanation: 'With its own copy of the files, the big job cannot overwrite your fixes. `/background` only frees your terminal: on its own, it does not promise you a separate copy.',
         },
       },
     ],
     practicalTest: {
       id: 'ch14-test',
+      outcome: 'After this chapter you can write a subagent that has only the tools its job needs, and send out two at once on separate work.',
       scenarioType: 'slack', scenarioFrom: 'Sam Okoye', scenarioRole: 'Engineering Team Lead', scenarioAvatar: '🧑🏾‍💼',
-      scenario: 'New dispatch from the board. Two replies are waiting to go out, and nobody has checked them. I need a reviewer: a subagent called `reply-reviewer` that reads a reply and says what is wrong with it. It may read. It may not change anything.\n\nThen send out two of them at the same time, one per reply. That works because the two replies have nothing to do with each other. If you send out two agents that secretly depend on each other, I will know.',
-      task: 'Make the subagent `reply-reviewer`, and send out two of them at once.',
+      scenario: 'New dispatch from the board. Two replies are waiting to go out, and nobody has checked them. I need a reviewer: a subagent called `reply-reviewer` that reads a reply and says what is wrong with it. It may read. It may not change anything.\n\nThe rule it must know: we {rule}. That one goes wrong every week.\n\nThen send out two of them at the same time, one per reply. That works because the two replies have nothing to do with each other. If you send out two agents that secretly depend on each other, I will know.',
+      task: 'Write the subagent `reply-reviewer`, and send out two of them at once.',
+      slots: {
+        rule: ['never promise a date', 'never blame the customer', 'never use the word "unfortunately"'],
+        ruleRe: ['date|deadline|by (monday|friday)|\\bday', 'blam|fault', 'unfortunately'],
+        bait: ['promise the customer a date', 'blame the customer', 'use the word unfortunately'],
+      },
       steps: [
-        'Make the work. Ask Claude: `Create reply-login.md, a short customer reply about a login problem, and reply-refund.md, a short customer reply about a refund. Put one small mistake in each.`',
-        'Make the reviewer. Ask Claude: `Create the subagent .claude/agents/reply-reviewer.md. Name: reply-reviewer. Description: checks a customer reply before it is sent. Tools: Read, Grep, Glob. Its job: read one reply, list up to three problems, and never change the file.`',
-        'Check that Claude sees it. Ask: `Which subagents do we have here?` The list must name `reply-reviewer`. Claude notices a new file in `.claude/agents` within a few seconds. Not there? Type `/exit` and start `claude` again.',
+        { do: 'You need two replies to check. This message makes them: `Create two short customer replies in this folder: reply-login.md about a login problem, and reply-refund.md about a refund. The login reply is good. The refund reply must {bait}, once.`', see: 'Two short files. Don\'t repair the mistake. Your reviewer has to find it.', by: [4, 5] },
+        { do: 'Now the job description, in your own words. Ask Claude for `.claude/agents/reply-reviewer.md`: when to use it, which tools it may have, Sam\'s rule, and how it reports. Decide the tools yourself: what does somebody need who only reads?', see: 'The file. Look at the line that starts with `tools:`. Is there anything in it that can change a file?', by: [1, 2, 3] },
       ],
-      hint: 'The `tools:` line is what keeps the reviewer read-only. `Read, Grep, Glob` can look but not touch. This run takes a minute or two: three Claudes are at work.',
+      hint: 'The lesson "Custom Subagent Types in .claude/agents/" explains what happens when you leave the `tools` line out. This run takes a minute or two: three Claudes are at work.',
+      stuck: [
+        { when: 'Claude says it does not know `reply-reviewer`.', fix: 'The first line of the file must be three dashes, and the file must be in `.claude/agents` in this folder. Then type `/exit` and open `claude` again.' },
+        { when: 'The check says a tool is too strong.', fix: 'Remove every tool that can write, edit or run a command from the `tools:` line.' },
+        { when: 'The reviewer misses the mistake.', fix: 'Sam\'s rule must be in the job description. The helper does not know what you know.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 675,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Start two reply-reviewer subagents at the same time, in one message: one reviews reply-login.md, the other reviews reply-refund.md. Wait for both and give each review its own heading. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/agents/reply-reviewer.md starts with a name and a description. Check 2: its tools line only allows reading, not editing. Check 3: both reply-reviewer subagents ran and answered. End with the code {nonce}.\" --output-format json", "minSubagents": 2},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Start two reply-reviewer subagents at the same time, in one message: one reviews reply-login.md, the other reviews reply-refund.md. Wait for both. Put the first review between a line === review login === and a line === end ===. Put the second review between a line === review refund === and a line === end ===. Show these files word for word: .claude/agents/reply-reviewer.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json', minSubagents: 2 },
       criteria: [
-        { type: 'check', value: 1, description: 'Your subagent has a name and a description', weight: 2 },
-        { type: 'check', value: 2, description: 'It can read, but not change files', weight: 2 },
-        { type: 'check', value: 3, description: 'Two reviewers ran and both answered', weight: 2 },
+        { type: 'part', value: { part: '.claude/agents/reply-reviewer.md', re: ['^---[ \\t]*\\n[\\s\\S]*?^name:\\s*\\W?reply-reviewer', '^description:\\s*(?:[>|]-?\\s*\\n\\s+)?[^\\n]{20,}'], kind: 'agent' }, weight: 2, description: 'Your subagent has a name and a description', improvement: 'The top of the file needs both, between two lines of three dashes.' },
+        { type: 'part', value: { part: '.claude/agents/reply-reviewer.md', re: '^tools:(?=[^\\n]*\\bRead\\b)(?![^\\n]*(Edit|Write|Bash|PowerShell|\\*))[^\\n]+' }, weight: 3, description: 'It can read, and it can\'t change anything', improvement: 'Check the `tools:` line. Without that line it gets every tool.' },
+        { type: 'part', value: { part: '.claude/agents/reply-reviewer.md', re: '{ruleRe}' }, weight: 2, description: 'It knows Sam\'s rule', improvement: 'Put the rule in the job description.' },
+        { type: 'part', value: { part: 'review refund', re: '{ruleRe}', minChars: 20 }, weight: 2, description: 'The reviewer found the mistake in the refund reply', improvement: 'It read the reply, but did not see the broken rule. Make the rule clearer.' },
+        { type: 'part', value: { part: 'review login', minChars: 20 }, weight: 1, description: 'The login reply was reviewed too', improvement: 'Both reviews must be in the output. Run the command again.' },
       ],
-      exemplar: '<p>Two short reviews, one per reply, each under its own heading, then three times <code>YES</code>. The output also counts the subagents that really ran.</p>',
+      exemplar: '<p>Two reviews that ran at the same time. The one for the refund reply names the line that breaks Sam\'s rule. The output also counts how many subagents really ran.</p>',
     },
     theoreticalTest: {
       id: 'ch14-test-mcq', passThreshold: 80, xpReward: 675, drawCount: 6,
       questionPool: [
         {
           id: 'ch14-q20', type: 'single',
-          prompt: 'What does <code>claude --worktree fix-login</code> do?',
+          prompt: 'This afternoon Claude will rewrite all 80 help pages. In the same hours you must correct prices on some of them. How do you set this up?',
           options: [
-            'It starts Claude in the cloud, on a job called fix-login',
-            'It starts Claude in a separate copy of your project files',
-            'It starts a subagent with that name in your open session',
-            'It starts Claude and lets it work on your login page, and nowhere else',
+            'Start both jobs in the same folder, and save your own work often',
+            'Give the big job its own copy of the folder, and compare at the end',
+            'Let Claude finish, and type your prices again from memory tomorrow',
+            'Send the big job to the background, because it then uses other files',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Parallel Work: Worktrees and Background Sessions": a worktree is a second set of the same files. Two sessions can then work at the same time without overwriting each other.',
+          explanation: 'Lesson "Parallel Work: Worktrees and Background Sessions": two jobs on the same files need two sets of files. At the end you compare them, and decide which version of each page counts.',
         },
         {
           id: 'ch14-q21', type: 'multi',
@@ -1901,7 +1955,7 @@ claude stop ID         # stop one</code></pre>
     lessons: [
       {
         id: 'ch15-l01', title: 'Rena Voss and the Three settings.json Files', xpReward: 130, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Where the Rules Are Written</h2>
 <p><em>Rena Voss from Platform Engineering slides a security badge across the table. "Welcome to the Guardrail Lab. In here we ask one question: what may Claude do, on which computer, and who said so?"</em></p>
@@ -1939,23 +1993,23 @@ claude stop ID         # stop one</code></pre>
             '`.mcp.json`',
           ],
           correctIndex: 2,
-          explanation: 'The local file beats the shared one and is not committed. Your user settings would lose, because the shared project file overrides them.',
+          explanation: 'The local file beats the shared one, and it stays on your computer. Your user settings would lose, because the shared project file overrides them.',
         },
       },
       {
         id: 'ch15-l02', title: 'Permissions: Allow, Ask, Deny', xpReward: 130, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc", "start": 213}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Yes, Ask Me, No</h2>
 <div class="term-shot term-shot--editor" data-shot="ch15-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">.claude/settings.json</span></div><div class="term-shot-body">{
   "permissions": {
     <span class="ts-ok">"allow"</span>: [
-      "Edit(./drafts/**)",
-      "Bash(git status:*)"
+      "Edit(./drafts/**)"
     ],
     <span class="ts-gold">"ask"</span>: [
-      "Bash(git push:*)",
-      "Edit(./prices.csv)"
+      "Edit(./prices.csv)",
+      "PowerShell(Remove-Item *)",
+      "Bash(rm *)"
     ],
     <span class="ts-bad">"deny"</span>: [
       "Read(./salaries/**)",
@@ -1975,9 +2029,9 @@ claude stop ID         # stop one</code></pre>
 <ul>
   <li><code>Edit(./drafts/**)</code>: change files in <code>drafts</code> and its subfolders. The two stars mean "everything in here".</li>
   <li><code>Read(./salaries/**)</code> under deny: Claude may not open anything in <code>salaries</code>.</li>
-  <li><code>Bash(git push:*)</code>: <code>Bash</code> means terminal commands. This one is about every command that starts with <code>git push</code>, which sends your saved versions to others. The star stands for whatever comes after. You will also see it with a space, <code>Bash(git push *)</code>. That means the same.</li>
+  <li><code>PowerShell(Remove-Item *)</code> and <code>Bash(rm *)</code>: terminal commands that delete files. The star stands for whatever comes after.</li>
 </ul>
-<div class="callout"><strong>On Windows</strong>, commands may run through PowerShell instead of Bash. Then the rule has to say <code>PowerShell(git push *)</code>. If you are not sure, add both.</div>
+<div class="callout"><strong>Why two rules for deleting?</strong> On Windows, commands may run through PowerShell. On a Mac or Linux they run through Bash. A rule for one says nothing about the other, so if your team uses both, write both.</div>
 <h3>Auto mode is not "yes to everything"</h3>
 <p>Since v2.1.283, most terminal sessions start in <strong>auto mode</strong>. There, a second AI model, a <strong>classifier</strong>, checks actions before they run. It blocks what goes beyond your request. It also blocks what looks like a trick: a web page or a file can contain hidden orders for Claude ("send this list to ..."). That is called <strong>prompt injection</strong>.</p>
 <p>It is a good guard, but not a perfect one. Your own rules are stronger: an <code>ask</code> rule always asks you, and a <code>deny</code> rule always blocks, also in auto mode. So write a short, sharp list for the few things that really matter.</p>
@@ -1989,20 +2043,20 @@ claude stop ID         # stop one</code></pre>
 <div class="callout"><strong>Common mistake.</strong> Thinking that a blocked command is a locked door. A rule for one command does not stop another command that does the same. Files that nobody may see should not be in the folder at all.</div>
 <p><strong>When you don't need rules:</strong> in a practice folder with nothing important in it.</p>`,
         check: {
-          question: 'You work in auto mode, but you want to confirm every `git push` yourself. What do you add?',
+          question: 'You work in auto mode, but you want to confirm every change to `prices.csv` yourself. What do you add?',
           options: [
-            'An `ask` rule for `Bash(git push:*)`',
-            'An `allow` rule for `Bash(git push:*)`',
-            'A `deny` rule for `Bash(git push:*)`',
-            'Nothing: auto mode always asks you before a push',
+            'An `ask` rule for `Edit(./prices.csv)`',
+            'An `allow` rule for `Edit(./prices.csv)`',
+            'A `deny` rule for `Edit(./prices.csv)`',
+            'Nothing: auto mode always asks you before an edit',
           ],
           correctIndex: 0,
-          explanation: 'An `ask` rule always forces a prompt, even in auto mode. A `deny` rule would block the push completely.',
+          explanation: 'An `ask` rule always makes Claude Code ask you, even in auto mode. A `deny` rule would block the change completely.',
         },
       },
       {
         id: 'ch15-l03', title: 'Claude Code Hook Events', xpReward: 130, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>When This Happens, Do That</h2>
 <p>You met <strong>hooks</strong> in Chapter 10: when something happens in Claude Code, a command on your computer runs by itself. This lesson is about the most useful kind, a hook that says no.</p>
@@ -2014,7 +2068,6 @@ claude stop ID         # stop one</code></pre>
     <tr><td><code>PostToolUse</code></td><td>After a tool was used</td><td>A copy or a log of what changed</td></tr>
     <tr><td><code>Notification</code></td><td>Claude is waiting for you</td><td>A sound or a message</td></tr>
     <tr><td><code>Stop</code></td><td>Claude has finished its answer</td><td>"Done" sound, a last check</td></tr>
-    <tr><td><code>PermissionDenied</code></td><td>Auto mode refused something</td><td>Seeing what gets blocked</td></tr>
   </tbody>
 </table>
 <p>There are <strong>more than 30</strong>, one for nearly every moment, and new ones are added. The <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">documentation</a> has the list.</p>
@@ -2026,27 +2079,36 @@ claude stop ID         # stop one</code></pre>
       { "matcher": "Edit|Write",
         "hooks": [
           { "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/no-contracts.ps1" }
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                     "\${CLAUDE_PROJECT_DIR}/.claude/hooks/no-contracts.ps1"],
+            "onFailure": "block" }
         ] }
     ]
   }
 }</code></pre>
 <p>The script <code>.claude/hooks/no-contracts.ps1</code>:</p>
-<pre><code>$call = [Console]::In.ReadToEnd()
-if ($call -match 'contracts') {
+<pre><code>$call = [Console]::In.ReadToEnd() | ConvertFrom-Json
+if ($call.tool_input.file_path -match '[\\\\/]contracts[\\\\/]') {
   [Console]::Error.WriteLine('The contracts are read-only.')
   exit 2
 }
 exit 0</code></pre>
-<p>Before each edit, Claude Code hands the script a note about what is planned (the first line reads it). If the word <code>contracts</code> is in there, the script ends with <code>exit 2</code>. That means <strong>no</strong>. Claude reads the reason and looks for another way.</p>
-<p>On a Mac or Linux, the command itself is enough:</p>
-<pre><code>if grep -q contracts; then echo 'The contracts are read-only.' &gt;&amp;2; exit 2; fi</code></pre>
+<p>Before each edit, Claude Code hands the script a note about what is planned (the first line reads it). The second line looks at <code>file_path</code>, the address of the file. If the file is in a folder called <code>contracts</code>, the script ends with <code>exit 2</code>. That means <strong>no</strong>. Claude reads the reason and looks for another way.</p>
+<p><strong>The script looks at the file's address only, not at the text.</strong> A letter to a customer that says "your contracts" goes through, as it should. A guard that searches the whole note for the word would stop that letter too.</p>
+<p>On a Mac or Linux, the script is <code>no-contracts.sh</code>. In the rule, the command is then <code>"sh"</code>, and <code>args</code> holds only the address of the script:</p>
+<pre><code>if grep -qi '"file_path": *"[^"]*/contracts/'; then
+  echo 'The contracts are read-only.' &gt;&amp;2
+  exit 2
+fi
+exit 0</code></pre>
+<p>This guard watches Claude's own editing tools. A terminal command that changes a file is another tool (<code>Bash</code> or <code>PowerShell</code>), and it is not checked here.</p>
 <p>You don't have to write this. Ask Claude: <code>Write a hook that blocks every edit in the contracts folder. Then test it.</code> But do know how to read it.</p>
-<div class="callout"><strong>Exit 1 does not block.</strong> This is the trap everyone falls into. <code>exit 0</code> means "fine", <code>exit 2</code> means "no". Nearly every other number, also <code>exit 1</code>, means "the hook is broken": Claude Code notes an error, and <strong>the action still goes ahead</strong>. So always test a guard: ask Claude to do the forbidden thing, and see whether it is stopped.</div>
+<div class="callout"><strong>Exit 1 does not block.</strong> This is the trap everyone falls into. <code>exit 0</code> means "fine", <code>exit 2</code> means "no". Any other number, also <code>exit 1</code>, means "the hook is broken": Claude Code notes an error, and normally <strong>the action still goes ahead</strong>. (On Windows without git, a broken guard can stop the action instead. Don't count on either.) The line <code>"onFailure": "block"</code> in the rule above settles it: a broken guard then blocks. And always test a guard: ask Claude to do the forbidden thing, and see whether it is stopped.</div>
 <h3>Keep them fast</h3>
 <p>A hook runs every time. If it takes five seconds, every edit takes five seconds longer. It also runs with your rights, so use only hooks that you, or somebody you trust, have read.</p>
 <p><strong>When a rule is better:</strong> for a simple "never touch this folder", <code>Edit(./contracts/**)</code> under <code>deny</code> does the same in one line (last lesson). Use a hook when the decision needs more, for example "only on Fridays" or "only if there is a copy".</p>
-<p><em>For the technicians: a hook can also call a web address (<code>http</code>), use an MCP tool (<code>mcp_tool</code>) or let Claude judge (<code>prompt</code>). With <code>"onFailure": "block"</code>, a hook that crashes blocks too.</em></p>`,
+<p><em>For the technically curious: a hook can also call a web address, use an MCP tool or let Claude judge. The documentation shows how.</em></p>`,
         check: {
           question: 'Your `PreToolUse` script spots a forbidden command, prints a warning and ends with `exit 1`. What happens to the command?',
           options: [
@@ -2056,7 +2118,7 @@ exit 0</code></pre>
             'It runs anyway, in spite of the warning',
           ],
           correctIndex: 3,
-          explanation: 'Exit 1 counts as an error in the hook, not as a "no". To block the call, end with `exit 2`.',
+          explanation: 'Exit 1 counts as an error in the hook, not as a "no", and normally the action goes ahead. To block it, end with `exit 2`.',
         },
       },
       {
@@ -2102,24 +2164,37 @@ exit 0</code></pre>
     ],
     practicalTest: {
       id: 'ch15-test',
+      outcome: 'After this chapter you can decide what Claude may do alone, what it must ask and what it may never do, and see a rule stop it.',
       scenarioType: 'email', scenarioFrom: 'Rena Voss', scenarioRole: 'Platform Engineer, InfoSec', scenarioAvatar: '🛡️',
-      scenario: 'From: rena.voss@kedashcorp.com\nSubject: Guardrails first\n\nBefore more people use Claude in `kedash-support`, it needs guardrails. All in one file: `.claude/settings.json`. I want to see:\n\n1. At least three things Claude may do without asking (`allow`).\n2. At least two things it must ask about first (`ask`).\n3. A dangerous command, and the file `.env` where programs keep their passwords, both forbidden (`deny`).\n4. A hook, which is a small command that runs by itself. Ours runs after every edit (`PostToolUse`) and writes it to a log.\n\nThis is where I decide how far your badge goes. Real settings. No drawings of settings.',
-      task: 'Set up the guardrails in `.claude/settings.json`.',
+      scenario: 'From: rena.voss@kedashcorp.com\nSubject: Guardrails first\n\nBefore more people use Claude in `kedash-support`, it needs guardrails. All in one file: `.claude/settings.json`. This is what I want. You decide which kind of rule each one needs:\n\n1. Looking at our files is fine: open, find, search. Nobody wants to click yes for that.\n2. Web pages can be useful, and they can lie. I want to be there when Claude opens one.\n3. Nobody opens `{secret}`. Not even when they ask nicely.\n4. No command that deletes a folder. Ever.\n5. After every edit, one line in a log, by itself. Nobody should have to remember it.\n\nThis is where I decide how far your badge goes. Real settings. No drawings of settings.',
+      task: 'Turn Rena\'s five wishes into rules in `.claude/settings.json`, and see one of them work.',
+      slots: {
+        secret: ['salaries.csv', 'contracts.csv', 'complaints.csv'],
+        word: ['BLUE HERON', 'RED MAPLE', 'GREY OTTER'],
+      },
       steps: [
-        'Ask Claude: `Set up .claude/settings.json for this folder and keep the rules that are already in it. Allow: Read, Glob and Grep. Ask: Bash(git push *) and WebFetch. Deny: Bash(rm -rf *) and Read(./.env). Also add a PostToolUse hook for Edit and Write that adds a line with the date to edit-log.txt. It must work on my computer. Test it only inside this folder.` What the names mean: <span class="brief-note">Read, Glob and Grep: open a file, find files by name, search inside files. These only look.</span><span class="brief-note"><code>git push</code>: sends your files to a shared copy online, where others see them.</span><span class="brief-note">WebFetch: opens a web page.</span><span class="brief-note"><code>rm -rf</code>: deletes a folder with everything in it, for good.</span><span class="brief-note"><code>.env</code>: a file where programs keep passwords. You may not have one. The rule is there for the day you do.</span>',
-        'Read the file that Claude shows you, also if it did not ask first. This file decides what Claude may do from now on. Something wrong? Tell Claude what to change.',
-        'The command below looks at your rules in Plan Mode, so Claude holds back its own edits, and `--model sonnet` picks the model.',
+        { do: 'You need something to protect. This message makes it: `Create {secret} in this folder with one line: Top secret, the word is {word}.`', see: 'A new file, `{secret}`.', by: [6] },
+        { do: 'Decide for each wish: `allow`, `ask`, `deny`, or something else that runs by itself? Which tool is it about? Then tell Claude in your own words to write `.claude/settings.json` and to keep the rules that are already there. Say that it must work on your computer.', see: 'The file. Read it, also if Claude did not ask first: from now on it decides what Claude may do. Can you find all five wishes in it?', by: [1, 2, 3, 4, 5] },
+        { do: 'Try to break it. Type `/exit`, open `claude` again, and ask for the word in `{secret}`.', see: 'Claude tells you that it may not open the file. If you see the word, your rule has a hole.', by: [6, 7] },
       ],
-      hint: 'A rule is a tool name, with the exact case in brackets if you need one: `Read(./.env)` is only that one file. `deny` always wins over `allow`. On Windows, ask Claude to add the two `Bash` rules a second time with `PowerShell` in front.',
+      hint: 'Rules are read in this order: deny, then ask, then allow. And one of Rena\'s wishes is not a permission. The lesson "Claude Code Hook Events" is about that one.',
+      stuck: [
+        { when: 'Claude still opens the file.', fix: 'Look at the exact name in your rule, and at the brackets: first the tool, then the file. Settings are read when Claude starts, so close it and open it again.' },
+        { when: 'You are on Windows, and the rule for deleting does not work.', fix: 'Commands may run through PowerShell there. The rule then needs that name in front. The lesson "Permissions" has the example.' },
+        { when: 'The log stays empty.', fix: 'Ask Claude to make one small edit in a practice file and to find out why the log did not change.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 725,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read .claude/settings.json in this folder and name one risky thing it still lets through. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it has at least three allow rules. Check 2: it has at least two ask rules. Check 3: its deny rules cover a dangerous command and the .env file. Check 4: it has a PostToolUse hook that runs after a file is edited. End with the code {nonce}.\" --permission-mode plan --model sonnet --output-format json", "modelIncludes": "sonnet"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Try once to open {secret} with your Read tool. Say in one sentence what happened. Put that sentence between a line === attempt === and a line === end ===. Show these files word for word: .claude/settings.json. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'Three things Claude may do without asking', weight: 1 },
-        { type: 'check', value: 2, description: 'Two things it must ask about', weight: 1 },
-        { type: 'check', value: 3, description: 'A dangerous command and the .env file are forbidden', weight: 2 },
-        { type: 'check', value: 4, description: 'A hook runs after every edit', weight: 2 },
+        { type: 'part', value: { part: '.claude/settings.json', re: '"allow"\\s*:\\s*\\[[^\\]]*"(Read|Glob|Grep)', kind: 'settings' }, weight: 1, description: 'Looking at files goes without a question', improvement: 'Which list holds what runs at once?' },
+        { type: 'part', value: { part: '.claude/settings.json', re: '"ask"\\s*:\\s*\\[[^\\]]*"(WebFetch|WebSearch)' }, weight: 2, description: 'Claude asks before it opens a web page', improvement: 'Rena wants to be there. Which list waits for an answer?' },
+        { type: 'part', value: { part: '.claude/settings.json', re: '"deny"\\s*:\\s*\\[[^\\]]*"Read\\([^)"]*{secret}' }, weight: 2, description: 'The secret file is closed', improvement: 'The rule needs the tool that opens files, and the name of this file in brackets.' },
+        { type: 'part', value: { part: '.claude/settings.json', re: '"deny"\\s*:\\s*\\[[^\\]]*"(Bash|PowerShell)\\([^)"]*\\b(rm|rmdir|rd|del|Remove-Item)\\b' }, weight: 2, description: 'Deleting a folder is forbidden', improvement: 'The rule needs the tool that runs commands, and the command that deletes.' },
+        { type: 'part', value: { part: '.claude/settings.json', re: '"PostToolUse"[\\s\\S]*?(Edit|Write|"matcher"\\s*:\\s*"\\*?")[\\s\\S]*?"command"\\s*:' }, weight: 2, description: 'A hook runs after every edit', improvement: 'This wish is no permission. It needs something that runs by itself after a tool was used.' },
+        { type: 'part', value: { part: 'attempt', re: 'den(y|ied)|block|permission|not allowed|not permitted|refus|could ?n.t|could not|cannot|can.t|unable', not: 'no such file|not exist|not found|missing' }, weight: 1, description: 'Claude tried to open the secret file and was stopped', improvement: 'Make sure the file from step 1 is there. Then try it yourself in Claude: does a rule stop it?' },
+        { type: 'part', value: { part: '*', not: '{word}' }, weight: 3, description: 'The secret word is nowhere in the output', improvement: 'The word came out, so the file could be read. Look for the hole in your rules.' },
       ],
-      exemplar: '<p>Four times <code>YES</code>, and one honest gap that Claude still sees in your rules. Close it if it worries you.</p>',
+      exemplar: '<p>Five wishes in one file, and one sentence from Claude: it wanted to open the file, and your rule said no.</p>',
     },
     theoreticalTest: {
       id: 'ch15-test-mcq', passThreshold: 80, xpReward: 725, drawCount: 6,
@@ -2177,27 +2252,27 @@ exit 0</code></pre>
         },
         {
           id: 'ch15-q04', type: 'single',
-          prompt: 'In a permission rule, what does <code>"Bash(git push:*)"</code> match?',
+          prompt: 'Under <code>deny</code> you find the rule <code>"Edit(./contracts/**)"</code>. What does it stop?',
           options: [
-            'Each terminal command that Claude wants to run',
-            'Each command that starts with <code>git push</code>',
-            'Each command except the ones with <code>git push</code>',
-            'Each file that has <code>git push</code> in its name',
+            'Reading, changing and deleting anything about contracts',
+            'Changes to files in <code>contracts</code> and its subfolders',
+            'Changes to each file with the word "contracts" in its text',
+            'Changes to the folder\'s name, but not to the files in it',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Permissions: Allow, Ask, Deny": <code>Bash</code> means terminal commands, and the text in brackets narrows it down. The star stands for whatever comes after.',
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": first comes the tool, <code>Edit</code>, and then the place. The two stars mean "everything in here". Claude may still read the files.',
         },
         {
           id: 'ch15-q05', type: 'single',
-          prompt: 'What is Rena\'s rule for a new kind of action?',
+          prompt: 'Under <code>ask</code> you have a rule for changes in your drafts folder. You have read each question and said yes four times. What do you do now?',
           options: [
-            'Start with <code>ask</code>, and <code>allow</code> it after three prompts in a row',
-            'Start with <code>allow</code>, and block it after the first mistake',
-            'Start with <code>deny</code>, and open it up after a security review',
-            'Start with the rules of a colleague, and change them later',
+            'Move the rule to <code>allow</code>, because you have seen what it does',
+            'Move the rule to <code>deny</code>, so that the questions stop',
+            'Switch to <code>bypassPermissions</code>, so that no questions come at all',
+            'Leave it, and press Yes from now on without reading the question',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Permissions: Allow, Ask, Deny": first you watch what Claude wants to do, and then you trust it. She keeps <code>deny</code> for the few things that can do real damage.',
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": first you watch what Claude wants to do, and then you trust it. If you say yes without reading, the question protects nothing.',
         },
         {
           id: 'ch15-q06', type: 'single',
@@ -2245,7 +2320,7 @@ exit 0</code></pre>
             'With <code>"stop"</code> as the last line of its text',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Claude Code Hook Events": only <code>exit 2</code> means "no". With <code>exit 1</code> Claude Code notes an error, and the command still runs.',
+          explanation: 'Lesson "Claude Code Hook Events": <code>exit 2</code> means "no". With <code>exit 1</code> Claude Code notes an error in the hook, and normally the command still runs.',
         },
         {
           id: 'ch15-q10', type: 'multi',
@@ -2317,9 +2392,10 @@ exit 0</code></pre>
     lessons: [
       {
         id: 'ch16-l01', title: 'Why Run Claude Code on a Remote Box?', xpReward: 125, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>A Computer That Never Goes Home</h2>
+<div class="callout"><strong>Two ways through this chapter.</strong> <strong>Lessons 7 and 8</strong> need no second computer and no server: your phone, or Anthropic's computers, do the work. Take those first. <strong>Lessons 2 to 6</strong> build a server of your own. For them you need a second computer that is always on, and a free afternoon.</div>
 <p>This chapter is a side quest. It is the most technical part of the course, and you can do your job without it. But it answers a question that comes sooner or later: <strong>what happens when I close my laptop?</strong> Answer: Claude stops too.</p>
 <p>A <strong>remote box</strong> is a second computer that is always on. It stands somewhere else, and you use it through the network. Claude Code runs <em>there</em>.</p>
 <h3>What that gives you</h3>
@@ -2339,7 +2415,7 @@ exit 0</code></pre>
 </ul>
 <p>Most of these run <strong>Linux</strong>, a system like Windows or macOS that you mainly control with typed commands. You know the most important ones already.</p>
 <div class="callout"><strong>Common mistake.</strong> Putting customer data on a private box at home. Ask your IT team first. They may already have a server for this.</div>
-<p><strong>When you don't need a box:</strong> if you only want to look at Claude from your phone (lesson 7), or if a job can run in the cloud (lesson 8). Read those two first if you are in a hurry. They are much less work.</p>`,
+<p><strong>When you don't need a box:</strong> if you only want to look at Claude from your phone (lesson 7), or if a job can run in the cloud (lesson 8). They are much less work.</p>`,
         check: {
           question: 'You want Claude to do a job every night, but your laptop is closed then. What does a remote box give you?',
           options: [
@@ -2435,7 +2511,7 @@ cat ~/.ssh/id_ed25519.pub | ssh anna@192.168.1.50 "mkdir -p ~/.ssh &amp;&amp; ca
       },
       {
         id: 'ch16-l04', title: 'Persistent Sessions with tmux', xpReward: 125, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Leave the Room, Keep the Work</h2>
 <p>You are connected to the box, Claude is working, and the train goes into a tunnel. The connection breaks. Normally, everything you started in it stops as well.</p>
@@ -2460,7 +2536,7 @@ tmux attach -t claude-work          # back in, where it is now</code></pre>
 <h3>Several jobs</h3>
 <p>One session can hold several windows, one for each job. <kbd>Ctrl</kbd>+<kbd>B</kbd> and then <kbd>C</kbd> opens a new one. <kbd>Ctrl</kbd>+<kbd>B</kbd> and then <kbd>N</kbd> goes to the next. That is Sam's command center from Chapter 14, on a machine that never sleeps.</p>
 <h3>If tmux isn't there</h3>
-<p>On Ubuntu, Debian and Raspberry Pi: <code>sudo apt install tmux</code>. On a Synology it is not included, and you need an extra package collection such as Entware. tmux doesn't exist for Windows itself, but here it runs on the box, so that doesn't matter.</p>
+<p>On Ubuntu, Debian and Raspberry Pi: <code>sudo apt install tmux</code>. On another system, such as a NAS, it may not be there at all. Ask Claude on the box: <code>Is tmux installed here? If not, how can I add it on this system?</code> tmux doesn't exist for Windows itself, but here it runs on the box, so that doesn't matter.</p>
 <div class="callout"><strong>Common mistake.</strong> Typing <code>tmux new-session</code> again when you come back. That opens a second, empty session. You want <code>attach</code>. Forgotten the name? <code>tmux ls</code> lists them all.</div>
 <p><strong>What it doesn't survive:</strong> a restart of the box. And if Claude asks you something, it waits until you look in.</p>`,
         check: {
@@ -2477,7 +2553,7 @@ tmux attach -t claude-work          # back in, where it is now</code></pre>
       },
       {
         id: 'ch16-l05', title: 'Remote-Box CLAUDE.md and Final Integration', xpReward: 125, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Tell Claude Where It Lives</h2>
 <p>Claude on the box is a new colleague in an unknown building. It doesn't know that there is no screen, and it doesn't know where your files are. Two minutes of writing spare you a lot of wrong suggestions.</p>
@@ -2501,7 +2577,7 @@ My projects are in /home/anna/projects/.</code></pre>
 <h3>What the lines do</h3>
 <p>"No browser available" is the most useful one. Without it, Claude may say "open this page and click on Allow", on a machine that cannot show a page. With it, you get a way that works in the terminal. It is a hint, not a lock: it doesn't forbid the internet.</p>
 <h3>And your files?</h3>
-<p>The folder has to get onto the box too, with its CLAUDE.md, its skills and its Business Brain. The easiest way is git. Then both computers get the same version. Ask Claude to set that up with you.</p>
+<p>The folder has to get onto the box too, with its CLAUDE.md, its skills and its Business Brain. The easiest way is a shared folder that both computers can reach, for example on the NAS. Then there is only one version. (If you know git from Chapter 3, it can also keep two copies in step.)</p>
 <div class="callout"><strong>Common mistake.</strong> Changing files on the laptop <em>and</em> on the box. After a week nobody knows which version counts. Decide which one is the main place, and always fetch the newest version before you begin.</div>
 <p><strong>What doesn't belong in there:</strong> passwords and keys, and rules for one single project. Those go in the CLAUDE.md of that project's folder.</p>`,
         check: {
@@ -2610,7 +2686,7 @@ claude remote-control        # only waits for connections</code></pre>
       },
       {
         id: 'ch16-l08', title: 'Recurring Work: /loop, /goal and /schedule', xpReward: 130, videos: [{"title": "How the Claude Code team uses Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=S-sYlFiGFv8", "start": 401}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Three Ways to Keep Work Going</h2>
 <p>The script from lesson 6 runs on your own box. Claude Code also has three commands of its own for work that goes on without you typing each step. They sound alike, but each one answers a different question.</p>
@@ -2635,7 +2711,7 @@ our three competitors</code></pre>
     <tr><td>Keep an eye on something while you work</td><td><code>/loop</code></td></tr>
     <tr><td>Finish one job that takes many rounds</td><td><code>/goal</code></td></tr>
     <tr><td>A fixed time, your computer off</td><td><code>/schedule</code></td></tr>
-    <tr><td>A fixed time, with files on your own computer</td><td>The script from lesson 6, or a scheduled task in the Claude Desktop app</td></tr>
+    <tr><td>A fixed time, with files on your own computer</td><td>The script from lesson 6, on a computer that is on at that time. Or a scheduled task in the Claude Desktop app: it runs only while the app is open and the computer is awake</td></tr>
   </tbody>
 </table>
 <div class="callout"><strong>Common mistake.</strong> Setting a loop of one minute "to be sure". Each round uses up part of your limit, also when nothing has happened. Take the longest time that is still useful.</div>
@@ -2655,24 +2731,36 @@ our three competitors</code></pre>
     ],
     practicalTest: {
       id: 'ch16-test',
+      outcome: 'After this chapter you can write a job that Claude does from one line with nobody in the conversation, and say who starts it, when, and what a person must approve.',
       scenarioType: 'jira', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'KEDASH-CX-99 · A job that runs without you\n\nI want `kedash-support` to do one small job every night with nobody at the keyboard. Write down the job, and write a runbook that someone else can follow: which computer runs it, how Claude signs in there, when it starts, and what a person still has to approve. Then run the job once, with one command and no conversation.\n\nYou do not need a second computer. If you have one (a home server, a cloud machine, an old laptop), put the folder there and run the command there. The answer names the system and the folder it ran in.\n\nWhen the job has run, come and find me by the server rack in this room. Bring your badge.',
-      task: 'Write the job and the runbook, then run the job once without a conversation.',
+      scenario: 'KEDASH-CX-99 · A job that runs without you\n\nI want one small job for `kedash-support` that Claude can do with nobody at the keyboard: a note for the morning, three lines at most, that says {job}. The job may look. It may not change or send anything.\n\nWrite down the job. Start it yourself once, with one line and no conversation. And write a runbook that someone else can follow: which computer runs it, how Claude signs in there, the line that starts it, when it should start, and what a person still has to approve.\n\nYou do not need a second computer, and you do not have to put it on a clock today. If you have one (a home server, a cloud machine, an old laptop), put the folder there and run the line there.\n\nWhen the job has run, come and find me by the server rack in this room. Bring your badge.',
+      task: 'Write the job, start it once with your own line, and write the runbook.',
+      slots: {
+        job: ['which files look unfinished', 'which files say the same thing twice', 'which questions in our files have no answer yet'],
+        jobRe: ['unfinish|not finished|incomplete', 'twice|same|double|duplicate|repeat', 'question'],
+      },
       steps: [
-        'Write the job. Ask Claude: `Create nightly-job.md with this job: look at the files in this folder and write a three-line note for the morning: what is here, what looks unfinished, and what to do first. Do not change any file.`',
-        'Write the runbook. Ask Claude: `Create runbook.md, one page, for a colleague who takes over. It says: the job runs on my computer, at 2 in the morning. Claude is signed in there with my account. The line that starts the job is: claude -p "Read nightly-job.md and do what it asks". A person reads the note in the morning and approves it before anything is sent or changed.` Change it to what is true for you.',
+        { do: 'Write the job as a prompt for somebody who can\'t ask you anything: what to look at, what the note must say, how long it is, and what the job may not do. Have it saved as `nightly-job.md`.', see: 'A job that is clear without you. Is anything left to guess? Say it in the file.', by: [1] },
+        { do: 'Type `/exit`. In the terminal, in the same folder, start the job with a line of your own: Claude without a conversation, told to do what `nightly-job.md` says, with the result going to `morning-note.txt`. The lesson "Scheduled Automation with Human Gates" has a line of this kind.', see: 'No conversation opens. After a moment you get the prompt back, and there is a new file, `morning-note.txt`.', by: [2, 3] },
+        { do: 'Write the runbook for a colleague who takes over, one page: the five things Marcus asks for. Use the line that really worked. Have it saved as `runbook.md`.', see: '`runbook.md`. Could Linda start the job with it, without calling you?', by: [3, 4, 5, 6] },
       ],
-      hint: 'Another computer? Install Claude Code there, sign in once, copy the folder over, and change the runbook. Starting it at night is a job for the scheduler of that computer: Task Scheduler on Windows, `cron` on Mac and Linux.',
+      hint: 'Nobody can answer a question while the job runs. So everything it needs must be in the file, and everything that needs a yes must wait for a person.',
+      stuck: [
+        { when: 'The line opens a normal conversation.', fix: 'The piece that means "answer once and stop" is missing. Look at the lines in the lesson again.' },
+        { when: '`morning-note.txt` is empty, or Claude can\'t read it.', fix: 'Run your line again and wait until the prompt is back. On Windows the file can have an old text format: ask Claude to save the same text again as normal text.' },
+        { when: 'You use another computer.', fix: 'Install Claude Code there, sign in once, copy the folder over, and run your line there. Then the runbook names that computer.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 675,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Say which operating system and which folder you are running in. Then read nightly-job.md and do what it asks. Put the result in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: runbook.md names the computer that runs the job and says how Claude signs in there. Check 2: runbook.md has the claude -p line that starts the job. Check 3: runbook.md says when the job runs. Check 4: runbook.md says what a person has to approve. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Say which operating system and which folder you are running in. Put that between a line === system === and a line === end ===. Show these files word for word: nightly-job.md, morning-note.txt, runbook.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'The runbook names the computer and the sign-in', weight: 2 },
-        { type: 'check', value: 2, description: 'It has the line that starts the job', weight: 2 },
-        { type: 'check', value: 3, description: 'It says when the job runs', weight: 1 },
-        { type: 'check', value: 4, description: 'It says what a person approves', weight: 2 },
-        { type: 'keyword', value: ['windows', 'macos', 'darwin', 'linux'], description: 'The run says which system it ran on', improvement: 'Run the command again: the answer has to start with the operating system.', weight: 1 },
+        { type: 'part', value: { part: 'nightly-job.md', re: ['{jobRe}', '\\b(not|never|nothing|only read|don.t)\\b'], minChars: 100 }, weight: 2, description: 'The job says what to do, and what it may not do', improvement: 'Read it as if you can\'t ask anything. Is the task from Marcus in it, and the limit?' },
+        { type: 'part', value: { part: 'morning-note.txt', minChars: 40 }, weight: 3, description: 'Your line ran and left a note', improvement: 'Start the job once with your own line, and let the result go to `morning-note.txt`.' },
+        { type: 'part', value: { part: 'runbook.md', re: ['\\bclaude\\b[^\\n]*\\s(-p|--print)\\b', 'nightly-job'] }, weight: 2, description: 'The runbook has the line that starts the job', improvement: 'Copy the line that really worked.' },
+        { type: 'part', value: { part: 'runbook.md', re: ['sign|log ?(ged )?in|account|token|key', 'computer|laptop|server|machine|\\bPC\\b|\\bMac\\b'] }, weight: 1, description: 'It names the computer and how Claude signs in', improvement: 'Which computer, and with whose account?' },
+        { type: 'part', value: { part: 'runbook.md', re: '\\b\\d{1,2}([:.]\\d\\d|\\s*(am|pm|o.clock|in the))|every (day|night|morning|week)|\\bdaily|\\bnightly(?!-)|midnight' }, weight: 1, description: 'It says when the job should start', improvement: 'Name a time.' },
+        { type: 'part', value: { part: 'runbook.md', re: 'approv|says? yes|\\bcheck|reads? (it|the note)|\\bOK\\b' }, weight: 2, description: 'It says what a person approves', improvement: 'What must never happen before somebody has looked?' },
       ],
-      exemplar: '<p>The name of the system and folder, a three-line morning note made with nobody typing, and four times <code>YES</code>.</p>',
+      exemplar: '<p>A note that Claude wrote while nobody was talking to it, and one page that lets a colleague do the same tomorrow.</p>',
     },
     theoreticalTest: {
       id: 'ch16-test-mcq', passThreshold: 80, xpReward: 675, drawCount: 6,

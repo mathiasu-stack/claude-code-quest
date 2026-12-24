@@ -103,8 +103,21 @@ function getTitleProof(progress = window.App?.progress) {
   return { title, kind, label: kind === 'none' ? title : `${title} (${kind})`, note, verified, passed: passed.length };
 }
 
+// How the passed chapters were passed, said plainly wherever the game sums up what
+// the player achieved (dashboard, promotion, title card). The Quiz is never
+// counted as practice, and a pasted run never as one the game saw.
+function getPassSummary(progress = window.App?.progress) {
+  const P = window.Progress;
+  const all = progress && P ? (window.CURRICULUM || []).map(c => P.chapterProof(c, progress)).filter(k => k !== 'none') : [];
+  const n = (...kinds) => all.filter(k => kinds.includes(k)).length;
+  const verified = n('verified'), pasted = n('self-reported', 'unchecked'), quiz = n('quiz');
+  const parts = [verified && `${verified} with a run the game checked`, pasted && `${pasted} with a run you pasted`, quiz && `${quiz} by Quiz only`].filter(Boolean);
+  const text = !all.length ? '' : `${all.length === 1 ? 'Chapter' : 'Chapters'} passed: ${parts.join(', ')}.`;
+  return { passed: all.length, verified, pasted, quiz, text, quizOnly: all.length > 0 && quiz === all.length };
+}
+
 function formatXP(xp) {
   return xp.toLocaleString() + ' PP';
 }
 
-window.Scoring = { LEVELS, getLevel, getLevelLabel, getLevelIndex, getTitle, getTitleProof, formatXP };
+window.Scoring = { LEVELS, getLevel, getLevelLabel, getLevelIndex, getTitle, getTitleProof, getPassSummary, formatXP };

@@ -293,7 +293,8 @@ def _run_claude(exe, test, code):
     """Run the fixed command for one test. → (result object, None) or (None, reason)."""
     folder = _practice_dir()
     os.makedirs(folder, exist_ok=True)
-    args = [exe, '-p', test['prompt'].replace('{nonce}', code), *test['flags'], '--output-format', 'json']
+    prompt = _fill_slots(test['prompt'], test.get('slots', {}), code).replace('{nonce}', code)
+    args = [exe, '-p', prompt, *test['flags'], '--output-format', 'json']
     windows = os.name == 'nt'
     proc = subprocess.Popen(args, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, start_new_session=not windows,
@@ -328,16 +329,64 @@ def _run_claude(exe, test, code):
     return None, 'failed'
 
 
+def _fill_slots(x, slots, code):
+    """The code picks which version of the details this attempt has. Same sum
+    as variantOf() in engine/evaluator.js."""
+    count = max([1] + [len(v) for v in slots.values()])
+    v = sum(ord(c) for c in code) % count
+    if isinstance(x, str):
+        return re.sub(r'\{([a-zA-Z]\w*)\}', lambda m: slots[m[1]][v] if m[1] in slots else m[0], x)
+    if isinstance(x, list):
+        return [_fill_slots(y, slots, code) for y in x]
+    if isinstance(x, dict):
+        return {k: _fill_slots(y, slots, code) for k, y in x.items()}
+    return x
+
+
+def _part_head(line):
+    m = re.fullmatch(r'[\s>*`#]*={3,}[ \t]*(.*?)[ \t]*={3,}[\s*`]*', line)
+    return re.sub(r'[`*]', '', m[1]).strip().lower() if m else None
+
+
+def _part(text, name):
+    """What the run printed between `=== name ===` and the next such line."""
+    lines = re.sub(r'\r\n?', '\n', text).split('\n')
+    want = name.lower()
+    if want == '*':
+        return '\n'.join(lines)
+    out = None
+    for line in lines:
+        head = _part_head(line)
+        if out is None:
+            if head and (head == want or head.endswith('/' + want)):
+                out = []
+        elif head:
+            break
+        elif not re.fullmatch(r'\s*```[\w-]*\s*', line):
+            out.append(line)
+    body = '\n'.join(out or []).strip()
+    return '' if re.fullmatch(r'\W*missing\W*', body, re.I) else body
+
+
+def _rule_ok(rule, text):
+    s = _part(text, rule['part'])
+    hits = lambda p: sum(1 for _ in re.finditer(p, s, re.I | re.M))
+    return bool(s) and all(hits(p) >= rule.get('min', 1) for p in rule.get('re', [])) \
+        and not any(hits(p) for p in rule.get('not', [])) \
+        and len(s) >= int(rule.get('minChars', 0)) \
+        and len(s.split()) <= int(rule.get('maxWords', 10 ** 9)) \
+        and s.count('\n') < int(rule.get('maxLines', 10 ** 9))
+
+
 def _answer_ok(test, run, code):
     """Sign only a run that really answers this test: the code is in it, and
-    Claude said YES to every check. Same rule as engine/evaluator.js."""
+    what it printed meets every pattern rule. Same rules as partOk() in
+    engine/evaluator.js, which also judges the few that are not patterns."""
     text = run['result']
     if code.lower() not in text.lower():
         return False
-    for n in range(1, test['checks'] + 1):
-        said = re.findall(r'CHECK\W*%d\b[^A-Za-z0-9\n]*(YES|NO)\b' % n, text, re.I)
-        if not said or any(a.upper() != 'YES' for a in said):
-            return False
+    if not all(_rule_ok(r, text) for r in _fill_slots(test['rules'], test.get('slots', {}), code)):
+        return False
     spawned = (run.get('subagent_stats') or {}).get('spawned') or 0
     return spawned >= test.get('minSubagents', 0)
 

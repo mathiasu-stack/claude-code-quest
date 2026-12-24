@@ -84,7 +84,7 @@ export const JOBS = {
     steps: [
       { from: 'ch04-l02:0', say: 'The first note: seven work steps for the Friday report. Somebody wanted to put them into `CLAUDE.md`.' },
       { from: 'ch04-l02:1' },
-      { from: 'ch04-l02:2', say: 'The third note is **only for you**: Jordan is on holiday until 12 June, and until then you send difficult cases to Sarah. Claude should still know this tomorrow. Tell it.' },
+      { from: 'ch04-l02:2', say: 'The third note is **only for you**: Jordan is on holiday until 12 June, and until then you send difficult cases to Sarah. Put it in `CLAUDE.local.md`, the file for your own additions to this folder.' },
     ],
     teacher: ['Every note has a home, and nobody has to read a thing that is not for them.', 'Who needs it, and for how long? Two questions, four holes. It always works out.'],
   },

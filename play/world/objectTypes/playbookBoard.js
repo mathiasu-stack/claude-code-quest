@@ -55,21 +55,21 @@ function headerTexture() {
 // files are the ones the hands-on tests make (PLAYBOOK_PIECES in ui/test.js).
 export const PLAYBOOK_PIECES = [
   ['ch01', 'First notes', 'your first notes for Claude'],
-  ['ch02', 'About us', 'what your business does'],
+  ['ch02', 'About us', 'what the company knows'],
   ['ch03', 'House rules', 'a short list of house rules'],
   ['ch04', 'Memory', 'what Claude should remember'],
   ['ch05', 'Saved prompt', 'a prompt worth using again'],
   ['ch06', 'Safe edits', 'a rule for safe edits'],
-  ['ch07', 'Work habits', 'your habits for a clean session'],
+  ['ch07', 'Work habits', 'when to clear, compact or go on'],
   ['ch08', 'First skill', 'your first skill'],
   ['ch09', 'Learns', 'a skill that learns from mistakes'],
   ['ch10', 'Which model', 'which model you use for what'],
   ['ch11', 'Command', 'your own command'],
-  ['ch12', 'Plan first', 'a rule to plan first'],
+  ['ch12', 'Plan first', 'a plan you corrected'],
   ['ch13', 'Connection', 'a connection to another tool'],
   ['ch14', 'Helper', 'a helper with one job'],
   ['ch15', 'Limits', 'what Claude may and may not do'],
-  ['ch16', 'On its own', 'a job that runs by itself'],
+  ['ch16', 'On its own', 'a job that runs from one line'],
 ];
 
 export function buildPlaybookBoard({ scene, position, rotY = 0, floor = 1, pieceState, onInteract, onComplete, optional = (chId) => !!(window.CURRICULUM || []).find((c) => c.id === chId)?.sideQuest }) {

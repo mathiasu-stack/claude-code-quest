@@ -61,6 +61,8 @@ const DEFAULT_PROGRESS = {
   testPaid: {},
   // Waiting time after a failed quiz or a failed paste: { [testId]: { fails, until } }.
   quizLocks: {},
+  // The first real run (ui/test.js, WARM_UP): '' | 'skipped' | 'self-reported' | 'verified'.
+  warmUp: '',
   // Questions the player already answered: { [quizId]: [question ids, latest last] }.
   quizSeen: {},
 };
@@ -217,6 +219,7 @@ function earnedTwice(base, mine, theirs) {
     if (id.startsWith('garden-') && newly(p => !!p.knowledgeChecks?.[id]?.correct)) xp += GARDEN_PP;
   }
   for (const id of Object.keys(mine.stations || {})) if (newly(p => !!p.stations?.[id])) xp += STATION_PP;
+  if (newly(isWarmUpDone)) xp += WARM_UP_PP;
   for (const id of mine.docsRead || []) if (newly(p => (p.docsRead || []).includes(id))) xp += DOC_PP;
   return xp;
 }
@@ -594,8 +597,23 @@ function clearTestNonce(progress, testId) {
 }
 
 // After a failed try: that code is used up, the next command has a new one.
-function rotateTestNonce(progress, testId) {
-  return ensureTestNonce(clearTestNonce(progress, testId), testId);
+// `ok(code)`: the code also picks the details of the task (Evaluator.variantOf),
+// so the caller can ask for one that keeps them, or one that changes them.
+function rotateTestNonce(progress, testId, ok = () => true) {
+  let next = ensureTestNonce(clearTestNonce(progress, testId), testId);
+  for (let i = 0; i < 60 && !ok(next.nonce); i++) next = ensureTestNonce(clearTestNonce(progress, testId), testId);
+  return next;
+}
+
+// ── The first real run ───────────────────────────────────────────────────
+// A two-minute warm-up before the first test (ui/test.js). It pays once, and
+// nothing ever asks for it.
+const WARM_UP_PP = 25;
+const isWarmUpDone = (progress) => ['self-reported', 'verified'].includes(progress?.warmUp);
+function recordWarmUp(progress, state) {
+  if (isWarmUpDone(progress)) return progress;
+  const next = { ...progress, warmUp: state };
+  return isWarmUpDone(next) ? addBonusXP(next, WARM_UP_PP) : next;
 }
 
 // ── Verified runs ────────────────────────────────────────────────────────
@@ -813,6 +831,9 @@ window.Progress = {
   testPaid,
   payChapterTest,
   rotateTestNonce,
+  WARM_UP_PP,
+  isWarmUpDone,
+  recordWarmUp,
   chapterTestIds,
   recordActivity,
   getCurrentStreak,

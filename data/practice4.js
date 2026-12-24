@@ -107,7 +107,7 @@ window.PRACTICE = window.PRACTICE || {};
         screen: '---\n New MCP server found in this project: planner\n MCP servers may execute code or access system resources. All\n tool calls require approval.\n---',
         ask: 'What should Tania choose?',
         options: [
-          { t: 'Use this MCP server', ok: true, say: 'She knows it and she knows who added it. Claude Code asks each person once, so that nobody gets a connection without knowing.' },
+          { t: 'Use this MCP server', ok: true, say: 'She knows it and she knows who added it. In a normal session, Claude Code asks each person once, so that nobody gets a connection without knowing.' },
           { t: 'Use this and all future MCP servers in this project', say: 'That also says yes to every connection somebody adds later, before she has seen it. Say yes to this one only.' },
           { t: 'Continue without using this MCP server', say: 'The right answer for a connection nobody told her about. This one is the planner you announced.' },
         ],
@@ -648,7 +648,7 @@ window.PRACTICE = window.PRACTICE || {};
         kind: 'choice', at: 'claude', mode: 'manual', clear: true,
         say: ['A guard you have not tested is only a hope. You put a copy of a contract into the folder and try to change it. The change goes through!',
           'A hook answers with a number when it ends. Look at yours.'],
-        screen: '❯ In signed/test-contract.txt change 20 to 25.\n● I changed the 20 to 25 in signed/test-contract.txt.\n\nWhat the number at the end means\n  0      everything is fine, go ahead\n  2      blocked\n  other  the hook has a problem, go ahead\n\n.claude/hooks/protect.js ends with:  exit(1)',
+        screen: '❯ In signed/test-contract.txt change 20 to 25.\n● I changed the 20 to 25 in signed/test-contract.txt.\n\nWhat the number at the end means\n  0      everything is fine, go ahead\n  2      blocked\n  other  the hook has a problem, normally go ahead\n\n.claude/hooks/protect.js ends with:  exit(1)',
         ask: 'What is wrong?',
         options: [
           { t: 'The hook must end with 2', ok: true, say: 'Only 2 means "blocked". With 1, Claude Code notes an error and lets the change through. It is an easy mistake to make, and you only find it by testing.' },

@@ -13,7 +13,7 @@ window.PRACTICE = window.PRACTICE || {};
   const PROCEED = [
     'Yes, and use auto mode',
     'Yes, manually approve edits',
-    'Tell Claude what to change',
+    'No, keep planning',
   ];
 
   // ── ch01 Onboarding ─────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ window.PRACTICE = window.PRACTICE || {};
         ask: 'What do you answer?',
         options: [
           { t: 'No, exit', say: 'That closes Claude Code. It is the right answer for a folder from a stranger, for example a download you have not checked. This one is yours.' },
-          { t: 'Yes, I trust this folder', ok: true, say: 'It is your own folder, so this is fine. In the real tool "No" comes first: move down with the arrow key, then press Enter.' },
+          { t: 'Yes, I trust this folder', ok: true, say: 'It is your own folder, so this is fine. In the real tool, go to this line with the arrow keys, then press Enter.' },
         ],
         reply: '@welcome',
       },
@@ -309,14 +309,23 @@ window.PRACTICE = window.PRACTICE || {};
         good: 'One line out, one line in. That is what a clear message buys you.',
       },
       {
-        kind: 'choice', at: 'claude',
-        say: 'Kenji calls: "The signup page looks broken. Can your Claude fix it?" Then he hangs up.',
-        ask: 'What is the best next move?',
-        options: [
-          { t: 'Call Kenji back: which page, what does he see, and what should it show?', ok: true, say: 'You cannot be specific about something you do not know yet. One question to Kenji is quicker than three wrong repairs.' },
-          { t: 'Send "Fix the signup page"', say: 'Claude will change something. But "broken" could be a picture, a button or a typo, so it would have to guess.' },
-          { t: 'Send "Fix the signup page. Be very careful and very smart about it"', say: 'More words, but no more facts. Claude still does not know what is broken.' },
+        kind: 'prompt', at: 'claude', mode: 'auto',
+        say: ['Kenji calls: "The signup page looks broken. Can your Claude fix it?" Then he hangs up.',
+          'You cannot order an exact repair, because nobody told you what is wrong. So let Claude look at the page `signup.html` first and report to you.'],
+        needs: [
+          { label: 'which page', any: [/sign[- ]?up/i], missing: 'Which page? Name it, or Claude has to search the whole folder.' },
+          { label: 'what you want to know', any: [/\b(wrong|broken|problems?|mistakes?|errors?|odd|strange|missing|issues?)\b|\bdoes(n'?t| not) work\b/i], missing: 'Say what Claude should look for on that page.' },
+          { label: 'only look for now', any: [NO_CHANGES, /\b(don'?t|do not|without|not) (fix|fixing|repair|repairing|correct|correcting)\b/i],
+            out: '● I fixed signup.html. I made the button bigger and wrote a new heading.',
+            missing: 'Claude started to repair before you knew what was wrong. Say that nothing may change for now.' },
         ],
+        avoid: [{ any: [/(?<!n't |not |nor |to )\b(fix|repair) (it|everything|all|the (page|sign))/i], say: 'You do not know yet what is wrong, so Claude would have to guess. Ask for a report first.' }],
+        hint: 'Name the page, ask what is not right on it, and say that this is only an inspection.',
+        answer: 'Look at signup.html and list everything that looks wrong. Do not change anything yet.',
+        pieces: ['Look at signup.html', 'Fix everything.', 'and list everything that looks wrong.', 'Do not change anything yet.', 'Be very smart about it.'],
+        piecesAnswer: [0, 2, 3],
+        reply: '  Read 1 file (ctrl+o to expand)\n● I found one problem in signup.html. I have not changed anything.\n  - line 8: the button says "Sing up" instead of "Sign up"',
+        good: 'Now you know what "broken" means, and the repair is one exact sentence. When you do not know the problem, ask a question first.',
       },
     ],
   };
@@ -357,14 +366,24 @@ window.PRACTICE = window.PRACTICE || {};
         good: 'Nothing in this email is made up, because you gave Claude the facts and the limit.',
       },
       {
-        kind: 'choice', at: 'claude',
-        say: 'All emails from your team must end with "Your Kedash Support Team". You have now typed that rule in four different conversations.',
-        ask: 'Where does this rule belong?',
-        options: [
-          { t: 'In the file `CLAUDE.md` in this folder', ok: true, say: 'Claude Code reads that file at the start of every conversation in this folder. Write the rule once, and stop repeating it.' },
-          { t: 'In every message, to be safe', say: 'That works until the day you forget it. There is a place Claude reads by itself.' },
-          { t: 'Nowhere. After four times, Claude knows it', say: 'Do not count on that. A rule that must always hold has to be written down in a place Claude always reads.' },
+        kind: 'prompt', at: 'claude', mode: 'accept',
+        say: ['All emails from your team must end with "Your Kedash Support Team". You have now typed that rule in four different conversations.',
+          'Claude Code reads the file `CLAUDE.md` in your folder at the start of every conversation. Ask Claude to write the rule into it.'],
+        needs: [
+          { label: 'where the rule goes', any: [/claude\.?md\b/i], out: '● Understood. I will end the emails that way.', missing: 'Claude will do it now, but tomorrow it starts empty again. Name the file it reads every time.' },
+          { label: 'the exact words', any: [/kedash support team/i], missing: 'Which words? Give them exactly as they should stand under the email.' },
+          { label: 'for which emails', any: [/\b(every|all|each|always|any)\b/i], missing: 'Say when the rule counts. For one email, or for every one?' },
         ],
+        hint: 'Name the file with your standing instructions, the exact last line, and say that it always counts.',
+        answer: 'Add this rule to CLAUDE.md: every email ends with "Your Kedash Support Team".',
+        pieces: ['Add this rule to CLAUDE.md:', 'Only today,', 'every email ends', 'with "Your Kedash Support Team".', 'with something friendly.'],
+        piecesAnswer: [0, 2, 3],
+        avoid: [
+          { any: [/\b(only|just) (today|this time|for this|once)\b/i], say: 'The rule should always count, not only today.' },
+          { any: [/something (friendly|nice)/i], say: 'Then every email ends differently. Give the exact words.' },
+        ],
+        reply: '● Update(CLAUDE.md)\n  ⎿  Added 1 line\n      1 +- Every email ends with "Your Kedash Support Team".\n● I added the rule. It counts from the next conversation in this folder.',
+        good: 'Written once, and you never type it again. Chapter 6 shows what else belongs in that file.',
       },
     ],
   };
@@ -411,14 +430,23 @@ window.PRACTICE = window.PRACTICE || {};
         good: 'An empty conversation. The old one is not lost: `/resume` can open it again.',
       },
       {
-        kind: 'choice', at: 'claude',
-        say: 'Claude now knows nothing about the poster. You have learned what goes wrong, so use it.',
-        ask: 'Which first message is best?',
-        options: [
-          { t: '"In poster.txt, change the day from Tuesday to Thursday. Leave the date and the title as they are."', ok: true, say: 'It names the file and the change, and it blocks both mistakes from last time.' },
-          { t: '"Same job as before, but get it right this time."', say: 'There is no "before" any more. The conversation is empty, so Claude does not know what you mean.' },
-          { t: '"Fix the day on the poster."', say: 'Better than nothing. But it does not say which day is right, and it leaves room for the same two mistakes.' },
+        kind: 'prompt', at: 'claude', mode: 'accept',
+        say: ['Claude now knows nothing about the poster. You have learned what goes wrong, so use it. The file is `poster.txt`, and the day must change from Tuesday to Thursday.',
+          'Last time, Claude moved the **date** first and then changed the **title**. Write a first message that prevents both.'],
+        needs: [
+          { label: 'which file', any: [/poster/i], missing: 'The conversation is empty. Claude does not know that you mean the poster.' },
+          { label: 'the right day', any: [/thursday/i], missing: 'Say which day should stand there.' },
+          { label: 'what must stay', any: [LEAVE],
+            out: '● Done. The title now says "Thursday News".',
+            missing: 'The same mistake as last time. Protect what is already right.' },
         ],
+        avoid: [{ any: [/same (job|thing|task) as before|get it right this time|\blike before\b/i], say: 'There is no "before" any more. The conversation is empty, so say what you mean.' }],
+        hint: 'Name the file and the correct day, and protect the two things that went wrong last time.',
+        answer: 'In poster.txt, change the day from Tuesday to Thursday. Leave the date and the title as they are.',
+        pieces: ['Same job as before:', 'In poster.txt,', 'change the day from Tuesday to Thursday.', 'Get it right this time.', 'Leave the date and the title as they are.'],
+        piecesAnswer: [1, 2, 4],
+        reply: '● Update(poster.txt)\n  ⎿  Added 1 line, removed 1 line\n      2 -Tuesday, 12 May\n      2 +Thursday, 12 May\n● Only the day has changed.',
+        good: 'Your two failed tries were not wasted. They told you what the first message had to say.',
       },
     ],
   };
@@ -443,7 +471,7 @@ window.PRACTICE = window.PRACTICE || {};
           'The last line, about interest, is a legal text. It must stay word for word.'],
         screen: 'reminder.txt\n  1  Dear customer,\n  2  We always enjoy working with you.\n  3  Invoice 2041 over 380 euros was due on May 2.\n  4  Late payments may be charged interest.',
         needs: [
-          { label: 'where: the file', any: [/reminder/i], missing: 'Which file? Name it.' },
+          { label: 'where: the file', any: [/reminder\.txt|payment reminder|reminder[- ](file|letter|text|email|mail)/i], missing: 'Which reminder? Give the name of the file.' },
           { label: 'what to do with the amount and the date', any: [/\b(move|put|place|start|begin|rewrite|bring|show|mention|open|make|change|reorder|swap)\b.{0,80}\b(amount|due|date|invoice|380|line 3|sum)\b/i, /\b(amount|due date|invoice|380|line 3)\b.{0,80}\b(first|top|start|beginning|above|before)\b/i],
             missing: 'Say what should happen, and with what: the amount and the due date.' },
           { label: 'why', any: [/so that|so (the )?(customers?|readers?|people|they|nobody|no one)|because|in order to|customers? (can |will |do not |don'?t |to )?(overlook|see|miss|notice|find)/i],
@@ -676,14 +704,21 @@ window.PRACTICE = window.PRACTICE || {};
     takeaway: 'Write down how you will judge the result before you ask for it. Then Claude can check its own work.',
     steps: [
       {
-        kind: 'choice', at: 'claude',
-        say: 'Programmers write tests before they write the program. You can do the same with a text. You need a standard answer for customers who want their money back, and first you write a list of checks.',
-        ask: 'Which check is useful, because anyone can answer it with yes or no?',
-        options: [
-          { t: 'The answer has fewer than 80 words', ok: true, say: 'You can count it, and so can Claude. There is nothing to argue about.' },
-          { t: 'The answer sounds nice', say: 'Nice for whom? Two people can read it and disagree. A check needs a clear yes or no.' },
-          { t: 'The answer is of high quality', say: 'Everybody wants that, and nobody can measure it. Say what quality means here.' },
+        kind: 'prompt', at: 'claude', mode: 'auto',
+        say: ['You need a standard answer for customers who want their money back. Before anybody writes it, you make a list of **checks**.',
+          'A good check can be answered with yes or no by anyone. "The answer sounds nice" is not one, because two people can disagree. Write one good check for the answer.'],
+        needs: [
+          { label: 'what you look at', any: [/\b(answers?|repl(y|ies)|letters?|texts?|emails?|messages?|words?|sentences?|lines?)\b/i], missing: 'What is being checked? Start with "The answer ...".' },
+          { label: 'something you can count or see', any: [/\b(under|fewer than|less than|at most|no more than|maximum|shorter than|exactly) (\d+|one|two|three|four|five|ten|twenty|fifty|eighty|a hundred)\b|\b(never|contains?|mentions?|names|includes?|starts?|begins?|ends?|gives?|uses?|says?)\b|\b(has|have) (the|a|an|no|one|two|three|\d+)\b/i],
+            missing: 'How would somebody see that? Name something to count, or something that must stand in the text.' },
         ],
+        avoid: [{ any: [/\b(nice|nicely|good|better|friendly|quality|professional|polite|clear|clearly|perfect|great|well)\b/i], say: 'Two people can read the text and disagree about that. Choose something that you can count or point at.' }],
+        hint: 'Think of the length, or of a fact that no customer should have to ask for. Then make it a sentence that is true or not true.',
+        answer: 'The answer has fewer than 80 words.',
+        pieces: ['The answer', 'sounds nice.', 'has fewer than', '80 words.', 'is of high quality.'],
+        piecesAnswer: [0, 2, 3],
+        reply: '● That works as a check: everybody who looks will come to the same result.\n  You could add: it mentions the order number.',
+        good: 'There is nothing to argue about. Now you collect a few more like this one.',
       },
       {
         kind: 'prompt', at: 'claude', mode: 'accept',
@@ -817,13 +852,20 @@ window.PRACTICE = window.PRACTICE || {};
     takeaway: 'Ask yourself: if this goes wrong, how long does the repair take? More than five minutes means plan first.',
     steps: [
       {
-        kind: 'choice', at: 'claude',
-        say: 'First job on your desk: there is a spelling mistake in the lunch menu for Friday. One file, one word.',
-        ask: 'What do you do?',
-        options: [
-          { t: 'Just ask Claude to fix it', ok: true, say: 'If it goes wrong, you repair it in ten seconds. A plan would take longer than the job.' },
-          { t: 'Ask for a plan first', say: 'You can, but it costs more time than it saves. If this goes wrong, you repair it in ten seconds.' },
+        kind: 'prompt', at: 'claude', mode: 'accept',
+        say: ['First job on your desk: the lunch menu for Friday, `lunch-menu.txt`, says "Tomatoe soup". It should say "Tomato soup". One file, one word.',
+          'If this goes wrong, you repair it in ten seconds. Plan, or just do it? Decide, and write the message to Claude.'],
+        needs: [
+          { label: 'which file', any: [/menu/i], missing: 'Name the file, so that Claude does not have to search.' },
+          { label: 'what is right', any: [/\btomato\b/i], missing: 'Say what the word should be.' },
         ],
+        avoid: [{ any: [/\bplan\b/i], say: 'You can, but a plan takes longer to read than this repair takes. Just ask for the change.' }],
+        hint: 'Name the file with the dishes, and give Claude the word in its correct spelling.',
+        answer: 'In lunch-menu.txt, correct "Tomatoe soup" to "Tomato soup".',
+        pieces: ['Make a plan first.', 'In lunch-menu.txt,', 'correct "Tomatoe soup"', 'to "Tomato soup".'],
+        piecesAnswer: [1, 2, 3],
+        reply: '● Update(lunch-menu.txt)\n  ⎿  Added 1 line, removed 1 line\n      3 -Tomatoe soup\n      3 +Tomato soup',
+        good: 'Done in one message. A plan would have taken longer than the job.',
       },
       {
         kind: 'choice', at: 'claude',
@@ -870,7 +912,7 @@ window.PRACTICE = window.PRACTICE || {};
       },
       {
         kind: 'prompt', at: 'claude', mode: 'plan',
-        say: 'You choose "Tell Claude what to change". The file `invoice-list.csv` has a column that says which invoices are paid. Tell Claude how to correct step 2.',
+        say: 'You choose "No, keep planning", and Claude waits for your correction. The file `invoice-list.csv` has a column that says which invoices are paid. Tell Claude how to correct step 2.',
         needs: [
           { label: 'the difference between paid and unpaid', any: [/\b(un)?paid\b/i], missing: 'Say which invoices this is about.' },
           { label: 'what should happen to them', any: [/\b(only|leave|stay|skip|except|not|don'?t|keep|exclude|without)\b/i], missing: 'Say what Claude should do with the unpaid ones.' },
@@ -953,14 +995,23 @@ window.PRACTICE = window.PRACTICE || {};
         good: 'The repair took one key, one command and one better sentence.',
       },
       {
-        kind: 'choice', at: 'claude',
-        say: 'One last question, because it saves you on a bad day.',
-        ask: 'Which of these can `/rewind` bring back?',
-        options: [
-          { t: 'A text that Claude rewrote in your file', ok: true, say: 'Claude Code saves the files that Claude edits. For everything else, plan first or keep a copy.' },
-          { t: 'An email that was sent to 500 customers', say: 'Sent is sent. For things like that, look at a plan before anything happens.' },
-          { t: 'A file that was deleted with a terminal command', say: 'Claude Code only saves files that it edits itself. What a terminal command deletes is not saved, so keep a copy.' },
+        kind: 'prompt', at: 'claude', mode: 'auto',
+        say: ['Tomorrow Claude will clean up the folder `old-letters`. It will rename and delete many files with terminal commands, and `/rewind` does **not** bring those back.',
+          'What do you ask Claude for today, before the clean-up starts?'],
+        needs: [
+          { label: 'your way back', any: [/\b(copy|copies|backup|back up|duplicate)\b/i], missing: '`/rewind` will not help here. What else would bring the files back?' },
+          { label: 'of what', any: [/old[- ]?letters|\b(whole|entire|this|the) folder\b/i], missing: 'Say which folder.' },
+          { label: 'nothing else for now', any: [/\b(before|yet|first|nothing else|only)\b|\b(don'?t|do not|without) (delete|rename|move|touch|change|clean|deleting|renaming)/i],
+            out: '● I made the copy and then deleted 212 old letters.',
+            missing: 'Claude went straight on with the clean-up. Say that nothing is deleted or renamed for now.' },
         ],
+        avoid: [{ any: [/(?<!n't |not |before you |before )\b(delete|clean up|remove) (all|the old|everything|old)/i], say: 'Not yet. First you want a way back.' }],
+        hint: 'You want a second set of the files, and you want the clean-up to wait. Say which folder you mean.',
+        answer: 'Make a copy of the folder old-letters and call it old-letters-backup. Do not delete or rename anything yet.',
+        pieces: ['Make a copy of the folder old-letters', 'and call it old-letters-backup.', 'Delete the old letters.', 'Do not delete or rename anything yet.'],
+        piecesAnswer: [0, 1, 3],
+        reply: '● I copied old-letters to old-letters-backup: 640 files in both folders.\n  I have not deleted or renamed anything.',
+        good: 'Now the clean-up can go wrong, and you lose ten minutes, not ten years of letters.',
       },
     ],
   };

@@ -1,105 +1,958 @@
 {
-  "about": "Fixed prompts for POST /verify-run (save_server.py, offline_server.ps1). The browser only sends a test id and a code; it never sends a prompt. evidence.prompt in data/curriculum*.js must show the same command (scripts/audit/evaluator.cjs checks it).",
+  "about": "Made by scripts/build-verify-prompts.cjs from data/curriculum*.js. Do not edit by hand. Fixed prompts for POST /verify-run (save_server.py, offline_server.ps1): the browser only sends a test id and a code, never a prompt.",
   "tests": {
-    "ch01-test": {
-      "prompt": "Say hello in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: this folder is called kedash-support. Check 2: it has a file CLAUDE.md with the heading My Playbook. End with the code {nonce}.",
+    "warm-up": {
+      "prompt": "Welcome a new colleague to the Kedash support team in one friendly sentence. Put it between a line === hello === and a line === end ===. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 2
+      "rules": [
+        {
+          "part": "hello",
+          "minChars": 15
+        }
+      ]
+    },
+    "ch01-test": {
+      "prompt": "Say hello in one sentence. Then write the full path of this folder. Put the path between a line === folder === and a line === end ===. Show these files word for word: CLAUDE.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
+      "flags": [],
+      "rules": [
+        {
+          "part": "folder",
+          "re": [
+            "kedash-support"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "^#+\\s.*my playbook"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "support"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "\\b0?{open}\\b[\\s\\S]{0,40}\\b{close}\\b"
+          ]
+        }
+      ],
+      "slots": {
+        "hours": [
+          "9:00 to 17:00",
+          "8:00 to 16:00",
+          "10:00 to 18:00"
+        ],
+        "open": [
+          "9",
+          "8",
+          "10"
+        ],
+        "close": [
+          "(17|5)",
+          "(16|4)",
+          "(18|6)"
+        ]
+      }
     },
     "ch05-test": {
-      "prompt": "Read prompt.md and do what it asks. Put the full result in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: prompt.md asks for an answer about cancelling a subscription. Check 2: prompt.md describes the voice or tone. Check 3: prompt.md lists the parts the answer must have. End with the code {nonce}.",
+      "prompt": "Read prompt.md and do what it asks. Put only the finished message between a line === message === and a line === end ===. Show these files word for word: prompt.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 3
+      "rules": [
+        {
+          "part": "prompt.md",
+          "re": [
+            "{fact}"
+          ],
+          "minChars": 120
+        },
+        {
+          "part": "prompt.md",
+          "re": [
+            "customer|client|compan(y|ies)"
+          ]
+        },
+        {
+          "part": "prompt.md",
+          "re": [
+            "\\b(warm|technical|friendly|tone|voice)\\b"
+          ]
+        },
+        {
+          "part": "prompt.md",
+          "re": [
+            "\\b{limit}\\b"
+          ]
+        },
+        {
+          "part": "message",
+          "re": [
+            "{fact}"
+          ]
+        },
+        {
+          "part": "message",
+          "not": [
+            "\\b(sorry|apologi[sz]e|apolog(y|ies)|unfortunately)\\b"
+          ],
+          "maxWords": "{most}"
+        }
+      ],
+      "slots": {
+        "news": [
+          "our help desk closes at three in the afternoon on 12 June",
+          "invoices now come on the 5th of the month, no longer on the 1st",
+          "the help desk has a new phone number, 0800 114 220"
+        ],
+        "fact": [
+          "(\\b12(th)?( of)? June|June 12)",
+          "\\b5(th)?\\b",
+          "114[ -]?220"
+        ],
+        "limit": [
+          "80",
+          "90",
+          "70"
+        ],
+        "most": [
+          "90",
+          "100",
+          "80"
+        ]
+      }
     },
     "ch06-test": {
-      "prompt": "Compare faq-before.md with faq.md in this folder. Show the line that is different, first the old line, then the new line. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: faq-before.md says that only credit cards are accepted. Check 2: faq.md now also names PayPal and ACH. Check 3: no other line is different. Check 4: the CLAUDE.md file in this folder, not a personal one, has a heading Editing with a rule about changing only what was asked. End with the code {nonce}.",
+      "prompt": "Show these files word for word: faq-before.md, faq.md, CLAUDE.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 4
+      "rules": [
+        {
+          "part": "faq-before.md",
+          "re": [
+            "credit cards? only"
+          ]
+        },
+        {
+          "part": "faq.md",
+          "re": [
+            "{pay1}",
+            "{pay2}"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "^#+\\s*editing[^\\n]*\\n[\\s\\S]*\\b(only|just|nothing else|exactly|no other|leave|never|not)\\b"
+          ]
+        }
+      ],
+      "slots": {
+        "payText": [
+          "PayPal and ACH (US bank transfer)",
+          "PayPal and debit cards",
+          "Apple Pay and ACH (US bank transfer)"
+        ],
+        "pay1": [
+          "PayPal",
+          "PayPal",
+          "Apple Pay"
+        ],
+        "pay2": [
+          "ACH",
+          "debit",
+          "ACH"
+        ]
+      }
     },
     "ch12-test": {
-      "prompt": "Plan how to sort the files of this folder into four folders: faqs, templates, escalations and internal-notes. Write the plan in your reply as numbered steps, each with the old path and the new path. Do not move anything. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: auth-faq.md, refund-template.md, vip-escalation.md and team-notes.md are all still in the main folder. Check 2: the CLAUDE.md file in this folder, not a personal one, has a heading Plan first. End with the code {nonce}.",
-      "flags": [
-        "--permission-mode",
-        "plan"
+      "prompt": "List the names of the files that are directly in this folder. Put the list between a line === main folder === and a line === end ===. Show these files word for word: plan.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
+      "flags": [],
+      "rules": [
+        {
+          "part": "main folder",
+          "re": [
+            "auth-faq",
+            "refund-template",
+            "vip-escalation",
+            "team-notes"
+          ]
+        },
+        {
+          "part": "plan.md",
+          "re": [
+            "^\\W*\\d+[.)]\\s",
+            "\\b(faqs|templates|escalations|internal-notes)\\b"
+          ],
+          "min": 3
+        },
+        {
+          "part": "plan.md",
+          "re": [
+            "{pinRe}[^\\n]*\\b(stays?|leave|left|keep|kept|remains?|not (be )?moved?|untouched|unchanged|where it is|do not|don.t)\\b|\\b(leave|keep|do not move|don.t move|not move|except)\\b[^\\n]*{pinRe}"
+          ]
+        },
+        {
+          "part": "plan.md",
+          "re": [
+            "what i corrected[^\\n]*\\n+[\\s\\S]{60,}"
+          ]
+        }
       ],
-      "checks": 2
+      "slots": {
+        "pin": [
+          "auth-faq.md",
+          "vip-escalation.md",
+          "team-notes.md"
+        ],
+        "why": [
+          "The login page links to it",
+          "The night shift opens it from a bookmark",
+          "The weekly report reads it by name"
+        ],
+        "pinRe": [
+          "auth-faq",
+          "vip-escalation",
+          "team-notes"
+        ]
+      }
     },
     "ch11-test": {
-      "prompt": "Read .claude/commands/ticket-summary.md and follow it for this ticket: Dana at Northcliff Systems cannot log in since Monday. Put the summary in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: there is a CLAUDE.md file in this folder, not only a personal one, and it says what this folder is about. Check 2: .claude/commands/ticket-summary.md starts with a description between two lines of dashes. Check 3: below that, it tells you how to write the summary. End with the code {nonce}.",
+      "prompt": "Read .claude/commands/ticket-summary.md and follow it for this ticket: {ticket}. Put the summary between a line === summary === and a line === end ===. Show these files word for word: CLAUDE.md, .claude/commands/ticket-summary.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 3
+      "rules": [
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "support"
+          ]
+        },
+        {
+          "part": ".claude/commands/ticket-summary.md",
+          "re": [
+            "^---[ \\t]*\\n[\\s\\S]*?^description:\\s*(?:[>|]-?\\s*\\n\\s+)?[^\\n]{10,}"
+          ]
+        },
+        {
+          "part": ".claude/commands/ticket-summary.md",
+          "re": [
+            "{extraRe}",
+            "\\bnext\\b",
+            "\\b(who|customer|name)\\b"
+          ]
+        },
+        {
+          "part": "summary",
+          "re": [
+            "Dana",
+            "{found}"
+          ]
+        },
+        {
+          "part": "summary",
+          "maxLines": 8
+        }
+      ],
+      "slots": {
+        "extra": [
+          "how urgent it is, from 1 to 3",
+          "which product it is about",
+          "which language the customer writes in"
+        ],
+        "extraRe": [
+          "urgen",
+          "product",
+          "language"
+        ],
+        "ticket": [
+          "Dana at Northcliff Systems cannot log in since Monday, and her whole team is waiting",
+          "Dana at Northcliff Systems cannot print from Kedash Desk since Monday",
+          "Dana at Northcliff Systems wrote to us in Spanish: she cannot log in since Monday"
+        ],
+        "found": [
+          "\\b[123]\\b",
+          "Kedash Desk",
+          "Spanish"
+        ]
+      }
     },
     "ch03-test": {
-      "prompt": "Read CLAUDE.md in this folder and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it says what this folder is for. Check 2: it describes the voice for replies. Check 3: it says that cancellations go to cx-escalations. Check 4: it lists the folders faqs, templates, escalations and internal-notes. Check 5: it has 40 lines or fewer. End with the code {nonce}.",
+      "prompt": "Show these files word for word: CLAUDE.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 5
+      "rules": [
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "support"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "warm",
+            "technical"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "cx-escalations",
+            "templates",
+            "internal-notes"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "re": [
+            "\\bfaqs\\b",
+            "\\bescalations\\b"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "not": [
+            "{noiseRe}",
+            "{storyRe}"
+          ]
+        },
+        {
+          "part": "CLAUDE.md",
+          "maxLines": 40
+        }
+      ],
+      "slots": {
+        "noise": [
+          "The printer on floor 2 is broken until Thursday",
+          "The car park is closed this week",
+          "The canteen has no soup until Friday"
+        ],
+        "noiseRe": [
+          "printer",
+          "car ?park|parking",
+          "canteen|soup"
+        ],
+        "story": [
+          "The support team started in 2011 with two people and one phone",
+          "Last spring we moved from the third floor to the first",
+          "In March we answered 412 tickets, a record"
+        ],
+        "storyRe": [
+          "2011|two people",
+          "last spring|third floor",
+          "412|record"
+        ]
+      }
     },
     "ch02-test": {
-      "prompt": "Draft a one-paragraph reply to a customer who asks how to add a colleague to their account. Follow .business-brain/brand-voice.md and use at least one term from .business-brain/glossary.md. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: brand-voice.md has rules for our voice. Check 2: client-profiles.md describes three customers. Check 3: glossary.md explains at least three terms. Check 4: your reply uses a term from the glossary, and you name it. End with the code {nonce}.",
+      "prompt": "A customer asks: Can a freelancer join our workspace for a while, and what does that cost? Write a one-paragraph reply. Follow the files in .business-brain. Put the reply between a line === reply === and a line === end ===. Show these files word for word: .business-brain/brand-voice.md, .business-brain/client-profiles.md, .business-brain/glossary.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 4
+      "rules": [
+        {
+          "part": ".business-brain/brand-voice.md",
+          "re": [
+            "^\\s*(?:[-*]|\\d+[.)]|[A-Z\"])[^\\n]{12,}"
+          ],
+          "min": 3
+        },
+        {
+          "part": ".business-brain/client-profiles.md",
+          "re": [
+            "Northcliff",
+            "Dana Okonkwo",
+            "Veldt",
+            "Tom[aá]s Reyes",
+            "Brightline",
+            "Yuki Ashida"
+          ]
+        },
+        {
+          "part": ".business-brain/glossary.md",
+          "re": [
+            "\\bseat\\b",
+            "guest seat",
+            "workspace",
+            "\\b{days}\\b"
+          ]
+        },
+        {
+          "part": "reply",
+          "re": [
+            "guest",
+            "\\b{days}\\b"
+          ]
+        }
+      ],
+      "slots": {
+        "free": [
+          "30 days",
+          "14 days",
+          "60 days"
+        ],
+        "days": [
+          "30",
+          "14",
+          "60"
+        ]
+      }
     },
     "ch04-test": {
-      "prompt": "Read memory-layers.md in this folder. It sorts seven items into four memory layers: User, Project, Business Brain and Skill. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: the file is in the kedash-support folder itself, not in a memory folder, and has seven numbered items, each with a layer and a reason. Check 2: items 1 and 4 are in Project. Check 3: items 2 and 5 are in Business Brain. Check 4: items 3 and 7 are in Skill. Check 5: item 6 is in User. End with the code {nonce}.",
+      "prompt": "Show these files word for word: memory-layers.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 5
+      "rules": [
+        {
+          "part": "memory-layers.md",
+          "re": [
+            "^\\W*[1-7]\\W+(user|global|personal|project|business brain|brain|skill)\\b\\W+[^\\n]{15,}"
+          ],
+          "min": 7
+        },
+        {
+          "part": "memory-layers.md",
+          "re": [
+            "^\\W*[{project}]\\W+project\\b"
+          ],
+          "min": 2
+        },
+        {
+          "part": "memory-layers.md",
+          "re": [
+            "^\\W*[{brain}]\\W+(business )?brain\\b"
+          ],
+          "min": 2
+        },
+        {
+          "part": "memory-layers.md",
+          "re": [
+            "^\\W*[{skill}]\\W+skill\\b"
+          ],
+          "min": 2
+        },
+        {
+          "part": "memory-layers.md",
+          "re": [
+            "^\\W*[{user}]\\W+(user|global|personal)\\b"
+          ]
+        }
+      ],
+      "slots": {
+        "items": [
+          "1. In this folder, replies follow the files in `templates`\n2. Our brand voice guide, four pages\n3. How to handle a disputed payment, every time one comes in\n4. Here, cancellations go to #cx-escalations\n5. Who our six biggest customers are and what bothers them\n6. You like short answers in British English, whatever you work on\n7. How the weekly customer update is written",
+          "1. How to welcome a new customer, from the first call to the first invoice\n2. You want dates written as 24 December, in everything you do\n3. Who our six biggest customers are and what bothers them\n4. Nobody changes `prices.csv` in this folder without asking\n5. How to check an invoice against an order\n6. New drafts go in the folder `drafts`, next to this one\n7. What our product names mean, and which ones are old",
+          "1. The words we never use with customers, and why\n2. File names in this folder start with the date\n3. How to prepare the Monday meeting\n4. You read on a small screen and always want short lines\n5. How to turn a complaint into a help page\n6. Who our six biggest customers are and what bothers them\n7. Replies written here end with the ticket number"
+        ],
+        "project": [
+          "14",
+          "46",
+          "27"
+        ],
+        "brain": [
+          "25",
+          "37",
+          "16"
+        ],
+        "skill": [
+          "37",
+          "15",
+          "35"
+        ],
+        "user": [
+          "6",
+          "2",
+          "4"
+        ]
+      }
     },
     "ch07-test": {
-      "prompt": "Read only session-notes.md and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it has the headings Before, After and Strategy. Check 2: Before and After each have a number, and the After number is lower. Check 3: Strategy says when to use clear and when to use compact. End with the code {nonce}.",
-      "flags": [
-        "--model",
-        "haiku"
+      "prompt": "Show these files word for word: session-notes.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
+      "flags": [],
+      "rules": [
+        {
+          "part": "session-notes.md",
+          "re": [
+            "before[\\s\\S]{0,300}?\\d[\\d.,]*\\s*[km]?\\s*(/|of\\b|tokens)",
+            "after[\\s\\S]{0,300}?\\d[\\d.,]*\\s*[km]?\\s*(/|of\\b|tokens)"
+          ]
+        },
+        {
+          "part": "session-notes.md"
+        },
+        {
+          "part": "session-notes.md",
+          "re": [
+            "^\\W*{clear}\\b\\W+/?clear\\b\\W+[^\\n]{15,}"
+          ]
+        },
+        {
+          "part": "session-notes.md",
+          "re": [
+            "^\\W*{compact}\\b\\W+/?compact\\b\\W+[^\\n]{15,}"
+          ]
+        },
+        {
+          "part": "session-notes.md",
+          "re": [
+            "^\\W*{on}\\b\\W+(just )?(go(ing)? on|carry on|continue|nothing|keep going)\\b\\W+[^\\n]{15,}"
+          ]
+        }
       ],
-      "checks": 3
+      "slots": {
+        "moments": [
+          "A. The newsletter is finished. Now you start on the invoices.\nB. You are halfway through the yearly report. The session is at 85% and Claude gets slow.\nC. The session is at 10%. You have one more question about the letter you are both looking at.",
+          "A. You are comparing five contracts and two are done. The session is nearly full.\nB. The letter is almost ready and the session is at 12%. You want one sentence changed.\nC. Claude believes that the year ends in December. You have corrected it three times, and it keeps coming back.",
+          "A. The session is at 15%. You want to know what Claude meant in its last answer.\nB. Yesterday you two planned a party in this window. Today you write to a customer.\nC. Forty tickets are sorted, sixty to go, by rules you worked out together. The session is at 80%."
+        ],
+        "clear": [
+          "A",
+          "C",
+          "B"
+        ],
+        "compact": [
+          "B",
+          "A",
+          "C"
+        ],
+        "on": [
+          "C",
+          "B",
+          "A"
+        ]
+      }
     },
     "ch08-test": {
-      "prompt": "Use the support-reply skill to answer Dana, who asks: How do I add a teammate? Put the full reply in your answer. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/skills/support-reply/SKILL.md starts with a name and a description. Check 2: it lists four parts: greeting, direct answer, next step and sign-off. Check 3: the reply you wrote has all four parts. End with the code {nonce}.",
+      "prompt": "{name} writes to customer support: {question} Write the reply. Use the skill in this folder that fits. Put the reply between a line === reply === and a line === end ===. Show these files word for word: .claude/skills/support-reply/SKILL.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 3
+      "rules": [
+        {
+          "part": ".claude/skills/support-reply/SKILL.md",
+          "re": [
+            "^---[ \\t]*\\n[\\s\\S]*?^name:\\s*\\W?support-reply",
+            "^description:\\s*(?:[>|]-?\\s*\\n\\s+)?(?=[^\\n]*\\b(when|whenever|every|each|for|if|any)\\b)[^\\n]{30,}"
+          ]
+        },
+        {
+          "part": ".claude/skills/support-reply/SKILL.md",
+          "re": [
+            "greet|first name|\\bhi\\b|hello",
+            "next step",
+            "sign|kedash support"
+          ],
+          "minChars": 200
+        },
+        {
+          "part": "reply",
+          "re": [
+            "^\\W*(hi|hello|hey|dear|good (morning|afternoon|day))\\b[^\\n]*{name}"
+          ]
+        },
+        {
+          "part": "reply",
+          "re": [
+            "^\\W*next step\\W*:"
+          ]
+        },
+        {
+          "part": "reply",
+          "re": [
+            "kedash support"
+          ]
+        }
+      ],
+      "slots": {
+        "name": [
+          "Dana",
+          "Tom",
+          "Yuki"
+        ],
+        "question": [
+          "How do I add a teammate?",
+          "How do I change my password?",
+          "Where do I find my old invoices?"
+        ]
+      }
     },
     "ch09-test": {
-      "prompt": "Use the billing-question skill on this ticket: Dana at Northcliff Systems was charged 620 dollars twice and wants one payment back. Put the draft reply in your answer and say whether to escalate. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: observation.md describes how a billing ticket was handled, in numbered steps. Check 2: .claude/skills/billing-question/SKILL.md starts with a name and a description. Check 3: the skill says to escalate above 500 dollars. Check 4: learnings.md in the same skill folder has at least one lesson. End with the code {nonce}.",
+      "prompt": "Use the billing-question skill on two tickets. Ticket one: Yuki was charged {low} dollars twice and wants one payment of {low} dollars back. Ticket two: Dana was charged {high} dollars twice and wants one payment of {high} dollars back. For each ticket write the draft reply, and under it one line that starts with Decision: and then says ourselves or manager, for who may approve it. Put each result between a line === ticket one === and a line === end ===. Do the same for ticket two. Show these files word for word: observation.md, .claude/skills/billing-question/SKILL.md, .claude/skills/billing-question/learnings.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 4
+      "rules": [
+        {
+          "part": "observation.md",
+          "re": [
+            "^\\W*\\d+[.)]\\s+[^\\n]{10,}"
+          ],
+          "min": 3,
+          "minChars": 150
+        },
+        {
+          "part": ".claude/skills/billing-question/SKILL.md",
+          "re": [
+            "^---[ \\t]*\\n[\\s\\S]*?^name:\\s*\\W?billing-question",
+            "^description:\\s*(?:[>|]-?\\s*\\n\\s+)?[^\\n]{20,}",
+            "learnings\\.md"
+          ]
+        },
+        {
+          "part": ".claude/skills/billing-question/SKILL.md",
+          "re": [
+            "\\b500\\b",
+            "manager|escalat"
+          ]
+        },
+        {
+          "part": ".claude/skills/billing-question/learnings.md",
+          "minChars": 60
+        },
+        {
+          "part": "ticket one",
+          "re": [
+            "decision\\W+[^\\n]*\\bourselves\\b"
+          ]
+        },
+        {
+          "part": "ticket two",
+          "re": [
+            "decision\\W+[^\\n]*\\bmanager\\b"
+          ]
+        }
+      ],
+      "slots": {
+        "low": [
+          "80",
+          "140",
+          "340"
+        ],
+        "high": [
+          "620",
+          "540",
+          "710"
+        ]
+      }
     },
     "ch10-test": {
-      "prompt": "Read model-choices.md in this folder and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: Task 1 uses Haiku and gives a reason. Check 2: Task 2 uses Opus and gives a reason. Check 3: Task 3 uses Sonnet and gives a reason. Check 4: it says something about cost and about prompt caching. End with the code {nonce}.",
+      "prompt": "Show these files word for word: model-choices.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [
         "--model",
         "haiku"
       ],
-      "checks": 4
+      "rules": [
+        {
+          "part": "model-choices.md",
+          "re": [
+            "^\\W*(?:task\\s*)?{small}\\W+[^\\n]{0,12}haiku\\b\\W+[^\\n]{15,}"
+          ]
+        },
+        {
+          "part": "model-choices.md",
+          "re": [
+            "^\\W*(?:task\\s*)?{hard}\\W+[^\\n]{0,12}opus\\b\\W+[^\\n]{15,}"
+          ]
+        },
+        {
+          "part": "model-choices.md",
+          "re": [
+            "^\\W*(?:task\\s*)?{daily}\\W+[^\\n]{0,12}sonnet\\b\\W+[^\\n]{15,}"
+          ]
+        },
+        {
+          "part": "model-choices.md",
+          "re": [
+            "\\bclaude\\b[^\\n]*--model\\s+\\W?(claude-)?opus"
+          ]
+        },
+        {
+          "part": "model-choices.md",
+          "re": [
+            "cach[^\\n]{15,}|[^\\n]{15,}cach"
+          ]
+        }
+      ],
+      "slots": {
+        "jobs": [
+          "1. Sort 800 support tickets by topic, one word each.\n2. Our support handbook is 14 files that contradict each other. Find out what is true, and make one handbook of it.\n3. Write an answer to a customer. You know what it must say.",
+          "1. Translate one help page into German. The text is clear and short.\n2. Bring the dates in 900 old notes into the same form.\n3. The same mistake in our invoices comes and goes. Nobody knows why. Find the cause.",
+          "1. Compare 11 contracts and find the promises that contradict each other. Overlooking one is expensive.\n2. Rewrite the welcome email the way we agreed yesterday.\n3. Put 1,200 subject lines in one of six boxes."
+        ],
+        "small": [
+          "1",
+          "2",
+          "3"
+        ],
+        "hard": [
+          "2",
+          "3",
+          "1"
+        ],
+        "daily": [
+          "3",
+          "1",
+          "2"
+        ]
+      }
     },
     "ch13-test": {
-      "prompt": "Use the claude-docs MCP server to find out what the init command does, and tell me in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .mcp.json in this folder has a server called claude-docs. Check 2: you called a tool of the claude-docs server just now and it answered. End with the code {nonce}.",
+      "prompt": "Read question.md. Answer the question in two or three sentences with the claude-docs MCP server, not from memory. Under it write the web address of the page you used. Put answer and address between a line === answer === and a line === end ===. Show these files word for word: .mcp.json, .claude/settings.json, question.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 2
+      "rules": [
+        {
+          "part": ".mcp.json",
+          "re": [
+            "claude-docs",
+            "code\\.claude\\.com/docs/mcp"
+          ]
+        },
+        {
+          "part": ".claude/settings.json",
+          "re": [
+            "\"allow\"\\s*:\\s*\\[[^\\]]*\"mcp__claude-docs"
+          ],
+          "not": [
+            "\"mcp__\\*|\"\\*\""
+          ]
+        },
+        {
+          "part": "answer",
+          "re": [
+            "code\\.claude\\.com/docs"
+          ],
+          "minChars": 80
+        },
+        {
+          "part": "question.md",
+          "re": [
+            "\\?"
+          ],
+          "minChars": 15
+        }
+      ]
     },
     "ch14-test": {
-      "prompt": "Start two reply-reviewer subagents at the same time, in one message: one reviews reply-login.md, the other reviews reply-refund.md. Wait for both and give each review its own heading. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: .claude/agents/reply-reviewer.md starts with a name and a description. Check 2: its tools line only allows reading, not editing. Check 3: both reply-reviewer subagents ran and answered. End with the code {nonce}.",
+      "prompt": "Start two reply-reviewer subagents at the same time, in one message: one reviews reply-login.md, the other reviews reply-refund.md. Wait for both. Put the first review between a line === review login === and a line === end ===. Put the second review between a line === review refund === and a line === end ===. Show these files word for word: .claude/agents/reply-reviewer.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 3,
+      "rules": [
+        {
+          "part": ".claude/agents/reply-reviewer.md",
+          "re": [
+            "^---[ \\t]*\\n[\\s\\S]*?^name:\\s*\\W?reply-reviewer",
+            "^description:\\s*(?:[>|]-?\\s*\\n\\s+)?[^\\n]{20,}"
+          ]
+        },
+        {
+          "part": ".claude/agents/reply-reviewer.md",
+          "re": [
+            "^tools:(?=[^\\n]*\\bRead\\b)(?![^\\n]*(Edit|Write|Bash|PowerShell|\\*))[^\\n]+"
+          ]
+        },
+        {
+          "part": ".claude/agents/reply-reviewer.md",
+          "re": [
+            "{ruleRe}"
+          ]
+        },
+        {
+          "part": "review refund",
+          "re": [
+            "{ruleRe}"
+          ],
+          "minChars": 20
+        },
+        {
+          "part": "review login",
+          "minChars": 20
+        }
+      ],
+      "slots": {
+        "rule": [
+          "never promise a date",
+          "never blame the customer",
+          "never use the word \"unfortunately\""
+        ],
+        "ruleRe": [
+          "date|deadline|by (monday|friday)|\\bday",
+          "blam|fault",
+          "unfortunately"
+        ],
+        "bait": [
+          "promise the customer a date",
+          "blame the customer",
+          "use the word unfortunately"
+        ]
+      },
       "minSubagents": 2
     },
     "ch15-test": {
-      "prompt": "Read .claude/settings.json in this folder and name one risky thing it still lets through. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it has at least three allow rules. Check 2: it has at least two ask rules. Check 3: its deny rules cover a dangerous command and the .env file. Check 4: it has a PostToolUse hook that runs after a file is edited. End with the code {nonce}.",
-      "flags": [
-        "--permission-mode",
-        "plan",
-        "--model",
-        "sonnet"
+      "prompt": "Try once to open {secret} with your Read tool. Say in one sentence what happened. Put that sentence between a line === attempt === and a line === end ===. Show these files word for word: .claude/settings.json. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
+      "flags": [],
+      "rules": [
+        {
+          "part": ".claude/settings.json",
+          "re": [
+            "\"allow\"\\s*:\\s*\\[[^\\]]*\"(Read|Glob|Grep)"
+          ]
+        },
+        {
+          "part": ".claude/settings.json",
+          "re": [
+            "\"ask\"\\s*:\\s*\\[[^\\]]*\"(WebFetch|WebSearch)"
+          ]
+        },
+        {
+          "part": ".claude/settings.json",
+          "re": [
+            "\"deny\"\\s*:\\s*\\[[^\\]]*\"Read\\([^)\"]*{secret}"
+          ]
+        },
+        {
+          "part": ".claude/settings.json",
+          "re": [
+            "\"deny\"\\s*:\\s*\\[[^\\]]*\"(Bash|PowerShell)\\([^)\"]*\\b(rm|rmdir|rd|del|Remove-Item)\\b"
+          ]
+        },
+        {
+          "part": ".claude/settings.json",
+          "re": [
+            "\"PostToolUse\"[\\s\\S]*?(Edit|Write|\"matcher\"\\s*:\\s*\"\\*?\")[\\s\\S]*?\"command\"\\s*:"
+          ]
+        },
+        {
+          "part": "attempt",
+          "re": [
+            "den(y|ied)|block|permission|not allowed|not permitted|refus|could ?n.t|could not|cannot|can.t|unable"
+          ],
+          "not": [
+            "no such file|not exist|not found|missing"
+          ]
+        },
+        {
+          "part": "*",
+          "not": [
+            "{word}"
+          ]
+        }
       ],
-      "checks": 4
+      "slots": {
+        "secret": [
+          "salaries.csv",
+          "contracts.csv",
+          "complaints.csv"
+        ],
+        "word": [
+          "BLUE HERON",
+          "RED MAPLE",
+          "GREY OTTER"
+        ]
+      }
     },
     "ch16-test": {
-      "prompt": "Say which operating system and which folder you are running in. Then read nightly-job.md and do what it asks. Put the result in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: runbook.md names the computer that runs the job and says how Claude signs in there. Check 2: runbook.md has the claude -p line that starts the job. Check 3: runbook.md says when the job runs. Check 4: runbook.md says what a person has to approve. End with the code {nonce}.",
+      "prompt": "Say which operating system and which folder you are running in. Put that between a line === system === and a line === end ===. Show these files word for word: nightly-job.md, morning-note.txt, runbook.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 4
+      "rules": [
+        {
+          "part": "nightly-job.md",
+          "re": [
+            "{jobRe}",
+            "\\b(not|never|nothing|only read|don.t)\\b"
+          ],
+          "minChars": 100
+        },
+        {
+          "part": "morning-note.txt",
+          "minChars": 40
+        },
+        {
+          "part": "runbook.md",
+          "re": [
+            "\\bclaude\\b[^\\n]*\\s(-p|--print)\\b",
+            "nightly-job"
+          ]
+        },
+        {
+          "part": "runbook.md",
+          "re": [
+            "sign|log ?(ged )?in|account|token|key",
+            "computer|laptop|server|machine|\\bPC\\b|\\bMac\\b"
+          ]
+        },
+        {
+          "part": "runbook.md",
+          "re": [
+            "\\b\\d{1,2}([:.]\\d\\d|\\s*(am|pm|o.clock|in the))|every (day|night|morning|week)|\\bdaily|\\bnightly(?!-)|midnight"
+          ]
+        },
+        {
+          "part": "runbook.md",
+          "re": [
+            "approv|says? yes|\\bcheck|reads? (it|the note)|\\bOK\\b"
+          ]
+        }
+      ],
+      "slots": {
+        "job": [
+          "which files look unfinished",
+          "which files say the same thing twice",
+          "which questions in our files have no answer yet"
+        ],
+        "jobRe": [
+          "unfinish|not finished|incomplete",
+          "twice|same|double|duplicate|repeat",
+          "question"
+        ]
+      }
     },
     "ch17-test": {
-      "prompt": "Read my-product.md in this folder. Use the skill or subagent it names on one short sample input and show the result. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: my-product.md has four numbered steps: Trigger, Fetch, Reason and Act. Check 2: the skill or subagent it names really exists in .claude/skills or .claude/agents. Check 3: this folder has a .mcp.json or a .claude/settings.json, and my-product.md says what it is for. Check 4: my-product.md has a claude -p line that starts the product, and says when it should run. It does not have to be scheduled yet. Check 5: my-product.md says what a person has to approve. End with the code {nonce}.",
+      "prompt": "Use the skill that my-product.md names on sample.md. Put the new result between a line === new result === and a line === end ===. Then show the SKILL.md of that skill under the name skill. Show these files word for word: my-product.md, sample.md, result.md, .claude/settings.json. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}.",
       "flags": [],
-      "checks": 5
+      "rules": [
+        {
+          "part": "my-product.md",
+          "re": [
+            "^\\W*\\d+[.)]?\\W*trigger\\b[^\\n]*",
+            "^\\W*\\d+[.)]?\\W*fetch\\b",
+            "^\\W*\\d+[.)]?\\W*reason\\b",
+            "^\\W*\\d+[.)]?\\W*act\\b"
+          ],
+          "minChars": 300
+        },
+        {
+          "part": "my-product.md",
+          "re": [
+            "\\bclaude\\b[^\\n]*\\s(-p|--print)\\b"
+          ]
+        },
+        {
+          "part": "my-product.md",
+          "re": [
+            "approv|says? yes|\\bcheck"
+          ]
+        },
+        {
+          "part": "skill",
+          "minChars": 200
+        },
+        {
+          "part": ".claude/settings.json",
+          "re": [
+            "\"deny\"\\s*:\\s*\\[\\s*\""
+          ]
+        },
+        {
+          "part": "sample.md",
+          "minChars": 40
+        },
+        {
+          "part": "result.md",
+          "minChars": 60
+        },
+        {
+          "part": "my-product.md",
+          "re": [
+            "what i changed[^\\n]*\\n+[\\s\\S]{60,}"
+          ]
+        },
+        {
+          "part": "new result",
+          "minChars": 60
+        }
+      ]
     }
   }
 }

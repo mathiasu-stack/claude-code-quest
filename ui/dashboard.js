@@ -115,20 +115,20 @@ function verifiedSummary(progress) {
     handsOn: proofs.filter(p => p !== 'quiz').length } : null;
 }
 
-// Says what the game knows: which runs it made itself, and which the player told
-// it about. A pasted pass is never called a real run (critic, cycle 2).
+// Says what the game knows: which runs it made itself, which the player told it
+// about, and which chapters were passed by Quiz alone. A pasted pass is never
+// called a checked run, and a Quiz never practice (critics, cycles 2 and 6).
 function verifiedLine(progress) {
-  const v = verifiedSummary(progress);
-  if (!v?.handsOn) return '';
-  const own = v.handsOn - v.verified;
-  return `<div class="welcome-verified">Hands-on tests passed: ${[v.verified && `${v.verified} verified`, own && `${own} self-reported`].filter(Boolean).join(', ')}.</div>`;
+  const s = Scoring.getPassSummary(progress);
+  if (!s.text) return '';
+  return `<div class="welcome-verified">${s.text}${s.quizOnly ? ' You know how it works. You have not shown yet that you can do it: that is what the Hands-on tests are for.' : ''}</div>`;
 }
 
 const PROOF_BADGES = {
-  verified: ['Hands-on test · checked by the game', 'The game ran Claude Code itself and read the answer.'],
+  verified: ['Hands-on test · checked by the game', 'The game ran Claude Code itself and checked what it printed.'],
   unchecked: ['Hands-on test · checked on another computer', 'The game checked this run on the computer where you did it.'],
   'self-reported': ['Hands-on test · self-reported', 'You pasted the answer. The game did not see the run.'],
-  quiz: ['Quiz', 'You passed this chapter with the Quiz.'],
+  quiz: ['Quiz only', 'You passed this chapter with the Quiz. You have not done its Hands-on test yet.'],
 };
 
 function verifiedBadge(progress, ch) {

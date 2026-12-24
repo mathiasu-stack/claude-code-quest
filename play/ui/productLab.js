@@ -85,9 +85,9 @@ export function openProductLab({ getProgress, onBuilt, onClose } = {}) {
       <div class="product-lab-card" role="dialog" aria-label="Product Lab">
         <button class="plab-close" aria-label="Close">×</button>
         <div class="plab-eyebrow">Product Lab</div>
-        <h2 class="plab-title">Build a real product</h2>
-        <p class="plab-intro">Your Playbook, pointed at one real thing. Pick a template, paste its <strong>build kit</strong> (a numbered flow + the real pieces it orchestrates), and ship it. <span class="plab-count">${builtCount()} / ${templates.length} shipped</span></p>
-        <div class="plab-honest">You're building the blueprint + wiring kit — adapt the delivery channel to what you have. WhatsApp is an optional stretch; Telegram / email-to-self / a local file are fine.</div>
+        <h2 class="plab-title">Put a product together</h2>
+        <p class="plab-intro">Pick a template and paste its <strong>build kit</strong>: a numbered plan and the pieces it needs. <span class="plab-count">${builtCount()} / ${templates.length} put together</span></p>
+        <div class="plab-honest">The Lab only looks at the shape of what you paste. It does not run it, so it can't tell you whether the product works. Try it in Claude for that. A file in your folder is the easiest way to get the result; email or Telegram can come later.</div>
         ${sections}
       </div>`;
 
@@ -142,8 +142,8 @@ export function openProductLab({ getProgress, onBuilt, onClose } = {}) {
       _overlay.querySelector('.product-lab-card').innerHTML = `
         <div class="plab-success">
           <div class="plab-success-trophy">${window.Icons.svg('trophy')}</div>
-          <h2 class="plab-title">${esc(t.name)}: shipped</h2>
-          <p class="plab-blurb">${wasBuilt ? 'Rebuilt. Nicely done. (No additional PP for a product you\'ve already shipped.)' : 'Built for the first time. <strong>+75 PP.</strong> It runs without you in the room.'}</p>
+          <h2 class="plab-title">${esc(t.name)}: kit complete</h2>
+          <p class="plab-blurb">${wasBuilt ? 'Rebuilt. Nicely done. (No more PP: this kit was already paid.)' : 'All the pieces are there. <strong>+75 PP.</strong> Whether it works, only a real run can show.'}</p>
           <button class="btn-primary plab-done" data-back>← Build another</button>
         </div>`;
       _overlay.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { active = null; renderCatalog(); }));

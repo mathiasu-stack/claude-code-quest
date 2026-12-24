@@ -12,7 +12,7 @@ window.CURRICULUM = [
     lessons: [
       {
         id: 'ch01-l01', title: 'What is Claude Code?', xpReward: 50, videos: [{"title": "Introducing Claude Code", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=AJpK3YTTKZ4"}, {"title": "Building Claude Code with Boris Cherny", "channel": "The Pragmatic Engineer", "url": "https://www.youtube.com/watch?v=julbw1JuAz0"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Welcome to Kedash Corp</h2>
 <div class="term-shot" data-shot="ch01-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-dim">$</span> mkdir kedash-support
@@ -62,7 +62,7 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
       },
       {
         id: 'ch01-l02', title: 'Installation & Setup', xpReward: 50, videos: [{"title": "Claude Code Tutorial #1 - Introduction & Setup", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=SUysp3sJHbA"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Getting Claude Code Running</h2>
 <p>You install Claude Code with one line of text. The recommended installer brings everything it needs.</p>
@@ -110,7 +110,7 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
       },
       {
         id: 'ch01-l03', title: 'Your First Session', xpReward: 50, videos: [{"title": "Claude Code - Full Tutorial for Beginners", "channel": "Tech With Tim", "url": "https://www.youtube.com/watch?v=ntDIxaeo3Wg"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Starting Your First Session</h2>
 <p>Claude works on the folder you start it in, so first you go to that folder. The command is <code>cd</code> ("change directory"). In this course the practice folder is called <code>kedash-support</code>. These lines work in PowerShell and on a Mac or Linux. Type them one at a time:</p>
@@ -195,7 +195,7 @@ claude --resume price-list     # open the session with this name</code></pre>
       },
       {
         id: 'ch01-l05', title: 'This training has a shelf life', xpReward: 50, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>AI Tooling Docs Age Fast</h2>
 <div class="term-shot" data-shot="ch01-l05"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-dim">$</span> claude --version
@@ -236,23 +236,35 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
     ],
     practicalTest: {
       id: 'ch01-test',
+      outcome: 'After this chapter you can open Claude Code in a folder of your own, ask it in your own words for a file, and check what it made.',
       scenarioType: 'slack', scenarioFrom: 'Maya Kedash', scenarioRole: 'CEO', scenarioAvatar: '👩‍💼',
-      scenario: 'Welcome aboard. The support team is drowning. I want you to set them up with Claude Code so they reply consistently and fast. First proof you can do this: make a folder called `kedash-support`, open Claude inside it, say hi, and let it write its first file.\n\nP.S. Linda has your badge. I know it\'s early. She likes to be early.',
-      task: 'Make the folder `kedash-support` and a first `CLAUDE.md` inside it.',
+      scenario: 'Welcome aboard. The support team is drowning. I want you to set them up with Claude Code so they reply consistently and fast. First proof you can do this: make a folder called `kedash-support`, open Claude inside it, say hi, and let it write its first file.\n\nCall the file `CLAUDE.md`. I want to read three things in it: the heading My Playbook, that the folder is for the Kedash support team, and when the help desk is open. That is {hours}.\n\nP.S. Linda has your badge. I know it\'s early. She likes to be early.',
+      task: 'Make the folder `kedash-support` and get a first `CLAUDE.md` in it, in your own words.',
       ownStart: true,
+      slots: {
+        hours: ['9:00 to 17:00', '8:00 to 16:00', '10:00 to 18:00'],
+        open: ['9', '8', '10'],
+        close: ['(17|5)', '(16|4)', '(18|6)'],
+      },
       steps: [
-        'Open a new terminal window. It starts in your home folder. Type these three lines, and press Enter after each one: <pre><code>mkdir kedash-support\ncd kedash-support\nclaude</code></pre>If Claude asks whether you trust this folder, say yes. It is yours.',
-        'Say hello. Type `Hi` and press Enter.',
-        'Ask Claude: `Create a file called CLAUDE.md in this folder with the heading "# My Playbook" and one line that says this folder is for the Kedash support team.` If Claude asks before it writes the file, say yes.',
+        { do: 'Open a new terminal window. Type these three lines, and press Enter after each one: <pre><code>mkdir kedash-support\ncd kedash-support\nclaude</code></pre>', see: 'Claude\'s start screen, with `kedash-support` in it. If Claude asks whether you trust this folder, say yes. It is yours.', by: [1] },
+        { do: 'Say hi. Then ask Claude for the file, in your own words. Claude has not read Maya\'s message, so tell it the name of the file and the three things she wants in it. If Claude asks before it writes, say yes.', see: 'The text of `CLAUDE.md`. Read it. Is one of the three things missing? Ask Claude to add it.', by: [2, 3, 4] },
       ],
-      hint: 'If `mkdir` says the folder already exists, that is fine: go on with `cd kedash-support`. This folder is your practice folder for the whole course.',
+      hint: 'Look at the lesson "Your First Session" again. Nobody marks your English here. Say what you want the way you would say it to a colleague.',
+      stuck: [
+        { when: '`mkdir` says that the folder already exists.', fix: 'That is fine. Go on with `cd kedash-support`. You keep this folder for the whole course.' },
+        { when: 'The check says `CLAUDE.md` is missing, but Claude wrote it.', fix: 'It is probably in another folder. Type `/exit`, then `cd kedash-support`, then `claude`, and ask Claude for the file again.' },
+        { when: 'Claude only talks about the file and does not make it.', fix: 'Say it plainly: you want a file, with this name, in this folder. Then ask it to show you the file.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 300,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Say hello in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: this folder is called kedash-support. Check 2: it has a file CLAUDE.md with the heading My Playbook. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Say hello in one sentence. Then write the full path of this folder. Put the path between a line === folder === and a line === end ===. Show these files word for word: CLAUDE.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'Your folder is called kedash-support', weight: 2 },
-        { type: 'check', value: 2, description: 'It has a CLAUDE.md with the heading My Playbook', weight: 2 },
+        { type: 'part', value: { part: 'folder', re: 'kedash-support' }, weight: 2, description: 'Claude ran in a folder called kedash-support', improvement: 'Go into the folder with `cd kedash-support`, then run the command there.' },
+        { type: 'part', value: { part: 'CLAUDE.md', re: '^#+\\s.*my playbook' }, weight: 2, description: 'CLAUDE.md has the heading My Playbook', improvement: 'Ask Claude to put the heading in the file.' },
+        { type: 'part', value: { part: 'CLAUDE.md', re: 'support' }, weight: 1, description: 'It says who the folder is for', improvement: 'Ask Claude to add who the folder is for.' },
+        { type: 'part', value: { part: 'CLAUDE.md', re: '\\b0?{open}\\b[\\s\\S]{0,40}\\b{close}\\b' }, weight: 2, description: 'It has the opening hours from Maya\'s message', improvement: 'Compare the hours in the file with Maya\'s message.' },
       ],
-      exemplar: '<p>Claude says hello, then answers <code>CHECK 1 YES</code> and <code>CHECK 2 YES</code>, and ends with your code.</p>',
+      exemplar: '<p>A file with a heading, one line about the team and one line with the hours. Yours will have other words, and that is right.</p>',
     },
     theoreticalTest: {
       id: 'ch01-test-mcq', passThreshold: 80, xpReward: 300, drawCount: 6,
@@ -403,7 +415,7 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
     lessons: [
       {
         id: 'ch05-l01', title: 'Why Specificity Matters', xpReward: 55, videos: [{"title": "Your first Claude Code prompt", "channel": "Claude", "url": "https://www.youtube.com/watch?v=gbetp6D7J_Q"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Garbage In, Garbage Out</h2>
 <div class="term-shot" data-shot="ch05-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Fix the FAQ page
@@ -570,23 +582,37 @@ Do not touch the other answers.</code></pre>
     ],
     practicalTest: {
       id: 'ch05-test',
+      outcome: 'After this chapter you can write a request that says what you want, for whom, in what voice and within which limits, so that the first answer is usable.',
       scenarioType: 'slack', scenarioFrom: 'Jordan Kim', scenarioRole: 'Head of Customer Support', scenarioAvatar: '👩‍💼',
-      scenario: 'Hey 👋 First task: I need a reply template for our most-asked question, "How do I cancel my subscription?". You write the PROMPT, Claude writes the reply. Our customers are other companies. The voice is warm but technical. The reply needs four parts: a greeting, the steps to cancel, where to find it in the dashboard, and an offer of more help.\n\n(And yes, the voice spec is oddly precise. House style. You\'ll get used to whose house.)',
-      task: 'Write your prompt and save it as `prompt.md`.',
+      scenario: 'Hey 👋 First task. All our customers must hear this today: {news}. They are busy people at other companies. You write the PROMPT, Claude writes the message.\n\nThe voice is warm but technical. We inform, we don\'t apologise: no "sorry", no "unfortunately". And nobody reads long messages, so stay under {limit} words.\n\n(And yes, the voice spec is oddly precise. House style. You\'ll get used to whose house.)',
+      task: 'Write your own prompt for this message and save it as `prompt.md`.',
+      slots: {
+        news: ['our help desk closes at three in the afternoon on 12 June', 'invoices now come on the 5th of the month, no longer on the 1st', 'the help desk has a new phone number, 0800 114 220'],
+        fact: ['(\\b12(th)?( of)? June|June 12)', '\\b5(th)?\\b', '114[ -]?220'],
+        limit: ['80', '90', '70'],
+        most: ['90', '100', '80'],
+      },
       steps: [
-        'Think about your prompt. It must say what Claude has to write, what voice it must use, and which four parts the reply needs.',
-        'Let Claude save it. This example works as it is. Better: keep the part up to the colon, and write the rest in your own words. `Save this as prompt.md in this folder, word for word: Write a reply template for customers who ask how to cancel their subscription. Our customers are other companies. The voice is warm but technical. Include a greeting, the steps to cancel, where to find it in the dashboard, and an offer of more help.`',
+        { do: 'Write your prompt: one message with everything Claude needs. Claude has not read Jordan\'s message. Check your text against the lesson "Anatomy of a Good Prompt". Then tell Claude to save it, word for word, as `prompt.md` in this folder, and not to carry it out yet.', see: 'Claude shows `prompt.md`, with your words in it and nothing added.', by: [1, 2, 3, 4] },
+        { do: 'Try it with fresh eyes. Type `/clear`, so that Claude forgets the conversation, and ask it to do what `prompt.md` says.', see: 'A message you could send as it is. Not good enough? Improve the prompt, not the message, and try again.', by: [5, 6] },
       ],
-      hint: 'You only save the prompt here. The command runs it. Not happy with the reply? Improve `prompt.md` and run the command again.',
+      hint: 'Imagine a colleague who starts today and gets only your prompt. What would they have to ask you? Put the answer in.',
+      stuck: [
+        { when: 'Claude writes the message, but `prompt.md` is not there.', fix: 'Claude carried the prompt out instead of saving it. Tell it that you want the prompt itself in a file.' },
+        { when: 'The message is too long or has the wrong tone.', fix: 'Your prompt leaves that open. Every wish in Jordan\'s message must be in the prompt.' },
+        { when: 'A detail in the message is wrong or made up.', fix: 'Claude can only use what the prompt says. Look for the detail in your prompt first.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 325,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read prompt.md and do what it asks. Put the full result in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: prompt.md asks for an answer about cancelling a subscription. Check 2: prompt.md describes the voice or tone. Check 3: prompt.md lists the parts the answer must have. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Read prompt.md and do what it asks. Put only the finished message between a line === message === and a line === end ===. Show these files word for word: prompt.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'Your prompt names the task', weight: 2 },
-        { type: 'check', value: 2, description: 'Your prompt describes the voice', weight: 2 },
-        { type: 'check', value: 3, description: 'Your prompt lists the parts', weight: 2 },
-        { type: 'keyword', value: ['dashboard'], description: 'The reply says where to find it in the dashboard', improvement: 'Ask for the dashboard location in `prompt.md`, then run the command again.', weight: 1 },
+        { type: 'part', value: { part: 'prompt.md', re: '{fact}', minChars: 120 }, weight: 2, description: 'Your prompt has the news, with the exact detail', improvement: 'Look for the exact detail in Jordan\'s message.' },
+        { type: 'part', value: { part: 'prompt.md', re: 'customer|client|compan(y|ies)' }, weight: 1, description: 'It says who will read the message', improvement: 'Tell Claude who the readers are.' },
+        { type: 'part', value: { part: 'prompt.md', re: '\\b(warm|technical|friendly|tone|voice)\\b' }, weight: 2, description: 'It describes the voice', improvement: 'Read what Jordan says about the voice.' },
+        { type: 'part', value: { part: 'prompt.md', re: '\\b{limit}\\b' }, weight: 2, description: 'It sets the limit on the length', improvement: 'Jordan names a limit. Is it in your prompt?' },
+        { type: 'part', value: { part: 'message', re: '{fact}' }, weight: 2, description: 'The message Claude wrote has the right detail', improvement: 'Claude left out or changed the detail. Make it clearer in the prompt.' },
+        { type: 'part', value: { part: 'message', maxWords: '{most}', not: '\\b(sorry|apologi[sz]e|apolog(y|ies)|unfortunately)\\b' }, weight: 2, description: 'The message keeps to Jordan\'s limits', improvement: 'It is too long, or it says one of the words Jordan does not want. Both belong in the prompt.' },
       ],
-      exemplar: '<p>A prompt that names the task, gives the voice and lists the four parts. Claude\'s answer holds a reply you could send today, then three times <code>YES</code>.</p>',
+      exemplar: '<p>A prompt of four or five sentences: the job, the readers, the news, the voice and the limits. The message that comes out needs no correction.</p>',
     },
     theoreticalTest: {
       id: 'ch05-test-mcq', passThreshold: 80, xpReward: 325, drawCount: 6,
@@ -778,7 +804,7 @@ and by which date? Quote the sentence.</code></pre>
       },
       {
         id: 'ch06-l02', title: 'Making Targeted Edits', xpReward: 60, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Small Changes You Can Check</h2>
 <p>When you know exactly what has to change, say exactly that:</p>
@@ -813,7 +839,7 @@ refund answer. Nothing else.</code></pre>
       },
       {
         id: 'ch06-l03', title: 'A new product name in every file', xpReward: 60, videos: [{"title": "Claude Code in a 1 Million Line Codebase: What Works, What Doesn't", "channel": "Edward Donner", "url": "https://www.youtube.com/watch?v=k5JxbbwEVGo"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Working Across Files</h2>
 <p>Your product gets a new name, and 40 files mention the old one. Claude can change all of them in one job. It does more than search and replace: it can see that "the HelpDesk" in a contract is the product, and "our help desk" in an email is a team.</p>
@@ -846,7 +872,7 @@ Don't change anything yet.</code></pre></li>
       },
       {
         id: 'ch06-l04', title: 'Reviewing Changes Before Accepting', xpReward: 60, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>You're Still in Charge</h2>
 <p>Your name is on the reply, not Claude's. So you read what changed before it goes anywhere. This takes less time than it sounds, because a diff shows only the changes.</p>
@@ -886,7 +912,7 @@ file you will touch.</code></pre>
       },
       {
         id: 'ch06-l05', title: 'Write the checks first', xpReward: 60, videos: [{"title": "Building verification loops in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=mQZB0l-rhxE"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Write Down What "Right" Means</h2>
 <p>"Make it good" cannot be checked. "Under 120 words, with the order number and one next step" can. A <strong>test</strong> is a check with a clear answer: yes or no. Write the tests first, then ask for work that passes them.</p>
@@ -927,25 +953,35 @@ file you will touch.</code></pre>
     ],
     practicalTest: {
       id: 'ch06-test',
+      outcome: 'After this chapter you can have one thing changed in a file, and show that nothing else moved.',
       scenarioType: 'jira', scenarioFrom: 'Dele Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
-      scenario: 'KEDASH-CX-12 · Wrong answer in the help page\n\nOur help page `faq.md` says we accept credit cards only. We now also accept PayPal and ACH (US bank transfer). Get Claude to fix JUST that line. Everything else on the page must stay exactly as it is.\n\nReporter: D. Okonkwo (Northcliff Systems) · First reported: 6 cycles ago',
-      task: 'Make a help page with the wrong line, keep a copy, and let Claude fix only that line.',
+      scenario: 'KEDASH-CX-12 · Wrong answer in the help page\n\nOur help page `faq.md` says we accept credit cards only. We now also accept {payText}. Get Claude to fix JUST that line. Everything else on the page must stay exactly as it is.\n\nReporter: D. Okonkwo (Northcliff Systems) · First reported: 6 cycles ago',
+      task: 'Have one line of a help page corrected, and nothing else.',
+      slots: {
+        payText: ['PayPal and ACH (US bank transfer)', 'PayPal and debit cards', 'Apple Pay and ACH (US bank transfer)'],
+        pay1: ['PayPal', 'PayPal', 'Apple Pay'],
+        pay2: ['ACH', 'debit', 'ACH'],
+      },
       steps: [
-        'Make the page with the mistake in it. Ask Claude: `Create faq.md, a help page with six short questions and answers for our customers. One answer must be exactly: "We accept credit cards only." Then save an exact copy of it as faq-before.md.`',
-        'Now the fix. Ask Claude: `In faq.md, change only the line about credit cards. We also accept PayPal and ACH. Do not touch any other line, and leave faq-before.md alone.` Look at the change Claude shows you: only that one line may be different.',
-        'Make it a house rule. Ask Claude: `Add a heading "## Editing" to the CLAUDE.md in this folder, with this rule: change only the lines you were asked to change. Make the file here if it is not there yet. Leave my personal CLAUDE.md alone.` <span class="brief-note">A personal CLAUDE.md is a file of notes for Claude that counts in all your folders. You may not have one yet. Chapter 6 explains it.</span>',
+        { do: 'You need a page with the mistake in it. This message makes one: `Create faq.md, a help page with six short questions and answers for our customers. One answer must be exactly: "We accept credit cards only." Then save an exact copy of it as faq-before.md.`', see: 'Two new files, `faq.md` and `faq-before.md`.', by: [1] },
+        { do: 'Now the correction, in your own words. Say which file, what must change, and what must stay as it is.', see: 'The change on the screen: one old line and one new line. More than that? Ask Claude to put the other lines back as they are in `faq-before.md`.', by: [2, 3] },
+        { do: 'Make it a house rule, so you don\'t have to say it every time. Think of a rule for Claude: what may it touch when somebody asks for one change? Have it written in the `CLAUDE.md` of this folder, under the heading Editing.', see: '`CLAUDE.md` with your rule. Everything that was in it before is still there.', by: [4] },
       ],
-      hint: 'The copy `faq-before.md` is how you prove that only one line changed. If Claude changed more, tell it: `Put the other lines back as they are in faq-before.md.` The rule in step 4 is only for this folder.',
+      hint: 'The lesson "Making Targeted Edits" shows how to say what must not change. The game compares the two pages line by line, so a "small improvement" somewhere else counts as a change.',
+      stuck: [
+        { when: 'The check says more than one line changed.', fix: 'Ask Claude to compare the two pages and to put back every line you did not ask about.' },
+        { when: 'Claude corrected `faq-before.md` too.', fix: 'Ask it to put the old sentence about credit cards back in `faq-before.md`. That file is the "before".' },
+        { when: 'The Editing rule is missing.', fix: 'Claude may have written it in your personal `CLAUDE.md`, the one for all your folders. Say that you mean the file in this folder.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 350,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Compare faq-before.md with faq.md in this folder. Show the line that is different, first the old line, then the new line. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: faq-before.md says that only credit cards are accepted. Check 2: faq.md now also names PayPal and ACH. Check 3: no other line is different. Check 4: the CLAUDE.md file in this folder, not a personal one, has a heading Editing with a rule about changing only what was asked. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Show these files word for word: faq-before.md, faq.md, CLAUDE.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'The copy still has the wrong line', weight: 1 },
-        { type: 'check', value: 2, description: 'The help page now names PayPal and ACH', weight: 2 },
-        { type: 'check', value: 3, description: 'No other line was changed', weight: 2 },
-        { type: 'check', value: 4, description: 'CLAUDE.md has your Editing rule', weight: 1 },
-        { type: 'keyword', value: ['credit card'], description: 'The old line is shown next to the new one', improvement: 'Run the command again: Claude has to show the old line and the new line.', weight: 1 },
+        { type: 'part', value: { part: 'faq-before.md', re: 'credit cards? only' }, weight: 1, description: 'The copy still has the wrong line', improvement: 'Put the sentence "We accept credit cards only." back in `faq-before.md`.' },
+        { type: 'part', value: { part: 'faq.md', re: ['{pay1}', '{pay2}'] }, weight: 2, description: 'The help page names the new ways to pay', improvement: 'Compare the new line with the ticket.' },
+        { type: 'diff', value: { from: 'faq-before.md', to: 'faq.md', max: 1 }, weight: 3, description: 'Exactly one line is different', improvement: 'Ask Claude to compare the two pages and to undo everything except the line about paying.' },
+        { type: 'part', value: { part: 'CLAUDE.md', re: '^#+\\s*editing[^\\n]*\\n[\\s\\S]*\\b(only|just|nothing else|exactly|no other|leave|never|not)\\b' }, weight: 1, description: 'CLAUDE.md has your rule under Editing', improvement: 'The rule must say what Claude may touch, and what not.' },
       ],
-      exemplar: '<p>Claude shows two lines, the old one with credit cards only and the new one with PayPal and ACH, and answers <code>YES</code> to all four checks.</p>',
+      exemplar: '<p>Two pages that differ in one line. In <code>CLAUDE.md</code>, one sentence that would have stopped any other change.</p>',
     },
     theoreticalTest: {
       id: 'ch06-test-mcq', passThreshold: 80, xpReward: 350, drawCount: 6,
@@ -1097,7 +1133,7 @@ file you will touch.</code></pre>
     lessons: [
       {
         id: 'ch12-l01', title: 'What is Plan Mode?', xpReward: 65, videos: [{"title": "Claude Code's Hidden Superpower: Plan Mode for Smart Developers", "channel": "Dan Vega", "url": "https://www.youtube.com/watch?v=QlWyrYuEC84"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Think Before You Act</h2>
 <p><strong>Plan Mode</strong> separates thinking from acting. Claude reads your files, thinks about the job and writes a plan. It does not edit your files until you approve.</p>
@@ -1132,7 +1168,7 @@ file you will touch.</code></pre>
       },
       {
         id: 'ch12-l02', title: 'Shift+Tab: Switching Modes', xpReward: 65, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Switching Modes</h2>
 <div class="term-shot" data-shot="ch12-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Give all invoice files in this folder the same kind of name
@@ -1277,7 +1313,7 @@ Add a step for faq.md.</code></pre>
       },
       {
         id: 'ch12-l05', title: 'Course-Correcting: Esc, Checkpoints and /rewind', xpReward: 120, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>When the Plan Meets Reality</h2>
 <p>Plan Mode helps you catch a mistake <em>before</em> it happens. This lesson is the other half: stopping and undoing work that has already started.</p>
@@ -1320,24 +1356,36 @@ Add a step for faq.md.</code></pre>
     ],
     practicalTest: {
       id: 'ch12-test',
+      outcome: 'After this chapter you can make Claude plan first, find the step that would do damage, and correct the plan before anything changes.',
       scenarioType: 'slack', scenarioFrom: 'Jordan Kim', scenarioRole: 'Head of Customer Support', scenarioAvatar: '👩‍💼',
-      scenario: 'Big one: tidy up `kedash-support`. Everything is dumped in the main folder. I want four folders: `faqs`, `templates`, `escalations` and `internal-notes`. **Use Plan Mode**, so Claude shows me the plan before it moves anything.\n\nOne more thing: do NOT carry it out. I\'m serious. The plan is what I want. Someone upstairs reads the plans.',
-      task: 'Put four files in the folder and get a plan for sorting them. Move nothing.',
+      scenario: 'Big one: tidy up `kedash-support`. Everything is dumped in the main folder. I want four folders: `faqs`, `templates`, `escalations` and `internal-notes`. **Use Plan Mode**, so Claude shows me the plan before it moves anything.\n\nCareful with `{pin}`. {why}, so that one stays exactly where it is.\n\nOne more thing: do NOT carry it out. I\'m serious. The plan is what I want. Someone upstairs reads the plans.',
+      task: 'Get a plan, find its mistake, and hand in the corrected plan. Move nothing.',
+      slots: {
+        pin: ['auth-faq.md', 'vip-escalation.md', 'team-notes.md'],
+        why: ['The login page links to it', 'The night shift opens it from a bookmark', 'The weekly report reads it by name'],
+        pinRe: ['auth-faq', 'vip-escalation', 'team-notes'],
+      },
       steps: [
-        'Make something to tidy up. Ask Claude: `Create four short files in this folder: auth-faq.md, refund-template.md, vip-escalation.md and team-notes.md. Two lines in each is enough.`',
-        'Make planning a house rule. Ask Claude: `Add a heading "## Plan first" to the CLAUDE.md in this folder, with this rule: show me a plan before you move, rename or delete files. Make the file here if it is not there yet. Leave my personal CLAUDE.md alone.` <span class="brief-note">A personal CLAUDE.md is a file of notes for Claude that counts in all your folders. You may not have one yet. Chapter 6 explains it.</span>',
-        'The command below starts Claude in Plan Mode and asks for the plan. `--permission-mode plan` does the same as pressing Shift+Tab until you see "plan mode on".',
+        { do: 'You need something to tidy up. This message makes it: `Create four short files in this folder: auth-faq.md, refund-template.md, vip-escalation.md and team-notes.md. Two lines in each is enough.`', see: 'Four new files in the main folder.', by: [1] },
+        { do: 'Press Shift+Tab until you see "plan mode on". Ask for a plan to sort those four files into Jordan\'s four folders. Leave the "careful" part out this time: you want to see what a plan does with something nobody told it.', see: 'A neat plan that moves all four files. It looks fine, and it would break something.', by: [2] },
+        { do: 'Do not approve it. Stay in Plan Mode, and tell Claude in your own words what is wrong with the plan. Read the new plan too, with the five questions from "Reviewing Plans Before Execution".', see: 'A second plan that follows all of Jordan\'s message.', by: [3] },
+        { do: 'Leave the plan unapproved (press Esc) and leave Plan Mode with Shift+Tab. Ask Claude to save only the corrected plan as `plan.md`, with numbered steps and the old and new place of each file. Under it comes the heading "What I corrected", with two sentences of your own: what was wrong, and what it would have broken.', see: '`plan.md`, and all four files still in the main folder.', by: [1, 2, 3, 4] },
       ],
-      hint: 'Want to see it live first? Inside Claude, press Shift+Tab until you see "plan mode on", ask for a plan, and say no when Claude offers to start.',
+      hint: 'Read a plan next to the request, not by itself. A neat plan can still miss a sentence of the message.',
+      stuck: [
+        { when: 'Claude already moved the files.', fix: 'You approved the plan. Type `/rewind` and go back to before the move, or ask Claude to put the four files back.' },
+        { when: 'The first plan already leaves the right file alone.', fix: 'Good for Claude. Then look for something else you would do differently, and write that under "What I corrected".' },
+        { when: 'Claude can\'t save `plan.md`.', fix: 'You are still in Plan Mode, where it may not write. Press Shift+Tab until "plan mode on" is gone.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 375,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Plan how to sort the files of this folder into four folders: faqs, templates, escalations and internal-notes. Write the plan in your reply as numbered steps, each with the old path and the new path. Do not move anything. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: auth-faq.md, refund-template.md, vip-escalation.md and team-notes.md are all still in the main folder. Check 2: the CLAUDE.md file in this folder, not a personal one, has a heading Plan first. End with the code {nonce}.\" --permission-mode plan --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "List the names of the files that are directly in this folder. Put the list between a line === main folder === and a line === end ===. Show these files word for word: plan.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'The four files are there, and nothing was moved', weight: 2 },
-        { type: 'check', value: 2, description: 'CLAUDE.md has your Plan first rule', weight: 2 },
-        { type: 'structure', value: 'numbered-steps', description: 'The plan has numbered steps', improvement: 'Run the command again: the plan has to be a numbered list.', weight: 1 },
-        { type: 'keyword', value: ['faqs/', 'faqs\\'], description: 'The plan names the new places', improvement: 'Run the command again: each step needs the old and the new path.', weight: 1 },
+        { type: 'part', value: { part: 'main folder', re: ['auth-faq', 'refund-template', 'vip-escalation', 'team-notes'] }, weight: 2, description: 'Nothing was moved: all four files are still there', improvement: 'Put the four files back in the main folder. This job is only a plan.' },
+        { type: 'part', value: { part: 'plan.md', re: ['^\\W*\\d+[.)]\\s', '\\b(faqs|templates|escalations|internal-notes)\\b'], min: 3 }, weight: 2, description: 'The plan has numbered steps and names the new folders', improvement: 'Each step needs the old place and the new place of the file.' },
+        { type: 'part', value: { part: 'plan.md', re: '{pinRe}[^\\n]*\\b(stays?|leave|left|keep|kept|remains?|not (be )?moved?|untouched|unchanged|where it is|do not|don.t)\\b|\\b(leave|keep|do not move|don.t move|not move|except)\\b[^\\n]*{pinRe}' }, weight: 3, description: 'The plan protects the file that must stay', improvement: 'Read Jordan\'s message again. One file has a reason to stay, and the plan must say so.' },
+        { type: 'part', value: { part: 'plan.md', re: 'what i corrected[^\\n]*\\n+[\\s\\S]{60,}' }, weight: 2, description: 'You explain what you corrected, and why', improvement: 'Write two sentences: what was wrong in the first plan, and what it would have broken.' },
       ],
-      exemplar: '<p>A numbered plan, such as <code>auth-faq.md</code> to <code>faqs/auth-faq.md</code>, one step per file. Nothing has moved yet.</p>',
+      exemplar: '<p>Three files with an old and a new place, one file that stays with the reason, and two sentences of your own about the mistake.</p>',
     },
     theoreticalTest: {
       id: 'ch12-test-mcq', passThreshold: 80, xpReward: 375, drawCount: 6,
@@ -1527,7 +1575,7 @@ Add a step for faq.md.</code></pre>
     lessons: [
       {
         id: 'ch11-l01', title: 'Essential Slash Commands', xpReward: 70, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>The Command Vocabulary</h2>
 <p>A <strong>slash command</strong> starts with <code>/</code> and goes to the program itself, not to the AI. You need five of them every week. The rest you look up when you need it.</p>
@@ -1588,7 +1636,7 @@ Add a step for faq.md.</code></pre>
       },
       {
         id: 'ch11-l02', title: '/init and Project Setup', xpReward: 70, videos: [{"title": "Claude Code Tutorial #2 - CLAUDE.md Files & /init", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=i_OHQH4-M2Y"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>A First CLAUDE.md in One Minute</h2>
 <p><code>CLAUDE.md</code> is a text file with your standing instructions. Claude reads it at the start of every session in that folder. You can write it yourself, or let <code>/init</code> write a first draft.</p>
@@ -1630,7 +1678,7 @@ Customer reply templates and FAQ pages in Markdown.
       },
       {
         id: 'ch11-l03', title: '/help, /skills and /agents: Discoverability', xpReward: 70, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Look Before You Build</h2>
 <p>You open a colleague's folder for the first time. Somebody has probably solved your problem already. Three commands show you what is there:</p>
@@ -1709,7 +1757,7 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
       },
       {
         id: 'ch11-l05', title: 'Sharing What You Build: Plugins', xpReward: 100, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>From "On My Computer" to "On Everyone's"</h2>
 <p>A <strong>skill</strong> is a saved recipe that Claude follows for one kind of job. You will write your first one in Chapter 10. Say you have one that answers refund requests, and it works well. It lives in a folder on your computer. Now three colleagues want it too. You could tell them which files to copy, and tell them again after every change.</p>
@@ -1740,7 +1788,7 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
       },
       {
         id: 'ch11-l06', title: 'Review Before You Ship: /diff and /code-review', xpReward: 90, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Delegate, Then Verify</h2>
 <p>One habit saves you more trouble than any other: <strong>never send out work that you haven't looked at</strong>. You need a list of what changed, a <strong>diff</strong>. There are two ways to get it.</p>
@@ -1787,25 +1835,37 @@ List every number that does not match.</code></pre>
     ],
     practicalTest: {
       id: 'ch11-test',
+      outcome: 'After this chapter you can start a folder with /init, and turn a request you often type into a slash command of your own.',
       scenarioType: 'email', scenarioFrom: 'Nadia Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
-      scenario: 'From: nadia.patel@kedashcorp.com\nSubject: Quick win: two slash commands\n\nTwo things. First, run `/init` in `kedash-support`, so Claude writes down what the folder is about. Then make a slash command of our own, `/ticket-summary`, so everyone sums up a ticket in the same way.\n\nOne more thing: your login here is called kedash-prime. It was somebody else\'s first. Don\'t rename it.',
-      task: 'Run `/init`, then make your own slash command `/ticket-summary`.',
+      scenario: 'From: nadia.patel@kedashcorp.com\nSubject: Quick win: two slash commands\n\nTwo things. First, run `/init` in `kedash-support`, so Claude writes down what the folder is about. Then make a slash command of our own, `/ticket-summary`, so everyone sums up a ticket in the same way.\n\nA good summary says who has the problem, what is wrong, what we do next, and {extra}. Six lines at most. People read them on the stairs.\n\nOne more thing: your login here is called kedash-prime. It was somebody else\'s first. Don\'t rename it.',
+      task: 'Run `/init`, then write your own slash command `/ticket-summary`.',
+      slots: {
+        extra: ['how urgent it is, from 1 to 3', 'which product it is about', 'which language the customer writes in'],
+        extraRe: ['urgen', 'product', 'language'],
+        ticket: ['Dana at Northcliff Systems cannot log in since Monday, and her whole team is waiting', 'Dana at Northcliff Systems cannot print from Kedash Desk since Monday', 'Dana at Northcliff Systems wrote to us in Spanish: she cannot log in since Monday'],
+        found: ['\\b[123]\\b', 'Kedash Desk', 'Spanish'],
+      },
       steps: [
-        'Type `/init` and press Enter. Claude looks at the folder and writes or improves `CLAUDE.md`. If it asks whether it may do that, say yes. If the folder is almost empty, Claude may say there is nothing to write about yet. That is fine.',
-        'A first draft always needs a correction. Ask Claude: `Make sure there is a CLAUDE.md in this folder, and that it says in one line that this folder is for customer support at Kedash. Leave my personal CLAUDE.md alone.` <span class="brief-note">A personal CLAUDE.md is a file of notes for Claude that counts in all your folders. You may not have one yet. Chapter 6 explains it.</span>',
-        'Ask Claude: `Create the file .claude/commands/ticket-summary.md. Start it with a line ---, then "description: Sum up a support ticket", then a line ---. Below that, write: Sum up the ticket in three short lines: who has the problem, what is wrong, and what we do next.`',
-        'Type `/exit`, open `claude` again, and type `/ticket`. Your own command is now in the list.',
+        { do: 'Type `/init` and press Enter. Read what Claude writes. A first draft is never quite right: tell Claude what to correct. It must say in one line that this folder is for customer support at Kedash.', see: '`CLAUDE.md` in this folder, with that line in it. If the folder is almost empty, Claude may say there is little to write. Ask for the one line anyway.', by: [1] },
+        { do: 'Ask Claude in your own words for the command file `.claude/commands/ticket-summary.md`. It starts with a short description, between two lines of three dashes. Below that stands your instruction: everything Nadia wants in a summary, and her limit.', see: 'The file, with a description and your instruction. Read it as if you were Claude: is everything there?', by: [2, 3] },
+        { do: 'Type `/exit`, open `claude` again and type `/ticket`. Choose your command and give it a ticket that you make up.', see: 'Your command in the list, with your description next to it, and a summary the way Nadia wants it.', by: [4, 5] },
       ],
-      hint: 'A slash command is just a text file in `.claude/commands`. The file name is the command name. The description between the two `---` lines is what you see in the list.',
+      hint: 'A slash command is a saved prompt. What you learned about good prompts in Chapter 2 counts here too: say what must be in the answer, and how long it may be.',
+      stuck: [
+        { when: 'Your command is not in the list.', fix: 'The file must be in `.claude/commands` inside this folder, and its name must end in `.md`. Then close Claude and open it again.' },
+        { when: 'The summary leaves something out.', fix: 'Put it in the command file, not in the chat. Next time you won\'t be there to remind Claude.' },
+        { when: '`/init` changed your personal `CLAUDE.md`, or made no file.', fix: 'Say that you want a `CLAUDE.md` in this folder, and what its first line must say.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 400,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read .claude/commands/ticket-summary.md and follow it for this ticket: Dana at Northcliff Systems cannot log in since Monday. Put the summary in your reply. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: there is a CLAUDE.md file in this folder, not only a personal one, and it says what this folder is about. Check 2: .claude/commands/ticket-summary.md starts with a description between two lines of dashes. Check 3: below that, it tells you how to write the summary. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Read .claude/commands/ticket-summary.md and follow it for this ticket: {ticket}. Put the summary between a line === summary === and a line === end ===. Show these files word for word: CLAUDE.md, .claude/commands/ticket-summary.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'CLAUDE.md says what the folder is about', weight: 2 },
-        { type: 'check', value: 2, description: 'Your command file starts with a description', weight: 2 },
-        { type: 'check', value: 3, description: 'It tells Claude how to sum up a ticket', weight: 2 },
-        { type: 'keyword', value: ['dana'], description: 'Claude used it on a real ticket', improvement: 'Run the command again: the summary of the ticket has to be in the answer.', weight: 1 },
+        { type: 'part', value: { part: 'CLAUDE.md', re: 'support' }, weight: 1, description: 'CLAUDE.md says what the folder is for', improvement: 'Add one line: what is this folder for?' },
+        { type: 'part', value: { part: '.claude/commands/ticket-summary.md', re: '^---[ \\t]*\\n[\\s\\S]*?^description:\\s*(?:[>|]-?\\s*\\n\\s+)?[^\\n]{10,}' }, weight: 2, description: 'Your command starts with a description', improvement: 'The description stands at the top, between two lines of three dashes. People see it in the list.' },
+        { type: 'part', value: { part: '.claude/commands/ticket-summary.md', re: ['{extraRe}', '\\bnext\\b', '\\b(who|customer|name)\\b'] }, weight: 3, description: 'It asks for everything Nadia wants', improvement: 'Count the things in Nadia\'s email. One of them is not in your command.' },
+        { type: 'part', value: { part: 'summary', re: ['Dana', '{found}'] }, weight: 2, description: 'A summary made with your command has the facts', improvement: 'Claude followed your file, but a fact is missing. Say in the file that it must always be there.' },
+        { type: 'part', value: { part: 'summary', maxLines: 8 }, weight: 1, description: 'The summary is short', improvement: 'Nadia names a limit. Put it in the command.' },
       ],
-      exemplar: '<p>A three-line summary of the ticket from Dana, written the way your command file says, then three times <code>YES</code>.</p>',
+      exemplar: '<p>A command file of five to ten lines. The summary has every fact Nadia asked for, and nothing else.</p>',
     },
     theoreticalTest: {
       id: 'ch11-test-mcq', passThreshold: 80, xpReward: 400, drawCount: 6,
@@ -1982,7 +2042,7 @@ List every number that does not match.</code></pre>
     lessons: [
       {
         id: 'ch03-l01', title: 'What is CLAUDE.md?', xpReward: 75, videos: [{"title": "How to Use CLAUDE.md in Claude Code in 5 Minutes", "channel": "GritAI Studio", "url": "https://www.youtube.com/watch?v=h7QJL2_gEXA"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Standing Instructions for Your Folder</h2>
 <div class="term-shot" data-shot="ch03-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: kedash-support</span></div><div class="term-shot-body"><span class="ts-dim">$</span> claude
@@ -2032,7 +2092,7 @@ Replies to customers of the ticket system.
       },
       {
         id: 'ch03-l02', title: 'The Context Window and Context Rot', xpReward: 75, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Claude's Desk Has a Limited Size</h2>
 <p>Think of a desk. Everything Claude needs for this conversation lies on it: your messages, its answers, every file it opened, and your CLAUDE.md. This desk is called the <strong>context window</strong>, and its size is measured in <strong>tokens</strong>. A token is a piece of a word. One English word is ${FACTS.tokens.perWord}.</p>
@@ -2064,7 +2124,7 @@ Replies to customers of the ticket system.
       },
       {
         id: 'ch03-l03', title: 'Writing a Lean CLAUDE.md', xpReward: 75, videos: [{"title": "The CLAUDE.md file", "channel": "Claude", "url": "https://www.youtube.com/watch?v=O0FGCxkHM-U"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Less is More</h2>
 <p>Every line in CLAUDE.md is read in every session. So each line has to earn its place. Test it with one question: would Claude do something wrong without this line? If not, cut it.</p>
@@ -2115,7 +2175,7 @@ paths:
       },
       {
         id: 'ch03-l04', title: 'CLAUDE.md as a Team Document', xpReward: 75, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>One File for the Whole Team</h2>
 <p>If CLAUDE.md is in a folder that your team shares, every colleague's Claude reads the same instructions. A customer then gets the same tone from Jordan as from you. A folder on the company drive is enough: change the file once, and every new session of your colleagues starts with the new version.</p>
@@ -2160,24 +2220,37 @@ Skills: type /skills to see them</code></pre>
     ],
     practicalTest: {
       id: 'ch03-test',
+      outcome: 'After this chapter you can write a CLAUDE.md that holds only what Claude needs in every session, and leave the rest out.',
       scenarioType: 'email', scenarioFrom: 'Nadia Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
-      scenario: 'From: nadia.patel@kedashcorp.com\nSubject: Trim the CLAUDE.md\n\nClaude reads `CLAUDE.md` at the start of every session, so every extra line costs us. Cut ours down to what matters: what the folder is for, our voice, our rules, and where things are. 40 lines at most.\n\nThe rules: replies follow the files in `templates`, cancellations go to the channel #cx-escalations, and customers never hear about `internal-notes`.\n\nThese rules aren\'t mine, by the way. They\'re inherited. Please copy them exactly.',
-      task: 'Get `CLAUDE.md` down to 40 lines or fewer, with the four things in it.',
+      scenario: 'From: nadia.patel@kedashcorp.com\nSubject: Trim the CLAUDE.md\n\nClaude reads `CLAUDE.md` at the start of every session, so every extra line costs us. And everybody keeps sending me lines for it. This is the pile:\n\n- The folder is for customer support at Kedash\n- Our voice is warm but technical\n- {noise}\n- Replies follow the files in `templates`\n- Cancellations go to the channel #cx-escalations\n- {story}\n- Customers never hear about `internal-notes`\n- Our folders: faqs, templates, escalations, internal-notes\n\nNot all of it belongs in there. You decide. 40 lines at most.\n\nThe rules about replies, cancellations and internal notes aren\'t mine, by the way. They\'re inherited. Please copy them exactly.',
+      task: 'Rewrite `CLAUDE.md`: keep what every session needs, leave out the rest.',
+      slots: {
+        noise: ['The printer on floor 2 is broken until Thursday', 'The car park is closed this week', 'The canteen has no soup until Friday'],
+        noiseRe: ['printer', 'car ?park|parking', 'canteen|soup'],
+        story: ['The support team started in 2011 with two people and one phone', 'Last spring we moved from the third floor to the first', 'In March we answered 412 tickets, a record'],
+        storyRe: ['2011|two people', 'last spring|third floor', '412|record'],
+      },
       steps: [
-        'Ask Claude: `Rewrite the CLAUDE.md in this folder so it is short, 40 lines at most. Make it here if it is not there yet, and leave my personal CLAUDE.md alone. Keep the rules I already have. It needs: one line that says what this folder is for (customer support at Kedash), our voice (warm but technical), our rules (replies follow the files in templates, cancellations go to #cx-escalations, never mention internal-notes to customers), and a list of our folders with a few words each: faqs, templates, escalations, internal-notes.`',
-        'Read the result. Is a line not needed in every session? Ask Claude to take it out.',
+        { do: 'Go through the pile, line by line. Would Claude do something wrong without it, in almost every session? Then it stays. Ask Claude in your own words to write a short `CLAUDE.md` in this folder with only those lines. Rules that were in the file before and still count stay in it.', see: 'A short file. Read every line. You can say for each one why it is there.', by: [1, 2, 3, 4, 5, 6] },
+        { do: 'See if it works. Type `/clear`, and ask: `A customer wants to cancel. What do I do?`', see: 'The answer names the right channel. You did not say it, so it came from the file.', by: [3] },
       ],
-      hint: 'The folders do not have to exist yet. The list tells Claude where things belong.',
+      hint: 'The lesson "Writing a Lean CLAUDE.md" has one question to test a line with. Use it on each line of the pile.',
+      stuck: [
+        { when: 'The file keeps growing.', fix: 'Claude likes to explain. Tell it that you want the rules only, and how many lines you allow.' },
+        { when: 'Your old lines are gone.', fix: 'Say which ones you want back, such as your heading or your Editing rule. `/rewind` also brings the old file back.' },
+        { when: 'The check says a rule is not exact.', fix: 'Names must match the email letter by letter: the channel, and the names of the folders.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 425,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read CLAUDE.md in this folder and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it says what this folder is for. Check 2: it describes the voice for replies. Check 3: it says that cancellations go to cx-escalations. Check 4: it lists the folders faqs, templates, escalations and internal-notes. Check 5: it has 40 lines or fewer. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Show these files word for word: CLAUDE.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'It says what the folder is for', weight: 1 },
-        { type: 'check', value: 2, description: 'It describes your voice', weight: 2 },
-        { type: 'check', value: 3, description: 'It says where cancellations go', weight: 2 },
-        { type: 'check', value: 4, description: 'It lists the four folders', weight: 2 },
-        { type: 'check', value: 5, description: 'It is short: 40 lines or fewer', weight: 2 },
+        { type: 'part', value: { part: 'CLAUDE.md', re: 'support' }, weight: 1, description: 'It says what the folder is for', improvement: 'One line is enough: what is this folder for?' },
+        { type: 'part', value: { part: 'CLAUDE.md', re: ['warm', 'technical'] }, weight: 2, description: 'It describes the voice', improvement: 'Claude writes replies in almost every session. How should they sound?' },
+        { type: 'part', value: { part: 'CLAUDE.md', re: ['cx-escalations', 'templates', 'internal-notes'] }, weight: 2, description: 'The three inherited rules are in it', improvement: 'Nadia asked you to copy three rules exactly. One is missing or changed.' },
+        { type: 'part', value: { part: 'CLAUDE.md', re: ['\\bfaqs\\b', '\\bescalations\\b'] }, weight: 1, description: 'It has the list of folders', improvement: 'Claude needs to know where things are.' },
+        { type: 'part', value: { part: 'CLAUDE.md', not: ['{noiseRe}', '{storyRe}'] }, weight: 3, description: 'What no session needs is not in it', improvement: 'At least one line is news or history. It would be read in every session, for nothing.' },
+        { type: 'part', value: { part: 'CLAUDE.md', maxLines: 40 }, weight: 2, description: 'It has 40 lines or fewer', improvement: 'Cut until it fits.' },
       ],
-      exemplar: '<p>A short file: one line of purpose, two or three on voice, three rules, four folders. Claude answers <code>YES</code> to all five checks.</p>',
+      exemplar: '<p>Twelve to twenty lines: the purpose, the voice, three rules, four folders, and the rules you made earlier. Two lines of the pile are missing, on purpose.</p>',
     },
     theoreticalTest: {
       id: 'ch03-test-mcq', passThreshold: 80, xpReward: 425, drawCount: 6,
@@ -2457,23 +2530,34 @@ contradicts another file. Don't change anything.</code></pre>
     ],
     practicalTest: {
       id: 'ch02-test',
+      outcome: 'After this chapter you can keep what your company knows in a few small files, and see in an answer that Claude used them.',
       scenarioType: 'email', scenarioFrom: 'Dr. Elena Vasquez', scenarioRole: 'Chief Strategist', scenarioAvatar: '👩‍🏫',
-      scenario: 'From: elena.vasquez@kedashcorp.com\nSubject: A Business Brain for Support\n\nThe support team needs its own Business Brain: a folder `.business-brain` inside `kedash-support` with three short files. Our voice, our customers, our words. Then we see if it works: Claude drafts a customer reply that follows your voice and uses your words.\n\nFor the customers, use our flagship accounts, each with the person we talk to: Northcliff Systems (Dana Okonkwo), Veldt & Harrow (Tomás Reyes), Brightline Manufacturing (Yuki Ashida). Names matter. Spell them exactly.',
-      task: 'Make the three Business Brain files.',
+      scenario: 'From: elena.vasquez@kedashcorp.com\nSubject: A Business Brain for Support\n\nThe support team needs its own Business Brain: a folder `.business-brain` inside `kedash-support` with three short files. Our voice, our customers, our words. Then we see if it works: a customer asks something that only we can answer.\n\nOur words: a seat is a paid place for one person. A guest seat is free for {free}, for somebody who only helps for a while. A workspace is the place where one team works together.\n\nFor the customers, use our flagship accounts, each with the person we talk to: Northcliff Systems (Dana Okonkwo), Veldt & Harrow (Tomás Reyes), Brightline Manufacturing (Yuki Ashida). Names matter. Spell them exactly.\n\nThe voice is yours to write down. You have read enough of our replies by now.',
+      task: 'Make the three Business Brain files, and write the rules for the voice yourself.',
+      slots: {
+        free: ['30 days', '14 days', '60 days'],
+        days: ['30', '14', '60'],
+      },
       steps: [
-        'Ask Claude: `Create a folder .business-brain with three short files, 4 to 6 lines each. brand-voice.md: our voice is warm, clear and technical, with no jargon and no blame. client-profiles.md: one line each for Northcliff Systems (contact Dana Okonkwo), Veldt & Harrow (contact Tomás Reyes) and Brightline Manufacturing (contact Yuki Ashida), all mid-size companies. Name the contact, say what the company does and how they like our replies. This is practice, so make those details up. glossary.md: what we mean by workspace, tenant and seat.`',
-        'Read the three files. Change what you would say differently. Claude will follow what they say, not what you meant.',
+        { do: 'Ask Claude in your own words for the folder `.business-brain` with two files: `glossary.md` with our words and what they mean, and `client-profiles.md` with our customers. Everything you need is in Elena\'s email. Claude has not read it.', see: 'Two short files. Check the names and the number of days, letter by letter.', by: [2, 3] },
+        { do: 'Now the voice. Write at least three rules that somebody could check in a finished text. "Be nice" can\'t be checked. "Use the first name" can. Have them saved as `brand-voice.md` in the same folder.', see: 'Your rules, one on each line.', by: [1] },
+        { do: 'Try it. Type `/clear`, and ask Claude something that is only in these files, such as what a guest seat costs. Tell it to look in `.business-brain`.', see: 'An answer with your number in it, in your voice. If Claude guesses instead, the file is not clear enough.', by: [4] },
       ],
-      hint: 'A folder that starts with a dot can be hidden on your computer. Ask Claude to show you what is in it. Three files need no folders of their own yet, such as `brand/`. For daily use, add one line to CLAUDE.md that points to them. The command below names them itself.',
+      hint: 'Claude follows what the files say, not what you meant. Read each line and ask: could a new colleague misunderstand this?',
+      stuck: [
+        { when: 'You can\'t see the folder on your computer.', fix: 'A name that starts with a dot is often hidden. Ask Claude to show you what is in `.business-brain`.' },
+        { when: 'The answer has the wrong number of days.', fix: 'Compare `glossary.md` with the email. Claude repeats what the file says.' },
+        { when: 'Your rules don\'t count as three.', fix: 'Put each rule on a line of its own.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 450,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Draft a one-paragraph reply to a customer who asks how to add a colleague to their account. Follow .business-brain/brand-voice.md and use at least one term from .business-brain/glossary.md. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: brand-voice.md has rules for our voice. Check 2: client-profiles.md describes three customers. Check 3: glossary.md explains at least three terms. Check 4: your reply uses a term from the glossary, and you name it. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "A customer asks: Can a freelancer join our workspace for a while, and what does that cost? Write a one-paragraph reply. Follow the files in .business-brain. Put the reply between a line === reply === and a line === end ===. Show these files word for word: .business-brain/brand-voice.md, .business-brain/client-profiles.md, .business-brain/glossary.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'brand-voice.md has rules for your voice', weight: 2 },
-        { type: 'check', value: 2, description: 'client-profiles.md describes three customers', weight: 2 },
-        { type: 'check', value: 3, description: 'glossary.md explains three terms', weight: 2 },
-        { type: 'check', value: 4, description: 'Claude\'s reply uses one of your words', weight: 2 },
+        { type: 'part', value: { part: '.business-brain/brand-voice.md', re: '^\\s*(?:[-*]|\\d+[.)]|[A-Z"])[^\\n]{12,}', min: 3 }, weight: 2, description: 'brand-voice.md has at least three rules', improvement: 'Write each rule on its own line, as a full sentence.' },
+        { type: 'part', value: { part: '.business-brain/client-profiles.md', re: ['Northcliff', 'Dana Okonkwo', 'Veldt', 'Tom[aá]s Reyes', 'Brightline', 'Yuki Ashida'] }, weight: 2, description: 'client-profiles.md has the three customers, spelled exactly', improvement: 'Compare the names with Elena\'s email.' },
+        { type: 'part', value: { part: '.business-brain/glossary.md', re: ['\\bseat\\b', 'guest seat', 'workspace', '\\b{days}\\b'] }, weight: 2, description: 'glossary.md explains our words', improvement: 'One of the words, or the number of days, is missing.' },
+        { type: 'part', value: { part: 'reply', re: ['guest', '\\b{days}\\b'] }, weight: 3, description: 'The reply uses what only your files know', improvement: 'Claude did not find the answer in your files. Is it clear in `glossary.md`?' },
       ],
-      exemplar: '<p>A warm one-paragraph reply that says "seat" or "workspace" the way your glossary does, then four times <code>YES</code>.</p>',
+      exemplar: '<p>The reply offers a guest seat and names the right number of days. Claude could not have known that without your glossary.</p>',
     },
     theoreticalTest: {
       id: 'ch02-test-mcq', passThreshold: 80, xpReward: 450, drawCount: 6,
@@ -2672,7 +2756,7 @@ contradicts another file. Don't change anything.</code></pre>
       },
       {
         id: 'ch04-l02', title: 'What Belongs Where', xpReward: 85, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>The Decision Rule</h2>
 <p>Put each thing in one place only. If the same rule stands in two files, one of them will be out of date some day. This table is the Kedash method in short:</p>
@@ -2720,25 +2804,37 @@ contradicts another file. Don't change anything.</code></pre>
     ],
     practicalTest: {
       id: 'ch04-test',
+      outcome: 'After this chapter you can decide where a piece of knowledge belongs, so that Claude has it when it needs it and not before.',
       scenarioType: 'jira', scenarioFrom: 'Dele Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
-      scenario: 'KEDASH-CX-19 · Where does it belong?\n\nWe want Claude to remember seven things. For each one, tell me which memory layer it belongs in, and why, in one short line. The layers: **User** (your own CLAUDE.md, for everything you do), **Project** (the CLAUDE.md of this folder), **Business Brain**, or **Skill**.\n\n1. In this folder, replies follow the files in `templates`\n2. Our brand voice guide\n3. The steps to handle a disputed payment, every time one comes in\n4. In this folder, cancellations go to #cx-escalations\n5. Who our six biggest customers are and what bothers them\n6. You like short answers in British English, whatever you work on\n7. The steps to write the weekly customer update\n\nAbout item 5: those names are extremely important to the CEO. Personally.',
+      scenario: 'KEDASH-CX-19 · Where does it belong?\n\nWe want Claude to remember seven things. For each one, tell me which memory layer it belongs in, and why, in one short line. The layers: **User** (your own CLAUDE.md, for everything you do), **Project** (the CLAUDE.md of this folder), **Business Brain**, or **Skill**.\n\n{items}\n\nAbout our biggest customers: those names are extremely important to the CEO. Personally.',
       task: 'Sort the seven items into the four layers and save your list as `memory-layers.md`.',
+      freshOnFail: true,
+      slots: {
+        items: ['1. In this folder, replies follow the files in `templates`\n2. Our brand voice guide, four pages\n3. How to handle a disputed payment, every time one comes in\n4. Here, cancellations go to #cx-escalations\n5. Who our six biggest customers are and what bothers them\n6. You like short answers in British English, whatever you work on\n7. How the weekly customer update is written', '1. How to welcome a new customer, from the first call to the first invoice\n2. You want dates written as 24 December, in everything you do\n3. Who our six biggest customers are and what bothers them\n4. Nobody changes `prices.csv` in this folder without asking\n5. How to check an invoice against an order\n6. New drafts go in the folder `drafts`, next to this one\n7. What our product names mean, and which ones are old', '1. The words we never use with customers, and why\n2. File names in this folder start with the date\n3. How to prepare the Monday meeting\n4. You read on a small screen and always want short lines\n5. How to turn a complaint into a help page\n6. Who our six biggest customers are and what bothers them\n7. Replies written here end with the ticket number'],
+        project: ['14', '46', '27'],
+        brain: ['25', '37', '16'],
+        skill: ['37', '15', '35'],
+        user: ['6', '2', '4'],
+      },
       steps: [
-        'Decide for yourself first. For each item, pick User, Project, Business Brain or Skill, and think of a short reason.',
-        'Tell Claude what is coming: `I will send you seven numbered lines in my next message. Save them, word for word, as memory-layers.md in the kedash-support folder, not in your own memory. Do not write anything until you have them.`',
-        'Now send your seven lines in one message. A line looks like this: `1. Project: this rule is only for this folder.` You can type them one after the other, or write them in Notepad first and paste them.',
+        { do: 'Decide for yourself first, without asking Claude. Write one line for each item: its number, the layer, and your reason. Then send all seven lines to Claude in one message, and tell it to save them word for word as `memory-layers.md` in this folder.', see: '`memory-layers.md` with your seven lines. Nothing was corrected and nothing was added.', by: [1, 2, 3, 4, 5] },
       ],
-      hint: 'Ask yourself: is it about you, wherever you work? User. Is it a rule for this folder? Project. Is it knowledge about the company? Business Brain. Is it a list of steps you repeat? Skill.',
+      hint: 'The table in the lesson "What Belongs Where" asks the same question of every item: when does Claude need this?',
+      stuck: [
+        { when: 'Claude changes your answers, or starts to give advice.', fix: 'Say that it must only save your lines, word for word.' },
+        { when: 'The file ends up in another place.', fix: 'Claude also has a memory of its own. Say that you want an ordinary file in the folder `kedash-support`.' },
+        { when: 'One group is wrong.', fix: 'Read the lesson "What Belongs Where" again before the next try. You get other items then, so learn the question and not the numbers.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 475,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read memory-layers.md in this folder. It sorts seven items into four memory layers: User, Project, Business Brain and Skill. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: the file is in the kedash-support folder itself, not in a memory folder, and has seven numbered items, each with a layer and a reason. Check 2: items 1 and 4 are in Project. Check 3: items 2 and 5 are in Business Brain. Check 4: items 3 and 7 are in Skill. Check 5: item 6 is in User. End with the code {nonce}.\" --output-format json"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Show these files word for word: memory-layers.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'Seven items, each with a layer and a reason', weight: 2 },
-        { type: 'check', value: 2, description: 'Rules for this folder are in the right layer', improvement: 'Items 1 and 4 only matter in this folder. Which layer is that?', weight: 1 },
-        { type: 'check', value: 3, description: 'Company knowledge is in the right layer', improvement: 'Items 2 and 5 are knowledge about the company. Which layer is that?', weight: 1 },
-        { type: 'check', value: 4, description: 'Steps you repeat are in the right layer', improvement: 'Items 3 and 7 are steps you repeat. Which layer is that?', weight: 1 },
-        { type: 'check', value: 5, description: 'Your own habits are in the right layer', improvement: 'Item 6 is about you, wherever you work. Which layer is that?', weight: 1 },
+        { type: 'part', value: { part: 'memory-layers.md', re: '^\\W*[1-7]\\W+(user|global|personal|project|business brain|brain|skill)\\b\\W+[^\\n]{15,}', min: 7 }, weight: 2, description: 'Seven items, each with a layer and a reason', improvement: 'Each line needs the number, then the layer, then a reason of a few words.' },
+        { type: 'part', value: { part: 'memory-layers.md', re: '^\\W*[{project}]\\W+project\\b', min: 2 }, weight: 2, description: 'What only holds in this folder is in the right layer', improvement: 'You put something that only matters here in another layer. Which layer is read only in this folder?' },
+        { type: 'part', value: { part: 'memory-layers.md', re: '^\\W*[{brain}]\\W+(business )?brain\\b', min: 2 }, weight: 2, description: 'What the company knows is in the right layer', improvement: 'Some knowledge about the company sits in a layer where it is always loaded, or where nobody looks for it.' },
+        { type: 'part', value: { part: 'memory-layers.md', re: '^\\W*[{skill}]\\W+skill\\b', min: 2 }, weight: 2, description: 'Jobs that come back are in the right layer', improvement: 'Some items describe how a job is done. When does Claude need them?' },
+        { type: 'part', value: { part: 'memory-layers.md', re: '^\\W*[{user}]\\W+(user|global|personal)\\b' }, weight: 2, description: 'What is about you is in the right layer', improvement: 'One item follows you into every folder.' },
       ],
-      exemplar: '<p>Seven numbered lines, each with one layer and a reason about where the item is needed: only here, everywhere, or only for one job.</p>',
+      exemplar: '<p>Seven lines. Each reason says when Claude needs the item, not what the item is about.</p>',
     },
     theoreticalTest: {
       id: 'ch04-test-mcq', passThreshold: 80, xpReward: 475, drawCount: 6,
@@ -2889,7 +2985,7 @@ contradicts another file. Don't change anything.</code></pre>
     lessons: [
       {
         id: 'ch07-l01', title: 'Understanding the Context Window Budget', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Every Word Costs</h2>
 <div class="term-shot" data-shot="ch07-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /cost
@@ -2907,7 +3003,7 @@ Usage by model:
 <h3>What takes up space</h3>
 <ul>
   <li>The whole conversation so far, including Claude's own answers</li>
-  <li>Every file Claude opened. A report of 20 pages is around 13,000 tokens</li>
+  <li>Every file Claude opened. A word is ${FACTS.tokens.perWord}, so a report of 8,000 words is around 14,000 tokens</li>
   <li>Your CLAUDE.md, in every session</li>
   <li>The skills you used</li>
 </ul>
@@ -3016,7 +3112,7 @@ Drop the two layouts that we rejected.</code></pre>
       },
       {
         id: 'ch07-l04', title: 'Structuring Long Sessions', xpReward: 90, videos: [],
-        lastVerified: '2026-12-22',
+        lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Big Jobs Over Several Days</h2>
 <p>Some jobs don't fit in one sitting: the yearly report, or a clean-up of 300 help pages. If you keep one conversation open for a week, Claude slowly loses the thread. Give the job a structure instead.</p>
@@ -3040,7 +3136,7 @@ decisions we made. Half a page at most.</code></pre>
   <li>Is it getting long, but the job is not finished? <code>/compact</code></li>
   <li>Does anything exist only in the conversation? Put it in a file.</li>
 </ul>
-<div class="callout"><strong>Common mistake.</strong> Going on with yesterday's session because it "knows everything". It also knows every wrong turn. After a night, the cache is cold too, so the long history counts in full again.</div>
+<div class="callout"><strong>Common mistake.</strong> Going on with yesterday's session because it "knows everything". It also knows every wrong turn. After a night the discount from the cache is gone as well, so on any plan the long history counts in full again.</div>
 <p><strong>When not to do this:</strong> for a job you finish before lunch. Then a status file is only extra work.</p>`,
         check: {
           question: 'Your task needs two billing files, but Claude keeps opening others and the session grows. What do you tell it?',
@@ -3057,39 +3153,53 @@ decisions we made. Half a page at most.</code></pre>
     ],
     practicalTest: {
       id: 'ch07-test',
+      outcome: 'After this chapter you can see how full a session is, and choose between going on, /compact and /clear.',
       scenarioType: 'slack', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'Hey, watching the support team\'s Claude usage. Sessions get bloated, by lunch they\'re at 80% context. Try it yourself in `kedash-support`: work a little, look at how full the session is with `/context`, clear it, and look again. Write down both numbers and what you will do from now on.\n\nOne more thing. I\'ve watched one login for three years. Long sessions, all night, never cleared. Do it better.',
-      task: 'Measure a session before and after `/clear`, and save your notes as `session-notes.md`.',
+      scenario: 'Hey, watching the support team\'s Claude usage. Sessions get bloated, by lunch they\'re at 80% context. Try it yourself in `kedash-support`: work a little, look at how full the session is with `/context`, clear it, and look again.\n\nThen tell me what you would do in these three moments, `/clear`, `/compact` or just go on, and why:\n\n{moments}\n\nOne more thing. I\'ve watched one login for three years. Long sessions, all night, never cleared. Do it better.',
+      task: 'Measure a session before and after `/clear`, decide three cases, and save it all as `session-notes.md`.',
+      freshOnFail: true,
+      slots: {
+        moments: ['A. The newsletter is finished. Now you start on the invoices.\nB. You are halfway through the yearly report. The session is at 85% and Claude gets slow.\nC. The session is at 10%. You have one more question about the letter you are both looking at.', 'A. You are comparing five contracts and two are done. The session is nearly full.\nB. The letter is almost ready and the session is at 12%. You want one sentence changed.\nC. Claude believes that the year ends in December. You have corrected it three times, and it keeps coming back.', 'A. The session is at 15%. You want to know what Claude meant in its last answer.\nB. Yesterday you two planned a party in this window. Today you write to a customer.\nC. Forty tickets are sorted, sixty to go, by rules you worked out together. The session is at 80%.'],
+        clear: ['A', 'C', 'B'],
+        compact: ['B', 'A', 'C'],
+        on: ['C', 'B', 'A'],
+      },
       steps: [
-        'Give the session some work. Ask Claude: `Read every file in this folder and tell me what each one is for.`',
-        'Type `/context`. Write down the total number of tokens, near the top. That is your "before".',
-        'Type `/clear`, then `/context` again. Write down the new total. That is your "after".',
-        'Copy this message, and change 41k and 23k to your own two numbers before you press Enter: `Create session-notes.md with three headings. "## Before": 41k tokens. "## After": 23k tokens. "## Strategy": I use /clear when I start a new task. I use /compact when the task goes on but the session is full.`',
+        { do: 'Give the session some work: ask Claude to read every file in this folder and to tell you what each one is for. Then type `/context`, and copy the line with the total number of tokens.', see: 'A line with two numbers: what is used, and how much room there is.', by: [1] },
+        { do: 'Type `/clear`, then `/context` again. Copy the new line.', see: 'A smaller first number. It is not zero: Claude always brings its own instructions and your `CLAUDE.md`.', by: [2] },
+        { do: 'Have it all saved as `session-notes.md`: the word Before with your first line, the word After with your second line, and then A, B and C. For each, write your choice first and then your reason.', see: '`session-notes.md` with two real lines and three decisions of your own.', by: [1, 2, 3, 4, 5] },
       ],
-      hint: '`/clear` starts with an empty session. `/compact` keeps a summary and goes on. The command below also shows a third way to save: `--model haiku` uses the smallest, cheapest model for a small job.',
+      hint: 'Ask one question in each case: does Claude still need what was said in this session? The lesson "/compact and Summaries" has a table.',
+      stuck: [
+        { when: 'You can\'t copy from the terminal.', fix: 'Select the line with the mouse. On Windows, press Enter or the right mouse button. On a Mac, press Cmd+C.' },
+        { when: 'The two numbers are almost the same.', fix: 'The session had too little to read. Ask Claude to read all files first, and look again.' },
+        { when: 'A decision is marked wrong.', fix: 'Think about what gets lost with your choice, and whether you still need it. The next try has other cases.' },
+      ],
       minLength: 0, passThreshold: 80, xpReward: 500,
-      evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read only session-notes.md and sum it up in one sentence. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: it has the headings Before, After and Strategy. Check 2: Before and After each have a number, and the After number is lower. Check 3: Strategy says when to use clear and when to use compact. End with the code {nonce}.\" --model haiku --output-format json", "modelIncludes": "haiku"},
+      evidence: { accept: ['headless-run'], prompt: 'claude -p "Show these files word for word: session-notes.md. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
       criteria: [
-        { type: 'check', value: 1, description: 'Your notes have the three headings', weight: 1 },
-        { type: 'check', value: 2, description: 'You measured before and after, and after is lower', weight: 2 },
-        { type: 'check', value: 3, description: 'Your strategy says when to clear and when to compact', weight: 2 },
+        { type: 'part', value: { part: 'session-notes.md', re: ['before[\\s\\S]{0,300}?\\d[\\d.,]*\\s*[km]?\\s*(/|of\\b|tokens)', 'after[\\s\\S]{0,300}?\\d[\\d.,]*\\s*[km]?\\s*(/|of\\b|tokens)'] }, weight: 2, description: 'Both lines from /context are in it', improvement: 'Copy the whole line with the tokens, both times.' },
+        { type: 'part', value: { part: 'session-notes.md', less: ['after', 'before'] }, weight: 1, description: 'The session was smaller after /clear', improvement: 'Did you copy the second line after `/clear`?' },
+        { type: 'part', value: { part: 'session-notes.md', re: '^\\W*{clear}\\b\\W+/?clear\\b\\W+[^\\n]{15,}' }, weight: 2, description: 'You clear when the old talk is no longer needed', improvement: 'In one case nothing in the old conversation helps any more, or it gets in the way. Look for it again.' },
+        { type: 'part', value: { part: 'session-notes.md', re: '^\\W*{compact}\\b\\W+/?compact\\b\\W+[^\\n]{15,}' }, weight: 2, description: 'You compact when the same job goes on in a full session', improvement: 'In one case Claude still needs what you decided, but there is no room.' },
+        { type: 'part', value: { part: 'session-notes.md', re: '^\\W*{on}\\b\\W+(just )?(go(ing)? on|carry on|continue|nothing|keep going)\\b\\W+[^\\n]{15,}' }, weight: 2, description: 'You leave a session alone when there is no problem', improvement: 'In one case there is nothing to solve. Write "go on" and your reason.' },
       ],
-      exemplar: '<p>Two real numbers from <code>/context</code>, the second one lower, and two sentences: when you clear, and when you compact.</p>',
+      exemplar: '<p>Two real lines from <code>/context</code>, and three choices. Each reason says what Claude would lose or keep.</p>',
     },
     theoreticalTest: {
       id: 'ch07-test-mcq', passThreshold: 80, xpReward: 500, drawCount: 6,
       questionPool: [
         {
           id: 'ch07-q01', type: 'single',
-          prompt: 'How big is the context window of ' + FACTS.opus.name + ', ' + FACTS.sonnet.name + ' and ' + FACTS.haiku.name + '?',
+          prompt: 'At nine you typed a rule. Now it is noon, you have opened 60 files with Claude, and the rule is forgotten. All current models have a very large window. Why did it happen anyway?',
           options: [
-            FACTS.opus.context + ' tokens for ' + FACTS.opus.name + ', and less for the other two',
-            '100K tokens, and more if you pay for a larger plan',
-            'No limit, because Claude Code loads files when needed',
-            FACTS.opus.context + ' tokens for each of them, on every plan',
+            'The window is large only at night, when fewer people use Claude',
+            'The rule was too short, and Claude keeps only the long messages',
+            'Claude forgets each message after an hour, on every plan',
+            'Even a large window fills up, and early details fade among the rest',
           ],
           correctIndexes: [3],
-          explanation: 'Lesson "Understanding the Context Window Budget": all three have the same large window. It still fills up in long sessions, so a lean session keeps the quality high.',
+          explanation: 'Lesson "Understanding the Context Window Budget": a big desk is still a messy desk when it is full. Keep a rule that must hold in CLAUDE.md, and start a new session for a new job.',
         },
         {
           id: 'ch07-q02', type: 'multi',

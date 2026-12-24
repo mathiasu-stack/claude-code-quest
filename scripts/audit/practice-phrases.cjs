@@ -152,8 +152,64 @@ module.exports = {
   },
   'ch04-l01#2': { pass: ['/memory'], fail: ['memory', '/context', '/memories', 'show me your notes'] },
   'ch04-l02#3': {
-    pass: ['Remember that Sarah gets the difficult cases until 12 June because Jordan is on holiday', 'Please note: until June 12 Jordan is away, send escalations to Sarah', 'Save this to memory: Sarah instead of Jordan until the 12th of June', 'Don\'t forget: difficult cases go to Sarah until 12 June'],
-    fail: ['Jordan is on holiday until 12 June, difficult cases go to Sarah', 'Remember that difficult cases go to Sarah', 'Remember that Jordan is on holiday until 12 June', 'Add to CLAUDE.md: remember, until 12 June cases go to Sarah'],
+    pass: ['Write in CLAUDE.local.md that Sarah gets the difficult cases until 12 June because Jordan is on holiday', 'claude.local.md: until June 12 Jordan is away, send escalations to Sarah', 'Please add to my CLAUDE.local.md, not to the shared CLAUDE.md: difficult cases go to Sarah until the 12th of June'],
+    fail: ['Remember that Sarah gets the difficult cases until 12 June', 'Add to CLAUDE.local.md: difficult cases go to Sarah', 'Add to CLAUDE.local.md that Jordan is on holiday until 12 June', 'Add to CLAUDE.md: until 12 June cases go to Sarah'],
+  },
+  'ch05-l01#2': {
+    pass: ['Check signup.html and tell me what is broken. Don\'t change anything.', 'What is wrong with the signup page? Only look, no changes please', 'Read the sign-up page and list all problems, do not fix anything', 'please look for mistakes in signup.html without editing it'],
+    fail: ['Fix the signup page', 'Look at signup.html', 'Look at signup.html and fix everything that is wrong', 'What is wrong with signup.html? Repair it', 'Tell me what is broken, do not change anything'],
+  },
+  'ch05-l02#3': {
+    pass: ['Put this in CLAUDE.md: all emails end with "Your Kedash Support Team"', 'Write in claude.md that every mail must always close with Your Kedash Support Team', 'Add to CLAUDE.md: always sign emails with "Your Kedash Support Team"'],
+    fail: ['Always end emails with "Your Kedash Support Team"', 'Add the rule to CLAUDE.md', 'Add to CLAUDE.md: end this email with Your Kedash Support Team', 'Write our sign-off in CLAUDE.md for every email'],
+  },
+  'ch05-l03#3': {
+    pass: ['In poster.txt the day should be Thursday, not Tuesday. Don\'t touch the date or the title.', 'Change Tuesday to Thursday in poster.txt, nothing else', 'poster.txt: replace Tuesday with Thursday. Only that word, keep the rest.'],
+    fail: ['Change the day to Thursday and leave the rest', 'Fix the day on the poster', 'Change Tuesday to Thursday in poster.txt please', 'Same job as before with the poster, Thursday, keep the title'],
+  },
+  'ch06-l05#1': {
+    pass: ['The reply mentions the order number', 'The answer has no more than 100 words', 'The letter never says "unfortunately"', 'The text contains the date when the money arrives', 'the email starts with the name of the customer', 'Is the answer shorter than 80 words?'],
+    fail: ['The answer sounds nice', 'The answer is good and has under 80 words', 'The text is easy to read', 'The reply should be of high quality', 'Is it short?'],
+  },
+  'ch12-l03#1': {
+    pass: ['Correct the spelling in lunch-menu.txt: it should be Tomato soup', 'In the lunch menu, change Tomatoe to Tomato', 'fix "Tomatoe" in the menu for friday, it is written tomato'],
+    fail: ['Make a plan to correct Tomatoe to Tomato in lunch-menu.txt', 'Fix the spelling mistake in the menu', 'Change Tomatoe to Tomato please'],
+  },
+  'ch12-l05#4': {
+    pass: ['Please make a backup of old-letters before you do anything else', 'Copy the whole folder old-letters first', 'Make a copy of old-letters. Don\'t delete anything yet.', 'First back up the folder old-letters'],
+    fail: ['Clean up the folder old-letters', 'Copy the folder old-letters please', 'Make a copy of old-letters and delete the old letters', 'Do not delete anything yet in old-letters'],
+  },
+  'ch11-l03#3': {
+    pass: ['First copy report.md to report-old.md, then run weekly-report', 'Save report.md under another name and then use the skill', 'Make a backup of report.md. After that, run the weekly-report skill.', 'Rename report.md to report-week-50.md, then start weekly-report'],
+    fail: ['Run weekly-report', 'Copy report.md to report-old.md', 'Run the skill weekly-report and then copy report.md', 'Keep the numbers for Tania'],
+  },
+  'ch11-l05#3': {
+    pass: ['Replace Ms. Novak with a placeholder in the plugin', 'Take out the name Novak everywhere in the plugin and write "Dear customer"', 'In templates/refund.md change "Dear Ms. Novak" to "Dear [name]"'],
+    fail: ['Share the plugin with Stan', 'Change Ms. Novak in the plugin', 'Replace Ms. Novak with Mr. Weber in the plugin letter'],
+  },
+  'ch03-l02#3': {
+    pass: ['Write in CLAUDE.md: do not use the word cheap', 'Put the rule "never say cheap" into CLAUDE.md', 'add to claude.md that our texts must avoid the word "cheap"'],
+    fail: ['NEVER USE THE WORD CHEAP', 'Add the rule about words to CLAUDE.md', 'Put the rule about cheap and all 40 files into CLAUDE.md, never forget it'],
+  },
+  'ch03-l04#3': {
+    pass: ['Write in ~/.claude/CLAUDE.md that I like short answers', 'Add to the CLAUDE.md in my home folder: keep it brief', 'Put "concise answers" in my personal CLAUDE.md', 'Add "short answers please" to my global claude file'],
+    fail: ['Add to CLAUDE.md: keep your answers short', 'Add to CLAUDE.local.md: short answers in all my folders', 'Add my wish to ~/.claude/CLAUDE.md'],
+  },
+  'ch02-l02#1': {
+    pass: ['Write in decisions.md that we will not build a mobile app', 'Add to product/decisions.md: no mobile app, decided in the last meeting', 'In the decisions file, note that Kedash decided against a mobile app'],
+    fail: ['Add to clients/overview.md: we will not build a mobile app', 'Write in decisions.md what we said about the app', 'We will not build a mobile app', 'Add "no mobile app" to all four files, also decisions.md'],
+  },
+  'ch02-l03#2': {
+    pass: ['Remove the price from decisions.md and write "see prices.csv" there', 'In the Business Brain, change that line so that it points to prices.csv', 'Take the 17 euros out of decisions.md and refer to the price list'],
+    fail: ['Change 17 to 19 in decisions.md', 'Fix the price in the Business Brain', 'The price is 19, see prices.csv'],
+  },
+  'ch04-l01#3': {
+    pass: ['Write in the CLAUDE.md of this folder that every refund letter begins with the order number', 'Add to CLAUDE.md: order number in the first line of refund letters', 'put this in claude.md: the order number goes at the top of each refund letter'],
+    fail: ['Remember to put the order number in the first line', 'Add to ~/.claude/CLAUDE.md: order number in the first line', 'Add to CLAUDE.md: always mention the order number'],
+  },
+  'ch09-l02#2': {
+    pass: ['Write in feedback.md: Mrs. Novak was counted twice. Fix: count customers and not letters', 'Add a note: Claude counted one customer two times, so count each customer once', 'notes/feedback.md: counted Mrs Novak double because of two letters, count the customers, not the letters'],
+    fail: ['Add to feedback.md that counting did not work at first', 'Add to notes/feedback.md: Mrs. Novak was counted twice', 'Mrs Novak counted twice, it was fine in the end', 'Write that we should count customers in feedback.md'],
   },
   'ch12-l05#1': { fail: ['stop', 'esc', 'no wait stop', '/rewind', '/clear'] },
   'ch12-l05#2': { pass: ['/rewind', '/undo', '/checkpoint'], fail: ['undo', '/clear', '/exit', 'put it back'] },

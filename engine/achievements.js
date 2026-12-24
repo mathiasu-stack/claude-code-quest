@@ -6,14 +6,14 @@ const ACHIEVEMENTS = [
   { id: 'quiz-first', icon: '📝', label: 'Read the Question', description: 'Pass a chapter Quiz on your first try.' },
   { id: 'perfectionist', icon: '💎', label: 'Perfectionist', description: 'Score 100% on a chapter test.' },
   { id: 'chapter-clear', icon: '📚', label: 'Module Complete', description: 'Finish all lessons and the test of a chapter.' },
-  { id: 'practice-chapter', icon: '⌨️', label: 'Hands on the Keys', description: 'Do every practice of one chapter.' },
+  { id: 'practice-chapter', icon: '⌨️', label: 'Hands on the Keys', description: 'Do every practice of one chapter in the simulated terminal.' },
   { id: 'verified-run', icon: '🛡️', label: 'Seen to Work', description: 'Pass a Hands-on test that the game ran itself.' },
   { id: 'garden-5', icon: '🌷', label: 'Green Thumb', description: 'Do five jobs in the Prompt Garden.' },
   { id: 'garden-17', icon: '🌳', label: 'Head Gardener', description: 'Do all 17 jobs in the Prompt Garden.' },
   { id: 'own-desk', icon: '🪴', label: 'Settled In', description: 'Buy five things from the Desk Shop.' },
   { id: 'case-file', icon: '🗂️', label: 'Case Closed', description: 'Find and read all nine pages of the case file.' },
   { id: 'side-quest', icon: '🌙', label: 'Night Shift', description: 'Pass the optional chapter, Remote & Headless Claude Code.' },
-  { id: 'graduated', icon: '🎓', label: 'VP of AI', description: 'Pass every chapter of the main course.' },
+  { id: 'graduated', icon: '🎓', label: 'All the Way Through', description: 'Pass every chapter of the main course, by Quiz or Hands-on test.' },
   // No longer given (beta, 2026-12-24): a course of a few hours should not ask for
   // 30 days in a row. Whoever has one keeps it.
   { id: 'streak-3', retired: true, icon: '🔥', label: 'Warming Up', description: '3-day learning streak.' },

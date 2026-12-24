@@ -2206,7 +2206,7 @@ function registerRoomBuilders() {
         try {
           if (!Story.getFlag?.('playbookComplete')) {
             Story.setFlag?.('playbookComplete');
-            showHintToast('📦 Your Playbook is complete: 15 files, one per chapter. It runs without you in the room. That was the whole point.');
+            showHintToast('📦 Your Playbook is complete: 15 files, one per chapter. You made every one of them.');
           }
         } catch {}
       },
@@ -2225,7 +2225,7 @@ function registerRoomBuilders() {
       isUnlocked: () => isTestDone('ch17-test'),
       stepLabel: () => {
         const ref = getObjectiveRef();
-        return ref?.chapterId === CAPSTONE_ID ? (ref.kind === 'test' ? 'Build your first product' : `Final chapter: ${_stepTitle(ref)}`) : '';
+        return ref?.chapterId === CAPSTONE_ID ? (ref.kind === 'test' ? 'Plan and try your first product' : `Final chapter: ${_stepTitle(ref)}`) : '';
       },
       lockedText: () => `Product Lab, for the final chapter. ${capstoneMissing(true)}`,
       onInteract: () => {
@@ -2261,7 +2261,7 @@ function registerRoomBuilders() {
         try {
           if (!Story.getFlag?.('productLabOpen')) {
             Story.setFlag?.('productLabOpen');
-            showHintToast('🛠 The Product Lab is open. Build any of 18 real products at the bench in reception. Each one runs without you in the room.');
+            showHintToast('🛠 The Product Lab is open. Plan any of the 18 products at the bench in reception and put its pieces together.');
           }
         } catch {}
       },
@@ -2602,7 +2602,7 @@ function openPlaybookInventory(pieces) {
     (own ? `\n\nA self-reported piece has a dashed outline: you pasted the answer, the game did not see the run. In the downloaded game, let the game run that hands-on test itself and the piece turns solid gold.` : '') +
     (done < all
       ? `\n\nTo add a file, take the hands-on test at the end of its chapter. When you pass, it goes on this board by itself. The Quiz also finishes a chapter, but adds no file.`
-      : `\n\nComplete. It runs without you in the room. That was the whole point.`);
+      : `\n\nComplete. Every file here is one you made and used at least once.`);
   try { openDocument({ title: 'Your Playbook', body }); } catch {}
 }
 
@@ -5276,7 +5276,7 @@ function showIntro() {
     <p>The job is to learn to work with Claude Code. Each colleague teaches you one short lesson, then sends you to the next.</p>
     <p data-keys></p>
     <p><strong>Start with Linda</strong>, straight ahead of you. The arrow at the top of the screen always points to the next person.</p>
-    <p class="intro-need">Unofficial training game, not affiliated with or endorsed by Anthropic. Lessons and quizzes work on any device. The hands-on tests need a computer, Claude Code installed, and a paid Claude plan or API credit.
+    <p class="intro-need">Unofficial training game, not affiliated with or endorsed by Anthropic. Lessons and quizzes work on any device. The hands-on tests need a computer, Claude Code installed, and a paid Claude plan or API credit. Quizzes show that you know how it works; only the hands-on tests show that you have done it.
       <button type="button" class="link-btn" data-about hidden>About and what you need</button></p>
     <button class="btn-primary intro-btn">Let's go</button>
     </div>`;
@@ -5342,8 +5342,8 @@ function queueNpcHandoff(delay = 350) {
     else if (pending) {
       // The final chapter has no teacher to say it.
       const next = getObjectiveRef();
-      showHintToast(next ? `🛠 Well done. Next at this bench: “${next.kind === 'test' ? 'build your first product' : _stepTitle(next)}”.`
-        : '🎉 You shipped it. Marcus is waiting for you in the IT room on this floor.');
+      showHintToast(next ? `🛠 Well done. Next at this bench: “${next.kind === 'test' ? 'plan and try your first product' : _stepTitle(next)}”.`
+        : '🎉 That was the last chapter. Marcus is waiting for you in the IT room on this floor.');
     }
   }, delay);
 }
@@ -5825,7 +5825,7 @@ function pendingSceneFor(npc) {
   // the post-finale lobby closes the loop.
   if (npc.id === 'marcus' && !Story.sceneSeen('marcusDoor')) {
     const progress = getProgress();
-    // ch17 ("Build Your First Product") is now the capstone — the finale is
+    // ch17 ("Plan and Try Your First Product") is now the capstone — the finale is
     // earned by shipping a real product, not by ch16's headless-deploy. (ch17
     // opens after ch15; chapter 16 is optional.)
     if (window.Progress?.isTestCleared?.(progress, 'ch17-test')) return 'marcusDoor';
@@ -6094,6 +6094,8 @@ function _playEpilogueTitleCard() {
   setTimeout(() => {
     showTitleCard({
       text: 'THE KEDASH PROTOCOL',
+      subtext: window.Scoring?.getPassSummary?.().text || undefined,   // what was practised, and what was only read
+      holdMs: 4200,
       onDone: () => {
         if (fade) fade.classList.remove('opaque');
         inputLocked = false;

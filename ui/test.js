@@ -1,8 +1,11 @@
 // ── Dual-track test view ─────────────────────────────────────────────────
 // Each chapter exposes two evaluation paths:
-//   • Hands-on test: the player builds something in their practice folder and
-//                  runs one command; Claude looks at it and answers fixed
-//                  checks plus this attempt's code. Graded on that answer only.
+//   • Hands-on test: the player makes something in their practice folder, in
+//                  their own words, and runs one command. The run uses it once and
+//                  prints the files; the GAME judges what was printed (criteria of
+//                  type part and diff in engine/evaluator.js). Claude is never
+//                  asked whether the work is good. The attempt's code also picks
+//                  the details of the task (Evaluator.fillTest).
 //                  Pasted = "self-reported" (60 % of the points, outlined Playbook
 //                  piece); run by the local server = "verified" (all of it). A
 //                  verified run can upgrade an earlier self-reported pass.
@@ -28,16 +31,16 @@ const PLAYBOOK_PIECES = {
   ch04: 'your memory map',
   ch05: 'your first saved prompt',
   ch06: 'a rule for safe edits',
-  ch07: 'your session habits',
+  ch07: 'your notes on a full session',
   ch08: 'your first skill',
   ch09: 'a skill that learns',
   ch10: 'your model choices',
   ch11: 'your own slash command',
-  ch12: 'a plan-first rule',
+  ch12: 'a plan you corrected',
   ch13: 'an MCP connection',
   ch14: 'a subagent',
   ch15: 'your guardrails',
-  ch16: 'a job that runs by itself',
+  ch16: 'a job that runs from one line',
 };
 
 // Every test needs one real `claude -p … --output-format json` run with this
@@ -86,17 +89,7 @@ function stepHtml(text) {
     blocks.push(c);
     return `\u0001${blocks.length - 1}\u0001`;
   }));
-  return out.replace(/\u0001(\d+)\u0001/g, (_, i) => `<pre class="brief-say"><code>${_storyEscapeHtml(blocks[i])
-    .replace(PRODUCT_SLOT, `<span class="brief-product">${PRODUCT_SLOT}</span>`)}</code></pre>`);
-}
-// Chapter 17 fills this in with the product the player picks.
-const PRODUCT_SLOT = '(your product)';
-
-// What Claude wrote in the run: escape everything, show `code`, drop stray marks.
-function claudeText(text) {
-  return _storyEscapeHtml(text).split(/(`[^`]+`)/).map((part, i) => i % 2
-    ? `<code>${part.slice(1, -1)}</code>`
-    : part.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`/g, '')).join('');
+  return out.replace(/\u0001(\d+)\u0001/g, (_, i) => `<pre class="brief-say"><code>${_storyEscapeHtml(blocks[i])}</code></pre>`);
 }
 
 // The one card above the answer box: who is asking, what they want, what to
@@ -104,7 +97,7 @@ function claudeText(text) {
 function buildBrief(test, nonce, picker = '') {
   const cmd = _storyEscapeHtml(String(test.evidence?.prompt || '').replace(/\{nonce\}/g, nonce || 'YOUR-CODE'));
   const steps = [
-    ...(test.ownStart ? [] : ['Open a terminal, go to your practice folder with `cd kedash-support`, and type `claude`. If the terminal answers "not recognized" or "command not found", Claude Code is not installed yet: open "Need a hand?" below.']),
+    ...(test.ownStart ? [] : [{ do: 'Open a terminal, go to your practice folder with `cd kedash-support`, and type `claude`.', see: 'Claude\'s start screen, with `kedash-support` in it. Something else? Open "Stuck?" below.' }]),
     ...(test.steps || []),
   ];
   return `
@@ -133,25 +126,30 @@ function buildBrief(test, nonce, picker = '') {
       </div>` : ''}
       <h2 class="brief-heading">What to do</h2>
       <ol class="brief-list">
-        ${steps.map(s => `<li>${stepHtml(s)}</li>`).join('')}
-        <li>Show that it works. Close Claude with <code>/exit</code>, so you are back in the terminal, still in <code>kedash-support</code>. Then run this:
+        ${steps.map(s => `<li>${stepHtml(s.do)}${s.see ? `<div class="brief-see"><strong>You should see:</strong> ${stepHtml(s.see)}</div>` : ''}</li>`).join('')}
+        <li>Hand it in. Close Claude with <code>/exit</code>, so you are back in the terminal, still in <code>kedash-support</code>. Then run this:
           <pre class="brief-command"><code>${cmd.replace(/--[\w-]+|KDQ-\w+/g, '<span style="white-space:nowrap">$&</span>')}</code></pre>
-          Claude looks at your work and answers each check. The code at the end is only for this try.</li>
+          ${test.runNote ? `<div class="brief-see">${inlineMd(test.runNote)}</div>` : ''}
+          <div class="brief-see"><strong>You should see:</strong> one long block that starts with <code>{</code>. In it Claude prints your files, and what it made with them. Claude does not judge your work. The game reads what was printed and checks it against the task. The code at the end is only for this try.</div></li>
       </ol>
+      <p class="brief-advice"><strong>Want a second opinion first?</strong> Ask Claude, before the last step, which part of your work is the weakest and why. That is advice. It gives no points, and it can be wrong.</p>
     </section>`;
 }
 
 function buildHelp(test, nonce) {
   return `
     <details class="brief-help">
-      <summary>Need a hand?</summary>
+      <summary>Stuck?</summary>
+      <p class="brief-hint">${inlineMd(test.hint)}</p>
+      ${(test.stuck || []).length ? `<h3>What most often goes wrong here</h3>
+      <dl class="brief-stuck">${test.stuck.map(s => `<dt>${inlineMd(s.when)}</dt><dd>${inlineMd(s.fix)}</dd>`).join('')}</dl>` : ''}
+      <h3>With every test</h3>
       <ul>
-        <li>${inlineMd(test.hint)}</li>
         <li>The terminal says <code>claude</code> is "not recognized" or "command not found"? Claude Code is not on this computer yet. Install it once: in Windows PowerShell paste <code>irm https://claude.ai/install.ps1 | iex</code>, on a Mac or Linux paste <code>curl -fsSL https://claude.ai/install.sh | bash</code>, and press Enter. Wait until it says it is done, then <strong>close the terminal and open a new one</strong>, type <code>cd kedash-support</code> and then <code>claude</code>. The first time, your browser opens so you can sign in (a paid Claude plan or an API key is needed). Still "not recognized" in the new window on Windows? Windows does not know where Claude Code was put. Paste these two lines in PowerShell, press Enter, then open a new window again:<pre class="brief-command"><code>\$currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
 [Environment]::SetEnvironmentVariable('PATH', ("\$currentPath;\$env:USERPROFILE\\.local\\bin" -replace ';+', ';').TrimStart(';'), 'User')</code></pre>The official <a href="https://code.claude.com/docs/en/troubleshoot-install" target="_blank" rel="noopener">install help</a> has the same fix and the one for Mac. The lesson "Installation &amp; Setup" in Chapter 1 explains each step.</li>
         <li>If the terminal says it can't find the file or folder, you are probably in the wrong place. Open a new terminal window and type <code>cd kedash-support</code>.</li>
-        <li>Claude says NO to a check? Open Claude, tell it what is missing, and run the command again. You can try as often as you like.</li>
-        ${nonce ? `<li>Your code is <code>${nonce}</code>. It is already in the command. After a try that does not pass, you get a new one.</li>` : ''}
+        <li>A check did not pass? Repair that part in Claude, and run the command again. You can try as often as you like.</li>
+        ${nonce ? `<li>Your code is <code>${nonce}</code>. It is already in the command. After a try that does not pass, you get a new one${test.freshOnFail ? ', and other questions with it' : '. The task stays the same'}.</li>` : ''}
       </ul>
     </details>`;
 }
@@ -362,7 +360,7 @@ function buildMcqAttempt(theoreticalTest, seen = []) {
 function renderTest(chapterId, targetEl = null) {
   const ch = CURRICULUM.find(c => c.id === chapterId);
   if (!ch) return;
-  const test = ch.practicalTest;
+  let test = ch.practicalTest;
   const theoreticalTest = ch.theoreticalTest || null;
   let progress = window.App.progress;
   // Allow the test to render into a custom container (e.g. the in-world
@@ -386,6 +384,7 @@ function renderTest(chapterId, targetEl = null) {
       window.App.progress = progress;
     }
     nonce = minted.nonce;
+    test = Evaluator.fillTest(test, nonce);   // the code picks the details of this try
   }
 
   // Resolve initial mode — stored preference, falling back to practical.
@@ -414,6 +413,7 @@ function renderTest(chapterId, targetEl = null) {
       <div class="test-header">
         <div class="test-eyebrow">${Icons.chapter(ch.id)} ${ch.title} · Chapter test</div>
         <h1 class="test-title">${name}</h1>
+        ${test.outcome ? `<p class="test-outcome">${inlineMd(test.outcome)}</p>` : ''}
         ${prevResult ? `<div class="prev-result ${prevResult.passed ? 'pass' : 'fail'}">
           ${prevResult.passed ? 'You passed this ✓' : 'Last try: not passed yet'} · Score: ${prevResult.score}%${prevResult.passed && PROOF_LABELS[Progress.testProof(testId, progress)] ? ` · ${PROOF_LABELS[Progress.testProof(testId, progress)]}` : ''}
         </div>` : ''}
@@ -432,7 +432,7 @@ function renderTest(chapterId, targetEl = null) {
           ${Icons.svg('quiz')} Quiz
         </button>
       </div>
-      <p class="test-mode-help">${chapterPaid
+      <p class="test-mode-help">${mode === TEST_MODE_THEORETICAL ? '<strong>The Quiz shows that you know how it works.</strong> It does not show that you have done it: that is what the Hands-on test is for. ' : '<strong>The Hands-on test shows that you have done it</strong>, on your own computer. '}${chapterPaid
         ? `You passed this chapter and earned ${paidPP} of ${fullPP} PP. ${paidPP < fullPP ? `The other ${fullPP - paidPP} PP are for a Hands-on test that the game runs itself (in the downloaded game).` : 'You can still do both tests again for practice.'}`
         : `Pick one. Either one ${ch === CURRICULUM[CURRICULUM.length - 1] ? 'finishes your training' : ch.sideQuest ? 'finishes this optional chapter' : 'unlocks the next chapter'} and earns ${basePP} PP. If the game runs the Hands-on test itself (in the downloaded game), you earn all ${fullPP} PP.`}${ch.capstone ? '' : ' Only the Hands-on test adds a file to your Playbook.'}</p>
     `;
@@ -480,6 +480,7 @@ function renderTest(chapterId, targetEl = null) {
         </div>
         <button class="mpn-dismiss" id="mpn-dismiss" aria-label="Dismiss">${Icons.svg('close')}</button>
       </div>` : ''}
+      ${ch.id === 'ch01' ? '<div id="warm-up-slot"></div>' : ''}
       ${buildBrief(test, nonce, buildTemplatePicker())}
       <section class="verify-box" id="verify-box" hidden></section>
 
@@ -491,6 +492,7 @@ function renderTest(chapterId, targetEl = null) {
       <button class="btn-primary submit-btn" id="submit-test">Hand in →</button>
     `;
     renderShell(innerHtml, 'Hands-on test', prevPracticalResult, test.id);
+    if (ch.id === 'ch01') mountWarmUp(document.getElementById('warm-up-slot'), 'in');
     window.Portraits?.fillFaces(main);
     offerVerifiedRun(ch, test, nonce);
 
@@ -507,19 +509,13 @@ function renderTest(chapterId, targetEl = null) {
     });
 
     // ch17 template picker: shows what the chosen product is made of. The pick is
-    // framing only; the same five checks grade every product.
+    // framing only; the same checks grade every product.
     if (ch.id === 'ch17' && Array.isArray(window.PRODUCT_TEMPLATES)) {
       const kitEl = document.getElementById('ptpl-kit');
       const paint = () => {
         const idx = parseInt(document.querySelector('input[name="product-template"]:checked')?.value || '0', 10);
         const t = window.PRODUCT_TEMPLATES[idx];
         if (t && kitEl) kitEl.innerHTML = `${Icons.svg('box')} <strong>${t.name}</strong> is made of ${t.kit}.`;
-        // The message to copy names the picked product, so it can be sent as it is.
-        main.querySelectorAll('.brief-product').forEach(el => {
-          el.textContent = t ? t.name : PRODUCT_SLOT;
-          const pre = el.closest('pre');
-          pre._ccqCopyText = pre.querySelector('code').textContent;
-        });
       };
       document.querySelectorAll('input[name="product-template"]').forEach(r => r.addEventListener('change', paint));
       paint();
@@ -546,7 +542,7 @@ function renderTest(chapterId, targetEl = null) {
       </label>`).join('');
     return `
       <div class="test-template-picker">
-        <div class="task-label">Pick a product to build</div>
+        <div class="task-label">Pick a product to plan and try</div>
         <p class="ptpl-intro">Choose the one that fits your life and the tools you have. The simplest version, one that only reads and writes files in your folder, is fine. You can build the others later at the Product Lab in reception.</p>
         <div class="ptpl-list">${items}</div>
         <div class="ptpl-kit" id="ptpl-kit"></div>
@@ -679,12 +675,35 @@ const VERIFY_PROBLEMS = {
   'failed': 'The run did not work. Run the command yourself to see what happens, and paste the output.',
 };
 
-async function offerVerifiedRun(ch, test, code) {
-  let info = null;
+async function verifyInfo() {
   try {
     const res = await fetch('/verify-run', { cache: 'no-store' });
-    if (res.ok) info = await res.json();
-  } catch { /* no local server */ }
+    return res.ok ? await res.json() : null;
+  } catch { return null; /* no local server */ }
+}
+
+// Asks the local server for one run, shows the seconds, and hands over the result.
+async function runVerified(testId, code, btn, status, text, box, done) {
+  btn.disabled = true;
+  const t0 = Date.now();
+  const tick = () => { status.textContent = `${text} (${Math.round((Date.now() - t0) / 1000)} s)`; };
+  tick();
+  const timer = setInterval(tick, 1000);
+  let out = null;
+  try {
+    const res = await fetch('/verify-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testId, code }) });
+    out = await res.json();
+  } catch { /* server stopped */ }
+  clearInterval(timer);
+  if (!box.isConnected) return;
+  btn.disabled = false;
+  status.textContent = '';
+  if (out?.ok) done(out);
+  else status.innerHTML = inlineMd(VERIFY_PROBLEMS[out?.reason] || VERIFY_PROBLEMS.failed);
+}
+
+async function offerVerifiedRun(ch, test, code) {
+  const info = await verifyInfo();
   const box = document.getElementById('verify-box');
   if (!info?.available || !box) return;
   box.innerHTML = `
@@ -696,28 +715,94 @@ async function offerVerifiedRun(ch, test, code) {
   Array.from(document.querySelectorAll('.answer-label')).forEach(l => { l.textContent = 'Or paste your answer'; });
   const btn = document.getElementById('verify-run');
   const status = document.getElementById('verify-status');
-  btn.addEventListener('click', async () => {
-    btn.disabled = true;
-    const t0 = Date.now();
-    const tick = () => { status.textContent = `Claude is looking at your folder. This can take a minute or two. Stay on this page. (${Math.round((Date.now() - t0) / 1000)} s)`; };
-    tick();
-    const timer = setInterval(tick, 1000);
-    let out = null;
-    try {
-      const res = await fetch('/verify-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ testId: test.id, code }) });
-      out = await res.json();
-    } catch { /* server stopped */ }
-    clearInterval(timer);
-    if (!box.isConnected) return;
-    btn.disabled = false;
-    status.textContent = '';
-    if (out?.ok) handleTestSubmit(ch, test, out);
-    else status.innerHTML = inlineMd(VERIFY_PROBLEMS[out?.reason] || VERIFY_PROBLEMS.failed);
+  btn.addEventListener('click', () => runVerified(test.id, code, btn, status, 'Claude is working in your folder. This can take a minute or two. Stay on this page.', box, out => handleTestSubmit(ch, test, out)));
+}
+
+// ── The first real run ───────────────────────────────────────────────────
+// Everything before the first test happens in a drawing of a terminal. This is
+// two minutes with the real one: after the install lesson, and again on top of the
+// first test. No grade, no wait, nothing depends on it, and Skip is always there.
+const WARM_UP = {
+  id: 'warm-up',
+  evidence: { accept: ['headless-run'], prompt: 'claude -p "Welcome a new colleague to the Kedash support team in one friendly sentence. Put it between a line === hello === and a line === end ===. Do not change any file. End with the code {nonce}." --output-format json' },
+  criteria: [{ type: 'part', value: { part: 'hello', minChars: 15 }, weight: 1, description: 'Claude wrote a welcome' }],
+};
+
+function mountWarmUp(at, where) {
+  if (!at) return;
+  let box = document.getElementById('warm-up');
+  if (!box) {
+    box = document.createElement('section');
+    box.id = 'warm-up';
+    if (where === 'after') at.after(box); else at.appendChild(box);
+  }
+  box.className = 'brief warm-up';
+  const state = window.App.progress.warmUp;
+  if (Progress.isWarmUpDone(window.App.progress)) {
+    box.innerHTML = `<p class="warm-up-line">${Icons.svg('check')} <strong>Your first real run is done.</strong></p>`;
+    return;
+  }
+  if (state === 'skipped') {
+    box.innerHTML = '<p class="warm-up-line">You skipped the first real run. That is fine. <button type="button" class="link-btn" id="warm-up-open">Do it now, it takes two minutes</button></p>';
+    box.querySelector('#warm-up-open').addEventListener('click', () => { saveWarmUp(''); mountWarmUp(at, where); });
+    return;
+  }
+  const minted = Progress.ensureTestNonce(window.App.progress, WARM_UP.id);
+  if (minted.progress !== window.App.progress) { window.App.progress = minted.progress; Progress.save(minted.progress); }
+  const code = minted.nonce;
+  box.innerHTML = `
+    <h2 class="brief-heading">Your first real run <small>2 minutes, not a test</small></h2>
+    <p>The terminals in the lessons are drawings. This is the real one: one command, one answer from Claude on your own computer. Nothing can break and nothing depends on it. It pays ${Progress.WARM_UP_PP} PP, once.</p>
+    ${isProbablyMobile() ? '<p><strong>On a phone?</strong> This needs a computer with Claude Code. Skip it for now.</p>' : ''}
+    <div id="warm-up-auto" hidden></div>
+    <ol class="brief-list">
+      <li>Open a terminal and run this:
+        <pre class="brief-command"><code>${_storyEscapeHtml(WARM_UP.evidence.prompt.replace('{nonce}', code))}</code></pre>
+        <div class="brief-see"><strong>You should see:</strong> nothing for a few seconds, then one long block that starts with <code>{</code>. Claude's sentence is in it, after the word <code>result</code>. Does it ask you to sign in? Type <code>claude</code>, sign in once, type <code>/exit</code>, and run the command again.</div></li>
+      <li><label for="warm-up-text">Copy the whole block and paste it here.</label>
+        <textarea id="warm-up-text" class="test-textarea" rows="3" placeholder="Paste the output of the command here"></textarea></li>
+    </ol>
+    <div class="warm-up-actions">
+      <button type="button" class="btn-primary" id="warm-up-check">Look at my run</button>
+      <button type="button" class="btn-secondary" id="warm-up-skip">Skip, I'll do it later</button>
+    </div>
+    <div class="verify-status" id="warm-up-status" role="status"></div>`;
+  Lesson.injectCopyButtons(box);
+  const status = box.querySelector('#warm-up-status');
+  const finish = (served) => {
+    const verified = !!served?.receipt && served.receipt.testId === WARM_UP.id;
+    const text = served ? JSON.stringify(served.run) : box.querySelector('#warm-up-text').value;
+    const r = Evaluator.evaluate(text, WARM_UP.criteria.concat(evidenceCriteria(WARM_UP)), 0, 80, { nonce: code, trusted: verified, usedSessions: Progress.usedSessions(window.App.progress, WARM_UP.id) });
+    if (!r.passed) { status.innerHTML = inlineMd(RUN_PROBLEMS[r.problem] || 'Claude ran, but its sentence is not in the output. Run the command once more.'); return; }
+    let p = Progress.recordWarmUp(window.App.progress, verified ? 'verified' : 'self-reported');
+    p = Progress.clearTestNonce(Progress.recordUsedRun(p, WARM_UP.id, r.run.session_id), WARM_UP.id);
+    window.App.progress = p; Progress.save(p); window.App.refreshSidebar();
+    Lesson.showXpToast(Progress.WARM_UP_PP);
+    box.innerHTML = `
+      <h2 class="brief-heading">${Icons.svg('check')} That was real</h2>
+      <blockquote class="warm-up-said">${_storyEscapeHtml(Evaluator.partText(r.run.result, 'hello'))}</blockquote>
+      <p>${verified ? 'The game started Claude Code on your computer and read this answer.' : 'You ran Claude Code and pasted this answer.'} Every Hands-on test ends in the same way. +${Progress.WARM_UP_PP} PP.</p>`;
+  };
+  box.querySelector('#warm-up-check').addEventListener('click', () => finish(null));
+  box.querySelector('#warm-up-skip').addEventListener('click', () => { saveWarmUp('skipped'); mountWarmUp(at, where); });
+  verifyInfo().then((info) => {
+    const auto = box.querySelector('#warm-up-auto');
+    if (!info?.available || !auto) return;
+    auto.innerHTML = '<p>The game runs on your own computer, so it can also start Claude for you:</p><button type="button" class="btn-primary" id="warm-up-run">Run it for me</button><p>Or do it yourself:</p>';
+    auto.hidden = false;
+    const btn = auto.querySelector('#warm-up-run');
+    btn.addEventListener('click', () => runVerified(WARM_UP.id, code, btn, status, 'Claude is writing. This takes a few seconds.', box, finish));
   });
+}
+
+function saveWarmUp(state) {
+  window.App.progress = Progress.recordWarmUp(window.App.progress, state);
+  Progress.save(window.App.progress);
 }
 
 // `served` = { run, receipt } from the local server; without it the player pasted.
 function handleTestSubmit(ch, test, served = null) {
+  test = Evaluator.fillTest(ch.practicalTest, Progress.getTestNonce(window.App.progress, test.id));
   const submission = served ? JSON.stringify(served.run) : document.getElementById('test-submission').value;
   let progress = window.App.progress;
   // Another tab may have failed this test a moment ago.
@@ -747,7 +832,12 @@ function handleTestSubmit(ch, test, served = null) {
   // A run that did not pass has used up its code. (No run in the paste: the
   // player copied the wrong thing, and the run they made is still good.)
   const spent = !result.passed && !['no-run', 'cut-short'].includes(result.problem);
-  if (spent) progress = Progress.rotateTestNonce(progress, test.id).progress;
+  if (spent) {
+    // A task you worked on keeps its details. Only where the decision IS the
+    // test (freshOnFail) does the new code bring other questions.
+    const n = Evaluator.variantCount(ch.practicalTest), was = Evaluator.variantOf(Progress.getTestNonce(progress, test.id), n);
+    progress = Progress.rotateTestNonce(progress, test.id, code => n === 1 || (Evaluator.variantOf(code, n) === was) !== !!test.freshOnFail).progress;
+  }
 
   if (result.passed) {
     // Rotate the compliance code: a passed submission can't be replayed.
@@ -786,7 +876,7 @@ function handleTestSubmit(ch, test, served = null) {
   if (!result.passed) {
     holdSubmit(test);
     if (spent) document.querySelector('#test-feedback .feedback-banner')?.insertAdjacentHTML('beforeend',
-      '<div class="feedback-required">You have a new code. Copy the command from this page again before you run it.</div>');
+      `<div class="feedback-required">You have a new code. Copy the command from this page again before you run it.${test.freshOnFail ? ' The questions are new too, so read the message above again.' : ''}</div>`);
     // The lesson window jumps to the top of a page that was drawn again.
     if (spent) setTimeout(() => document.getElementById('test-feedback')?.scrollIntoView({ block: 'start' }), 60);
   }
@@ -905,7 +995,7 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
       <div class="feedback-title">${passText}</div>
       <div class="feedback-score">Score: ${result.score}%</div>
       ${result.problem ? `<div class="feedback-required">${inlineMd(RUN_PROBLEMS[result.problem])}</div>`
-        : result.missingRequired ? '<div class="feedback-required">Claude did not say YES to every check. Fix what is missing below, and run the command again.</div>' : ''}
+        : result.missingRequired ? '<div class="feedback-required">Something is still missing in what the run printed. Look at the list below, repair it, and run the command again.</div>' : ''}
       <div class="feedback-xp">${xpText}</div>
     </div>
     ${result.playbookNote ? `<div class="next-hint-banner">${inlineMd(result.playbookNote)}</div>` : ''}
@@ -925,13 +1015,13 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
     </div>
 
     <div class="criteria-feedback" ${result.problem ? 'hidden' : ''}>
-      <h3>What Claude found</h3>
+      <h3>What the game found in the output</h3>
       ${result.criteriaResults.map(c => `
         <div class="criterion-row ${c.passed ? 'pass' : 'fail'}">
           <span class="criterion-icon">${c.passed ? '✓' : '✗'}</span>
           <div class="criterion-body">
             <div class="criterion-desc">${c.description}${c.required ? ' <span class="criterion-required">must pass</span>' : ''}</div>
-            ${c.note ? `<div class="criterion-note">Claude says: ${claudeText(c.note)}</div>` : ''}
+            ${c.absent?.length ? `<div class="criterion-note">Not in the output: ${c.absent.map(n => `<code>${_storyEscapeHtml(n)}</code>`).join(', ')}. The file is missing or empty, or Claude left it out.</div>` : ''}
             ${!c.passed && c.improvement && !result.problem ? `<div class="criterion-improvement">→ ${inlineMd(c.improvement)}</div>` : ''}
           </div>
           <span class="criterion-weight">${c.weight} pt${c.weight !== 1 ? 's' : ''}</span>
@@ -977,7 +1067,7 @@ function proofCard(testId, ch) {
   const ok = Progress.isVerified(testId);
   const rest = Progress.testPay(ch, true) - Progress.testPaid(window.App.progress, ch);
   return `<div class="proof-card ${ok ? 'is-verified' : ''}"><strong>${ok ? Icons.svg('shield') + ' Checked by the game.' : 'Self-reported.'}</strong> ${ok
-    ? 'The game ran Claude Code on this computer and read the answer itself.'
+    ? 'The game ran Claude Code on this computer, and checked what it printed against the task.'
     : `You pasted this answer. The game did not see the run, so it takes your word for it.${ch.sideQuest ? '' : ' The next chapter opens all the same.'}${rest > 0 ? ` In the downloaded game you can let the game run this test itself: that adds the other ${rest} PP${ch.capstone ? '' : ' and makes your Playbook piece solid'}.` : ''}`}</div>`;
 }
 
@@ -1149,4 +1239,4 @@ function bindBackToPlay(passed) {
   }
 }
 
-window.TestView = { renderTest, stepHtml, claudeText };
+window.TestView = { renderTest, stepHtml, mountWarmUp, WARM_UP };

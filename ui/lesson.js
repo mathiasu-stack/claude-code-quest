@@ -124,6 +124,7 @@ function renderLesson(chapterId, lessonId, targetEl = null) {
   buildNavListeners(ch, lessonId);
   bindContinueCta();
   bindKnowledgeCheck(ch, lesson);
+  if (lesson.id === 'ch01-l02') window.TestView?.mountWarmUp(main.querySelector('.lesson-content'), 'after');   // the first real run
   injectCopyButtons(main);
   window.Practice?.mount(main, lesson);   // the "Try it" terminal (ui/practice.js)
 }

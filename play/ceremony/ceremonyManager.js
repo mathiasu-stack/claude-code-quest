@@ -244,6 +244,7 @@ export class CeremonyManager {
       <div class="prom-eyebrow">${window.Icons.swap(isCapstone ? '🏆 CAPSTONE' : chapterOnly ? '✅ CHAPTER CLEARED' : '🎓 PROMOTION')}</div>
       <div class="prom-title">${title}</div>
       ${newLook ? '<div class="prom-eyebrow">New title, new clothes</div>' : ''}
+      ${isCapstone ? `<div class="prom-proof">A title in this story, not a certificate. ${window.Scoring?.getPassSummary?.().text || ''}</div>` : ''}
     `;
     const host = document.getElementById('play-canvas-host')?.parentElement
               || document.body;

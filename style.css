@@ -3778,3 +3778,24 @@ body[data-ccq-input="touch"] .dlg-key, body[data-ccq-input="touch"] .dlg-keyhint
 .badge-printer-slip .slip-face { float: right; width: 58px; height: 72px; overflow: hidden; border-radius: 3px; background: #e4d9b4; }
 .badge-printer-slip .slip-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
 .badge-printer-slip .slip-code { overflow-wrap: anywhere; }
+
+/* ── Hands-on tests: what you should see, the stuck panel, the first real run (beta, cycle 6) ── */
+.test-outcome { margin: 8px 0 0; max-width: 62ch; font-size: 15px; line-height: 1.5; color: var(--gray-800); }
+.brief-see { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--gray-200); font-size: 14px; line-height: 1.5; color: var(--gray-800); }
+.brief-advice { margin: 14px 0 0; font-size: 14px; color: var(--gray-800); }
+.brief-help h3 { margin: 14px 0 4px; font-size: 14px; color: var(--navy); }
+.brief-hint { margin: 10px 0 0; }
+.brief-stuck { margin: 0; }
+.brief-stuck dt { margin-top: 8px; font-weight: 600; }
+.brief-stuck dd { margin: 2px 0 0; padding-left: 14px; }
+.warm-up { border-left: 4px solid var(--gold); }
+.warm-up .brief-heading { margin-top: 0; padding-top: 0; border-top: 0; }
+.warm-up .brief-heading small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--gray-600); }
+.warm-up .test-textarea { margin-top: 8px; min-height: 84px; }
+.warm-up > p, #warm-up-auto p { margin: 0 0 10px; }
+#warm-up-auto .btn-primary { margin-bottom: 14px; }
+.warm-up pre { position: relative; padding-right: 84px; }
+.warm-up-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.warm-up-line { margin: 0; }
+.warm-up-said { margin: 8px 0; padding: 8px 14px; border-left: 3px solid var(--gold); font-style: italic; }
+.play-promotion-toast .prom-proof { margin-top: 8px; font-size: 13px; line-height: 1.4; }

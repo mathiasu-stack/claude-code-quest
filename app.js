@@ -218,7 +218,7 @@ const App = {
           </div>
           ${showDoor ? `<section class="welcome-door" aria-labelledby="door-title">
             <h3 id="door-title">Before you start</h3>
-            ${narrow ? `<p class="door-short"><strong>Unofficial training game, not affiliated with or endorsed by Anthropic.</strong> Lessons and quizzes work on any device. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit.</p>
+            ${narrow ? `<p class="door-short"><strong>Unofficial training game, not affiliated with or endorsed by Anthropic.</strong> Lessons and quizzes work on any device. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit. By quizzes alone you can finish the story, but that does not show you can use the tool.</p>
             <details class="door-more"><summary>Read more</summary>${doorFactsHtml()}</details>` : doorFactsHtml()}
           </section>` : ''}
         </div>
@@ -478,7 +478,7 @@ const App = {
             <p>You've just been hired. The reception floor is buzzing: this is where everyone at Kedash learns to work with Claude Code.</p>
             <p>Walk around with <strong>WASD</strong> (or the on-screen joystick on mobile). Approach a colleague and press <strong>E</strong> (or tap <strong>Talk</strong>) to learn what they teach. Each colleague will point you to the next.</p>
             <p><strong>Start with Linda</strong> at the reception desk, at the far end of the lobby past the gold K. The compass at the top of the screen always points to your next colleague.</p>
-            <p class="intro-unofficial">Unofficial training game, not affiliated with or endorsed by Anthropic. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit. Quizzes need none of that. More under About on the dashboard.</p>
+            <p class="intro-unofficial">Unofficial training game, not affiliated with or endorsed by Anthropic. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit. Quizzes need none of that, but they only show that you know how it works, not that you have done it. More under About on the dashboard.</p>
             <button class="btn-primary intro-btn">Got it, let's go →</button>
           </div>
         </div>
@@ -796,9 +796,11 @@ function doorFactsHtml() {
       <div><dt>What the hands-on tests need</dt>
         <dd>A computer with a terminal (a window where you type commands; Windows, Mac and Linux all have one), Claude Code installed on it, and a <strong>paid Claude plan or API credit</strong>. You pay Anthropic for that, separately from this game. Chapter 1 shows you how to install it.</dd></div>
       <div><dt>On a phone</dt>
-        <dd>Lessons and quizzes work. Hands-on tests do not: they need a computer. You can finish by quizzes alone, but then you have not practised with the real tool.</dd></div>
+        <dd>Lessons and quizzes work. Hands-on tests do not: they need a computer. You can finish the story by quizzes alone.</dd></div>
+      <div><dt>What a pass means</dt>
+        <dd>A <strong>Quiz</strong> shows that you know how something works. It does not show that you can do it. A <strong>Hands-on test</strong> shows that you did it once, on your own computer: “checked by the game” if the game ran it, “self-reported” if you pasted the answer. The titles, up to VP of AI, are part of the story. They are not a certificate.</dd></div>
       <div><dt>How long it takes</dt>
-        <dd>${CURRICULUM.length} chapters and ${lessons.length} lessons: about ${hours} hours of reading. The hands-on tests come on top. Our estimate is 20 to 40 minutes for each one.</dd></div>
+        <dd>${CURRICULUM.length} chapters and ${lessons.length} lessons: about ${hours} hours of reading, and 3 to 4 hours of practice and quizzes. The hands-on tests come on top. Our estimate is 30 to 60 minutes for each one, so 8 to 15 hours for all of them.</dd></div>
       <div><dt>The free alternative</dt>
         <dd>Anthropic's own documentation is free at <a href="https://code.claude.com/docs" target="_blank" rel="noopener noreferrer">code.claude.com/docs<span class="sr-only"> (opens a new tab)</span></a>. This game adds practice and a story on top.</dd></div>
     </dl>`;

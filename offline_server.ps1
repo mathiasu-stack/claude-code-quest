@@ -154,7 +154,7 @@ function Invoke-Claude($exe, $test, $code) {
   [void][System.IO.Directory]::CreateDirectory($dir)
   # Windows PowerShell 5.1 has no argument list, so quote here. Prompts hold no
   # quotes, backslashes or % (scripts/audit/evaluator.cjs checks that).
-  $list = @('-p', $test.prompt.Replace('{nonce}', $code)) + @($test.flags) + @('--output-format', 'json')
+  $list = @('-p', (Set-Slots $test.prompt $test.slots $code).Replace('{nonce}', $code)) + @($test.flags) + @('--output-format', 'json')
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $exe
   $psi.Arguments = ($list | ForEach-Object { '"' + $_ + '"' }) -join ' '
@@ -190,13 +190,48 @@ function Invoke-Claude($exe, $test, $code) {
   return @{ reason = 'failed' }
 }
 
+# The code picks which version of the details this attempt has (variantOf in
+# engine/evaluator.js, _fill_slots in save_server.py).
+function Set-Slots([string]$text, $slots, [string]$code) {
+  if (-not $slots) { return $text }
+  $sum = 0; foreach ($c in $code.ToCharArray()) { $sum += [int]$c }
+  $count = 1; foreach ($p in $slots.PSObject.Properties) { $count = [Math]::Max($count, @($p.Value).Count) }
+  foreach ($p in $slots.PSObject.Properties) { $text = $text.Replace('{' + $p.Name + '}', [string]@($p.Value)[$sum % $count]) }
+  return $text
+}
+
+# What the run printed between `=== name ===` and the next such line ('' if nothing).
+function Get-Part([string]$text, [string]$name) {
+  $lines = ($text -replace "`r`n?", "`n") -split "`n"
+  if ($name -eq '*') { return ($lines -join "`n") }
+  $want = $name.ToLowerInvariant(); $on = $false; $out = New-Object System.Collections.Generic.List[string]
+  foreach ($line in $lines) {
+    $head = ''
+    if ($line -match '^[\s>*`#]*={3,}[ \t]*(.*?)[ \t]*={3,}[\s*`]*$') { $head = ($matches[1] -replace '[`*]', '').Trim().ToLowerInvariant() }
+    if (-not $on) { $on = $head -and ($head -eq $want -or $head.EndsWith('/' + $want)) }
+    elseif ($head) { break }
+    elseif ($line -notmatch '^\s*```[\w-]*\s*$') { $out.Add($line) }
+  }
+  $body = ($out -join "`n").Trim()
+  if ($body -match '^\W*missing\W*$') { return '' }
+  return $body
+}
+
+function Test-Rule($rule, $slots, [string]$text, [string]$code) {
+  $s = Get-Part $text $rule.part
+  if (-not $s) { return $false }
+  $min = if ($rule.min) { [int]$rule.min } else { 1 }
+  foreach ($p in @($rule.re)) { if ($p -and [regex]::Matches($s, (Set-Slots $p $slots $code), 'IgnoreCase, Multiline').Count -lt $min) { return $false } }
+  foreach ($p in @($rule.not)) { if ($p -and [regex]::IsMatch($s, (Set-Slots $p $slots $code), 'IgnoreCase, Multiline')) { return $false } }
+  if ($rule.minChars -and $s.Length -lt [int]$rule.minChars) { return $false }
+  if ($rule.maxWords -and @($s -split '\s+').Count -gt [int](Set-Slots $rule.maxWords $slots $code)) { return $false }
+  if ($rule.maxLines -and @($s -split "`n").Count -gt [int]$rule.maxLines) { return $false }
+  return $true
+}
+
 function Test-Answer($test, $run, $code) {
   if ($run.result.IndexOf($code, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { return $false }
-  for ($n = 1; $n -le $test.checks; $n++) {
-    $said = [regex]::Matches($run.result, "CHECK\W*$n\b[^A-Za-z0-9\n]*(YES|NO)\b", 'IgnoreCase')
-    if ($said.Count -eq 0) { return $false }
-    foreach ($m in $said) { if ($m.Groups[1].Value -ne 'YES') { return $false } }
-  }
+  foreach ($rule in $test.rules) { if (-not (Test-Rule $rule $test.slots $run.result $code)) { return $false } }
   if ($test.minSubagents -and -not ($run.subagent_stats.spawned -ge $test.minSubagents)) { return $false }
   return $true
 }

@@ -1,4 +1,4 @@
-// curriculum3.js — Chapter 17, the "Build Your First Product" capstone.
+// curriculum3.js — Chapter 17, the "Plan and Try Your First Product" capstone.
 //
 // Pushes onto window.CURRICULUM (curriculum.js must load first). ch17 is a
 // SPECIAL capstone chapter, not a standard zone chapter:
@@ -6,9 +6,9 @@
 //     and exempted from the per-chapter NPC audit (it has no 3D zone).
 //   • It is delivered via the Product Lab bench in reception + the dashboard,
 //     not a dedicated elevator floor.
-//   • Its practical test is graded by the composite `product` artifact kind
-//     (engine/evaluator.js): the player pastes a real multi-part "build kit",
-//     structurally checked for several real shapes — never that it ran.
+//   • Its practical test asks for a plan, one skill, a real sample, the result
+//     and what the player changed after reading it; the run uses the skill once
+//     more. It proves a tested first part, not a product in daily use.
 //   • Passing ch17-test unlocks the Product Lab AND (re-)gates the grand finale.
 //
 // The 18 selectable templates live in data/productTemplates.js (shared with
@@ -17,15 +17,15 @@
 
 window.CURRICULUM.push({
   id: 'ch17',
-  title: 'Build Your First Product',
-  subtitle: 'Chapter 17: Build one real thing that helps somebody',
+  title: 'Plan and Try Your First Product',
+  subtitle: 'Chapter 17: Plan one thing that helps somebody, and make its first part work',
   icon: '🚀',
   xpReward: 600,
   capstone: true,
   lessons: [
     {
       id: 'ch17-l01', title: 'From Competence to Product', xpReward: 150, videos: [],
-      lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
+      lastVerified: '2026-12-24', verifiedAgainstVersion: 'v2.1.355',
       content: `<h2>A Toolbox Is Not a House</h2>
 <p>In fifteen chapters you filled a toolbox: a CLAUDE.md, a skill, a subagent, rules, and with the optional chapter also a command that runs by itself. The course calls it your <strong>Playbook</strong>. But a toolbox that never builds anything is just heavy.</p>
 <p>Now you build <strong>one real thing</strong> with it. Something small that helps a real person: you, your mother, a colleague, the football club.</p>
@@ -41,7 +41,7 @@ window.CURRICULUM.push({
 <h3>How the result reaches you</h3>
 <p>Use what you have. The easiest way is a file in the folder. An email to yourself or a Telegram message is the next step. WhatsApp is the hard one, because it needs a business access and more setup. Leave it for later.</p>
 <h3>What you have proved, and what not</h3>
-<p>With the kit you show that you can put a real product together. You don't show that it already runs every day. That last mile, with a clock, a login and a few bad mornings, comes after the course.</p>
+<p>With the kit you have a tested plan and one working part: the skill that you tried on a real sample. You don't show that it already runs every day. That last mile, with a clock, a login and a few bad mornings, comes after the course.</p>
 <div class="callout"><strong>Common mistake.</strong> Starting too big. "An assistant for my whole life" will never be finished. "Tells me on Sunday which bills are due" is finished today. You can always add a second job.</div>
 <p><strong>When not to build something:</strong> if the job comes up twice a year. Then just ask Claude when you need it.</p>
 <p>Kedash Corp gave you practice files and invented customers. This one is yours. Take it with you when you leave.</p>`,
@@ -50,7 +50,7 @@ window.CURRICULUM.push({
         options: [
           'That the product already runs in production',
           'That it will run without any more setup',
-          'That you can put a real product together',
+          'That you have a tested plan and one working part',
           'That it needs WhatsApp to reach people',
         ],
         correctIndex: 2,
@@ -144,27 +144,36 @@ window.CURRICULUM.push({
   ],
   practicalTest: {
     id: 'ch17-test',
+    outcome: 'After this chapter you can plan a small product, build the one skill that does its work, try it on a real sample, and improve it after reading the result.',
     scenarioType: 'slack', scenarioFrom: 'Maya Kedash', scenarioRole: 'CEO', scenarioAvatar: '👩‍💼',
-    scenario: "You know how to build every piece of a Playbook. Now do the thing it was always for.\n\nPick ONE product from the catalog below, whatever is really useful to you or someone you love, and build it. It does not have to run every day yet. I need to see one real thing that works: the plan written down, the skill that does the work, the rules it follows, and the line that starts it.\n\nThis is the one unstaged thing you take out of here. Build it well. Someone else should be able to pick it up.",
-    task: 'Build the product in your folder. The command tries it on one sample.',
+    scenario: 'You know how to build every piece of a Playbook. Now do the thing it was always for.\n\nPick ONE product from the catalog below, whatever is really useful to you or someone you love. Write the plan, build the part that does the work, and try it on something real. It does not have to run every day yet, and I won\'t call it finished. I need to see one real thing that works: what went in, what came out, and what you changed after you read it.\n\nThis is the one unstaged thing you take out of here. Build it well. Someone else should be able to pick it up.',
+    task: 'Plan the product, build its skill, and try it on a real sample of your own.',
     steps: [
-      'Pick a product from the list above. Think of one sample: a real bill, a real shopping list, a real letter.',
-      'Write the plan. The product you picked above is already filled in. Ask Claude: `Create my-product.md, one page, for my product: (your product). Give it four numbered steps: Trigger (what starts it), Fetch (what it reads), Reason (what it decides) and Act (what it makes). Say which skill does the work, that .claude/settings.json holds the rules for what it may do, which claude -p line starts it and at what time it should run, and what a person has to approve first. Decide the details yourself and leave nothing open. Everything for this product stays in this folder.`',
-      'Build the skill. Ask Claude: `Now create the skill that my-product.md names, in .claude/skills in this folder. Start it with a name and a description, then clear steps.`',
-      'Set the rules. Ask Claude: `Make sure .claude/settings.json in this folder allows what this product needs to read, and forbids what it must never touch. Keep the rules that are already there.`',
-      'Try it. Ask Claude: `Use the skill on this sample:` and then your sample. Improve the skill until you would use the result yourself.',
+      { do: 'Pick a product from the list. Write the plan with Claude, one page, saved as `my-product.md`: four numbered steps called Trigger, Fetch, Reason and Act, the name of the skill that does the work, the `claude -p` line that would start it and at what time, and what a person must approve. You decide. Claude may ask you questions.', see: 'A page you could give to a friend. Nothing in it says "to be decided".', by: [1, 2, 3] },
+      { do: 'Have the skill built that your plan names, in `.claude/skills` in this folder. Then set its limits in `.claude/settings.json`: what may it read, and what must it never touch? Keep the rules that are already there.', see: 'A skill with a name, a description and clear steps, and at least one thing under `deny`.', by: [4, 5] },
+      { do: 'Take one real sample: a bill, a shopping list, a letter. Leave out names and numbers that nobody should see, and save it as `sample.md`. Type `/clear`, let the skill work on it, and have the result saved as `result.md`.', see: 'A result made from your sample. Read it as the person who will get it.', by: [6, 7] },
+      { do: 'What would that person miss, or not believe? Change the skill. Then add the heading "What I changed" to `my-product.md`, with two sentences of your own: what was wrong with the first result, and what the skill does now.', see: 'Your two sentences. The command below runs the improved skill once more.', by: [8, 9] },
     ],
-    hint: 'Keep it small. One skill that does one useful thing is better than a big plan. Stuck? Ask Claude: `Read my-product.md and tell me what is still missing in this folder.`',
+    hint: 'Keep it small. One skill that does one useful thing is better than a big plan. If you can\'t say who gets the result, the product is still too big.',
+    stuck: [
+      { when: 'You can\'t decide on a product.', fix: 'Take the simplest one: it reads one file in your folder and writes another. No account, no connection.' },
+      { when: 'The result is vague.', fix: 'The skill says what to do, but not what a good result looks like. Describe one: how long, in which order, for whom.' },
+      { when: 'You see nothing to change.', fix: 'Try a harder sample, or ask somebody else to read the result. The first version is never the last.' },
+    ],
     minLength: 0, passThreshold: 80, xpReward: 600,
-    evidence: {"accept": ["headless-run"], "prompt": "claude -p \"Read my-product.md in this folder. Use the skill or subagent it names on one short sample input and show the result. Then, without changing any file, write one line per check: the word CHECK, its number, YES or NO, and a short reason. Check 1: my-product.md has four numbered steps: Trigger, Fetch, Reason and Act. Check 2: the skill or subagent it names really exists in .claude/skills or .claude/agents. Check 3: this folder has a .mcp.json or a .claude/settings.json, and my-product.md says what it is for. Check 4: my-product.md has a claude -p line that starts the product, and says when it should run. It does not have to be scheduled yet. Check 5: my-product.md says what a person has to approve. End with the code {nonce}.\" --output-format json"},
+    evidence: { accept: ['headless-run'], prompt: 'claude -p "Use the skill that my-product.md names on sample.md. Put the new result between a line === new result === and a line === end ===. Then show the SKILL.md of that skill under the name skill. Show these files word for word: my-product.md, sample.md, result.md, .claude/settings.json. Put each one between a line === its name === and a line === end ===. Write MISSING if a file is not there. Do not change any file. End with the code {nonce}." --output-format json' },
     criteria: [
-      { type: 'check', value: 1, description: 'The plan has four steps: Trigger, Fetch, Reason, Act', weight: 2 },
-      { type: 'check', value: 2, description: 'The skill or subagent it names is really there', weight: 3 },
-      { type: 'check', value: 3, description: 'The rules file is there, and the plan says what it is for', weight: 2 },
-      { type: 'check', value: 4, description: 'The plan has the line that starts it, and says when it should run', weight: 1 },
-      { type: 'check', value: 5, description: 'The plan says what a person approves', weight: 2 },
+      { type: 'part', value: { part: 'my-product.md', re: ['^\\W*\\d+[.)]?\\W*trigger\\b[^\\n]*', '^\\W*\\d+[.)]?\\W*fetch\\b', '^\\W*\\d+[.)]?\\W*reason\\b', '^\\W*\\d+[.)]?\\W*act\\b'], minChars: 300 }, weight: 2, description: 'The plan has four steps: Trigger, Fetch, Reason, Act', improvement: 'Number the four steps and start each with its name.' },
+      { type: 'part', value: { part: 'my-product.md', re: '\\bclaude\\b[^\\n]*\\s(-p|--print)\\b' }, weight: 1, description: 'It has the line that would start the product', improvement: 'The line begins with `claude -p`.' },
+      { type: 'part', value: { part: 'my-product.md', re: 'approv|says? yes|\\bcheck' }, weight: 1, description: 'It says what a person approves', improvement: 'What must nobody get before you have seen it?' },
+      { type: 'part', value: { part: 'skill', kind: 'skill', minChars: 200 }, weight: 3, description: 'The skill it names is really there', improvement: 'The name in the plan and the folder in `.claude/skills` must be the same.' },
+      { type: 'part', value: { part: '.claude/settings.json', kind: 'settings', re: '"deny"\\s*:\\s*\\[\\s*"' }, weight: 1, description: 'The product has a limit', improvement: 'Name at least one thing it may never touch.' },
+      { type: 'part', value: { part: 'sample.md', minChars: 40 }, weight: 1, description: 'You used a sample of your own', improvement: 'Save the thing you tried it on as `sample.md`.' },
+      { type: 'part', value: { part: 'result.md', minChars: 60 }, weight: 2, description: 'The skill made a result from it', improvement: 'Let the skill work on the sample, and save what comes out.' },
+      { type: 'part', value: { part: 'my-product.md', re: 'what i changed[^\\n]*\\n+[\\s\\S]{60,}' }, weight: 3, description: 'You improved it after you read the result', improvement: 'Two sentences under "What I changed": what was wrong, and what the skill does now.' },
+      { type: 'part', value: { part: 'new result', minChars: 60 }, weight: 2, description: 'The improved skill works in a fresh run', improvement: 'Run the command again. If it fails, try the skill in Claude first.' },
     ],
-    exemplar: '<p>Claude runs your skill on a sample and shows a result you would use, then answers <code>YES</code> to all five checks.</p>',
+    exemplar: '<p>One page of plan, one skill, one real sample, two results. The second one is better than the first, and you can say why.</p>',
   },
   // Owner, 2026-12-22: phone players had no way to finish the game.
   theoreticalTest: {
@@ -172,15 +181,15 @@ window.CURRICULUM.push({
     questionPool: [
       {
         id: 'ch17-q01', type: 'single',
-        prompt: 'In what order do the four beats of an everyday agent run?',
+        prompt: 'Your birthday list is always right, and Linda likes it. But it only appears when you start it yourself each Monday. Which beat do you work on next?',
         options: [
-          'Trigger → Fetch → Reason → Act',
-          'Fetch → Trigger → Act → Reason',
-          'Reason → Fetch → Trigger → Act',
-          'Trigger → Reason → Act → Fetch',
+          'The trigger: something other than you has to start it',
+          'The fetch: it has to read the birthdays from another file',
+          'The reason part: the skill has to judge the dates better',
+          'The act: the list has to look nicer when it arrives',
         ],
         correctIndexes: [0],
-        explanation: 'Lesson "Four beats: start, look, think, do": something starts it, it gets the facts, it judges them, then it does something you can see.',
+        explanation: 'Lesson "Four beats: start, look, think, do": the facts, the judgement and the result are fine. What starts the run is the trigger, for example a schedule.',
       },
       {
         id: 'ch17-q02', type: 'single',

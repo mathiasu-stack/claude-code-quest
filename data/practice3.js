@@ -541,14 +541,21 @@ window.PRACTICE = window.PRACTICE || {};
         good: 'Two minutes of work, and you still know it in January.',
       },
       {
-        kind: 'choice', at: 'claude',
-        say: 'You add one more note yourself, about something that went wrong today.',
-        ask: 'Which note will help you most in a month?',
-        options: [
-          { t: '"Claude counted Mrs. Novak twice. I said: count customers, not letters. That solved it."', ok: true, say: 'What went wrong, and the exact sentence that repaired it. You can put it straight into the skill.' },
-          { t: '"Counting did not work well at first."', say: 'True, but in a month you will not know what was wrong or how you solved it.' },
-          { t: '"Went fine in the end."', say: 'Good to hear, but it teaches nobody anything.' },
+        kind: 'prompt', at: 'claude', mode: 'accept',
+        say: ['One more thing went wrong today: a customer, Mrs. Novak, had sent two letters, and Claude counted her twice. You said "count customers, not letters", and then it was right.',
+          'Have this added to `notes/feedback.md`, so exactly that you can use it in a month.'],
+        needs: [
+          { label: 'the file', any: [/feedback\.md|\bnotes?\b/i], missing: 'Say where it should be written.' },
+          { label: 'what went wrong', any: [/\b(twice|double|two times|2 times|two letters)\b/i], missing: 'In a month you will not know what was wrong. Say it exactly.' },
+          { label: 'what solved it', any: [/count\w* (the |each |every |only )?(customers?|people|persons?)|customers?,? (and )?not (the )?letters|(each|every) customer (only )?once/i], missing: 'Write down the sentence that repaired it. It will become a rule in the skill.' },
         ],
+        avoid: [{ any: [/(went|was) (fine|ok|okay|good) in the end/i], say: 'Good to hear, but it teaches nobody anything. Say what was wrong and what helped.' }],
+        hint: 'Name the file. Then two facts: the mistake that Claude made, and the words with which you corrected it.',
+        answer: 'Add to notes/feedback.md: Claude counted Mrs. Novak twice. I said: count customers, not letters. That solved it.',
+        pieces: ['Add to notes/feedback.md:', 'Claude counted Mrs. Novak twice.', 'It went fine in the end.', 'I said: count customers, not letters.'],
+        piecesAnswer: [0, 1, 3],
+        reply: '● Update(notes/feedback.md)\n  ⎿  Added 2 lines\n      9 +- Went wrong: Mrs. Novak was counted twice.\n     10 +  Fix: "Count customers, not letters."',
+        good: 'What went wrong, and the exact sentence that repaired it. You can put it straight into the skill.',
       },
       {
         kind: 'choice', at: 'claude',
