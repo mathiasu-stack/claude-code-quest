@@ -58,6 +58,8 @@ this file is the order of work and the traps.
    the original only for a close look on High, `play/characters/lod.js`). Run it again after every change to `<id>.glb`,
    commit it with the model, and look at the character at 1.6, 5 and 15 m on Low graphics. Small separate pieces
    (glasses, chain, studs) are kept whole by the script; check they are there.
+   Magnify the far face 4x: a dark patch over a cheek means too few corners there (the far body is coloured per corner). The
+   script gives the face about 1,250 of the 3,400 triangles; if a rig hangs the face on another bone than head or neck, it misses it.
 8. **Manifest**: `set_manifest.py '<idlePose json>' '<walkArmSpread json>' [walk m/s] [run m/s]` with the values
    from `posture.mjs --tune <id>`: `ownArmMotion: true`, `extraAnimations`, `clipSpeeds`, `"lod": "<id>_lod.glb"`. Leave `gaitAudit` off
    (raw Mixamo clips fail 15 to 24 gait rows; the owner accepted that). Aim for an arm hang near 16°; 24° passes

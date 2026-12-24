@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { isLowGraphics } from '../lighting/quality.js';
 
 const HIGH = { full: 2.3, talk: 7, mid: 12, every: 12 };   // metres from the camera
-const LOW = { full: 0, talk: 0, mid: 8, every: 6 };
+const LOW = { full: 0, talk: 0, mid: 14, every: 6 };
 const FETCH_FULL = 3.4;          // ask for the full body a little before it is needed
 const SHADOW_M = 7;              // who casts into the sun's shadow map; the soft patch under the feet does the rest
 const ROOM_MS = 500, STILL_MS = 125;
