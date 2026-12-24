@@ -255,7 +255,7 @@ window.STORY_LINES = {
 
   'auto-ch11-l01': {
     introAppendByTier: {
-      T2: '"And run /cost once a day. Everybody here works on one and the same seat. I asked why. They told me to teach the command."',
+      T2: '"And run /cost once a day. The office itself runs on one single seat, for a whole building. I asked why. They told me to teach the command."',
     },
   },
 
@@ -446,10 +446,10 @@ window.STORY_LINES = {
   marcus: {
     doneIntroByTier: {
       T0: '"It runs. If it stops running, turn it off, turn it on, and then come and see me."',
-      T1: '"The login on your machine is called kedash-prime. It\'s older than you are here. It works. Don\'t rename it."',
-      T2: '"You\'re not the only one on that login. It signs in at night, too. {pause}You don\'t. I checked the log."',
+      T1: '"The machine on your desk here has a login called kedash-prime. It isn\'t yours, you brought your own. It works. Don\'t rename it."',
+      T2: '"Remember kedash-prime? It signs in at night. {pause}That isn\'t you, you use your own. I checked the log."',
       T3: '"The kid told you. {nod}Good. The lobby printer prints that sheet with the six lines. I changed the ink on Monday."',
-      T4: '"I looked at your sessions. Short, and closed in the evening. The server has nothing to complain about."',
+      T4: '"The rack was at twenty-one degrees last night. Before you came it was at twenty-four. {pause}I only measure it."',
       T5: '"Tomás borrowed a cable from me once. His server worked on the first try. It had no list of what it may touch. {pause}Yours gets a list."',
       T6: '"There\'s room for a second login on the rack upstairs. I set it up on Tuesday. {pause}It has no name on it yet."',
       T7: '"There are two people on that box now. {nod}It runs the same as before. It sounds better."',

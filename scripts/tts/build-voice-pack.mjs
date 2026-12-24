@@ -11,6 +11,7 @@
 //
 //   node scripts/tts/build-voice-pack.mjs            # collect + build
 //   node scripts/tts/build-voice-pack.mjs --list out.json   # only collect
+//   node scripts/tts/build-voice-pack.mjs --scenes   # only the story scenes; adds, deletes nothing
 //
 // Run it after changing dialogue, names, casting or VOICE_MAP (for VOICE_MAP
 // add --rebuild: the file name depends on voice name + text only).
@@ -25,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
+const scenesOnly = args.includes('--scenes');
 const listOnly = args.includes('--list') ? args[args.indexOf('--list') + 1] : null;
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PY = process.env.TTS_PYTHON || 'D:/AI/tts/venv/Scripts/python.exe';
@@ -53,7 +55,7 @@ try {
   await page.evaluate(() => App.navigate('play'));
   await page.waitForFunction(() => !!window.__playApi?.worldState, null, { timeout: 120000 });
   await page.waitForTimeout(8000);
-  lines = await page.evaluate(() => {
+  lines = await page.evaluate((scenesOnly) => {
     const T = window.__playApi.worldState().talk;
     const out = new Map();
     window.__voiceTap = (l) => { const k = l.voice + '\n' + l.text; if (!out.has(k)) out.set(k, l); };
@@ -81,6 +83,25 @@ try {
         if (sceneId === 'mayaScene') window.Story.markSceneSeen('finale');
       }
     };
+    // Every scene in every version: beats with `when` come in groups of alternatives,
+    // take the first of each group, then the second ..., then none; once per answer.
+    const playAll = (start, count, take) => {
+      start();
+      for (let i = 1; i < count; i++) { const c = dlg().querySelectorAll('.dlg-choice'); c[Math.min(take, c.length - 1)].click(); }
+      dlg()?.querySelector('.dlg-close')?.click();
+    };
+    for (const who of ['hero', 'heroine']) for (const def of Object.values(window.STORY_SCENES)) {
+      window.App.progress = { ...window.Progress.load(), playerName: 'Test', playerCharacter: who };
+      for (let k = 0; k < 5; k++) for (let take = 0; take < 3; take++) {
+        let g = 0;
+        const beats = def.beats.filter((b) => { if (!b.when) { g = 0; return true; } return g++ === k; })
+          .map((b) => ({ ...b, action: null, paper: null, flags: null }));
+        playAll(() => T.runBeats({ ...def, beats }), beats.length, take);
+      }
+    }
+    const F = window.STORY_FINALE, said = [...F.lines, F.inesLine].map((l) => ({ ...l, action: null }));
+    for (const l of said) playAll(() => T.runFinaleLines([l]), 1, 0);
+    if (scenesOnly) return [...out.values()];
     const P = window.Progress;
     // The optional chapter changes what some people say, so: with and without it.
     const side = window.CURRICULUM.find((c) => c.sideQuest);
@@ -137,18 +158,22 @@ try {
       newTier();
       for (const id of ['newhire', 'maya', 'ines']) { const n = npcs.find((x) => x.id === id); if (n) talk(n); }
     }
+    // After the ending in which the player said no (`afterNo` in data/story_lines.js).
+    window.Story.reset?.();
+    for (const id of Object.keys(window.STORY_SCENES)) if (id !== 'mayaAgain') window.Story.markSceneSeen(id);
+    for (const n of T.npcs()) { talk(n); talk(n); }
     T.setFloorNumber(1);
     return [...out.values()];
-  });
+  }, scenesOnly);
 } finally { await browser.close(); server.close(); }
 
 const chars = lines.reduce((n, l) => n + l.text.length, 0);
 console.log(`${lines.length} lines, ${chars} characters, ${new Set(lines.map((l) => l.voice)).size} voices`);
 if (errors.length) console.log(`page errors: ${errors.slice(0, 5).join(' | ')}`);
-if (lines.length < 300) { console.error('too few lines, not touching the pack'); process.exit(1); }
+if (lines.length < (scenesOnly ? 100 : 300)) { console.error('too few lines, not touching the pack'); process.exit(1); }
 const list = listOnly || path.join(os.tmpdir(), 'ccq-voice-lines.json');
 fs.writeFileSync(list, JSON.stringify(lines, null, 1));
 if (listOnly) process.exit(0);
 const r = spawnSync(PY, ['-I', path.join(ROOT, 'scripts/tts/build_voice_pack.py'), list, path.join(ROOT, 'play/assets/voices'),
-  ...(args.includes('--rebuild') ? ['--rebuild'] : [])], { stdio: 'inherit' });
+  ...(args.includes('--rebuild') ? ['--rebuild'] : []), ...(scenesOnly ? ['--keep'] : [])], { stdio: 'inherit' });
 process.exit(r.status ?? 1);

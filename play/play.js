@@ -2574,7 +2574,7 @@ function tickReadableNotes() {
     if (note._glow) note._glow.visible = show;
     if (show && !firedThisTick && !_hintToastActive) {
       const flag = `notehint:${note.docId}`;
-      if (!Story.getFlag?.(flag) && READABLE_HINTS[note.docId]) {
+      if (!Story.getFlag?.(flag) && READABLE_HINTS[note.docId] && !storyEnded()) {   // the closing line stays the last note
         Story.setFlag?.(flag);
         showHintToast(READABLE_HINTS[note.docId]);
         firedThisTick = true;
@@ -8327,6 +8327,8 @@ export async function start(host) {
           },
           openDialogue, showHeroBeat, closeDialogue, openHandoffDialogue, openInspectCard, pendingSceneFor,
           isSceneActive, getObjectiveRef, floorForChapterId, ambientLineForSlot,
+          // For the voice pack: any set of beats, and the lines of the ceremony.
+          runBeats: (def) => runScene(def, {}), runFinaleLines: (lines) => finaleStage().runLines(lines, () => {}),
           setFloorNumber: (f) => { currentFloor = f; },
         },
         showFloor: async (f) => { await loadFloor(f); currentFloor = f; applyFloorVisibility(); },

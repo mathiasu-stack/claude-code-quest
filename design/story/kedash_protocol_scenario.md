@@ -1406,7 +1406,7 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `introByTier.T1`: The more a job can break, the more you plan it. Your plans go upstairs, by the way. I don't know who reads them. Somebody does.
 
 **auto-ch11-l01**
-- `introAppendByTier.T2`: And run /cost once a day. Everybody here works on one and the same seat. I asked why. They told me to teach the command.
+- `introAppendByTier.T2`: And run /cost once a day. The office itself runs on one single seat, for a whole building. I asked why. They told me to teach the command.
 
 **auto-ch11-l04**
 - `introAppendByTier.T2`: You're the only name on my list, by the way. There has never been a second one on it.
@@ -1492,7 +1492,6 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `doneIntroByTier.T7`: There are two people on that box now. It runs the same as before. It sounds better.
 
 **linda**
-- `afterNo.doneIntroByTier.T0`: The letters are in the post, all six. And the line on your badge is still empty. I like it, actually. Tea?
 - `introAppendByTier.T0.heroThought`: For a while? I only just said yes.
 - `doneIntroByTier.T1`: Still finding your way? This floor is the confusing one, it gets easier. Here, take a pen. No, keep it.
 - `doneIntroByTier.T3`: You have been talking to Ines. Good. Biscuit? These are the nice ones.
@@ -1500,6 +1499,7 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `doneIntroByTier.T5`: So you know their names now. I wrote to all six. The letters are in this drawer. I still haven't posted one.
 - `doneIntroByTier.T7.text`: There was an empty line under your name. Now there isn't. And the letters are in the post, all six. I walked to the box myself.
 - `doneIntroByTier.T7.heroReply`: All six. Good.
+- `afterNo.doneIntroByTier.T0`: The letters are in the post, all six. And the line on your badge is still empty. I like it, actually. Tea?
 
 **kenji**
 - `doneIntroByTier.T2`: Yo. You type less than you did. Looks better.
@@ -1520,9 +1520,9 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `afterNo.doneIntroByTier.T0`: You said no. I phoned seven people, and you are the first one who got to choose. I'm glad.
 
 **ines**
-- `afterNo.introByTier.T0`: You didn't take the job, and you still came back. I wrote that down. Mom is here when I come in now.
 - `introByTier.T1`: I can hold my breath for 41 seconds. The elevator only takes 38. I counted.
 - `introByTier.T5`: We have long division now. It takes forever. My dad's meeting takes longer.
+- `afterNo.introByTier.T0`: You didn't take the job, and you still came back. I wrote that down. Mom is here when I come in now.
 
 **aisha**
 - `doneIntroByTier.T2.text`: Oh, if some of the shortcuts on that desk do odd things, leave them, they're good. Whoever had it before you set them up. Try one and see!
@@ -1566,14 +1566,14 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `introByTier.T6.heroThought`: I think I know whose note that was.
 
 **marcus**
-- `afterNo.doneIntroByTier.T0`: There's one user on the box. She logs out in the evening now. It runs cooler.
 - `doneIntroByTier.T0`: It runs. If it stops running, turn it off, turn it on, and then come and see me.
-- `doneIntroByTier.T1`: The login on your machine is called kedash-prime. It's older than you are here. It works. Don't rename it.
-- `doneIntroByTier.T2`: You're not the only one on that login. It signs in at night, too. You don't. I checked the log.
+- `doneIntroByTier.T1`: The machine on your desk here has a login called kedash-prime. It isn't yours, you brought your own. It works. Don't rename it.
+- `doneIntroByTier.T2`: Remember kedash-prime? It signs in at night. That isn't you, you use your own. I checked the log.
 - `doneIntroByTier.T3`: The kid told you. Good. The lobby printer prints that sheet with the six lines. I changed the ink on Monday.
-- `doneIntroByTier.T4`: I looked at your sessions. Short, and closed in the evening. The server has nothing to complain about.
+- `doneIntroByTier.T4`: The rack was at twenty-one degrees last night. Before you came it was at twenty-four. I only measure it.
 - `doneIntroByTier.T5`: Tomás borrowed a cable from me once. His server worked on the first try. It had no list of what it may touch. Yours gets a list.
 - `doneIntroByTier.T6`: There's room for a second login on the rack upstairs. I set it up on Tuesday. It has no name on it yet.
+- `afterNo.doneIntroByTier.T0`: There's one user on the box. She logs out in the evening now. It runs cooler.
 
 **ambient act1**
 - `4`: Is it Tuesday? It feels like a Tuesday.

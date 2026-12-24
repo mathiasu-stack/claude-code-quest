@@ -1,6 +1,6 @@
 """Second half of build-voice-pack.mjs: lines.json -> <out>/<sha256>.mp3.
 
-    python build_voice_pack.py lines.json play/assets/voices [--rebuild]
+    python build_voice_pack.py lines.json play/assets/voices [--rebuild] [--keep]
 
 Asks the running Kokoro service (127.0.0.1:8941) for each line that has no file
 yet, encodes it as mono MP3 (libsndfile in the TTS venv; a dev-time tool, not
@@ -47,6 +47,8 @@ def main():
         if made % 200 == 0:
             print(f'  {i + 1}/{len(lines)}', flush=True)
     stale = [f for f in os.listdir(out) if f.endswith('.mp3') and f not in wanted]
+    if '--keep' in sys.argv:   # a partial list: nothing is stale
+        stale = []
     if not failed:
         for f in stale:
             os.remove(os.path.join(out, f))
