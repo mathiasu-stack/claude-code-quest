@@ -292,6 +292,17 @@
       "extraAnimations": ["kenji_walk.glb", "kenji_run.glb"]
     },
     {
+      "id": "sarah",
+      "file": "sarah.glb",
+      "available": true,
+      "tags": ["female", "african", "blue-turtleneck", "curly-bun", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.36,-0.96,0.02], "forearm": [0.05,-0.98,0.24], "hand": [0.0,-0.97,0.2]},
+      "walkArmSpread": {"walk":4,"run":2},
+      "clipSpeeds": {"walk": 1.60, "run": 4.17},
+      "extraAnimations": ["sarah_walk.glb", "sarah_run.glb"]
+    },
+    {
       "id": "african_male",
       "file": "african_male.glb",
       "available": true,

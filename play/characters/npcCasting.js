@@ -20,7 +20,7 @@ export const NPC_CASTING = {
   kenji:   { gltfAssetId: 'kenji',              fallbackAssetId: 'easian_male' },   // own Gemini design, Tripo model, Mixamo rig (2026-12-24)
   // Diana: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
   diana:   { gltfAssetId: 'diana',              fallbackAssetId: 'western_female' },
-  sarah:   { gltfAssetId: 'african_female',     fallbackAssetId: 'western_female' },
+  sarah:   { gltfAssetId: 'sarah',              fallbackAssetId: 'african_female' },   // own Gemini design, Tripo model, Mixamo rig (2026-12-24)
   // Elena: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
   elena:   { gltfAssetId: 'elena',              fallbackAssetId: 'western_female' },
   raj:     { gltfAssetId: 'sasian_male',        fallbackAssetId: 'western_male' },

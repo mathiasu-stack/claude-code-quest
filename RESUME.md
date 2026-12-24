@@ -8,6 +8,16 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## SARAH 3D MODEL (2026-12-24)
+
+Sarah Chen has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\sarah\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/sarah.glb`, `sarah_walk.glb`, `sarah_run.glb`. Manifest: new entry `sarah`.
+- `npcCasting.js`: `sarah` uses it (fallback `african_female`, now worn only by the generic colleagues).
+- Posture passes; gait fails 17 rows (raw Mixamo clips, like Kenji's 19), so no audit flags in her entry.
+- Revert: point the `sarah` casting line back at `african_female` (fallback `western_female`), remove her manifest entry and the three files.
+
 ## KENJI 3D MODEL (2026-12-24)
 
 Kenji Tanaka has his own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
