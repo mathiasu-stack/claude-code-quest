@@ -281,6 +281,17 @@
       "extraAnimations": ["aisha_walk.glb", "aisha_run.glb"]
     },
     {
+      "id": "kenji",
+      "file": "kenji.glb",
+      "available": true,
+      "tags": ["male", "east-asian", "patterned-shirt", "topknot", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.27,-0.96,0.02], "forearm": [0.03,-0.98,0.16], "hand": [0.01,-0.97,0.12]},
+      "walkArmSpread": {"walk": 2, "run": 0},
+      "clipSpeeds": {"walk": 1.62, "run": 4.23},
+      "extraAnimations": ["kenji_walk.glb", "kenji_run.glb"]
+    },
+    {
       "id": "african_male",
       "file": "african_male.glb",
       "available": true,

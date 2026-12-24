@@ -17,7 +17,7 @@ export const NPC_CASTING = {
   // where the name implies it. western_female is only
   // the generic colleagues' (diana, elena, rena and priya had it before).
   aisha:   { gltfAssetId: 'aisha',              fallbackAssetId: 'sasian_female' },   // own Gemini design, Tripo model, Mixamo rig (2026-12-24)
-  kenji:   { gltfAssetId: 'easian_male',        fallbackAssetId: 'western_male' },
+  kenji:   { gltfAssetId: 'kenji',              fallbackAssetId: 'easian_male' },   // own Gemini design, Tripo model, Mixamo rig (2026-12-24)
   // Diana: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
   diana:   { gltfAssetId: 'diana',              fallbackAssetId: 'western_female' },
   sarah:   { gltfAssetId: 'african_female',     fallbackAssetId: 'western_female' },

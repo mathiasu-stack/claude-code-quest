@@ -8,6 +8,17 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## KENJI 3D MODEL (2026-12-24)
+
+Kenji Tanaka has his own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\kenji\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/kenji.glb`, `kenji_walk.glb`, `kenji_run.glb`. Manifest: new entry `kenji`.
+- `npcCasting.js`: `kenji` uses it (fallback `easian_male`, now worn only by the generic colleagues).
+- Walk and run are the hero's and Stan's Mixamo clips (exact cards in `NOTES.md`, for Raj).
+- Posture passes; gait fails 19 rows (raw Mixamo clips, like Aisha's 19), so no audit flags in his entry.
+- Revert: point the `kenji` casting line back at `easian_male` (fallback `western_male`), remove his manifest entry and the three files.
+
 ## AISHA 3D MODEL (2026-12-24)
 
 Aisha Mehta has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
