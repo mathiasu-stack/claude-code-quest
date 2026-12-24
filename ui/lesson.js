@@ -342,24 +342,37 @@ function restCheck(ch, lesson, asked) {
   buttons.forEach(b => { b.disabled = true; });
   const note = document.createElement('div');
   note.className = 'kc-rest';
-  note.setAttribute('role', 'status');
   block.querySelector('#kc-feedback').appendChild(note);
   const other = currentCheck(lesson, window.App.progress) !== asked;
+  let timer = null, waited = false;
   const tick = () => {
     if (!block.isConnected) { clearInterval(timer); return; }
     const left = Progress.knowledgeCheckWaitMs(window.App.progress, lesson.id);
-    if (left > 0) { note.textContent = `${other ? 'A new question' : 'You can answer again'} in ${Math.ceil(left / 1000)} s.`; return; }
+    if (left > 0) {
+      // The seconds are for the eyes; a screen reader hears the wait once.
+      if (!waited) window.App.announce(`${other ? 'A new question comes' : 'You can answer again'} in ${Math.ceil(left / 1000)} seconds.`);
+      waited = true;
+      note.textContent = `${other ? 'A new question' : 'You can answer again'} in ${Math.ceil(left / 1000)} s.`;
+      return;
+    }
     clearInterval(timer);
     if (other) {
-      block.outerHTML = buildKnowledgeCheck(lesson, window.App.progress, false);
-      bindKnowledgeCheck(ch, lesson);
+      // The player asks for it, so the note about the miss stays readable.
+      note.innerHTML = '<button type="button" class="btn-secondary kc-next">Answer a new question</button>';
+      note.firstElementChild.addEventListener('click', () => {
+        block.outerHTML = buildKnowledgeCheck(lesson, window.App.progress, false);
+        bindKnowledgeCheck(ch, lesson);
+        document.querySelector('#kc-block .kc-option')?.focus({ preventScroll: true });
+      });
+      if (waited) window.App.announce('The new question is ready.');
     } else {
       note.remove();
       buttons.forEach(b => { b.disabled = false; });
+      if (waited) window.App.announce('You can answer again.');
     }
   };
-  const timer = setInterval(tick, 250);
   tick();
+  if (waited) timer = setInterval(tick, 250);
 }
 
 function buildKnowledgeCheck(lesson, progress, lessonAlreadyDone) {
@@ -491,6 +504,7 @@ function handleCheckAnswer(ch, lesson, chosenIdx) {
       <strong>✗ Not quite.</strong> ${shown ? 'The part of the lesson to read again is marked in gold.' : 'Take another look at the lesson.'} The right answer unlocks the button below.
     </div>
   `;
+  window.App.announce(correct ? 'Correct.' : 'Not quite. The part of the lesson to read again is marked.');
   if (!correct) restCheck(ch, lesson, c);
 
   if (bonus) {

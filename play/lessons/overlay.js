@@ -29,8 +29,34 @@ const KIND_TO_SKIN = {
   test:       'skin-terminal',
 };
 
+// What is open, for a reload of this tab: the same page of the same lesson.
+const OPEN_KEY = 'ccq_open';
+function keepOpen() {
+  try {
+    if (!_state.open || !_state.info) { sessionStorage.removeItem(OPEN_KEY); return; }
+    sessionStorage.setItem(OPEN_KEY, JSON.stringify({ ..._state.info, scroll: _state.contentEl?.scrollTop || 0, minimized: _state.minimized }));
+  } catch {}
+}
+window.addEventListener('pagehide', () => { if (_state.open) keepOpen(); });
+
+// Called when the office stands again. True when a lesson or test came back.
+export function restoreLessonOverlay() {
+  let kept = null;
+  try { kept = JSON.parse(sessionStorage.getItem(OPEN_KEY)); sessionStorage.removeItem(OPEN_KEY); } catch {}
+  if (!kept?.chapterId || kept.station) return false;
+  const gate = window.App?.canOpen?.(kept.isTest ? 'test' : 'lesson', kept);
+  if (!gate?.ok) return false;
+  _api.open(kept);
+  window.App?.restoreTyped?.();
+  if (kept.minimized) _api.toggleMinimize();
+  // After toTop(), which runs once more on the next frame.
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (_state.contentEl) _state.contentEl.scrollTop = kept.scroll || 0; }));
+  return true;
+}
+
 const _state = {
   el: null,
+  info: null,
   contentEl: null,
   minimized: false,
   open: false,
@@ -117,6 +143,7 @@ const _api = {
     const isTest = !!(info.isTest || info.kind === 'test');
     const skin = KIND_TO_SKIN[isTest ? 'test' : info.kind] || 'skin-dialogue';
     _state.currentKind = isTest ? 'test' : (info.kind || 'npc');
+    _state.info = { chapterId: info.chapterId, lessonId: info.lessonId, kind: info.kind, isTest };
     _state.el.className = `lesson-overlay ${skin}`;
     _state.minimized = false;
 
@@ -170,6 +197,7 @@ const _api = {
     // Show with animation
     _state.el.classList.remove('hidden');
     _state.open = true;
+    keepOpen();
     toTop();
     requestAnimationFrame(() => { _state.el?.classList.add('visible'); toTop(); });
   },
@@ -177,6 +205,7 @@ const _api = {
   close({ animateOut = true } = {}) {
     if (!_state.open) return;
     _state.open = false;
+    keepOpen();
     try { _state.hooks.setInputLocked(false); } catch {}
     try { _state.hooks.restoreMusic(); } catch {}
     // After a test, the play view stayed alive, so start()'s promotion-flag
@@ -216,6 +245,9 @@ const _api = {
 function onKey(e) {
   if (e.key !== 'Escape' || !_state.open || _state.minimized || document.querySelector('.modal-overlay')) return;
   e.preventDefault();
+  closeOrShrink();
+}
+export function closeOrShrink() {
   const typed = [...(_state.contentEl?.querySelectorAll('textarea, input[type="text"], input:not([type])') || [])]
     .some((f) => f.value.trim());
   if (typed) _api.toggleMinimize();
@@ -232,6 +264,7 @@ export function mountLessonOverlay({ setInputLocked, duckMusic, restoreMusic } =
 }
 
 export function unmountLessonOverlay() {
+  try { sessionStorage.removeItem(OPEN_KEY); } catch {}
   _state.observer?.disconnect();
   if (_state.el?.parentElement) _state.el.parentElement.removeChild(_state.el);
   _state.el = null;

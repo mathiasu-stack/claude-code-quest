@@ -5,6 +5,7 @@
 // animate a 3D card flip to swap the old text for the new one.
 
 import * as THREE from 'three';
+import { reducedMotion } from '../ui/motion.js';
 
 function makeRoleTexture(text, fg = '#1a2744', bg = 'rgba(201,164,76,0.95)') {
   const c = document.createElement('canvas');
@@ -72,7 +73,7 @@ export function animateTitleTransition(player, newTitle, durationSec = 1.2) {
   if (oldTag) oldTag.visible = false;
 
   const t0 = performance.now();
-  const dur = durationSec * 1000;
+  const dur = reducedMotion() ? 1 : durationSec * 1000;
   function step() {
     const t = Math.min(1, (performance.now() - t0) / dur);
     // Eased rotation 0 → π

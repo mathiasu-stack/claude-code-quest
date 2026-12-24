@@ -35,7 +35,7 @@ export function createLoadingOverlay() {
     </div>`;
   document.body.appendChild(root);
   const $ = (k) => root.querySelector(`[data-${k}]`);
-  let shown = 0, timer = 0, counted = false;
+  let shown = 0, timer = 0, counted = false, exitTimer = 0;
 
   function paint() {
     const p = progress();
@@ -62,7 +62,19 @@ export function createLoadingOverlay() {
     // an unfinished list.
     counted() { counted = true; paint(); },
     setMessage(message) { $('title').textContent = message; paint(); },
+    // A slow line: after a few seconds, a way out that is not the browser's.
+    offerExit(leave, after = 8000) {
+      exitTimer = setTimeout(() => {
+        const box = document.createElement('div');
+        box.style.cssText = 'margin-top:26px;font-size:15px;line-height:1.5';
+        box.innerHTML = `<p style="margin:0 0 12px">A slow connection? You can do every lesson and test without the 3D office.</p>
+          <button type="button" class="btn-primary" style="min-height:44px">Go to the lessons</button>`;
+        box.querySelector('button').addEventListener('click', () => { this.hide(); leave(); });
+        root.firstElementChild.appendChild(box);
+      }, after);
+    },
     hide() {
+      clearTimeout(exitTimer);
       clearInterval(timer);
       endProgress();
       root.style.opacity = '0';

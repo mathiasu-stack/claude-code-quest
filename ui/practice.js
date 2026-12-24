@@ -591,6 +591,7 @@
       tools.innerHTML = ''; actions.innerHTML = '';
       const last = st.i === data.steps.length - 1;
       if (last) { finish(); return; }
+      keepStep(lesson.id, { ...st, i: st.i + 1 });   // a reload now goes on with the next step
       const next = document.createElement('button');
       next.type = 'button'; next.className = 'btn-primary pt-next'; next.textContent = 'Next step →';
       next.addEventListener('click', () => {

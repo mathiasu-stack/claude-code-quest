@@ -10,6 +10,8 @@
 // scripted scene is active, closing the document must NOT release the
 // input lock — the scene owns it and releases it in its own teardown.
 
+import { inputMode } from '../ui/controls.js';
+
 let ctx = null;
 let overlayEl = null;
 let current = null;       // { onClose } while a document is open
@@ -48,6 +50,7 @@ export function openDocument({ title = '', body = '', onClose } = {}) {
   if (current) closeDocument();
   const el = ensureOverlay();
   el.querySelector('.doc-viewer-title').textContent = title;
+  el.querySelector('.doc-viewer-hint').textContent = inputMode() === 'touch' ? 'Tap × or outside the page to close' : 'Esc or a click outside closes this';
   const bodyEl = el.querySelector('.doc-viewer-body');
   bodyEl.textContent = body;
   bodyEl.scrollTop = 0;

@@ -2,15 +2,16 @@
 // Used by lighting (shadow-map size + count) and post-fx (bloom resolution,
 // grain on/off). Mirrors the existing CSS heuristic
 // (@media (hover: none) and (pointer: coarse)).
+// Asked several times a frame, so the query is made once; `matches` stays live.
+let _touch = null, _phoneName = false;
 export function isMobile() {
   if (typeof window === 'undefined') return false;
-  // Coarse pointer / no hover ⇒ touch device
-  if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
-    return true;
+  if (!_touch) {
+    _touch = window.matchMedia?.('(hover: none) and (pointer: coarse)') || { matches: false };
+    _phoneName = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   }
-  // UA fallback
-  const ua = navigator.userAgent || '';
-  return /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  // Coarse pointer / no hover ⇒ touch device; else the browser's own name
+  return _touch.matches || _phoneName;
 }
 
 // Pixel ratio capped tighter on mobile; full DPR on desktop is already

@@ -233,6 +233,7 @@ export function createStage(deps) {
           const m = markOf(facing);
           if (m) who.rotation.y += wrap(yawTo(who, m) - who.rotation.y) * (1 - Math.exp(-dt * 5));
         }
+        who.userData?.gltfChar?.touch?.();
         pose(who, dt);
         if (act) { act.t += dt; if (act.t >= LENGTH[act.name]) act = null; }
       }

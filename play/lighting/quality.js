@@ -27,25 +27,37 @@ import { isMobile } from './mobile.js';
 const KEY = 'ccq_graphics';
 const VALID = new Set(['auto', 'high', 'low']);
 
-// Set by the sampler, not persisted: a machine that was busy once shouldn't be
-// branded slow forever, and re-measuring costs nothing.
+// What the sampler decided, in stages (0 = nothing wrong). Kept for this tab only:
+// a machine that was busy once shouldn't be branded slow forever, but a reload in
+// the same sitting starts where it left off instead of stuttering again.
+//   desktop   1 fewer pixels   2 + the sun's shadows stand still   3 Low
+//   touch     1..3 fewer pixels (TOUCH_RATIOS)                     4 Low
+const STAGE_KEY = 'ccq_auto_stage';
+let _stage = 0;
 let _autoLow = false;
+const lowStage = () => (isMobile() ? 4 : 3);
+function setStage(n, keep = true) {
+  _stage = Math.min(n, lowStage());
+  _autoLow = _stage >= lowStage();
+  if (keep) try { if (_stage) sessionStorage.setItem(STAGE_KEY, String(_stage)); else sessionStorage.removeItem(STAGE_KEY); } catch {}
+}
+try { const n = +sessionStorage.getItem(STAGE_KEY); if (n > 0) setStage(n, false); } catch {}
 
+let _mode = null;   // asked many times a frame: read from storage once per visit
 export function getGraphicsMode() {
-  try {
-    const v = localStorage.getItem(KEY);
-    return VALID.has(v) ? v : 'auto';
-  } catch {
-    return 'auto';
-  }
+  if (_mode) return _mode;
+  let v = null;
+  try { v = localStorage.getItem(KEY); } catch {}
+  return (_mode = VALID.has(v) ? v : 'auto');
 }
 
 export function setGraphicsMode(mode) {
   if (!VALID.has(mode)) return;
+  _mode = mode;
   try { localStorage.setItem(KEY, mode); } catch {}
   // An explicit choice retires the sampler's verdict in both directions:
   // picking High after an auto-downgrade must actually restore quality.
-  if (mode !== 'auto') _autoLow = false;
+  if (mode !== 'auto') setStage(0);
 }
 
 export function isLowGraphics() {
@@ -61,9 +73,13 @@ export function isLowGraphics() {
 export function isAutoDowngraded() {
   return getGraphicsMode() === 'auto' && _autoLow;
 }
+// 0 while nothing was turned down; see the stages above.
+export const autoStage = () => (getGraphicsMode() === 'auto' ? _stage : 0);
+// The sun's shadow map stays as last drawn (furniture keeps its shadow, people
+// lose theirs): no second drawing of the room, and no shader to rebuild.
+export const shadowsFrozen = () => !isMobile() && autoStage() >= 2;
 
 const TOUCH_RATIOS = [2, 1.6, 1.25, 1];
-let _touchStep = 0;
 
 // Smooth edges. Desktop: with the full pipeline. Touch: unless the player or the
 // hardware probe chose low; the tile-based GPUs of phones do it almost for free.
@@ -79,8 +95,12 @@ export function effectivePixelRatio() {
   // Touch screens are held close and have two or three pixels per CSS pixel:
   // 1.25 looked like stairs. Start at 2 and let the sampler below step it down
   // on a phone that drops frames. 'low' stays at the cheap setting.
-  if (isMobile()) return Math.min(getGraphicsMode() === 'low' || _autoLow ? 1.25 : TOUCH_RATIOS[_touchStep], dpr);
-  return isLowGraphics() ? 1 : Math.min(2, dpr);
+  if (isMobile()) {
+    const mode = getGraphicsMode();
+    if (mode === 'low') return Math.min(1.25, dpr);
+    return Math.min(TOUCH_RATIOS[mode === 'auto' ? Math.min(_stage, 3) : 0], dpr);
+  }
+  return isLowGraphics() || autoStage() >= 1 ? 1 : Math.min(2, dpr);
 }
 
 // ── up-front hardware probe ─────────────────────────────────────────────────
@@ -102,6 +122,7 @@ const SOFTWARE_RENDERER = /swiftshader|basic render|llvmpipe|softpipe|software|m
 
 export function probeHardware() {
   if (getGraphicsMode() !== 'auto' || _autoLow) return null;
+  const giveUp = () => setStage(lowStage(), false);
   let canvas = null;
   let gl = null;
   try {
@@ -110,20 +131,20 @@ export function probeHardware() {
     gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     if (!gl) {
       // No WebGL at all — the caller has bigger problems, but low is right.
-      _autoLow = true;
+      giveUp();
       return 'no-webgl';
     }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
     if (name && SOFTWARE_RENDERER.test(name)) {
-      _autoLow = true;
+      giveUp();
       return `software-renderer:${name}`;
     }
     // A machine reporting very few logical cores is usually a thin client or
     // a heavily restricted VM; paired with no dedicated GPU it will struggle.
     const cores = navigator.hardwareConcurrency;
     if (typeof cores === 'number' && cores > 0 && cores <= 2) {
-      _autoLow = true;
+      giveUp();
       return `low-core-count:${cores}`;
     }
     return null;
@@ -139,92 +160,64 @@ export function probeHardware() {
 
 // ── runtime sampler ─────────────────────────────────────────────────────────
 // Most people on a constrained laptop will never open a settings panel, so
-// 'auto' has to notice for them. Kept deliberately reluctant:
-//   • a long warm-up, because the first seconds are shader compiles, GLB
-//     decodes and texture uploads, and would condemn a perfectly good machine
-//   • a whole window of frames, not a spike — the loop already reports isolated
-//     spikes separately
-//   • it fires once and never reverses, because a tier that flickers mid-play
-//     is more distracting than either tier is on its own
-const WARMUP_MS = 6000;
-const BAD_FRAME_MS = 40;   // slower than ~25fps
-const WINDOW = 120;        // frames per verdict
-const BAD_RATIO = 0.6;     // most of the window has to be bad
+// 'auto' has to notice for them. It looks at the time BETWEEN frames, never at
+// the time our own code took: WebGL calls return before the graphics card has
+// done the work, so a slow card shows nowhere else.
+//   • the first seconds don't count (shaders, models, textures), nor does a
+//     frame in which a model arrived, a hidden tab, or a floor being built
+//   • the verdict is the average over WINDOW_MS of played time, not over a number
+//     of frames, so a card at one frame a second is found out as fast as one at
+//     twenty. When one long frame fills most of a window, the next window has to
+//     agree: a single spike weighs nothing
+//   • one step down at a time, then a pause to see whether that was enough; far
+//     too slow goes to Low at once. It never steps up by itself: a tier that
+//     flickers is more distracting than either tier
+const WARMUP_MS = 4000;
+const WINDOW_MS = 3000;
+const SETTLE_MS = 2000;     // after a step
+const BAD_MS = 40;          // slower than 25 fps. 30 fps is fine: a phone's battery saver
+const AWFUL_MS = 110;
+const PAUSE_MS = 10000;     // nobody draws this slowly: the machine slept
 
-let _firstSampleAt = 0;
-let _frames = 0;
-let _badFrames = 0;
-let _fired = false;
-let _quietUntil = 0;
+let _last = 0, _from = 0, _quietUntil = 0, _played = 0, _hold = 0;
+let _count = 0, _worst = 0, _doubt = false;
+let _hidden = false;
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { _hidden = true; });
 
-// A colleague or a piece of furniture that arrives while you play costs a few
-// slow frames (decoding, upload). Those say nothing about the machine: drop the
-// window they fell in and look again a moment later.
-export function noteLoadHitch(nowMs = performance.now()) {
-  _quietUntil = nowMs + 1000;
-  _frames = 0;
-  _badFrames = 0;
-}
+// A colleague or a piece of furniture that arrives while you play costs a slow
+// frame (decoding, upload). That says nothing about the machine.
+export function noteLoadHitch(nowMs = performance.now()) { _quietUntil = Math.max(_quietUntil, nowMs + 250); }
+// While a floor is being built behind the loading card (nested calls count).
+export function holdSampler(on) { _hold = Math.max(0, _hold + (on ? 1 : -1)); _last = 0; if (!on) noteLoadHitch(performance.now() + 750); }
 
-// Touch: the time between frames (a phone's GPU is the limit, and the time spent
-// in our own code does not show it). Two bad windows in a row step the pixel ratio
-// down one notch. 30 fps counts as fine: that is a phone's battery saver.
-const TOUCH_BAD_MS = 38, TOUCH_WINDOW = 60;
-let _lastNow = 0, _badWindows = 0;
-export function noteTouchFrame(nowMs) {
-  const gap = nowMs - _lastNow;
-  _lastNow = nowMs;
-  if (!isMobile() || getGraphicsMode() !== 'auto' || _autoLow || _touchStep >= TOUCH_RATIOS.length - 1) return false;
-  if (!_firstSampleAt) _firstSampleAt = nowMs;
-  if (gap > 400 || nowMs - _firstSampleAt < WARMUP_MS || nowMs < _quietUntil) { _frames = _badFrames = 0; return false; }
-  _frames++;
-  if (gap > TOUCH_BAD_MS) _badFrames++;
-  if (_frames < TOUCH_WINDOW) return false;
-  const bad = _badFrames / _frames >= 0.5;
-  _frames = _badFrames = 0;
-  _badWindows = bad ? _badWindows + 1 : 0;
-  if (_badWindows < 2) return false;
-  _badWindows = 0;
-  // Skip notches this screen never had (a tablet with one pixel per CSS pixel).
+// Called once a frame with the time the frame started. Returns the stage it went
+// down to, on the frame of the verdict, and 0 on every other frame.
+export function noteFrame(nowMs) {
+  const gap = nowMs - _last, first = !_last;
+  _last = nowMs;
+  if (_autoLow || getGraphicsMode() !== 'auto') return 0;
+  if (!_from) _from = nowMs + WARMUP_MS;
+  if (_hidden || document.hidden) { _hidden = document.hidden; return 0; }
+  if (first || _hold || gap > PAUSE_MS || nowMs < _from || nowMs - gap < _quietUntil) return 0;
+  _count++; _played += gap; _worst = Math.max(_worst, gap);
+  if (_played < WINDOW_MS || _count < 2) return 0;
+  const avg = _played / _count, spike = _worst > _played / 2;
+  _count = _played = _worst = 0;
+  if (avg <= BAD_MS) { _doubt = false; return 0; }
+  if (spike && !_doubt) { _doubt = true; return 0; }
+  _doubt = false;
   const was = effectivePixelRatio();
-  while (_touchStep < TOUCH_RATIOS.length - 1 && effectivePixelRatio() >= was) _touchStep++;
-  _quietUntil = nowMs + 1500;
-  return effectivePixelRatio() < was;
+  setStage(avg > AWFUL_MS ? (isMobile() ? _stage + 2 : 3) : _stage + 1);
+  // Skip notches this screen never had (one pixel per CSS pixel).
+  while (_stage <= (isMobile() ? 3 : 1) && effectivePixelRatio() >= was) setStage(_stage + 1);
+  _from = nowMs + SETTLE_MS;
+  return _stage;
 }
 
-// Returns true exactly once, on the frame the verdict flips to low, so the
-// caller can apply the parts of the tier that are safe to change live.
-export function noteFrameTime(frameMs, nowMs) {
-  if (_fired) return false;
-  // Nothing to decide when the answer is already fixed, by the player or by
-  // the device being a phone (which is low regardless).
-  if (getGraphicsMode() !== 'auto' || isMobile()) return false;
-
-  if (!_firstSampleAt) _firstSampleAt = nowMs;
-  if (nowMs - _firstSampleAt < WARMUP_MS || nowMs < _quietUntil) return false;
-
-  _frames++;
-  if (frameMs > BAD_FRAME_MS) _badFrames++;
-  if (_frames < WINDOW) return false;
-
-  const ratio = _badFrames / _frames;
-  _frames = 0;
-  _badFrames = 0;
-  if (ratio >= BAD_RATIO) {
-    _autoLow = true;
-    _fired = true;
-    return true;
-  }
-  return false;
-}
-
-// Let a fresh session re-measure (stop() calls this).
+// Let a fresh session re-measure (stop() calls this). What was already turned
+// down stays down: the room would only stutter again.
 export function resetSampler() {
-  _firstSampleAt = 0;
-  _frames = 0;
-  _badFrames = 0;
-  _fired = false;
-  _quietUntil = 0;
-  _badWindows = 0;
-  _touchStep = 0;
+  _last = _from = _quietUntil = _played = _hold = _count = _worst = 0;
+  _doubt = false;
+  _mode = null;
 }

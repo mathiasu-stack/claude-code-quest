@@ -24,6 +24,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkeletal } from 'three/addons/utils/SkeletonUtils.js';
 import { loadModel, raise, PRIO } from '../loadQueue.js';
 import { prepareCrowdRig } from './crowdLooks.js';
+import { splitLod, takeFull, releaseFull } from './lod.js';
+import { isLowGraphics } from '../lighting/quality.js';
 
 const MANIFEST_URL = 'play/assets/characters/manifest.json';
 const ASSET_DIR = 'play/assets/characters/';
@@ -72,10 +74,9 @@ export class AssetLoader {
   async loadManifest() {
     if (this._manifest) return this._manifest;
     try {
-      // Cache-bust per page load — Web Station / mobile Chrome will
-      // otherwise serve a stale manifest after deploys, masking new
-      // `extraAnimations` / `available` flags.
-      const res = await fetch(MANIFEST_URL + '?v=' + Date.now());
+      // Always ask the server whether it changed: a stale manifest after a deploy
+      // masks new `extraAnimations` / `available` flags.
+      const res = await fetch(MANIFEST_URL, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       this._manifest = await res.json();
     } catch (err) {
@@ -89,6 +90,12 @@ export class AssetLoader {
   // Returns the manifest entry for this id (or undefined).
   entryFor(id) {
     return this._manifest?.characters?.find(c => c.id === id);
+  }
+
+  // What request(id) downloads (the warm-up on the title page fetches these ahead).
+  filesFor(id) {
+    const e = this.entryFor(id);
+    return e?.available ? [e.lod || e.file, ...(e.extraAnimations || [])].map((f) => ASSET_DIR + f) : [];
   }
 
   // Bone-alias table. Used by gltfCharacter to map semantic bone names
@@ -124,19 +131,33 @@ export class AssetLoader {
 
   // The model and its clip files. Ids that share a file (maya and western_female)
   // share one download and one parsed copy; the clips are added once.
+  // With a `lod` file that one is the model (characters/lod.js); the original
+  // follows in requestFull(), only for somebody seen from close by.
   _loadFile(entry, prio) {
-    const url = ASSET_DIR + entry.file;
+    const url = ASSET_DIR + (entry.lod || entry.file);
     if (!this._files.has(url)) {
       const clips = (entry.extraAnimations || []).map((f) => loadModel(this._gltfLoader, ASSET_DIR + f, prio));
-      this._files.set(url, Promise.all([loadModel(this._gltfLoader, url, prio), ...clips]).then(([gltf, ...subs]) => {
+      this._files.set(url, Promise.all([loadModel(this._gltfLoader, url, prio), ...clips]).then(async ([gltf, ...subs]) => {
+        const lod = !!(gltf && entry.lod);
+        if (!gltf && entry.lod) gltf = await loadModel(this._gltfLoader, ASSET_DIR + entry.file, prio);
         if (!gltf) { this._files.delete(url); return null; }   // a later request may try again
         for (const sub of subs) if (sub) gltf.animations.push(...(sub.animations || []));
         plainTextures(gltf.scene);
         prepareCrowdRig(entry.id, gltf.scene);
+        if (lod) splitLod(gltf);
         return gltf;
       }));
     }
     return this._files.get(url);
+  }
+
+  // The full-detail body of a rig that is here (High graphics only). Safe to call every frame.
+  requestFull(id) {
+    const entry = this.entryFor(id), lod = this._resolved.get(id)?.userData?.lod;
+    if (!lod || lod.whole || lod.asked || isLowGraphics()) return;
+    lod.asked = true;
+    loadModel(this._gltfLoader, ASSET_DIR + entry.file, PRIO.NEAR).then((gltf) => { if (gltf) takeFull(lod, gltf); });
+    this._tidy ||= setInterval(() => releaseFull([...this._resolved.values()].map((g) => g.userData?.lod).filter(Boolean)), 5000);
   }
 
   // True while a rig is still on its way (or not asked for yet): the character's
@@ -151,7 +172,7 @@ export class AssetLoader {
     const entry = this.entryFor(id);
     if (!entry?.available) return Promise.resolve(null);
     if (this._asked.has(id)) {
-      for (const f of [entry.file, ...(entry.extraAnimations || [])]) raise(ASSET_DIR + f, prio);
+      for (const f of this.filesFor(id)) raise(f, prio);
       return this._asked.get(id);
     }
     const p = this.get(id, prio).then((gltf) => {

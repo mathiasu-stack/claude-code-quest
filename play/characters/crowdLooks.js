@@ -342,7 +342,7 @@ export function prepareCrowdRig(assetId, root) {
 export function dressCrowd(look, assetId, root) {
   const l = crowdLookFor(look?._id, assetId);
   if (!l) return null;
-  root.traverse((o) => { if (o.isSkinnedMesh) o.material = crowdMaterial(o.material, assetId, l); });
+  root.traverse((o) => { if (o.isSkinnedMesh && !o.name.startsWith('lod_far')) o.material = crowdMaterial(o.material, assetId, l); });   // (the far body follows: lod.js)
   root.scale.multiply(new THREE.Vector3(l.height * l.build, l.height, l.height * l.build));
   return l;
 }

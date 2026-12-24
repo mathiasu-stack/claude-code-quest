@@ -17,6 +17,7 @@
 // painted portrait leave free, so it holds on a phone and on a wide screen.
 
 import * as THREE from 'three';
+import { lineHits, hasTree, buildTree } from '../world/rayTest.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const GLIDE = 0.75, BACK = 0.55;      // seconds
@@ -54,9 +55,10 @@ export function createDialogueCamera(deps) {
   let back = 0;               // > 0 while gliding back
   let fov = 60, frame = null; // smoothed framing
   let hid = false;
+  let still = null;           // less motion: the one picture of this shot
   let tags = [];               // name tags put away for the shot: the card says who it is
-  const ray = new THREE.Raycaster();
-  const v = new THREE.Vector3(), box = new THREE.Box3();
+  const line = new THREE.Ray();
+  const v = new THREE.Vector3(), hit = new THREE.Vector3(), eye = new THREE.Vector3(), box = new THREE.Box3();
 
   // Solid things around the speaker, as boxes; a hit box is then tested exactly.
   function solidsNear(p, r) {
@@ -80,14 +82,27 @@ export function createDialogueCamera(deps) {
   function blocked(solids, a, b) {
     v.subVectors(b, a);
     const len = v.length();
-    ray.set(a, v.divideScalar(len || 1).clone());
-    ray.near = 0; ray.far = len;
-    ray.camera = deps.camera();
+    line.set(a, v.divideScalar(len || 1));
     for (const s of solids) {
-      if (!ray.ray.intersectsBox(s.box) && !s.box.containsPoint(a)) continue;
-      if (ray.intersectObject(s.o, false).length) return true;
+      if (s.box.containsPoint(a) || (line.intersectBox(s.box, hit) && hit.distanceTo(a) <= len)) { if (lineHits(s.o, a, b)) return true; }
     }
     return false;
+  }
+
+  // The speaker's surroundings, looked up once per spot. prepare() does it while
+  // the player walks up, a little per frame, so the key press finds it done.
+  let around = null;           // { mesh, x, z, solids, walls, todo }
+  const same = (mesh) => around && around.mesh === mesh && performance.now() - around.at < 20000 && Math.hypot(mesh.position.x - around.x, mesh.position.z - around.z) < 0.3;
+  function surroundings(mesh) {
+    if (same(mesh)) return around;
+    headOf(mesh, eye);
+    const solids = solidsNear(eye, 4.2);
+    const walls = deps.walls().filter((o) => o.material?.blending !== THREE.AdditiveBlending).map((o) => {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      return { o, box: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld) };
+    }).filter((w) => w.box.distanceToPoint(eye) < 4.2);
+    around = { mesh, x: mesh.position.x, z: mesh.position.z, at: performance.now(), solids, walls, todo: solids.map((s) => s.o.geometry).filter((g) => !hasTree(g)) };
+    return around;
   }
 
   // Where to stand for a shot of `mesh`. `towards`: the angle the speaker faces.
@@ -95,11 +110,7 @@ export function createDialogueCamera(deps) {
     const P = deps.player().position, S = mesh.position;
     headOf(mesh, head);
     const gap = Math.hypot(P.x - S.x, P.z - S.z);
-    const solids = solidsNear(head, 4.2);
-    const walls = deps.walls().filter((o) => o.material?.blending !== THREE.AdditiveBlending).map((o) => {
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      return { o, box: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld) };
-    }).filter((w) => w.box.distanceToPoint(head) < 4.2);
+    const { solids, walls } = surroundings(mesh);
     const others = deps.people().filter((m) => m !== mesh && m.visible && Math.hypot(m.position.x - S.x, m.position.z - S.z) < 4);
     const chest = new THREE.Vector3(S.x, head.y - 0.55, S.z);
     const list = [];
@@ -107,21 +118,15 @@ export function createDialogueCamera(deps) {
     if (gap < 3) { add(15, gap + 0.75, 0); add(19, gap + 0.45, 0.3); add(26, gap + 0.35, 0.6); }
     add(30, 2.1, 1); add(38, 1.8, 1.2); add(48, 1.9, 1.7); add(48, 1.5, 1.9); add(62, 1.7, 2.6);
     add(22, 1.35, 2.4); add(34, 1.2, 2.6); add(75, 1.5, 4); add(0, 1.05, 4.5); add(12, 0.95, 4.6);
-    let best = null;
+    // What costs nothing is counted first; then the lines of sight, best spot
+    // first, until no spot that is left can still win.
     for (const c of list) {
-      const C = new THREE.Vector3(S.x + Math.sin(towards + c.a) * c.r, head.y + 0.06, S.z + Math.cos(towards + c.a) * c.r);
+      const C = c.C = new THREE.Vector3(S.x + Math.sin(towards + c.a) * c.r, head.y + 0.06, S.z + Math.cos(towards + c.a) * c.r);
       let score = c.base;
       // The portrait stands on the left, so the player's shoulder belongs on the right.
       if (c.a > 0) score += 0.6;
       if (Math.abs(wrap(towards + c.a - mesh.rotation.y)) > 1.9) score += 0.3;   // they still have to turn round
-      // A little space behind the lens as well: nothing may poke through it.
-      const behind = C.clone().addScaledVector(v.subVectors(C, head).setY(0).normalize(), 0.25);
-      if (blocked(walls, head, behind)) score += 100;
       if (solids.some((s) => s.box.distanceToPoint(C) < 0.12 && s.box.getSize(v).length() < 6)) score += 30;
-      const side = new THREE.Vector3(Math.cos(towards + c.a), 0, -Math.sin(towards + c.a));
-      for (const [dst, cost] of [[head, 40], [chest, 8], [head.clone().addScaledVector(side, 0.2).setY(head.y - 0.3), 6], [head.clone().addScaledVector(side, -0.2).setY(head.y - 0.3), 6]]) {
-        if (blocked(solids, C, dst)) score += cost;
-      }
       // Nobody between, the player least of all.
       const p = segDist(P.x, P.z, C.x, C.z, S.x, S.z);
       if (p.t > 0.02 && p.t < 0.95 && p.d < BODY_R + 0.12) score += p.d < BODY_R ? 40 : 6;
@@ -131,13 +136,34 @@ export function createDialogueCamera(deps) {
         if (q.t < 0.9 && q.d < BODY_R + 0.05) score += 20;
         if (Math.hypot(o.position.x - C.x, o.position.z - C.z) < 0.45) score += 25;
       }
-      if (!best || score < best.score) best = { C, score, a: c.a, r: c.r };
+      c.score = score;
+    }
+    let best = null;
+    for (const c of list.map((c, i) => ({ ...c, i })).sort((a, b) => a.score - b.score || a.i - b.i)) {
+      if (best && c.score > best.score) break;
+      const C = c.C;
+      let score = c.score;
+      // A little space behind the lens as well: nothing may poke through it.
+      const behind = C.clone().addScaledVector(v.subVectors(C, head).setY(0).normalize(), 0.25);
+      if (blocked(walls, head, behind)) score += 100;
+      const side = new THREE.Vector3(Math.cos(towards + c.a), 0, -Math.sin(towards + c.a));
+      for (const [dst, cost] of [[head, 40], [chest, 8], [head.clone().addScaledVector(side, 0.2).setY(head.y - 0.3), 6], [head.clone().addScaledVector(side, -0.2).setY(head.y - 0.3), 6]]) {
+        if (best && score > best.score) break;
+        if (blocked(solids, C, dst)) score += cost;
+      }
+      if (!best || score < best.score || (score === best.score && c.i < best.i)) best = { C, score, a: c.a, r: c.r, i: c.i };
     }
     return best;
   }
 
   // The free part of the screen, in pixels of the 3D view: { x, top, bottom, w, h }.
+  let area = null, areaAt = 0;   // measured ten times a second: reading the page makes the browser lay it out
   function freeArea() {
+    const now = performance.now();
+    if (!area || now - areaAt > 100) { area = measureArea(); areaAt = now; }
+    return area;
+  }
+  function measureArea() {
     const V = deps.view().getBoundingClientRect(), w = V.width || 1, h = V.height || 1;
     const d = deps.dialogue();
     const card = d?.querySelector('.dlg-card')?.getBoundingClientRect();
@@ -204,6 +230,13 @@ export function createDialogueCamera(deps) {
     get active() { return !!who; },
     get busy() { return !!who || back > 0; },
     get speaker() { return who; },
+    // Called every frame while somebody is in talking reach (null: nobody).
+    prepare(mesh) {
+      if (!mesh) return;
+      if (!same(mesh)) { surroundings(mesh); return; }
+      const t0 = performance.now();
+      while (around.todo.length && performance.now() - t0 < 2) buildTree(around.todo.pop());
+    },
     // What the picture is of, for a check: where the shot stands and how good it is.
     info: null,
     focus(mesh, again = false) {
@@ -219,12 +252,12 @@ export function createDialogueCamera(deps) {
       const s = plan(mesh, again ? mesh.rotation.y + Math.max(-0.6, Math.min(0.6, wrap(towards - mesh.rotation.y))) : towards);
       averted = 0;
       who = mesh; planned.copy(mesh.position);
-      at.copy(s.C);
+      at.copy(s.C); still = null;
       this.info = { score: s.score, deg: Math.round(THREE.MathUtils.radToDeg(s.a)), r: s.r };
       from = { p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov };
       t = deps.calm() ? 1 : 0;
       if (t === 0 && from.p.distanceTo(at) > 14) t = 1;      // too far to fly: cut
-      frame = null;
+      frame = null; area = null;
       hideTags(); hideClutter();
     },
     tick(dt) {
@@ -232,6 +265,19 @@ export function createDialogueCamera(deps) {
       if (!cam) return;
       if (!who) { if (back > 0) this.after(dt); return; }
       if (Math.hypot(who.position.x - planned.x, who.position.z - planned.z) > 0.8) { this.focus(who, true); }
+      if (deps.calm()) {
+        // One still picture. It is taken again only when the card has really
+        // changed size, so a longer line does not cover the face.
+        const f = freeArea(), was = still?.f;
+        if (!was || Math.abs(f.bottom - was.bottom) > 50 || Math.abs(f.x - was.x) > 60 || f.w !== was.w || f.h !== was.h) {
+          headOf(who, head); frame = null;
+          const s = solve(at, 1);
+          still = { f, q: s.q.clone(), fov: s.fov };
+        }
+        t = 1;
+        show(cam, at, still.q, still.fov); clearLens(cam);
+        return;
+      }
       const off = Math.abs(wrap(Math.atan2(at.x - who.position.x, at.z - who.position.z) - who.rotation.y));
       averted = off > 1.3 ? averted + dt : 0;
       if (averted > 0.8 && t >= 1) this.focus(who, true);

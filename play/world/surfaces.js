@@ -246,13 +246,19 @@ function loadFile(file) {
 
 // Call (and await) before building a room, so nothing appears untextured.
 export function preloadSurfaces(chapterIds) {
-  const names = new Set();
   for (const id of chapterIds) {
     const t = surfaceThemeFor(id);
-    if (t) for (const n of [t.floor, 'stone_border', t.panel, t.ceiling, 'wall_plaster', 'rug_wool']) if (n) names.add(FAMILIES[n].file);
     if (t?.accentFamily) drawn(FAMILIES[t.accentFamily]);
   }
-  return Promise.all([...names].map(loadFile));
+  return Promise.all(surfaceNames(chapterIds).map(loadFile));
+}
+export const surfaceFiles = (chapterIds) => surfaceNames(chapterIds).map((f) => TEXTURE_DIR + f);
+function surfaceNames(chapterIds) {
+  const names = new Set();
+  for (const t of chapterIds.map(surfaceThemeFor)) {
+    if (t) for (const n of [t.floor, 'stone_border', t.panel, t.ceiling, 'wall_plaster', 'rug_wool']) if (n) names.add(FAMILIES[n].file);
+  }
+  return [...names];
 }
 
 // A family with a `draw` makes its own picture.

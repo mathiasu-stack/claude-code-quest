@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LightingManager } from './lighting/manager.js';
 import { isMobile } from './lighting/mobile.js';
 import {
-  isLowGraphics, wantsAntialias, noteTouchFrame, effectivePixelRatio, noteFrameTime, noteLoadHitch, resetSampler, probeHardware,
+  isLowGraphics, wantsAntialias, effectivePixelRatio, noteFrame, noteLoadHitch, holdSampler, shadowsFrozen, isAutoDowngraded, setGraphicsMode, resetSampler, probeHardware,
 } from './lighting/quality.js';
 import { PostFxPipeline } from './postfx/composer.js';
 import { DustMotes } from './lighting/dust-motes.js';
@@ -31,6 +31,7 @@ import { unmountCustomization } from './characters/customization.js';
 import { playerRigId } from './characters/lookLadder.js';
 import { getAssetLoader } from './characters/assetLoader.js';
 import { makeGltfCharacter } from './characters/gltfCharacter.js';
+import { tickCharacters, manageShadows, lodReport } from './characters/lod.js';
 import { resolveAssetForCharacter, CAST_OVERRIDES } from './characters/npcCasting.js';
 import { createLoadingOverlay } from './characters/loadingOverlay.js';
 import { PRIO, busy as modelsLoading, trackItem } from './loadQueue.js';
@@ -38,7 +39,7 @@ import { decorateReception } from './decorations/reception.js';
 import { decorateLibrary, decorateLibraryAnomalies } from './decorations/library.js';
 import { buildReceptionCenterpiece } from './decorations/receptionCenterpiece.js';
 import { buildPosterTexture } from './decorations/shared.js';
-import { preloadDecorations, makeDecoration, hasDecoration, whenDecoration, decorationFootprint, kitCollider, kitParts } from './decorations/decorationAssets.js';
+import { preloadDecorations, lobbyFiles, makeDecoration, hasDecoration, whenDecoration, decorationFootprint, kitCollider, kitParts } from './decorations/decorationAssets.js';
 import {
   bevelBox, buildChair, contactShadowTexture, addContactShadow, buildDesk, buildMonitor, buildPlant,
   buildWaterCooler, buildCouch, buildFilingCabinet, buildBookshelf, buildLibraryCounter, buildTable, buildLamp, buildShelving,
@@ -57,7 +58,7 @@ import { buildDoubleDoor, DOOR_PAINT } from './world/door.js';
 import { buildLobbyFloor, lobbyColliders } from './world/lobby.js';
 import { buildOpsCentre, buildTowerModel, buildBoardTable, buildArrival, dressBoardroom, ARRIVAL_WALL } from './world/landmarks.js';
 import { SIGN_FONT, plaqueSign, setRoomTitles, resetSigns, fadeSigns, entranceSigns, floorMarks, roomWallSign, doorSign, buildDirectory, signageColliders } from './world/signage.js';
-import { officeSurfaces, preloadSurfaces, dressWestRoom, dressPartitions, surfaceColliders, fadeColumns, dressLobby, buildPlinth, footSurfaceAt } from './world/surfaces.js';
+import { officeSurfaces, preloadSurfaces, surfaceFiles, dressWestRoom, dressPartitions, surfaceColliders, fadeColumns, dressLobby, buildPlinth, footSurfaceAt } from './world/surfaces.js';
 import { buildAtrium } from './world/atrium.js';
 import { buildElevator } from './world/elevator.js';
 import { buildFloorM, buildCableTrays } from './world/floorM.js';
@@ -85,7 +86,7 @@ import { buildSeatsDashboard } from './world/objectTypes/seatsDashboard.js';
 import { buildTokenCounter, resetTokenCounter } from './world/objectTypes/tokenCounter.js';
 import { buildRecMirror } from './world/objectTypes/recMirror.js';
 import { LESSON_DELIVERY } from './world/lessonRegistry.js';
-import { mountLessonOverlay, unmountLessonOverlay } from './lessons/overlay.js';
+import { mountLessonOverlay, unmountLessonOverlay, restoreLessonOverlay, closeOrShrink } from './lessons/overlay.js';
 import { buildReceptionWindows, buildLibraryArchedWindow, buildReceptionHallway } from './world/depth.js';
 import { createGarden } from './world/garden.js';
 import { buildPlayerDesk, DESK_FOOTPRINT } from './world/playerDesk.js';
@@ -109,8 +110,12 @@ import { initDocViewer, openDocument, isDocumentOpen } from './story/docViewer.j
 import { createStage } from './story/staging.js';
 import { reducedMotion } from './ui/motion.js';
 import {
-  held, isKey, inputMode, trackInput, typingIn, promptWords, helpWords, keyLabel, onControlsChange, closeControls,
+  held, isKey, keyToken, inputMode, trackInput, typingIn, promptWords, helpWords, keyLabel, onControlsChange, closeControls, isControlsOpen,
 } from './ui/controls.js';
+import { lookSpeed, lookInverted } from './ui/lookPrefs.js';
+import { topLayer, mountTopLayer, unmountTopLayer, focusWorld, tickTopLayer } from './ui/topLayer.js';
+import { createWalkTo } from './ui/walkTo.js';
+import { mountHints, unmountHints, showHint } from './ui/hints.js';
 import { mountHud, unmountHud, announceSpeech, announceGuide, tagKeepOut, hudInfo, showHudInfoOnce, isHudInfoOpen, setHudBusy, hudInfoMoved } from './ui/hud.js';
 
 // ─── Tier outfits (player) ────────────────────────────────────────────────────
@@ -727,10 +732,41 @@ let cameraPitch = 0;
 // conservative here.
 const PITCH_MIN = -1.20;    // ~-69° (camera looks up at player from below)
 const PITCH_MAX =  1.45;    // ~+83° (camera looks down from nearly overhead)
+// By touch the view stops at about 55 degrees down and 20 up, at any zoom: a
+// swipe is easily longer than meant, and nobody wants a floor plan by accident.
+const touchPitchMax = () => Math.acos(Math.min(1, 3 / (cameraDist * 1.743))) - 0.611;
+const TOUCH_PITCH_MIN = -0.7, TOUCH_DIST_MAX = 11, CAM_DIST_HOME = 6.5;
+let lastTouchLook = 0;    // when a finger last turned the view
+let viewReset = null;     // "Reset view" under way: { t }
+function resetCameraView() {
+  if (!player) return;
+  _yawGoal = { yaw: player.rotation.y, t: 0 };
+  viewReset = { t: 0 };
+  if (reducedMotion()) { cameraYaw = player.rotation.y; cameraPitch = 0; cameraDist = CAM_DIST_HOME; viewReset = _yawGoal = null; }
+}
+// Every frame: back to the usual height while a phone player walks, the reset
+// itself, and the "Reset view" button, which shows only when there is something to reset.
+function tickView(dt, walking) {
+  const touch = inputMode() === 'touch';
+  if (viewReset) {
+    const k = 1 - Math.exp(-dt * 9);
+    cameraPitch += -cameraPitch * k; cameraDist += (CAM_DIST_HOME - cameraDist) * k;
+    if ((viewReset.t += dt) > 0.8 || cameraTouches.size) viewReset = null;
+  } else if (touch) {
+    if (walking && !cameraTouches.size && performance.now() - lastTouchLook > 800) cameraPitch += -cameraPitch * (1 - Math.exp(-dt * 0.9));
+    cameraPitch = Math.max(TOUCH_PITCH_MIN, Math.min(touchPitchMax(), cameraPitch));
+  }
+  const b = document.getElementById('play-reset-view');
+  if (b) {
+    const off = touch && !viewReset && (cameraPitch > 0.3 || cameraPitch < -0.25 || cameraDist > 9 || cameraDist < 4);
+    if (b.hidden === off) b.hidden = !off;
+  }
+}
 // True while the user drags the view with the left or middle mouse button:
 // suppresses the auto-follow yaw drift so the manual drag isn't fought by the
 // player-heading-based lerp.
 let mouseLook = false;
+let joyFrom = () => false, joyMove = () => {}, joyEnd = () => {}, viewResetListener = null;   // set in setupInput
 // Acts out the cues in the story copy while a conversation is open (staging.js).
 let dlgCam = null;   // the camera during a conversation (ui/dialogueCamera.js)
 let stage = null;
@@ -789,6 +825,13 @@ function _filteredCameraWalls() {
   _cameraWallsCacheFloor = currentFloor;
   return _cameraWallsForCurrentFloor;
 }
+// The same without what is hidden just now (a fresh look each call, no new array).
+const _wallsShown = [];
+function visibleCameraWalls() {
+  _wallsShown.length = 0;
+  for (const w of _filteredCameraWalls()) if (w.visible) _wallsShown.push(w);
+  return _wallsShown;
+}
 const _camRay = new THREE.Raycaster();
 const _camRayDir = new THREE.Vector3();
 const _camRayOrigin = new THREE.Vector3();
@@ -806,7 +849,22 @@ let keys = {}, touchVec = { x: 0, y: 0 };
 const PLAYER_BACK_WALK_SPEED = 0.8, PLAYER_BACK_RUN_SPEED = 2.9;
 const PLAYER_WALK_SPEED = 1.4, PLAYER_RUN_SPEED = 4.5;   // a run (owner 2026-12-18); the 3.0 m/s jog is saved in D:/AI/characters/hero/jog_saved
 // Jog while Shift is held, or while the touch joystick is pushed near its rim.
-function playerRunning() { return held(keys, 'run') || Math.hypot(touchVec.x, touchVec.y) > 0.85; }
+function playerRunning() { return held(keys, 'run') || !!walker?.running || Math.hypot(touchVec.x, touchVec.y) > 0.8; }
+// A small push on the joystick is a stroll, from half the walking speed up; keys always walk at full speed.
+function strollFactor() {
+  const m = Math.hypot(touchVec.x, touchVec.y);
+  return m ? Math.min(1, 0.5 + Math.max(0, m - 0.15) / 0.45 * 0.5) : 1;
+}
+let _touchWalked = 0;   // metres walked by thumb before the tip about running
+function tipRun(metres) {
+  if (_touchWalked < 0 || inputMode() !== 'touch') return;
+  if (playerRunning()) { _touchWalked = -1; try { localStorage.setItem('ccq_tip_run', '1'); } catch {} return; }
+  _touchWalked += metres;
+  if (_touchWalked < 3 || _hintToastActive || inputLocked || document.querySelector('.gd-panel:not([hidden])')) return;
+  _touchWalked = -1;
+  try { if (localStorage.getItem('ccq_tip_run')) return; localStorage.setItem('ccq_tip_run', '1'); } catch {}
+  showHintToast('Push the circle to its edge to run.');
+}
 let jumpRequested = false;
 // The airborne clip: the backward jump only when the jump began while backing up (player.userData.jumpBack).
 // A hop on the spot has no clip: it is a pose on top of the idle one (updateHop).
@@ -1187,9 +1245,8 @@ function makeLabelPlane(text, fg, bg, w = 2.0, h = 0.5) {
   );
 }
 
-// Name tag for NPCs floating above their heads. Unlike makeLabelSprite,
-// there's NO background pill — just white text with a thin dark stroke
-// for legibility on bright/dark scene backgrounds alike. Used by
+// Name tag for NPCs floating above their heads: white on a dark plate, so it
+// reads on any wall or floor (white letters alone measured 1.1 to 1). Used by
 // spawnNPC; the CEO portrait plaque, player tier badge, and other
 // pill-style HUD labels keep makeLabelSprite.
 function makeNpcNameTag(text) {
@@ -1199,19 +1256,18 @@ function makeNpcNameTag(text) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // Auto-fit font so longer mentor names ("Dr. Priya Engelhardt") fit
   // alongside their emoji prefix without overflowing the canvas.
-  const maxWidth = c.width * 0.92;
+  const maxWidth = c.width * 0.86;
   let fontPx = 36;
   while (fontPx > 16) {
     ctx.font = `600 ${fontPx}px sans-serif`;
     if (ctx.measureText(text).width <= maxWidth) break;
     fontPx -= 2;
   }
-  // Subtle dark stroke first, then white fill — looks like a soft
-  // outline rather than a hard border, but keeps the name readable
-  // against the cream walls and dark floors.
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-  ctx.strokeText(text, c.width / 2, c.height / 2);
+  const plate = Math.min(c.width - 4, ctx.measureText(text).width + 32), tall = Math.round(fontPx * 1.5);
+  ctx.fillStyle = 'rgba(13,20,38,0.88)';
+  ctx.beginPath();
+  ctx.roundRect((c.width - plate) / 2, (c.height - tall) / 2, plate, tall, tall / 2);
+  ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.fillText(text, c.width / 2, c.height / 2);
   const tex = new THREE.CanvasTexture(c);
@@ -1219,7 +1275,7 @@ function makeNpcNameTag(text) {
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sprite.scale.set(1.8, 0.34, 1);
   sprite.userData.fontPx = fontPx;   // nameTags.js sizes and spaces the tags with these
-  sprite.userData.textShare = Math.min(1, ctx.measureText(text).width / c.width);
+  sprite.userData.textShare = Math.min(1, plate / c.width);
   return sprite;
 }
 
@@ -1676,7 +1732,7 @@ function buildCeoPortrait(targetScene) {
 // Also called by the ending, which stops the ordinary world updates.
 function tickCeoHearts() {
   if (ceoHearts) {
-    const t = performance.now() * 0.001;
+    const t = reducedMotion() ? 0 : performance.now() * 0.001;
     ceoHearts.children.forEach(h => {
       const phase = (t * 0.5 + h.userData.phase) % 1;
       const angle = phase * Math.PI * 2;
@@ -2542,19 +2598,8 @@ const READABLE_HINTS = {
   client_profiles:    '📄 The client file is still lying on this floor. You are allowed to read it now.',
 };
 let _hintToastActive = false;
-function showHintToast(text) {
-  if (!container) return;
-  _hintToastActive = true;
-  const toast = document.createElement('div');
-  toast.className = 'play-toast play-toast-hint';
-  toast.innerHTML = window.Icons.swap(text);   // escaped, with drawn icons for emoji
-  container.appendChild(toast);
-  setTimeout(() => toast.classList.add('visible'), 50);
-  setTimeout(() => {
-    toast.classList.remove('visible');
-    setTimeout(() => { toast.remove(); _hintToastActive = false; }, 400);
-  }, 5200);
-}
+// One at a time, long enough to read, and never on top of a promotion (ui/hints.js).
+function showHintToast(text) { showHint(text); }
 
 // Per-tick: hide locked collectibles entirely (option 1), show unlocked ones on
 // their floor, and fire each note's one-shot unlock hint (at most one at a time
@@ -2607,7 +2652,21 @@ function openPlaybookInventory(pieces) {
 }
 
 // ─── World construction ──────────────────────────────────────────────────────
-function buildWorld() {
+// In steps, with a breath between them, so the loading screen keeps moving and the
+// page keeps answering. `left`: the player went away meanwhile, stop building.
+let _building = false;
+const breathe = () => new Promise((r) => setTimeout(r, 0));
+// Asked in between small pieces of work: lets the page breathe when the last pause
+// was over 10 ms ago. False: the player left, stop.
+function pacer(left) {
+  let from = performance.now();
+  return async () => { if (performance.now() - from > 10) { await breathe(); from = performance.now(); } return !left(); };
+}
+async function buildWorld(left) {
+  _building = true;
+  try { await _buildWorld(left); } finally { _building = false; }
+}
+async function _buildWorld(left) {
   // Before the rooms are built: the Playbook board and the Product Lab bench
   // register themselves during loadRoom(), and a wipe afterwards left both dead
   // (no prompt, no E) in every game (playtest, 2026-12-22).
@@ -2642,11 +2701,16 @@ function buildWorld() {
   registerRoomBuilders();
   decoTickers = [];
   readableNotes = [];
-  const ctx = { scene, decoTickers, onLate: latePlaced(scene) };
+  const rest = pacer(left);
+  const ctx = { scene, decoTickers, onLate: latePlaced(scene), rest };
 
-  loadRoom(scene, window.ROOM_BY_ID('reception'), ctx);
+  await breathe(); if (left()) return;
+  await loadRoom(scene, window.ROOM_BY_ID('reception'), ctx);
+  await breathe(); if (left()) return;
   dressLobby(scene);
+  await breathe(); if (left()) return;
   buildLobbyFloor(scene);
+  await breathe(); if (left()) return;
   resetSigns();
   setRoomTitles((chapter, i) => (i ? ZONE_THEMES[i]?.title || chapter.title : 'Reception'));
   buildDirectory(scene, 1, 0, floorThemeName);
@@ -2658,6 +2722,7 @@ function buildWorld() {
   // The old door at z=11 (south of reception) was repurposed — that
   // doorway is now the building's outside entrance (no gating, the
   // glazed double door is built by dressLobby in world/surfaces.js).
+  await breathe(); if (left()) return;
   registerDoor(scene, -11, 'ch01', 'Knowledge Library', -22, Math.PI / 2);
 
   // (The old zone-2 → zone-3 door at z=33 was removed when the
@@ -2668,8 +2733,11 @@ function buildWorld() {
   // West-wing rooms — shell (floor / walls / sign / accent strip) is
   // theme-derived per ZONE_THEMES[idx] and stays in code. Each call
   // also loads its room's furniture from window.ROOM_BY_ID(...).
+  await breathe(); if (left()) return;
   buildFloor1WestRoom(2, -22, 0);    // Files       (CURRICULUM[2])
+  await breathe(); if (left()) return;
   buildFloor1WestRoom(3, -22, 22);   // Plan Mode   (CURRICULUM[3])
+  await breathe(); if (left()) return;
   // Library now lives north of Files in the west wing (it used to sit
   // directly south of reception, but the south side is now the
   // building's outdoor front facade). Walls + furniture + the ceiling
@@ -2678,9 +2746,11 @@ function buildWorld() {
   // 'library_ceiling' builder kit from world/ceilings.js).
   try {
     const libRoom = window.ROOM_BY_ID && window.ROOM_BY_ID('library');
-    if (libRoom) loadRoom(scene, libRoom, ctx);
+    if (libRoom) await loadRoom(scene, libRoom, ctx);
+    if (left()) return;
   } catch (e) { console.warn('library load failed', e); }
 
+  await breathe(); if (left()) return;
   // ─── Interactable objects (Pillar 2) — driven by lessonRegistry ──────────
   // Each chapter's delivery config either spawns an object or stays
   // NPC-delivered. NPC-delivered chapters need no object here.
@@ -2814,7 +2884,7 @@ function buildWorld() {
         const usual = it.getPromptText;
         it.getPromptText = () => propPrompt(cid, usual);
         it.isLocked = () => !!propLock(cid);
-        it.isGoal = () => { const r = getObjectiveRef(); return !!cfg.channel && r?.kind === 'lesson' && r.lessonId === cfg.lessonId; };
+        it.isGoal = () => { const r = objectiveNow(); return !!cfg.channel && r?.kind === 'lesson' && r.lessonId === cfg.lessonId; };
       }
       // Tag the returned group so the in-game editor can resolve a
       // raycast hit back to the LESSON_DELIVERY entry and mirror
@@ -2868,11 +2938,12 @@ function buildWorld() {
   try { _spawnSyntheticCompoundClones(scene); } catch (e) { console.warn('synthetic compound clones failed', e); }
   try { _spawnSyntheticInteractableClones(scene); } catch (e) { console.warn('synthetic interactable clones failed', e); }
 
+  await breathe(); if (left()) return;
   // Outside: the Prompt Garden behind the front door and the land around the
   // building (world/garden.js). depth.js adds the road and the skyline (east).
   try {
     garden = createGarden({
-      scene, renderer, view: container.closest('.play-view') || container,
+      scene, renderer, view: container.closest('.play-view') || container, warm: warmShaders,
       player: () => player, camera: () => camera, floor: () => currentFloor,
       locked: () => inputLocked, setLocked: (v) => { inputLocked = !!v; if (v) { keys = {}; jumpRequested = false; } },
       progress: getProgress, chapterPassed: (ch) => !!ch && !!window.Progress?.isChapterTestPassed?.(getProgress(), ch),
@@ -2882,6 +2953,7 @@ function buildWorld() {
     garden.registerInteractables();
   } catch (e) { console.warn('garden build failed', e); }
 
+  await breathe(); if (left()) return;
   // One thing to do with your own hands in every chapter room (world/stations.js).
   try {
     stations = createStations({
@@ -2893,9 +2965,11 @@ function buildWorld() {
       lessonLock: (chapterId, lessonId) => `the lesson “${_stepTitle({ kind: 'lesson', chapterId, lessonId })}”`,
       teacher: (lessonId) => npcForStep({ lessonId }),
     });
-    stations.build(1);
+    await stations.build(1, rest);
+    if (left()) return;
   } catch (e) { console.warn('stations build failed', e); }
 
+  await breathe(); if (left()) return;
   registerStaticColliders();
 
   // Tag everything built up to here as floor 1. The elevator shaft is
@@ -3338,9 +3412,12 @@ const BUILDER_FOOTPRINTS = {
 function latePlaced(target) {
   return (node) => {
     if (scene !== target) return;   // the player left the 3D view meanwhile
-    const on = (node.userData.floor || 1) === currentFloor;
-    node.traverse((o) => { o.visible = on; });
+    const show = () => { const on = (node.userData.floor || 1) === currentFloor; node.traverse((o) => { o.visible = on; }); };
     noteLoadHitch();
+    if (_building) { show(); return; }   // the end of buildWorld makes the colliders and walls once
+    // On screen as soon as its shaders are ready, not one long frame earlier.
+    node.traverse((o) => { o.visible = false; });
+    warmShaders(node, target).then(() => { if (scene === target) show(); });
     // One model can place twenty pieces: rebuild once for all of them.
     clearTimeout(_lateTimer);
     _lateTimer = setTimeout(() => {
@@ -4548,20 +4625,37 @@ function tickPendingRigs(nowMs) {
 }
 // A rig is here. Its pictures and shaders go to the graphics card first, then
 // the people who wear it appear. One that failed shows the plain stand-in.
+// renderer.compileAsync polls each material until its program is ready, and
+// throws, over and over, when one of them is thrown away meanwhile (the player
+// left, or a wall was rebuilt). This asks the same question of what is left.
+function warmShaders(what, target = scene) {
+  const r = renderer;
+  let mats;
+  // High graphics draws into a buffer, which needs its own version of each shader.
+  const was = r.getRenderTarget();
+  try { r.setRenderTarget(postfx?.composer?.renderTarget1 || null); mats = r.compile(what, camera, target); }
+  catch { return Promise.resolve(); }
+  finally { r.setRenderTarget(was); }
+  return new Promise((done) => {
+    const look = () => {
+      if (r !== renderer) { done(); return; }
+      for (const m of [...mats]) { const p = r.properties.get(m).currentProgram; if (!p || p.isReady()) mats.delete(m); }
+      if (mats.size) setTimeout(look, 15); else done();
+    };
+    look();
+  });
+}
 async function rigArrived(id) {
   const target = scene, gltf = gltfAssetLoader?.getResolved(id);
   if (!target || !renderer) return;
+  if (_startOverlay && !npcMeshes.length) return;   // nobody stands there yet: they get it from the start (spawnNPC), and warmFirstFrame does the rest
   if (gltf) {
-    const rt = renderer.getRenderTarget();
     try {
       noteLoadHitch();
       gltf.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) if (m.map) renderer.initTexture(m.map); });
-      // High graphics draws into a buffer, which needs its own version of each shader.
-      if (postfx?.composer?.renderTarget1) renderer.setRenderTarget(postfx.composer.renderTarget1);
-      const ready = renderer.compileAsync(gltf.scene, camera, target);
-      renderer.setRenderTarget(rt);
+      const ready = warmShaders(gltf.scene, target);
       await Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]);
-    } catch (e) { renderer?.setRenderTarget(rt); console.warn('[play] rig warm-up skipped:', e); }
+    } catch (e) { console.warn('[play] rig warm-up skipped:', e); }
     if (scene !== target) return;   // the player left the 3D view meanwhile
   }
   noteLoadHitch();
@@ -4629,14 +4723,6 @@ function upgradeProceduralNpcs() {
 // Procedural generation skips these (by chapter ID, not position) so
 // they don't get duplicate NPCs after a curriculum reshuffle.
 const HAND_BUILT_CHAPTER_IDS = new Set(['ch01', 'ch02']);
-
-function buildNPCs() {
-  // Backwards-compat entry point used by the initial start() path. We
-  // only spawn floor-1 NPCs now; upper-floor NPCs are spawned when the
-  // player rides the elevator there for the first time (loadFloor).
-  npcMeshes = [];
-  spawnNPCsForFloor(1);
-}
 
 // Spawn (or re-spawn) every NPC that belongs to floor `f`. Filters
 // both hand-built (NPCS literal) and procedural (generateChapterNPCs)
@@ -4858,6 +4944,7 @@ function setupRenderer() {
   // Shadow maps cost an extra depth pass per casting light, and there are 52
   // castShadow sites in the scene. Off is the single cheapest correct answer.
   renderer.shadowMap.enabled = !lowGfx;
+  manageShadows(renderer);
   renderer.shadowMap.type = lowGfx ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Pin to legacy lighting so our preset intensity values (calibrated for
@@ -4890,8 +4977,7 @@ function resize() {
 function closeTopPanel() {
   const settings = document.getElementById('play-audio-panel');
   if (settings && !settings.classList.contains('hidden')) {
-    settings.classList.add('hidden');
-    document.getElementById('play-audio-gear')?.focus();
+    settings.classList.add('hidden');   // the keyboard goes back to the 3D view (ui/topLayer.js)
     return true;
   }
   if (isPlanModeOpen()) { document.querySelector('.plan-mode-close')?.click(); return true; }
@@ -4910,7 +4996,66 @@ function closeTopPanel() {
   return false;
 }
 
+// The browser's Back button in the office (app.js): close what is on top.
+// False: nothing was open, or a story scene plays (that is no window to close).
+function closeTop() {
+  const el = topLayer();
+  if (!el || isSceneActive()) return false;
+  if (el.id === 'lesson-overlay') closeOrShrink();
+  else (el.contains(document.activeElement) ? document.activeElement : el)
+    .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  return true;
+}
+
+// A window of the 2D shell opens over the office, or closes again.
+let _heldBefore = null;
+function hold(on) {
+  if (!scene) { _heldBefore = null; return; }
+  if (on) { if (_heldBefore === null) _heldBefore = inputLocked; inputLocked = true; walker?.cancel(); }
+  else if (_heldBefore !== null) { inputLocked = _heldBefore; _heldBefore = null; }
+}
+
+// Settings holds the controls while it is open: its sliders use the arrow keys,
+// and the player must not walk off behind it.
+let _settingsHeld = false, _settingsWatch = null, _settingsShutAt = -1e9;
+function watchSettings() {
+  const panel = document.getElementById('play-audio-panel');
+  if (!panel) return;
+  let open = false;
+  _settingsWatch = new MutationObserver(() => {
+    const is = !panel.classList.contains('hidden');
+    if (is === open) return;
+    open = is;
+    if (open) {
+      if (!inputLocked) { inputLocked = _settingsHeld = true; walker?.cancel(); }
+      for (const k in keys) keys[k] = false;
+      if (!panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+    } else {
+      _settingsShutAt = performance.now();
+      if (_settingsHeld) { _settingsHeld = false; if (_heldBefore !== null) _heldBefore = false; else inputLocked = false; }
+      else topLayer()?.querySelector('.btn-primary, button, [tabindex]')?.focus({ preventScroll: true });
+    }
+  });
+  _settingsWatch.observe(panel, { attributes: true, attributeFilter: ['class'] });
+}
+
+let walker = null;   // click a spot or a person to walk there (ui/walkTo.js)
+const way3 = new Wayfinder(_wayWorld);
+function arriveAt(t) {
+  if (inputLocked || isRoomEditorActive()) return;
+  if (t.kind === 'npc' && t.mesh.userData.npc) { openDialogue(t.mesh.userData.npc); return; }
+  if (t.kind === 'elevator') { openElevatorModal(); return; }
+  if (t.kind === 'thing') { try { t.it.onInteract?.(); } catch (e) { console.warn('interactable onInteract failed', e); } }
+}
+const usableThings = () => listInteractables().filter((it) => {
+  if (!it.mesh?.getWorldPosition || it.mesh.visible === false) return false;
+  const y = it.mesh.getWorldPosition(new THREE.Vector3()).y - floorBaseY(currentFloor);
+  if (y < -1 || y > 3.9 || Math.hypot(it.position[0] - player.position.x, it.position[1] - player.position.z) > 30) return false;
+  try { return !!it.getPromptText(); } catch { return false; }
+});
+
 function setupInput() {
+  mountTopLayer(renderer.domElement);
   keyDownListener = (e) => {
     if (document.querySelector('.modal-overlay')) return;   // a window of the 2D pages is on top
     if (typingIn(e.target)) {
@@ -4937,7 +5082,7 @@ function setupInput() {
     // dialogue branch below — a scene uses the same dialogue element and
     // would otherwise be closed by it.
     if (isSceneActive()) {
-      if (/^[1-9]$/.test(e.key)) { e.preventDefault(); chooseScene(Number(e.key) - 1); }
+      if (/^[1-9]$/.test(keyToken(e))) { e.preventDefault(); chooseScene(Number(keyToken(e)) - 1); }
       else if (talk && !e.repeat) { e.preventDefault(); advanceScene(); }
       return;
     }
@@ -4964,7 +5109,8 @@ function setupInput() {
       return;
     }
     if (inputLocked) return;
-    keys[e.key.toLowerCase()] = true;
+    keys[keyToken(e)] = true;
+    if (['forward', 'back', 'left', 'right', 'jump'].some((id) => isKey(e, id))) walker?.cancel();
     // Editor mode lets the user move + rotate camera (so `keys[...]`
     // are still recorded above), but actions that change game state
     // are suppressed at their fire sites.
@@ -4975,7 +5121,7 @@ function setupInput() {
       e.preventDefault();
     }
   };
-  keyUpListener = (e) => { keys[e.key.toLowerCase()] = false; };
+  keyUpListener = (e) => { keys[keyToken(e)] = false; };
   window.addEventListener('keydown', keyDownListener);
   window.addEventListener('keyup', keyUpListener);
 
@@ -5024,8 +5170,8 @@ function setupInput() {
     mouseLookLastX = e.clientX;
     mouseLookLastY = e.clientY;
     if (isRoomEditorDragging()) return;  // suppress while dragging an object
-    cameraYaw   -= dx * MOUSE_LOOK_YAW_RATE;
-    cameraPitch += dy * MOUSE_LOOK_PITCH_RATE;
+    cameraYaw   -= dx * MOUSE_LOOK_YAW_RATE * lookSpeed();
+    cameraPitch += dy * MOUSE_LOOK_PITCH_RATE * lookSpeed() * (lookInverted() ? -1 : 1);
     if (cameraPitch < PITCH_MIN) cameraPitch = PITCH_MIN;
     if (cameraPitch > PITCH_MAX) cameraPitch = PITCH_MAX;
   };
@@ -5033,8 +5179,28 @@ function setupInput() {
     if (!press || e.button !== press.button) return;
     const click = !mouseLook && e.button === 0;
     endLook();
-    if (click && clickedTarget(e)) { playUi('click'); tryInteract(); }
+    if (!click || performance.now() - _settingsShutAt < 350) return;   // that click only closed the settings
+    if (clickedTarget(e)) { walker?.cancel(); playUi('click'); tryInteract(); return; }
+    if (inputMode() === 'touch' || inputLocked || isRoomEditorActive()) return;
+    if (walker?.go(e.clientX, e.clientY, e.detail > 1)) { playUi('hover'); _yawGoal = null; }
   };
+  // The hand over everything a click can use.
+  let hoverAt = 0;
+  canvas.addEventListener('mousemove', (e) => {
+    const now = performance.now();
+    if (press || now - hoverAt < 120 || inputMode() === 'touch') return;
+    hoverAt = now;
+    const t = !inputLocked && !isRoomEditorActive() && walker?.pick(e.clientX, e.clientY);
+    canvas.classList.toggle('can-use', !!t && t.kind !== 'floor');
+  });
+  walker?.dispose();
+  walker = createWalkTo({
+    wayfinder: way3, canvas, scene: () => scene, camera: () => camera, player: () => player,
+    floor: () => currentFloor, baseY: () => floorBaseY(currentFloor),
+    people: () => npcMeshes.filter((m) => m !== player && m.visible && m.userData.npc && !m.userData.rigPending && (m.userData.floor || 1) === currentFloor),
+    things: usableThings, walls: () => _filteredCameraWalls().filter((w) => w.visible),
+    elevator: () => elevatorRef?.callButtonPos || null, canSee, calm: reducedMotion, arrive: arriveAt, say: showHintToast,
+  });
   // A plain click on the person or thing the prompt is about works like the talk key.
   const clickedTarget = (e) => {
     const t = interactionTarget;
@@ -5074,8 +5240,9 @@ function setupInput() {
   // Two-finger pinch on the canvas → zoom (cameraDist). While
   // pinching, the per-touch yaw/pitch deltas are suppressed so the
   // camera doesn't spin from the fingers' arcing motion.
-  const TOUCH_YAW_RATE   = 0.005;
-  const TOUCH_PITCH_RATE = 0.005;
+  const TOUCH_YAW_RATE   = 0.0038;   // 100 px turns 22 degrees
+  const TOUCH_PITCH_RATE = 0.0024;
+  let tapAt = 0, tapX = 0, tapY = 0, tapFrom = null;   // two quick taps on the picture reset the view
   let isPinching = false;
   let pinchInitialDist = 0;
   let pinchInitialCamDist = 0;
@@ -5088,7 +5255,9 @@ function setupInput() {
   cameraTouchStartListener = (e) => {
     if (inputLocked) return;
     for (const t of e.changedTouches) {
+      if (joyFrom(t)) continue;          // lower left: this thumb walks
       cameraTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+      tapFrom = cameraTouches.size === 1 ? { x: t.clientX, y: t.clientY, at: performance.now() } : null;
     }
     if (cameraTouches.size >= 2 && !isPinching) {
       isPinching = true;
@@ -5104,6 +5273,7 @@ function setupInput() {
     // We still update the stored positions so the camera doesn't snap
     // when the drag ends.
     const editorDragging = isRoomEditorDragging();
+    joyMove(e);
     for (const t of e.changedTouches) {
       const prev = cameraTouches.get(t.identifier);
       if (!prev) continue;
@@ -5112,10 +5282,10 @@ function setupInput() {
       if (!isPinching && !editorDragging) {
         const dx = t.clientX - prev.x;
         const dy = t.clientY - prev.y;
-        cameraYaw   -= dx * TOUCH_YAW_RATE;
-        cameraPitch += dy * TOUCH_PITCH_RATE;
-        if (cameraPitch < PITCH_MIN) cameraPitch = PITCH_MIN;
-        if (cameraPitch > PITCH_MAX) cameraPitch = PITCH_MAX;
+        cameraYaw   -= dx * TOUCH_YAW_RATE * lookSpeed();
+        cameraPitch += dy * TOUCH_PITCH_RATE * lookSpeed() * (lookInverted() ? -1 : 1);
+        cameraPitch = Math.max(TOUCH_PITCH_MIN, Math.min(touchPitchMax(), cameraPitch));
+        lastTouchLook = performance.now();
       }
       cameraTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
     }
@@ -5127,14 +5297,20 @@ function setupInput() {
         const scale = pinchInitialDist / cur;
         let next = pinchInitialCamDist * scale;
         if (next < CAM_DIST_MIN) next = CAM_DIST_MIN;
-        if (next > CAM_DIST_MAX) next = CAM_DIST_MAX;
+        if (next > TOUCH_DIST_MAX) next = TOUCH_DIST_MAX;
         cameraDist = next;
       }
     }
     e.preventDefault();    // prevent the browser's pull-to-refresh / swipe gestures
   };
   cameraTouchEndListener = (e) => {
-    for (const t of e.changedTouches) cameraTouches.delete(t.identifier);
+    joyEnd(e);
+    for (const t of e.changedTouches) {
+      if (!cameraTouches.delete(t.identifier) || !tapFrom || e.type === 'touchcancel' || isRoomEditorActive()) continue;
+      const now = performance.now(), quick = now - tapFrom.at < 250 && Math.hypot(t.clientX - tapFrom.x, t.clientY - tapFrom.y) < 12;
+      if (quick && now - tapAt < 350 && Math.hypot(t.clientX - tapX, t.clientY - tapY) < 40) { resetCameraView(); tapAt = 0; }
+      else { tapAt = quick ? now : 0; tapX = t.clientX; tapY = t.clientY; }
+    }
     if (cameraTouches.size < 2 && isPinching) {
       isPinching = false;
     }
@@ -5143,6 +5319,11 @@ function setupInput() {
   renderer.domElement.addEventListener('touchmove', cameraTouchMoveListener, { passive: false });
   renderer.domElement.addEventListener('touchend', cameraTouchEndListener);
   renderer.domElement.addEventListener('touchcancel', cameraTouchEndListener);
+  // A swipe that starts on the "tap Talk" pill turns the view as well; a tap still talks.
+  promptEl.addEventListener('touchstart', cameraTouchStartListener, { passive: true });
+  promptEl.addEventListener('touchmove', cameraTouchMoveListener, { passive: false });
+  promptEl.addEventListener('touchend', cameraTouchEndListener);
+  promptEl.addEventListener('touchcancel', cameraTouchEndListener);
   // Suppress the browser's native drag-image preview when the user
   // press-and-drags on the canvas. Without this Chrome/Firefox capture
   // the canvas pixels as a translucent ghost and follow the mouse —
@@ -5157,6 +5338,16 @@ function setupInput() {
   const j = document.getElementById('play-joystick');
   const t = document.getElementById('play-joystick-thumb');
   let active = false, baseX = 0, baseY = 0;
+  // Only when there is something to reset (tickView); two quick taps do the same.
+  if (!document.getElementById('play-reset-view')) {
+    const rv = document.createElement('button');
+    rv.type = 'button'; rv.id = 'play-reset-view'; rv.className = 'play-reset-view'; rv.hidden = true;
+    rv.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.5v4.2h4.2"/></svg><span>Reset view</span>';
+    rv.addEventListener('click', () => { playUi('click'); resetCameraView(); });
+    j.after(rv);
+  }
+  viewResetListener = resetCameraView;
+  window.addEventListener('ccq-reset-view', viewResetListener);
   // The finger that started on the joystick. Follow only that one: with a
   // second finger on the jump button, e.touches[0] may be the jump finger.
   let joyTouchId = null;
@@ -5170,6 +5361,18 @@ function setupInput() {
     baseX = rect.left + rect.width / 2; baseY = rect.top + rect.height / 2;
     onMove(e);
   };
+  // The circle comes to the thumb: a touch on the picture in the lower left
+  // starts it right there, so a thumb that misses the circle still walks.
+  joyFrom = (touch) => {
+    if (active || inputLocked || isRoomEditorActive() || !j.offsetWidth) return false;
+    const v = renderer.domElement.getBoundingClientRect(), x = touch.clientX - v.left, y = touch.clientY - v.top;
+    if (x > v.width * 0.36 || y < v.height * (v.width > v.height ? 0.4 : 0.55)) return false;
+    const r = j.getBoundingClientRect();
+    active = true; joyTouchId = touch.identifier;
+    baseX = Math.max(v.left + 40, touch.clientX); baseY = Math.min(v.bottom - 40, touch.clientY);
+    j.style.transform = `translate(${baseX - r.left - r.width / 2}px, ${baseY - r.top - r.height / 2}px)`;
+    return true;
+  };
   const onMove = (e) => {
     if (!active) return;
     const tt = e.touches
@@ -5180,7 +5383,9 @@ function setupInput() {
     const dist = Math.hypot(dx, dy);
     if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
     t.style.transform = `translate(${dx}px, ${dy}px)`;
-    touchVec.x = dx / max; touchVec.y = dy / max;
+    const push = dist / max > 0.12;      // a resting thumb does not walk
+    touchVec.x = push ? dx / max : 0; touchVec.y = push ? dy / max : 0;
+    j.classList.toggle('running', push && playerRunning());
   };
   const onEnd = (e) => {
     // Only the joystick's own finger lifting stops the movement.
@@ -5188,7 +5393,9 @@ function setupInput() {
         !Array.from(e.changedTouches).some(x => x.identifier === joyTouchId)) return;
     active = false; joyTouchId = null; touchVec.x = 0; touchVec.y = 0;
     t.style.transform = 'translate(0,0)';
+    j.style.transform = ''; j.classList.remove('running');
   };
+  joyMove = onMove; joyEnd = (e) => { if (active) onEnd(e); };
   j.addEventListener('touchstart', onStart, { passive: true });
   j.addEventListener('touchmove', onMove, { passive: true });
   j.addEventListener('touchend', onEnd);
@@ -5310,8 +5517,8 @@ function paintIntroKeys() {
   const p = document.querySelector('#play-intro-overlay [data-keys]');
   if (!p) return;
   p.innerHTML = inputMode() === 'touch'
-    ? 'Walk with the circle on the left. Swipe to look around. Next to a colleague, tap <strong>Talk</strong>.'
-    : `Walk with the <strong>arrow keys</strong> or <strong>${['forward', 'left', 'back', 'right'].map(keyLabel).map(escapeHtml).join(' ')}</strong>. Drag the mouse to look around. Next to a colleague, press <strong>${escapeHtml(keyLabel('talk'))}</strong> or <strong>Enter</strong> to talk. You can change the keys under ${window.Icons.svg('gear')}<span class="sr-only">Settings</span>.`;
+    ? 'Walk with the circle on the left; push it to the edge to <strong>run</strong>. Swipe to look around. Next to a colleague, tap <strong>Talk</strong>.'
+    : `Walk with the <strong>arrow keys</strong> or <strong>${['forward', 'left', 'back', 'right'].map(keyLabel).map(escapeHtml).join(' ')}</strong>. Drag the mouse to look around. Next to a colleague, press <strong>${escapeHtml(keyLabel('talk'))}</strong> or <strong>Enter</strong> to talk. <strong>Mouse only?</strong> Click the floor to walk there, or click a colleague. You can change the keys under ${window.Icons.svg('gear')}<span class="sr-only">Settings</span>.`;
 }
 
 // After a lesson or a passed test, the NPC who taught it speaks again in their
@@ -5534,6 +5741,7 @@ function faceNextStop() {
 }
 function tickYawGoal(dt) {
   if (!_yawGoal) return;
+  if (reducedMotion() && !viewReset) { _yawGoal = null; return; }   // no swing: the arrow at the top shows the way
   if (mouseLook || cameraTouches.size || held(keys, 'turnLeft') || held(keys, 'turnRight') || (_yawGoal.t += dt) > 3) { _yawGoal = null; return; }
   if (dlgCam?.busy) return;
   const d = Math.atan2(Math.sin(_yawGoal.yaw - cameraYaw), Math.cos(_yawGoal.yaw - cameraYaw));
@@ -7046,6 +7254,12 @@ function _nextStepIn(ch) {
   return ch.practicalTest && !window.Progress.isChapterTestPassed(getProgress(), ch)
     ? { chapterId: ch.id, testId: ch.practicalTest.id, kind: 'test' } : null;
 }
+// The same for whoever asks every frame: worked out once per frame.
+let _goalFrame = -1, _goalNow = null;
+function objectiveNow() {
+  if (_goalFrame !== _frameNo) { _goalFrame = _frameNo; _goalNow = getObjectiveRef(); }
+  return _goalNow;
+}
 function getObjectiveRef() {
   if (!getProgress()) return null;
   for (const ch of window.CURRICULUM || []) {
@@ -7095,7 +7309,7 @@ function updateSecondObjective(dt, busy) {
   if (now - _callsAt > 500 || now < _callsAt) {
     _callsAt = now;
     const story = storyCalls();
-    if (!getObjectiveRef()) story.shift();   // the gold arrow has that one
+    if (!objectiveNow()) story.shift();   // the gold arrow has that one
     _calls = [...story.map(c => ({ c }))];
     // Something to try in this room comes first while the player is near it.
     const st = stations?.target();
@@ -7137,7 +7351,7 @@ function updateObjective(dt) {
   if (!wrap || !player || !camera) return;
   _ensureObjectiveRing();
 
-  const ref = getObjectiveRef();
+  const ref = objectiveNow();
   const story = ref ? null : storyObjective();
   // Among the garden's stepping stones the player is busy with a job of its own.
   const G = PLAY_AREA, p = player.position;
@@ -7243,7 +7457,7 @@ function _normalcySegments(t) {
 }
 
 function updateNormalcyMeter(tier) {
-  const host = document.getElementById('play-compass')?.parentElement;
+  const host = document.getElementById('hud-bar');
   if (!host) return;
   let el = document.getElementById('play-normalcy');
   if (!el) {
@@ -7255,7 +7469,7 @@ function updateNormalcyMeter(tier) {
       + '<div class="normalcy-bar">'
       + '<span class="normalcy-seg"></span>'.repeat(4)
       + '</div>';
-    host.appendChild(el);
+    host.insertBefore(el, document.getElementById('play-badge-hud'));
     hudInfo(el, 'normalcy', () => (_normalcySegments(_normalcyLastTier) === 4
       ? 'How normal things look at Kedash today. A full bar means nothing unusual to report.'
       : 'How normal things look at Kedash today. The bar is not full. Recalibrating.'));
@@ -7269,6 +7483,7 @@ function updateNormalcyMeter(tier) {
   el.querySelectorAll('.normalcy-seg').forEach((s, i) => {
     s.classList.toggle('on', i < segs);
   });
+  el.setAttribute('aria-label', `Kedash Normalcy Index: ${segs} of 4`);
 }
 
 // The explanations behind the labels in the corner, each shown once by itself
@@ -7313,12 +7528,16 @@ function lookAtElevator(dt) {
   }
 }
 
+const _playerHeadPos = new THREE.Vector3(), _npcHeadPos = new THREE.Vector3();
 function update(dt) {
   // Dance animation
   if (performance.now() < danceUntil) {
     if (dlgCam?.busy) dlgCam.cancel();
+    if (reducedMotion()) {           // no dance, and the camera stays where it is
+      player.userData.gltfChar?.setMotion?.('idle'); player.userData.gltfChar?.update?.(dt);
+      return;
+    }
     applyDance(performance.now() * 0.001);
-    if (reducedMotion()) return;   // the camera stays where it is
     // camera circle around dancing player
     const angle = (performance.now() * 0.001) * 1.2;
     // Stay on this floor, under its ceiling and inside the room.
@@ -7329,7 +7548,7 @@ function update(dt) {
     _camRayDir.normalize();
     _camRay.set(_camRayOrigin, _camRayDir);
     _camRay.far = full;
-    const wallHit = _camRay.intersectObjects(_filteredCameraWalls().filter(w => w.visible), false)[0];
+    const wallHit = _camRay.intersectObjects(visibleCameraWalls(), false)[0];
     const camDist = wallHit ? Math.max(1.2, wallHit.distance - 0.3) : full;
     camera.position.copy(_camRayOrigin).addScaledVector(_camRayDir, camDist);
     camera.lookAt(player.position.x, baseY + 1.0, player.position.z);
@@ -7458,6 +7677,16 @@ function update(dt) {
   let mx = camRightX * inputRight + camFwdX * inputForward;
   let mz = camRightZ * inputRight + camFwdZ * inputForward;
 
+  // Walking to a clicked spot. Keys and joystick always win.
+  if (walker?.active) {
+    if (Math.hypot(mx, mz) > 0.05) walker.cancel();
+    else {
+      const to = walker.steer(dt, performance.now());
+      if (inputLocked) return;             // arrived, and a window opened
+      if (to) { mx = to.x; mz = to.z; inputForward = 0.8; }
+    }
+  }
+
   const len = Math.hypot(mx, mz);
   player.userData.moving = len > 0.05;
   if (len > 0.05 || !player.userData.grounded) { _stoodSince = Math.max(_stoodSince, performance.now()); hudInfoMoved(); }
@@ -7476,7 +7705,8 @@ function update(dt) {
     player.userData.movingBack = backingUp;
     const speed = backingUp
       ? (playerRunning() ? PLAYER_BACK_RUN_SPEED : PLAYER_BACK_WALK_SPEED)
-      : (playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED);
+      : (playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED * strollFactor());
+    tipRun(speed * dt);
     let nx = player.position.x + mx * speed * dt;
     let nz = player.position.z + mz * speed * dt;
 
@@ -7574,7 +7804,7 @@ function update(dt) {
         gc.setMotion(back);
       } else {
         const gc = player.userData.gltfChar;
-        const v = playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED;
+        const v = playerRunning() ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED * strollFactor();
         // A rig that says which ground speed its clips cover (manifest clipSpeeds) gets the clip nearest the
         // player's speed, played to match it (the hero's run clip is rigged at 4.5 m/s, feet planted).
         let sprintNow = playerRunning() ? 'run' : 'walk';
@@ -7630,6 +7860,7 @@ function update(dt) {
   // (above) pulls the camera to the correct side of the player.
   // Camera position = player.pos − camFwd * camDist
   //   camFwd = (sin(yaw), 0, cos(yaw))
+  tickView(dt, len > 0.05);
   const camH = 4.2;
   const pitchCos = Math.cos(cameraPitch);
   const pitchSin = Math.sin(cameraPitch);
@@ -7661,8 +7892,7 @@ function update(dt) {
     _camRay.set(_camRayOrigin, _camRayDir);
     _camRay.near = 0.2;
     _camRay.far = 30;
-    const upCandidates = _filteredCameraWalls().filter(w => w.visible);
-    const upHits = _camRay.intersectObjects(upCandidates, false);
+    const upHits = _camRay.intersectObjects(visibleCameraWalls(), false);
     if (upHits.length) ceilCap = Math.min(ceilCap, upHits[0].point.y - 0.4);
   }
   // Wall-occlusion clamp. Aim at the height the camera will REALLY sit
@@ -7679,8 +7909,7 @@ function update(dt) {
     _camRay.set(_camRayOrigin, _camRayDir);
     _camRay.near = 0.2;
     _camRay.far = fullLen;
-    const candidates = _filteredCameraWalls().filter(w => w.visible);
-    const hits = _camRay.intersectObjects(candidates, false);
+    const hits = _camRay.intersectObjects(visibleCameraWalls(), false);
     if (hits.length) {
       // Pull the camera to just inside the nearest wall. Convert the hit
       // distance along the ray back into an orbit distance (the ray's
@@ -7736,7 +7965,7 @@ function update(dt) {
     _camRay.set(_camRayOrigin, _camRayDir.multiplyScalar(1 / len));
     _camRay.near = 0.2;
     _camRay.far = len + 0.25;
-    const hit = _camRay.intersectObjects(_filteredCameraWalls().filter(w => w.visible), false)[0];
+    const hit = _camRay.intersectObjects(visibleCameraWalls(), false)[0];
     if (hit) camera.position.copy(_camRayOrigin).addScaledVector(_camRayDir, Math.max(0.6, hit.distance - 0.35));
   }
   camera.lookAt(lookX, player.position.y + 1.0, lookZ);
@@ -7833,7 +8062,10 @@ function update(dt) {
   if (ceremony) ceremony.update(dt, performance.now());
 
   // Drift dust motes around the player (desktop-only; mobile is a no-op).
-  if (dust && player) dust.update(dt, player.position);
+  if (dust && player) {
+    if (dust.points) dust.points.visible = !reducedMotion();
+    dust.update(dt, player.position);
+  }
   // Animated decorations (clock hands, server LEDs, demo screens, globe spin)
   if (decoTickers.length) {
     const _now = performance.now();
@@ -7878,7 +8110,6 @@ function update(dt) {
   // Routes to the cartoonFace updater for new-style faces and the legacy
   // updater for any old plane-only faces still around.
   const nowMs = performance.now();
-  const _playerHeadPos = new THREE.Vector3();
   if (player?.userData?.face) {
     if (player.userData.faceKind === 'flat') {
       updateFlatFace(player.userData.face, nowMs, camera);
@@ -7899,8 +8130,8 @@ function update(dt) {
   } else if (player) {
     _playerHeadPos.set(player.position.x, 1.66, player.position.z);
   }
-  const _npcHeadPos = new THREE.Vector3();
   for (const m of npcMeshes) {
+    if ((m.userData.floor || 1) !== currentFloor) continue;   // nobody sees them: no movement, no faces
     if (m.userData?.face) {
       if (m.userData.faceKind === 'flat') {
         updateFlatFace(m.userData.face, nowMs, camera);
@@ -7923,9 +8154,9 @@ function update(dt) {
       // For other GLTF NPCs, drive walk vs idle from frame-to-frame
       // position deltas.
       if (m.userData.npc?.id !== 'ines') {
-        const lp = m.userData._lastPos || { x: m.position.x, z: m.position.z };
+        const lp = m.userData._lastPos || (m.userData._lastPos = { x: m.position.x, z: m.position.z });
         const moved = Math.hypot(m.position.x - lp.x, m.position.z - lp.z);
-        m.userData._lastPos = { x: m.position.x, z: m.position.z };
+        lp.x = m.position.x; lp.z = m.position.z;
         m.userData.gltfChar.setMotion(moved > 0.25 * dt ? 'walk' : 'idle');   // m/s, so the same on a 240 Hz screen
       }
       m.userData.gltfChar.update(dt, nowMs);
@@ -7975,7 +8206,7 @@ function update(dt) {
   // Interaction proximity — checks NPCs, interactable objects, and the
   // elevator call button. NPCs on other floors are skipped.
   let nearest = null, nearestDist = Infinity, nearestKind = null;
-  const goal = getObjectiveRef();
+  const goal = objectiveNow();
   tickPendingRigs(performance.now());
   for (const m of npcMeshes) {
     if ((m.userData.floor || 1) !== currentFloor || m.userData.rigPending) continue;
@@ -8026,6 +8257,7 @@ function update(dt) {
     if (obj?.update) obj.update(dt, hoveredObj === obj.interactable);
   }
 
+  if (nearestKind === 'npc') dlgCam?.prepare(nearest);   // the camera spot is looked up before the key is pressed
   if (nearest) {
     if (interactionTarget !== nearest) {
       interactionTarget = nearest;
@@ -8101,41 +8333,70 @@ function _reportFrameSpike(updateMs, renderMs, frameMs) {
   } catch {}
 }
 
-// Applied when the sampler decides this machine can't hold a playable rate.
-// Only the levers that are genuinely safe to flip mid-session are touched:
-// pixel ratio and the composer are pure render-path state, and shadows just
-// need the materials recompiled once. Light counts, dust motes and skyline
-// density are baked into the built scene, so those wait for the next entry —
-// which is what the toast is telling the player.
-function applyLiveDowngrade() {
+// The sampler (quality.js) went one stage down, or the player took it back:
+// make the picture match, without a reload and without a long frame.
+// Light counts and small scenery are fixed when a floor is built, so those
+// follow on the next floor or the next visit.
+let _toldSlow = false;
+function applyGraphicsStage() {
+  if (!renderer || !scene) return;
   try {
-    if (renderer) {
-      renderer.setPixelRatio(effectivePixelRatio());
-      if (renderer.shadowMap.enabled) {
-        renderer.shadowMap.enabled = false;
-        // Materials were compiled with shadow sampling; without a recompile
-        // they keep reading a map nothing updates any more.
-        scene?.traverse((o) => {
-          if (!o.material) return;
-          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-            if (m) m.needsUpdate = true;
-          }
-        });
-      }
-      resize();
+    const low = isLowGraphics();
+    if (renderer.getPixelRatio() !== effectivePixelRatio()) { renderer.setPixelRatio(effectivePixelRatio()); resize(); }
+    if (low && postfx) { postfx.dispose(); postfx = null; }
+    else if (!low && !postfx) {
+      postfx = new PostFxPipeline(renderer, scene, camera, { mobile: isMobile() });
+      if (lighting) postfx.applyPreset(lighting.getPostFx());
+      postfx.resize(container.clientWidth, container.clientHeight);
+    } else if (postfx) { postfx.composer.setPixelRatio(renderer.getPixelRatio()); postfx.resize(container.clientWidth, container.clientHeight); }
+    // Frozen: one last shadow map with the furniture only, then no more of them.
+    // Its materials keep their shaders, so nothing has to be compiled.
+    const frozen = low || shadowsFrozen();
+    if (frozen && renderer.shadowMap.autoUpdate) {
+      const people = [];
+      scene.traverse((o) => { if (o.isSkinnedMesh && o.castShadow) { o.castShadow = false; people.push(o); } });
+      _shadowless = people;
+      renderer.shadowMap.needsUpdate = true;
+    } else if (!frozen && !renderer.shadowMap.autoUpdate) {
+      for (const o of _shadowless) o.castShadow = true;
+      _shadowless = [];
     }
-    if (postfx) { postfx.dispose(); postfx = null; }
-    showHintToast('Graphics turned down to keep things smooth. You can change this any time under ⚙ Graphics.');
+    renderer.shadowMap.autoUpdate = !frozen;
+    if (!low && !renderer.shadowMap.enabled) {   // built plain, now wanted in full
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      scene.traverse((o) => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; });
+    }
   } catch (e) {
-    console.warn('[play] live graphics downgrade failed', e);
+    console.warn('[play] live graphics change failed', e);
   }
 }
+let _shadowless = [];
+function graphicsTurnedDown() {
+  applyGraphicsStage();
+  if (_toldSlow) return;
+  _toldSlow = true;
+  showHint('The office ran slowly here, so the picture is a little plainer now. You can change it any time in Settings, under Graphics.',
+    { action: { label: 'Undo', run: () => { setGraphicsMode('high'); applyGraphicsStage(); } } });
+}
 
-function loop() {
+// Where the picture is on the page. Asking makes the browser lay the page out,
+// so not every frame.
+let _rect = null, _rectAt = 0;
+function canvasRect() {
+  const now = performance.now();
+  if (!_rect || now - _rectAt > 300) { _rect = renderer.domElement.getBoundingClientRect(); _rectAt = now; }
+  return _rect;
+}
+
+let _frameNo = 0;
+function loop(frameAt) {
+  _frameNo++;
   raf = requestAnimationFrame(loop);
   const dt = Math.min(0.05, clock.getDelta());
   const _t0 = performance.now();
   try {
+    tickCharacters({ scene, camera, player, talking: dlgCam?.speaker || null });
     update(dt);
   } catch (e) {
     if (!_loopErrLogged) {
@@ -8144,7 +8405,8 @@ function loop() {
     }
   }
   setHudBusy(inputLocked);
-  if (nameTags && player) nameTags.update(tagKeepOut(), renderer.domElement.getBoundingClientRect(), inputLocked);
+  tickTopLayer(inputLocked || isControlsOpen());
+  if (nameTags && player) nameTags.update(tagKeepOut(), canvasRect(), inputLocked);
   // Outside update(): the garden goes on while the player's input is locked.
   try { garden?.update(dt); } catch (e) { console.warn('[play] garden stopped:', e); garden.dispose(); garden = null; inputLocked = false; }
   try { stations?.update(dt); } catch (e) { console.warn('[play] stations stopped:', e); stations.dispose(); stations = null; inputLocked = false; }
@@ -8161,9 +8423,9 @@ function loop() {
     _reportFrameSpike(_t1 - _t0, _t2 - _t1, _t2 - _t0);
   }
   // Separate question from the spike report above: not "was this frame slow"
-  // but "is this machine consistently unable to keep up".
-  if (noteFrameTime(_t2 - _t0, _t2)) applyLiveDowngrade();
-  if (noteTouchFrame(_t2) && renderer) { renderer.setPixelRatio(effectivePixelRatio()); resize(); }
+  // but "is this machine consistently unable to keep up". Judged by the time
+  // between frames, because a slow graphics card does not show in ours.
+  if (noteFrame(frameAt || _t0)) graphicsTurnedDown();
 }
 
 // ─── Cross-view hints ────────────────────────────────────────────────────────
@@ -8194,7 +8456,7 @@ function startRigs() {
   const saved = readPlayPos(), at = saved || LOBBY_SPAWN, floor = saved?.floor || 1;
   try {
     const goal = getObjectiveRef();
-    if (goal && (floorForChapterId(goal.chapterId) || 1) === floor) ids.push(resolveAssetForCharacter(npcForStep(goal)?.id, gltfAssetLoader));
+    if (goal && (floorForChapterId(goal.chapterId) || 1) === floor) ids.push(resolveAssetForCharacter(npcForStep(goal)?.id, getAssetLoader()));
   } catch {}
   const near = isLowGraphics() ? 4 : 7;   // a phone starts with fewer people around
   const yaw = saved ? (saved.rot ?? Math.PI) : LOBBY_SPAWN.yaw;
@@ -8202,12 +8464,32 @@ function startRigs() {
     if (floorForNpcDef(n) !== 1 || (n.epilogueOnly && !storyEnded())) continue;
     const dx = n.pos[0] - at.x, dz = n.pos[1] - at.z;
     const ahead = dx * Math.sin(yaw) + dz * Math.cos(yaw) > -1.5;   // whoever stands behind the camera can follow
-    if (ahead && Math.hypot(dx, dz) < near) ids.push(resolveAssetForCharacter(n.id, gltfAssetLoader));
+    if (ahead && Math.hypot(dx, dz) < near) ids.push(resolveAssetForCharacter(n.id, getAssetLoader()));
   }
   return [...new Set(ids.filter(Boolean))];
 }
 
-async function loadStart(overlay) {
+// While the title page is read (app.js _warmPlay): put the files the office opens
+// with into the browser's cache, two at a time and behind everything else. Nothing
+// is unpacked yet, so the page stays smooth. Stops when the office opens: it asks
+// for what is missing itself.
+let _warmed = false;
+async function warm() {
+  if (_warmed || container || onThriftyLine()) return;
+  _warmed = true;
+  const loader = getAssetLoader();
+  await loader.loadManifest();
+  const urls = [...lobbyFiles(), ...startRigs().flatMap((id) => loader.filesFor(id)), ...surfaceFiles(officeChapterIds(1))];
+  const next = async () => {
+    while (urls.length && !container) {
+      try { await (await fetch(urls.shift(), { priority: 'low' })).arrayBuffer(); } catch { return; }
+    }
+  };
+  await Promise.all([next(), next()]);
+}
+
+let _startOverlay = null;
+async function loadStart(overlay, left) {
   const loader = getAssetLoader();
   // Furniture, pictures and people download at the same time.
   const room = Promise.all([
@@ -8226,11 +8508,75 @@ async function loadStart(overlay) {
   } else console.info('[play] no GLTF assets available in manifest; running procedural.');
   overlay.counted();
   await room;
+  if (left()) return;
   overlay.setMessage('Building the reception');
   await nextPaint();
-  buildWorld();
+  if (left()) return;
+  await buildWorld(left);
+  if (left()) return;
   overlay.setMessage('Waiting for your colleagues');
   await people;
+}
+
+// The first picture used to be one freeze of over four seconds: 60 shader programs
+// linked one after the other, 90 pictures and every model sent to the graphics
+// card. Here the browser links them side by side while the loading screen moves,
+// and the rest goes in small helpings. `loop` draws the first frame after this.
+async function warmFirstFrame(left) {
+  const r = renderer, target = scene;
+  const drawn = [];
+  scene.updateMatrixWorld();
+  scene.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) drawn.push(o); });
+  scene.traverse((o) => { if (o.isSkinnedMesh && !drawn.includes(o)) drawn.push(o); });   // the far bodies (characters/lod.js) wait hidden
+  const buffer = postfx?.composer?.renderTarget1 || null;
+  const rest = pacer(() => left() || scene !== target);
+  for (let i = 0; i < drawn.length; i += 30) {
+    const some = drawn.slice(i, i + 30);
+    const was = r.getRenderTarget();
+    r.setRenderTarget(buffer);
+    // compile() only walks what it is given; the lights come from the scene.
+    try { r.compile({ traverse: (f) => some.forEach(f), traverseVisible() {} }, camera, target); } catch (e) { console.warn('[play] shader warm-up skipped:', e); }
+    r.setRenderTarget(was);
+    if (!await rest()) return;
+  }
+  const seen = new Set();
+  for (const o of drawn) {
+    if (o.isSkinnedMesh && !o.boundingSphere) { o.computeBoundingSphere(); if (!await rest()) return; }
+    for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'lightMap']) {
+      const t = m[k];
+      if (!t || seen.has(t) || !t.image || t.image.complete === false) continue;
+      seen.add(t);
+      try { r.initTexture(t); } catch { /* the first frame tries again */ }
+      if (!await rest()) return;
+    }
+  }
+  const until = performance.now() + 8000;
+  while (performance.now() < until && r.info.programs.some((p) => !p.isReady())) {
+    await new Promise((ok) => setTimeout(ok, 15));
+    if (left() || scene !== target) return;
+  }
+  // The shapes and the first use of each program: draw the first picture in
+  // portions, each on layer 31, so that no portion takes long.
+  const PART = 31, auto = r.shadowMap.autoUpdate, was = r.getRenderTarget();
+  scene.traverse((o) => { if (o.isLight) o.layers.enable(PART); });
+  camera.updateMatrixWorld();
+  for (let i = 0; i < drawn.length; i += 60) {
+    const some = drawn.slice(i, i + 60);
+    const mask = camera.layers.mask;
+    for (const o of some) o.layers.enable(PART);
+    try {
+      camera.layers.set(PART);
+      r.shadowMap.autoUpdate = false;
+      r.setRenderTarget(buffer);
+      r.render(scene, camera);
+    } catch (e) { console.warn('[play] first picture not prepared:', e); }
+    camera.layers.mask = mask;
+    r.shadowMap.autoUpdate = auto;
+    r.setRenderTarget(was);
+    for (const o of some) o.layers.disable(PART);
+    if (!await rest()) break;
+  }
+  scene?.traverse((o) => { if (o.isLight) o.layers.disable(PART); });
 }
 
 // The next floor's models, once nothing else is downloading.
@@ -8254,7 +8600,11 @@ function prefetchNextFloor() {
 }
 const _prefetched = new Set();
 
+// The player can leave while the office is still loading: a start() whose number
+// is no longer the current one stops at its next step.
+let _startNo = 0;
 export async function start(host) {
+  const no = ++_startNo, left = () => no !== _startNo;
   container = host;
   promptEl = document.getElementById('play-prompt');
   dialogueEl = document.getElementById('play-dialogue');
@@ -8272,10 +8622,20 @@ export async function start(host) {
   setupRenderer();
   const overlay = createLoadingOverlay();
   overlay.show('Loading the reception');
-  try { await loadStart(overlay); }
-  catch (e) { overlay.hide(); throw e; }
+  overlay.offerExit(() => window.App?.navigate('dashboard'));
+  _startOverlay = overlay;
+  try { await loadStart(overlay, left); }
+  catch (e) {
+    overlay.hide();
+    if (left()) return;
+    throw e;
+  }
+  if (left()) { overlay.hide(); return; }
+  const rest = pacer(left);
   buildPlayer();
-  buildNPCs();
+  if (!await rest()) return;
+  npcMeshes = [];
+  for (const def of npcDefsForFloor(1)) { spawnNPC(def); if (!await rest()) return; }
   // FIN-07: post-finale sessions get the epilogue lobby (Maya's chair
   // beside Ines's). Maya + the new arrival already spawned correctly via
   // floorForNpcDef / epilogueOnly; this only adds the cosmetic chair.
@@ -8339,12 +8699,20 @@ export async function start(host) {
   } catch {}
   mountHud({ host: container, canvas: renderer.domElement, dialogueEl, reduced: reducedMotion() });
   mountHudInfo();
+  mountHints({
+    host: container, say: announceGuide, busy: (on) => { _hintToastActive = on; },
+    // Never over a tip, a conversation or a window: it waits, and comes back after. In a low
+    // window with a keyboard hints stand at the bottom edge, where the "press E" line goes first.
+    wait: () => inputLocked || isHudInfoOpen() || ceremony?.isActive?.() || isSceneActive() || !!topLayer()
+      || (innerHeight <= 560 && document.body.dataset.ccqInput === 'keys' && promptEl?.classList.contains('visible'))
+      || !!document.querySelector('.play-promotion-toast, .modal-overlay, .play-view.gd-act'),
+  });
   setupInput();
-  overlay.hide();
   // Restore the player's saved floor (sessionStorage.ccq_play_pos.floor)
   // so reloads keep them on the same floor they left. Lazy-builds the
   // floor first if it hasn't been built this session.
   await _restoreSavedFloor();
+  if (left()) return;
   // Behind the player and looking the same way, from the first frame.
   cameraYaw = readPlayPos()?.yaw ?? player.rotation.y;
   cameraPitch = 0;
@@ -8358,7 +8726,11 @@ export async function start(host) {
     lighting.applyPreset(idx >= 0 ? idx : 0);
     lastZoneIdx = idx >= 0 ? idx : 0;
     // Initial zone music — procedural piano (no audio file dependency).
-    try { const _t = procTrackFor(lastZoneIdx); audio.startProceduralMusic(`zone-${_t}`, _t, 2500); } catch {}
+    // A moment later: building the piano takes a while, and nobody hears it under the loading screen.
+    setTimeout(() => {
+      if (left() || lastZoneIdx < 0) return;
+      try { const _t = procTrackFor(lastZoneIdx); audio.startProceduralMusic(`zone-${_t}`, _t, 2500); } catch {}
+    }, 2500);
     // Initial ambience bed. If the audio context is still locked (no
     // gesture yet) this records the pending zone; the 1 Hz tickAmbience
     // poll in update() starts the bed after the unlock.
@@ -8367,6 +8739,7 @@ export async function start(host) {
     }
   }
   // Time-of-day modulates the current preset (intensity, sun, sky, exposure).
+  if (!await rest()) return;
   timeOfDay = new TimeOfDay({ lighting, skyDome, renderer, receptionWindows });
   timeOfDay.tick(performance.now());
   // Image-based lighting (Phase 1): a prefiltered sky env map so every
@@ -8386,6 +8759,7 @@ export async function start(host) {
       }
     }
   } catch (e) { console.warn('IBL env build failed', e); }
+  if (!await rest()) return;
   // Live world: routines for Marcus/Aisha/Linda + a few ambient workers.
   // The ambient workers double as E-to-talk flavor NPCs (SYS-04) — they
   // get name tags + act-gated lines and register into npcMeshes.
@@ -8396,7 +8770,7 @@ export async function start(host) {
     onSpawn: awaitRig,
     colliders: () => colliders,
   });
-  gltfAssetLoader?.request('maya', PRIO.NEAR);  // the portrait on the reception wall
+  await breathe(); if (left()) return;
   _prefetched.clear();
   _portraitsFloor = 0;
   window.Portraits?.load();   // the list only; a picture comes when its owner speaks
@@ -8511,7 +8885,7 @@ export async function start(host) {
   // Name tags: near people in sight only (updated in loop(), once the camera
   // stands where the frame is drawn from).
   nameTags = new NameTagSystem({
-    camera, npcMeshes, player: () => player, walls: () => _filteredCameraWalls(),
+    camera, npcMeshes, player: () => player, walls: visibleCameraWalls,
   });
   // Build the post-fx pipeline AFTER renderer/scene/camera exist; sync
   // initial bloom/vignette values to the current zone preset.
@@ -8528,11 +8902,18 @@ export async function start(host) {
   }
   // Dust motes (desktop only — mobile gets count=0 and renders nothing).
   dust = new DustMotes(scene, { mobile: isLowGraphics() });
+  await warmFirstFrame(left);
+  if (left()) return;
+  gltfAssetLoader?.request('maya', PRIO.NEAR);  // the portrait on the reception wall
   // Audio: attach unlock listeners (no-op once unlocked) and start zone music.
   audio.ensureUnlocked(document.body);
   // Mount the audio settings gear inside the play container so it lives
   // alongside the back button and tier badge.
   mountAudioSettings(container);
+  // After "Dashboard" and the labels, so Tab goes through the corners left to right.
+  document.getElementById('play-badge-hud')?.after(document.getElementById('play-audio-gear'));
+  document.getElementById('hud-bar')?.after(document.getElementById('play-audio-panel'));
+  watchSettings();
   // No outfit picker (owner, 2026-12-19): the look follows the level. A level-up
   // that reaches a new look swaps the rig in place (refreshPlayerRig).
   playerRigShown = currentPlayerRig();
@@ -8545,29 +8926,8 @@ export async function start(host) {
   // If after 1.5s the audio is still locked (mobile autoplay restriction),
   // surface a brief hint. Auto-removes once a tap unlocks the context.
   setTimeout(() => {
-    if (!audio.isUnlocked()) {
-      const hint = document.createElement('div');
-      hint.className = 'play-toast visible';
-      hint.style.background = 'rgba(26,39,68,0.92)';
-      hint.style.color = '#fff';
-      hint.innerHTML = window.Icons.swap('🔊 Tap anywhere to enable audio');
-      container.appendChild(hint);
-      const poll = setInterval(() => {
-        if (audio.isUnlocked()) {
-          clearInterval(poll);
-          hint.classList.remove('visible');
-          setTimeout(() => hint.remove(), 400);
-        }
-      }, 250);
-      // hard timeout so it never hangs around forever
-      setTimeout(() => {
-        clearInterval(poll);
-        if (hint.isConnected) {
-          hint.classList.remove('visible');
-          setTimeout(() => hint.remove(), 400);
-        }
-      }, 8000);
-    }
+    if (left() || audio.isUnlocked()) return;
+    showHint(inputMode() === 'touch' ? '🔊 Tap anywhere to turn the sound on.' : '🔊 Click or press a key to turn the sound on.', { until: () => audio.isUnlocked(), keep: false });
   }, 1500);
   showIntro();
   // If the player just finished a lesson or test in another view, its NPC
@@ -8579,7 +8939,7 @@ export async function start(host) {
     getCamera: () => camera,
     getScene:  () => scene,
     getNpcMeshes: () => npcMeshes,
-    setInputLocked: (b) => { inputLocked = !!b; },
+    setInputLocked: (b) => { inputLocked = !!b; if (!b) _settingsShutAt = performance.now(); },   // the click that skips it is no walk
     setDanceUntil: (ms) => { danceUntil = ms; },
     audio: {
       playFanfare: () => playLevelUpFanfare(),
@@ -8628,23 +8988,19 @@ export async function start(host) {
   });
 
   _playStartMs = performance.now();
-  // From here on a reload comes back to the office (see _returnAfterReload).
-  try { sessionStorage.setItem(LIVE_KEY, '1'); } catch {}
+  // From here on a reload comes back to the office (see LIVE_KEY).
+  try { sessionStorage.setItem(LIVE_KEY, '1'); sessionStorage.removeItem('ccq_office_tries'); } catch {}
   loop();
+  overlay.hide();
+  _startOverlay = null;
+  // After a reload: the lesson, test or station that was open.
+  if (!inputLocked && !restoreLessonOverlay()) stations?.resume();
 }
 
-// A reload in the 3D office used to end on the title page. While the office is
-// open this tab remembers it; the flag is taken away before the office is built
-// again, so if building it is what breaks the page, the next reload is the title.
+// While the office is open this tab remembers it, so a reload comes back to it
+// (App._startHistory reads the flag and takes it away before the office is built).
 const LIVE_KEY = 'ccq_play_live';
 window.addEventListener('pagehide', savePlayPos);
-function _returnAfterReload() {
-  let live = false;
-  try { live = sessionStorage.getItem(LIVE_KEY) === '1'; sessionStorage.removeItem(LIVE_KEY); } catch {}
-  if (live && window.App?._currentView === 'landing' && getProgress()?.playerName) window.App.navigate('play');
-}
-if (document.readyState === 'complete') _returnAfterReload();
-else window.addEventListener('load', _returnAfterReload);
 
 // The places story cues name ({look:portrait}); any NPC id works as well.
 function stageMark(name) {
@@ -8731,6 +9087,7 @@ function openElevatorModal() {
     } else {
       mBtn.className = 'elev-floor-btn elev-floor-blank';
       mBtn.textContent = '·';
+      mBtn.setAttribute('aria-label', 'A button with nothing written on it. It does not work.');
       mBtn.disabled = true;
     }
     list.appendChild(mBtn);
@@ -8846,10 +9203,19 @@ function updateBadgeHud() {
   const progress = window.App?.progress || (window.Progress?.load?.() || { badgeFloor: 1 });
   // "F1" said nothing to a new player: write the floors out.
   const top = progress.badgeFloor || 1, el = document.querySelector('#play-badge-hud .badge-label');
-  if (el) el.textContent = top > 1 ? `Floors 1 to ${top}` : 'Floor 1';
+  if (!el) return;
+  // On a small screen only the numbers show: "1–3".
+  el.innerHTML = top > 1 ? `<span class="hud-word">Floors </span>1<span class="hud-word"> to </span><span class="hud-dash">–</span>${top}` : '<span class="hud-word">Floor </span>1';
+  el.parentElement.setAttribute('aria-label', top > 1 ? `Floors 1 to ${top}` : 'Floor 1');
 }
 
 export function stop() {
+  _startNo++;
+  _startOverlay?.hide(); _startOverlay = null;
+  walker?.dispose(); walker = null;
+  _settingsWatch?.disconnect(); _settingsWatch = null; _settingsHeld = false; _heldBefore = null;
+  unmountHints(); unmountTopLayer();
+  try { sessionStorage.removeItem('ccq_office_tries'); } catch {}
   clearTimeout(_handoffTimer);
   clearTimeout(_prefetchTimer);
   savePlayPos();
@@ -8873,6 +9239,7 @@ export function stop() {
   if (mouseMoveListener) window.removeEventListener('mousemove', mouseMoveListener);
   if (mouseUpListener) window.removeEventListener('mouseup', mouseUpListener);
   if (renderer?.domElement && cameraTouchStartListener) {
+    window.removeEventListener('ccq-reset-view', viewResetListener);
     renderer.domElement.removeEventListener('touchstart', cameraTouchStartListener);
     renderer.domElement.removeEventListener('touchmove', cameraTouchMoveListener);
     renderer.domElement.removeEventListener('touchend', cameraTouchEndListener);
@@ -8904,9 +9271,8 @@ export function stop() {
   if (dust) { dust.dispose(); dust = null; }
   if (postfx) { postfx.dispose(); postfx = null; }
   if (lighting) { lighting.dispose(); lighting = null; }
-  // Let the next session measure this machine again rather than carrying a
-  // verdict that may have been a one-off (a build hogging the GPU, say).
-  resetSampler();
+  resetSampler();   // measure afresh next time; what was turned down stays down (quality.js)
+  _shadowless = [];
   try { audio.stopMusic(800); } catch {}
   try { updateServerHum(false); } catch {}
   try { unmountAudioSettings(); } catch {}
@@ -8967,7 +9333,7 @@ async function refreshPlayerRig() {
   playerRigShown = rig;
 }
 
-window.Play = { start, stop, refreshPlayerRig };
+window.Play = { start, stop, warm, refreshPlayerRig, closeTop, hold, focusWorld };
 
 // Bridge for non-module scripts (engine/achievements.js, ui/lesson.js, ui/test.js).
 // These scripts can fire game audio without importing modules directly.

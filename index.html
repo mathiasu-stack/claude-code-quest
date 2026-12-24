@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Claude Code Quest (unofficial training game)</title>
   <meta name="description" content="An unofficial story game that teaches Claude Code. Not affiliated with or endorsed by Anthropic.">
   <link rel="stylesheet" href="style.css?v=20261224a">
   <link rel="stylesheet" href="ui/practice.css?v=20261222a">
   <!-- The look of the whole interface: tokens, panels, buttons. After the other two. -->
   <link rel="stylesheet" href="ui/skin.css?v=20261224a">
+  <!-- What is different under a thumb: sizes, sheets, two columns sideways. Last. -->
+  <link rel="stylesheet" href="ui/phone.css?v=20261224a">
   <link rel="icon" type="image/svg+xml" href="ui/brand/kedash-mark.svg">
 </head>
 <body>
@@ -62,64 +64,61 @@
   <aside id="sidebar" aria-label="Menu and your progress"></aside>
   <main id="main-content" tabindex="-1"></main>
 
-  <!-- Engine -->
-  <script src="engine/layout.js?v=20261125a"></script>
-  <script src="engine/progress.js?v=20261125a"></script>
-  <script src="engine/evaluator.js?v=20261203b"></script>
-  <script src="engine/scoring.js?v=20260524d"></script>
-  <script src="engine/portraits.js?v=20261223a"></script>
-  <!-- The drawn icon set, trophy art and wordmark (window.Icons); uses nothing else. -->
+  <!-- These three run at once and draw the title page; everything below waits for it.
+       storage.js first: it keeps the game playable when the browser refuses to save.
+       icons.js: the drawn icon set, trophy art and wordmark (window.Icons); uses nothing else. -->
+  <script src="engine/storage.js?v=20261224a"></script>
   <script src="ui/icons.js?v=20261224a"></script>
+  <script src="ui/landing.js?v=20261224a"></script>
+  <script>Landing.early();</script>
+
+  <!-- `defer` on all the rest: they download without holding up the first picture and
+       still run in exactly this order, before App.init (DOMContentLoaded). -->
+
+  <!-- Engine -->
+  <script src="engine/layout.js?v=20261125a" defer></script>
+  <script src="engine/progress.js?v=20261125a" defer></script>
+  <script src="engine/evaluator.js?v=20261203b" defer></script>
+  <script src="engine/scoring.js?v=20260524d" defer></script>
+  <script src="engine/portraits.js?v=20261223a" defer></script>
 
   <!-- Data -->
-  <script src="data/facts.js?v=20261203a"></script>
-  <script src="data/curriculum.js?v=20261203b"></script>
-  <script src="data/curriculum2.js?v=20261203a"></script>
-  <script src="data/curriculum3.js?v=20261203a"></script>
+  <script src="data/facts.js?v=20261203a" defer></script>
+  <script src="data/curriculum.js?v=20261203b" defer></script>
+  <script src="data/curriculum2.js?v=20261203a" defer></script>
+  <script src="data/curriculum3.js?v=20261203a" defer></script>
   <!-- "Try it" practice exercises, one file per floor (docs/practice-authoring.md) -->
-  <script src="data/practice1.js?v=20261222a"></script>
-  <script src="data/practice2.js?v=20261222a"></script>
-  <script src="data/practice3.js?v=20261222a"></script>
-  <script src="data/practice4.js?v=20261222a"></script>
-  <script src="data/productTemplates.js?v=20260620a"></script>
-  <!--
-    Editor-writable data files — loaded with a per-page-load timestamp
-    cache-bust so the in-game editor's "Save Permanently" can drop a
-    new file on disk and a normal reload picks it up. Costs ~10 KB
-    re-fetch per page load, no manual ?v= bumping required.
-  -->
-  <script>
-    (function() {
-      var t = Date.now();
-      var files = [
-        'rooms.js',                     // scene-layout data (read by roomsLoader)
-        'npc_overrides.js',             // per-NPC pos/face overrides
-        'lesson_delivery_overrides.js', // per-chapter interactable overrides
-        'compound_overrides.js',        // per-child overrides for compound builders
-      ];
-      for (var i = 0; i < files.length; i++) {
-        document.write('<script src="data/' + files[i] + '?t=' + t + '"><\/script>');
-      }
-    })();
-  </script>
+  <script src="data/practice1.js?v=20261222a" defer></script>
+  <script src="data/practice2.js?v=20261222a" defer></script>
+  <script src="data/practice3.js?v=20261222a" defer></script>
+  <script src="data/practice4.js?v=20261222a" defer></script>
+  <script src="data/productTemplates.js?v=20260620a" defer></script>
+  <!-- Editor-writable data files: the in-game editor's "Save Permanently" writes them. No ?v= needed:
+       the servers send no-cache, so a normal reload picks up a new one. -->
+  <script src="data/rooms.js" defer></script>                       <!-- scene layout (read by roomsLoader) -->
+  <script src="data/npc_overrides.js" defer></script>               <!-- per-NPC pos/face overrides -->
+  <script src="data/lesson_delivery_overrides.js" defer></script>   <!-- per-chapter interactable overrides -->
+  <script src="data/compound_overrides.js" defer></script>          <!-- per-child overrides for compound builders -->
 
   <!-- Story layer (Kedash Protocol) — narrative copy, hand-authored (not
        editor-writable), so normal ?v= cache-busting applies. Must load
        after curriculum2.js and before app.js / play.js consume them. -->
-  <script src="data/story_lines.js?v=20260702a"></script>
-  <script src="data/story_docs.js?v=20260612b"></script>
-  <script src="data/story_scenes.js?v=20260702a"></script>
-  <script src="data/story_ambient.js?v=20260610b"></script>
+  <script src="data/story_lines.js?v=20260702a" defer></script>
+  <script src="data/story_docs.js?v=20260612b" defer></script>
+  <script src="data/story_scenes.js?v=20260702a" defer></script>
+  <script src="data/story_ambient.js?v=20260610b" defer></script>
 
   <!-- Achievements (depends on Progress + CURRICULUM) -->
-  <script src="engine/achievements.js?v=20261224a"></script>
+  <script src="engine/achievements.js?v=20261224a" defer></script>
 
   <!-- UI -->
-  <script src="ui/dashboard.js?v=20261224a"></script>
-  <script src="ui/practice.js?v=20261222a"></script>
-  <script src="ui/lesson.js?v=20261224a"></script>
-  <script src="ui/test.js?v=20261224a"></script>
-  <script src="ui/shop.js?v=20261224a"></script>
+  <script src="ui/dashboard.js?v=20261224a" defer></script>
+  <script src="ui/practice.js?v=20261222a" defer></script>
+  <script src="ui/lesson.js?v=20261224a" defer></script>
+  <script src="ui/test.js?v=20261224a" defer></script>
+  <script src="ui/shop.js?v=20261224a" defer></script>
+  <!-- Keeps the text box in view while a phone's keyboard is up. -->
+  <script src="ui/phone.js?v=20261224a" defer></script>
 
   <!-- 3D Play Mode (Three.js, ES module via importmap) -->
   <!-- Vendored three.js 0.169 — no CDN dependency, no offline failure mode.
@@ -135,10 +134,13 @@
     }
   }
   </script>
-  <script type="module" src="play/play.js?v=20261224a"></script>
+  <!-- play/play.js is not here on purpose: with three.js it is 150 files, and the title page and the
+       2D pages show none of it. App.loadPlay() (app.js) imports it: when the office opens, or before
+       that while the page has nothing else to do. Only the story's memory (window.Story) is needed now. -->
+  <script type="module" src="play/story/storyState.js"></script>
 
   <!-- App Bootstrap -->
-  <script src="app.js?v=20261224a"></script>
+  <script src="app.js?v=20261224a" defer></script>
 
 </body>
 </html>

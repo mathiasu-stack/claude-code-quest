@@ -301,7 +301,7 @@ class Garden {
     this._swap(this.grass, 'grass.jpg', 6.2, 6.2); this._swap(this.farGrass, 'grass.jpg', 62, 62); this._swap(this.gravel, 'gravel.jpg', 1, 1); this._swap(this.stoneMat, 'stone.jpg', 1, 1);
     const { ctx } = this, self = this;
     this.stage = new GardenStage({ group: this.root, host: ctx.view, camera: ctx.camera, player: ctx.player, low: this.low, sound, say: (t) => announceGuide(`Sprout: ${t}`) });
-    const put = async (name, x, z, ry) => { const m = await loadModel(name); if (!m || self.gone) return null; m.position.set(x, 0, z); m.rotation.y = ry; try { await ctx.renderer.compileAsync(m, ctx.camera(), ctx.scene); } catch {} if (self.gone) return null; self.root.add(m); return m; };
+    const put = async (name, x, z, ry) => { const m = await loadModel(name); if (!m || self.gone) return null; m.position.set(x, 0, z); m.rotation.y = ry; try { await ctx.warm(m, ctx.scene); } catch {} if (self.gone) return null; self.root.add(m); return m; };
     const [board] = await Promise.all([put('board', BOARD.x, BOARD.z, BOARD.rotY), put('bench', BENCH.x, BENCH.z, BENCH.rotY), put('shed', SHED.x, SHED.z, SHED.rotY), this.stage.load()]);
     if (this.gone) return;
     this._boardFace(board);

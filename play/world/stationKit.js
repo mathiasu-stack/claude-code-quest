@@ -134,7 +134,7 @@ export class Kit {
   each(list, fn, gap = 0.12) { return Promise.all(list.map(async (x, i) => { await this.wait(i * gap); return fn(x, i); })); }
   show(m, dur = 0.35) { return this.to(m, { s: 1 }, dur, { ease: 'back' }); }
   hide(m, dur = 0.25) { return this.to(m, { s: 0 }, dur, { ease: 'in' }); }
-  async shake(m, n = 3, a = 0.07) { const z = m.rotation.z; if (this.fast) return; for (let i = 0; i < n; i++) { await this.to(m, { rz: z + a }, 0.06); await this.to(m, { rz: z - a }, 0.06); } await this.to(m, { rz: z }, 0.06); }
+  async shake(m, n = 3, a = 0.07) { const z = m.rotation.z; if (this.fast || this.calm) return; for (let i = 0; i < n; i++) { await this.to(m, { rz: z + a }, 0.06); await this.to(m, { rz: z - a }, 0.06); } await this.to(m, { rz: z }, 0.06); }
   // Turns a card over; the new text is on the other side.
   async flip(m, spec, dur = 0.4) { const y = m.rotation.y; await this.to(m, { ry: y + Math.PI / 2 }, dur / 2, { ease: 'in' }); this.write(m, spec); m.rotation.y = y - Math.PI / 2; await this.to(m, { ry: y }, dur / 2, { ease: 'out' }); }
   snd(kind) { if (!this.fast && !this.gone) this.sound(kind); }

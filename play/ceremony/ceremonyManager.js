@@ -154,7 +154,7 @@ export class CeremonyManager {
 
     // ── Step 5: kick off the dance via existing system after a delay ─
     const danceDelayMs = 1800 + (isMilestone ? 800 : 0) + (isCapstone ? 1500 : 0);
-    setTimeout(() => {
+    this.danceTimer = setTimeout(() => {
       const danceLen = isCapstone ? 7000 : (isMilestone ? 5500 : 4500);
       this.api.setDanceUntil(performance.now() + danceLen);
     }, danceDelayMs);
@@ -169,8 +169,19 @@ export class CeremonyManager {
     this._showPromotionToast(newTitle, isCapstone, !isPromotion, isPromotion && newLook);
 
     // ── Resume after total ceremony length ────────────────────────────
-    const totalLen = 6500 + (isMilestone ? 800 : 0) + (isCapstone ? 2500 : 0);
-    setTimeout(() => this._end(), totalLen);
+    const totalLen = reducedMotion() ? 3000 : 6500 + (isMilestone ? 800 : 0) + (isCapstone ? 2500 : 0);
+    this.endTimer = setTimeout(() => this._end(), totalLen);
+
+    // Any key, click or tap goes on. Not in the first moment: the key that
+    // closed the lesson may still be down.
+    this.onSkip = (e) => {
+      if (e.repeat || performance.now() - this.t0 < 900 || ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      if (document.querySelector('.modal-overlay') || e.target?.closest?.('.play-audio-gear, .play-audio-panel, .play-back-btn')) return;
+      e.preventDefault(); e.stopPropagation();
+      this._end();
+    };
+    window.addEventListener('keydown', this.onSkip, true);
+    window.addEventListener('pointerdown', this.onSkip, true);
   }
 
   // FIN-06: the VP-of-AI finale (§5.4), staged by finale.js. A separate, later event
@@ -203,6 +214,12 @@ export class CeremonyManager {
   tickFinale(dt) { this.finale?.update(dt); }
 
   _end() {
+    if (!this.active) return;
+    clearTimeout(this.danceTimer); clearTimeout(this.endTimer);
+    window.removeEventListener('keydown', this.onSkip, true);
+    window.removeEventListener('pointerdown', this.onSkip, true);
+    this.api.setDanceUntil(0);
+    document.querySelector('.play-promotion-toast .prom-skip')?.remove();
     this.active = false;
     this.api.setInputLocked(false);
     if (this.spotlight) {
@@ -245,6 +262,7 @@ export class CeremonyManager {
       <div class="prom-title">${title}</div>
       ${newLook ? '<div class="prom-eyebrow">New title, new clothes</div>' : ''}
       ${isCapstone ? `<div class="prom-proof">A title in this story, not a certificate. ${window.Scoring?.getPassSummary?.().text || ''}</div>` : ''}
+      ${this.finale ? '' : `<div class="prom-skip">${document.body.dataset.ccqInput === 'touch' ? 'Tap to go on' : 'Press any key to go on'}</div>`}
     `;
     const host = document.getElementById('play-canvas-host')?.parentElement
               || document.body;

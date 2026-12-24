@@ -11,7 +11,9 @@
 import { audio } from './AudioManager.js';
 import { stopAmbience } from './ambience.js';
 import { isVoiceEnabled, setVoiceEnabled, isCloudVoiceEnabled, setCloudVoiceEnabled } from './voice.js';
-import { openControls } from '../ui/controls.js';
+import { openControls, inputMode } from '../ui/controls.js';
+import { recentHints } from '../ui/hints.js';
+import { lookSpeed, setLookSpeed, lookInverted, setLookInverted, resetView } from '../ui/lookPrefs.js';
 import { getGraphicsMode, setGraphicsMode, isLowGraphics, isAutoDowngraded } from '../lighting/quality.js';
 
 const PANEL_ID = 'play-audio-panel';
@@ -36,6 +38,7 @@ function row(labelText, value, mute, onValueInput, onMuteToggle) {
     type: 'range', min: '0', max: '100', step: '1',
     value: String(Math.round(value * 100)),
     class: 'aud-range',
+    'aria-label': `${labelText} volume`,
   });
   slider.addEventListener('input', () => onValueInput(slider.valueAsNumber / 100));
   const muteBtn = el('button', { class: `aud-mute ${mute ? 'on' : ''}`, type: 'button' });
@@ -60,13 +63,14 @@ function row(labelText, value, mute, onValueInput, onMuteToggle) {
 // A simple on/off row matching the channel rows, reusing the mute-button
 // styling for the toggle. Used for the spoken-line (TTS) preference.
 function toggleRow(labelText, isOn, onToggle) {
-  const btn = el('button', { class: `aud-mute ${isOn ? '' : 'on'}`, type: 'button' });
-  const paint = (on) => { btn.classList.toggle('on', !on); btn.textContent = on ? 'ON' : 'OFF'; };
+  const btn = el('button', { class: `aud-mute ${isOn ? '' : 'on'}`, type: 'button', 'aria-label': labelText });
+  const paint = (on) => { btn.classList.toggle('on', !on); btn.textContent = on ? 'ON' : 'OFF'; btn.setAttribute('aria-pressed', String(on)); };
   paint(isOn);
   btn.addEventListener('click', () => {
     const next = btn.textContent === 'OFF';
     paint(next);
-    onToggle(next);
+    // The handler may refuse (false): then it stays as it was.
+    if (onToggle(next) === false) paint(!next);
   });
   return el('div', { class: 'aud-row' }, [
     el('div', { class: 'aud-label' }, [labelText]),
@@ -78,9 +82,9 @@ function toggleRow(labelText, isOn, onToggle) {
 // Three-way choice, styled to sit alongside the ON/OFF rows without
 // pretending to be one — quality isn't a binary and shouldn't look like it.
 function choiceRow(labelText, options, current, onPick) {
-  const wrap = el('div', { class: 'aud-choice' });
+  const wrap = el('div', { class: 'aud-choice', role: 'group', 'aria-label': labelText });
   const paint = (val) => {
-    for (const b of wrap.children) b.classList.toggle('on', b.dataset.value === val);
+    for (const b of wrap.children) { const on = b.dataset.value === val; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   };
   for (const [value, text] of options) {
     const b = el('button', { class: 'aud-choice-btn', type: 'button' }, [text]);
@@ -108,13 +112,20 @@ export function mountAudioSettings(parent) {
   parent.appendChild(gear);
 
   // Popover (hidden by default)
-  const panel = el('div', { id: PANEL_ID, class: 'play-audio-panel hidden' });
+  const panel = el('div', { id: PANEL_ID, class: 'play-audio-panel hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings', tabindex: '-1' });
   parent.appendChild(panel);
 
+  // On a phone the panel is a sheet: the title and Close stay at the top
+  // (.aud-head), the rest scrolls in sections (ui/phone.css). On a computer
+  // the same parts are one column and the header is not shown.
   function rebuild() {
     panel.innerHTML = '';
+    const shut = el('button', { class: 'aud-head-close', type: 'button', 'aria-label': 'Close settings' });
+    shut.innerHTML = window.Icons.svg('close');
+    shut.addEventListener('click', () => panel.classList.add('hidden'));
+    panel.appendChild(el('div', { class: 'aud-head' }, [el('div', { class: 'aud-head-title' }, ['Settings']), shut]));
     const p = audio.getPrefs();
-    const keys = el('button', { class: 'aud-controls-btn', type: 'button' }, ['Controls: see or change the keys']);
+    const keys = el('button', { class: 'aud-controls-btn', type: 'button' }, [inputMode() === 'touch' ? 'Controls: how to walk, run and look' : 'Controls: see or change the keys']);
     keys.addEventListener('click', () => { panel.classList.add('hidden'); openControls(parent); });
     panel.appendChild(keys);
     panel.appendChild(el('div', { class: 'aud-title' }, ['Audio']));
@@ -127,7 +138,7 @@ export function mountAudioSettings(parent) {
     for (const channel of ['music', 'sfx', 'ui', 'voice', 'ambience']) {
       const c = p.channels[channel];
       panel.appendChild(row(
-        cap(channel), c.volume, c.mute,
+        CHANNEL_NAMES[channel], c.volume, c.mute,
         v => audio.setChannelVolume(channel, v),
         m => audio.setChannelMute(channel, m),
       ));
@@ -155,10 +166,29 @@ export function mountAudioSettings(parent) {
     // Neural (cloud) voices vs the on-device fallback. ON = human-sounding
     // Azure voices (needs the server key; small per-line cost, cached).
     panel.appendChild(toggleRow(
-      'Natural voice (cloud)',
+      'More natural voices (needs internet)',
       isCloudVoiceEnabled(),
       (on) => setCloudVoiceEnabled(on),
     ));
+
+    // ── View ─────────────────────────────────────────────────────────────
+    const viewTitle = el('div', { class: 'aud-title aud-title-sub' }, ['View']);
+    panel.appendChild(viewTitle);
+    const speed = el('input', { type: 'range', min: '40', max: '200', step: '10', value: String(Math.round(lookSpeed() * 100)), class: 'aud-range', 'aria-label': 'Look speed' });
+    speed.addEventListener('input', () => setLookSpeed(speed.valueAsNumber / 100));
+    panel.appendChild(el('div', { class: 'aud-row aud-row-wide' }, [el('div', { class: 'aud-label' }, ['Look speed']), speed]));
+    panel.appendChild(toggleRow('Invert up and down', lookInverted(), (on) => setLookInverted(on)));
+    const reset = el('button', { class: 'aud-controls-btn aud-reset-view', type: 'button' }, ['Reset the view']);
+    reset.addEventListener('click', () => { panel.classList.add('hidden'); resetView(); });
+    panel.appendChild(reset);
+
+    // The same switch as "Reduce motion" in the menu of the 2D pages.
+    panel.appendChild(toggleRow('Reduce motion', !!window.App?.reducedMotion?.(), (on) => {
+      window.App?.setReducedMotion?.(on);
+    }));
+    panel.appendChild(el('div', { class: 'aud-note' }, [
+      'Reduce motion: the camera cuts instead of gliding, and dances, confetti and moving dust are off.',
+    ]));
 
     // ── Graphics ─────────────────────────────────────────────────────────
     // Here rather than in a panel of its own: on a constrained machine the
@@ -171,13 +201,20 @@ export function mountAudioSettings(parent) {
       (mode) => { setGraphicsMode(mode); rebuild(); },
     ));
     const gfxNote = isAutoDowngraded()
-      ? 'Auto turned quality down — this machine was dropping frames. Pick High to override.'
+      ? 'Auto chose the plainer picture, because the game ran slowly on this computer. Pick High to change that.'
       : (isLowGraphics()
-        ? 'Low: no bloom, shadows or reflections, and a 1× buffer. Best on laptops with shared graphics.'
-        : 'High: full lighting, bloom and shadows. Switch to Low if the office feels sluggish.');
+        ? 'Low: a plainer picture that runs faster. Best on most laptops and phones.'
+        : 'High: the full picture. Pick Low if the office feels slow.');
     panel.appendChild(el('div', { class: 'aud-note' }, [
       gfxNote, ' ', el('em', {}, ['Takes full effect next time you enter the office.']),
     ]));
+
+    // The messages that slide in over the 3D view, for whoever was too slow.
+    const hints = recentHints();
+    if (hints.length) {
+      const list = el('details', { class: 'aud-hints' }, [el('summary', {}, ['Hints you have seen']), el('ul', {}, hints.map((h) => el('li', {}, [h])))]);
+      panel.appendChild(list);
+    }
 
     const about = el('button', { class: 'aud-controls-btn aud-about-btn', type: 'button' }, ['About and what you need']);
     about.addEventListener('click', () => { panel.classList.add('hidden'); window.App?.showAbout?.(); });
@@ -203,6 +240,16 @@ export function mountAudioSettings(parent) {
     const close = el('button', { class: 'aud-close', type: 'button' }, ['Close']);
     close.addEventListener('click', () => panel.classList.add('hidden'));
     panel.appendChild(close);
+
+    // Two groups, so a phone held sideways can show them side by side.
+    const body = el('div', { class: 'aud-body' }), left = el('div', { class: 'aud-col' }), right = el('div', { class: 'aud-col' });
+    let into = left;
+    for (const c of [...panel.children].slice(1)) {
+      if (c === viewTitle) into = right;
+      into.appendChild(c);
+    }
+    body.append(left, right);
+    panel.appendChild(body);
   }
   rebuild();
 
@@ -232,4 +279,4 @@ export function unmountAudioSettings() {
   try { stopAmbience(800); } catch {}
 }
 
-function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+const CHANNEL_NAMES = { music: 'Music', sfx: 'Sound effects', ui: 'Button sounds', voice: 'Voices', ambience: 'Office noise' };

@@ -54,6 +54,7 @@ Security model (2026-11-25, after docs/review-2026-11.md):
       the server side. See "Verified runs" below.
 """
 
+import gzip
 import hashlib
 import hmac
 import http.server
@@ -70,6 +71,8 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections import OrderedDict
+from email.utils import parsedate_to_datetime
 from xml.sax.saxutils import escape as xml_escape
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -398,7 +401,59 @@ mimetypes.add_type('image/webp',        '.webp')
 mimetypes.add_type('application/javascript', '.js')  # belt + suspenders
 
 
+# ── Compressed copies ─────────────────────────────────────────────────────
+# Text shrinks to a quarter. The models do shrink as well (by about 25%): their
+# geometry is packed for a gzip step (meshopt) that is not in the file itself.
+# Pictures and sound are left alone. Each file is compressed once and kept in
+# memory until it changes on disk.
+GZIP_EXT = ('.js', '.mjs', '.css', '.json', '.html', '.svg', '.glb', '.gltf')
+GZIP_MIN = 1024                      # below this the headers eat the gain
+GZIP_FILE_MAX = 8 * 1024 * 1024
+GZIP_CACHE_MAX = 64 * 1024 * 1024
+_gzip_lock = threading.Lock()
+_gzip_cache = OrderedDict()          # path -> (mtime_ns, size, bytes or b'' when it does not help)
+_gzip_bytes = 0
+
+
+def _gzipped(path, fh, st):
+    """The gzip copy of an open file, or None when it is not worth it."""
+    global _gzip_bytes
+    if not GZIP_MIN <= st.st_size <= GZIP_FILE_MAX:
+        return None
+    with _gzip_lock:
+        hit = _gzip_cache.get(path)
+        if hit and hit[:2] == (st.st_mtime_ns, st.st_size):
+            _gzip_cache.move_to_end(path)
+            return hit[2] or None
+    raw = fh.read()
+    fh.seek(0)
+    data = gzip.compress(raw, 6, mtime=0)
+    if len(data) > len(raw) * 0.95:
+        data = b''
+    with _gzip_lock:
+        old = _gzip_cache.pop(path, None)
+        _gzip_cache[path] = (st.st_mtime_ns, st.st_size, data)
+        _gzip_bytes += len(data) - (len(old[2]) if old else 0)
+        while _gzip_bytes > GZIP_CACHE_MAX and len(_gzip_cache) > 1:
+            _gzip_bytes -= len(_gzip_cache.popitem(last=False)[1][2])
+    return data or None
+
+
+def _accepts_gzip(value):
+    for part in (value or '').lower().split(','):
+        name, _, params = part.strip().partition(';')
+        if name.strip() == 'gzip':
+            return not re.fullmatch(r'\s*q\s*=\s*0(\.0*)?\s*', params)
+    return False
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
+    # Browsers keep their connections open and reuse them. Without this every
+    # file cost a new connection, two round trips each.
+    protocol_version = 'HTTP/1.1'
+    disable_nagle_algorithm = True   # else a small file waits 40 ms behind its own headers
+    timeout = 60                     # seconds an idle or stuck connection may hold its thread
+
     # SimpleHTTPRequestHandler serves files from `directory` for GET/HEAD,
     # which gives us the static-game-serving for free. We override
     # do_POST for the save endpoint and add CORS in case the editor is
@@ -479,8 +534,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # served from a LAN box.
 
     # Cache policy (replaces the manual ?v= cache-bust discipline):
-    # code + data always revalidate (304 when unchanged — SimpleHTTP
-    # honors If-Modified-Since); heavy immutable-ish assets cache a day.
+    # code + data always revalidate (304 when unchanged, _send_file); heavy immutable-ish assets cache a day.
     # Character/prop models revalidate too (2026-12-18): with a day's cache a rebuilt hero.glb kept showing the old
     # body next to the new manifest (its idle pose made for the new rig) until the cache expired.
     _NO_CACHE_EXT = ('.html', '.js', '.css', '.json', '.glb', '.gltf')
@@ -492,7 +546,106 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-cache')
         elif p.endswith(self._DAY_CACHE_EXT):
             self.send_header('Cache-Control', 'public, max-age=86400')
+        # A request with a body is always the last on its connection: a body we
+        # refused to read must never be taken for the next request.
+        h = getattr(self, 'headers', None)
+        if not self.close_connection and (self.command not in ('GET', 'HEAD')
+                                          or (h and (h.get('Content-Length') or h.get('Transfer-Encoding')))):
+            self.send_header('Connection', 'close')
         super().end_headers()
+
+    # One file: revalidation (ETag, else the date), a gzip copy where it helps,
+    # and single byte ranges. `_servable` has already said yes to the path.
+    def _send_file(self, body=True):
+        path = self.translate_path(self.path)
+        if os.path.isdir(path):
+            if os.path.realpath(path) != os.path.realpath(PROJECT_ROOT):
+                return self.send_error(404, 'Not Found')
+            path = os.path.join(path, 'index.html')
+        try:
+            fh = open(path, 'rb')
+        except (OSError, ValueError):
+            return self.send_error(404, 'Not Found')
+        with fh:
+            st = os.fstat(fh.fileno())
+            h = self.headers
+            packs = path.lower().endswith(GZIP_EXT)
+            rng = h.get('Range')
+            data = _gzipped(path, fh, st) if packs and not rng and _accepts_gzip(h.get('Accept-Encoding')) else None
+            tag = f'{st.st_mtime_ns:x}-{st.st_size:x}'
+            etag = f'"{tag}-gz"' if data else f'"{tag}"'
+
+            def head(status, length=None):
+                self.send_response(status)
+                if status != 304:
+                    self.send_header('Content-Type', self.guess_type(path))
+                    self.send_header('Accept-Ranges', 'bytes')
+                if length is not None:
+                    self.send_header('Content-Length', str(length))
+                if data and status != 304:
+                    self.send_header('Content-Encoding', 'gzip')
+                if packs:
+                    self.send_header('Vary', 'Accept-Encoding')
+                self.send_header('ETag', etag)
+                self.send_header('Last-Modified', self.date_time_string(st.st_mtime))
+
+            if self._not_modified(etag, st.st_mtime):
+                head(304)
+                return self.end_headers()
+            if data:
+                head(200, len(data))
+                self.end_headers()
+                if body:
+                    for i in range(0, len(data), 65536):    # the timeout counts per write
+                        self.wfile.write(data[i:i + 65536])
+                return None
+            first, last = 0, st.st_size - 1
+            # Several ranges at once, or a range of an older copy: the whole file.
+            m = re.fullmatch(r'bytes=(\d{0,18})-(\d{0,18})', rng.strip()) if rng else None
+            if m and (m[1] or m[2]) and h.get('If-Range', etag) in (etag, self.date_time_string(st.st_mtime)):
+                if m[1]:
+                    first = int(m[1])
+                    last = min(last, int(m[2])) if m[2] else last
+                else:
+                    first = max(0, st.st_size - int(m[2]))
+                if m[1] and m[2] and int(m[2]) < int(m[1]):
+                    m, first, last = None, 0, st.st_size - 1     # nonsense: ignored, as the standard says
+                elif first > last:
+                    head(416, 0)
+                    self.send_header('Content-Range', f'bytes */{st.st_size}')
+                    return self.end_headers()
+            else:
+                m = None
+            left = last - first + 1
+            head(206 if m else 200, left)
+            if m:
+                self.send_header('Content-Range', f'bytes {first}-{last}/{st.st_size}')
+            self.end_headers()
+            if not body:
+                return None
+            fh.seek(first)
+            while left > 0:
+                chunk = fh.read(min(65536, left))
+                if not chunk:
+                    self.close_connection = True      # the file shrank under us
+                    break
+                self.wfile.write(chunk)
+                left -= len(chunk)
+        return None
+
+    def _not_modified(self, etag, mtime):
+        tags = self.headers.get('If-None-Match')
+        if tags is not None:
+            want = etag.strip('"')
+            # A proxy may mark our tag as weak ("W/"): still the same file.
+            return tags.strip() == '*' or any(re.sub('^W/', '', t.strip()).strip('"') == want for t in tags.split(','))
+        since = self.headers.get('If-Modified-Since')
+        if not since or self.headers.get('Range'):
+            return False
+        try:
+            return int(mtime) <= parsedate_to_datetime(since).timestamp()
+        except (TypeError, ValueError, IndexError, OverflowError):
+            return False
 
     def do_GET(self):
         if self.path == '/verify-run' and self._is_own_page():
@@ -501,14 +654,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._send_json(405, {'ok': False, 'error': 'POST only'})
         if not self._servable():
             return self.send_error(404, 'Not Found')
-        return super().do_GET()
+        return self._send_file()
 
     def do_HEAD(self):
         if self.path == '/save' or self.path == '/save/':
             return self._send_json(405, {'ok': False, 'error': 'POST only'})
         if not self._servable():
             return self.send_error(404, 'Not Found')
-        return super().do_HEAD()
+        return self._send_file(body=False)
 
     def do_POST(self):
         if self.path in ('/errlog', '/errlog/'):

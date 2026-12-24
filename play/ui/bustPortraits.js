@@ -10,6 +10,7 @@ export function clearBust(host) {
   turn++;
   host?.querySelector('.dlg-bust')?.remove();
   host?.querySelector('.dlg-card')?.classList.remove('has-bust');
+  host?.querySelector('.dlg-portrait')?.classList.remove('bust-face');
 }
 
 // Show portrait `file` beside the card that holds `portraitEl`, replacing the
@@ -43,6 +44,7 @@ function place(host, card, file, onMissing, repaint) {
   const img = window.Portraits.image(file);
   img.className = 'dlg-bust';
   let painted = false;
+  const mine = turn;
   const show = () => {
     if (repaint && !painted) {
       painted = true;
@@ -51,6 +53,15 @@ function place(host, card, file, onMissing, repaint) {
       if (url) { img.onload = show; img.src = url; return; }
     }
     img.classList.add('ready');
+    // A phone held upright has no room for the picture beside the person: there
+    // the face alone goes in the card's header (ui/phone.css shows one or the other).
+    const small = card.querySelector('.dlg-portrait');
+    if (small && mine === turn) {
+      const face = new Image();
+      face.alt = ''; face.src = img.src;
+      small.replaceChildren(face);
+      small.classList.add('bust-face');
+    }
   };
   if (img.complete && img.naturalWidth) show();
   else img.onload = show;

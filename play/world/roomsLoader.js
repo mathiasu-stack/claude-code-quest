@@ -74,6 +74,9 @@ export function registerSharedHelpers({
 //
 // ctx.onLate(node) is called for each object placed after loadRoom returned,
 // because its model was still downloading.
+//
+// ctx.rest (async, false = stop) is asked between two objects: loadRoom then
+// returns a promise and never holds the page up for long.
 export function loadRoom(scene, room, ctx = {}) {
   const tickers = [];
   const yOffset = ctx.yOffset || 0;
@@ -117,16 +120,19 @@ export function loadRoom(scene, room, ctx = {}) {
     if (!node.parent) scene.add(node);
     return node;
   };
-  for (let i = 0; i < (room.objects || []).length; i++) {
+  const put = (i) => {
     const obj = room.objects[i], model = modelOf(obj, room);
-    if (!model || hasDecoration(model)) { place(i); continue; }
+    if (!model || hasDecoration(model)) { place(i); return; }
     whenDecoration(model).then((ok) => {
       // The editor may have moved or removed it. A builder has its own plain version when the model fails.
       const j = ok || obj.type === 'builder' ? room.objects.indexOf(obj) : -1;
       const node = j >= 0 ? place(j) : null;
       if (node) ctx.onLate?.(node);
     });
-  }
+  };
+  const count = (room.objects || []).length;
+  if (ctx.rest) return (async () => { for (let i = 0; i < count; i++) { put(i); if (!await ctx.rest()) break; } return tickers; })();
+  for (let i = 0; i < count; i++) put(i);
   return tickers;
 }
 

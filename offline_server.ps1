@@ -386,6 +386,14 @@ try {
   $fs = [System.IO.File]::Open($full, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
   try {
     $total  = $fs.Length
+    # Unchanged since the browser fetched it: say so instead of sending it again.
+    $etag = '"{0:x}-{1:x}"' -f [System.IO.File]::GetLastWriteTimeUtc($full).Ticks, $total
+    if ($headers['if-none-match'] -eq $etag) {
+      $hb = [System.Text.Encoding]::ASCII.GetBytes("HTTP/1.1 304 Not Modified`r`nETag: $etag`r`nCache-Control: no-cache`r`nConnection: close`r`n`r`n")
+      $stream.Write($hb, 0, $hb.Length)
+      $stream.Flush()
+      return
+    }
     $start  = [int64]0
     $last   = $total - 1
     $status = '200 OK'
@@ -410,6 +418,7 @@ try {
             "Content-Type: $ctype`r`n" +
             "Content-Length: $len`r`n" +
             "Accept-Ranges: bytes`r`n" +
+            "ETag: $etag`r`n" +
             "Cache-Control: no-cache`r`n" +
             "Connection: close`r`n"
     if ($status -eq '206 Partial Content') { $head += "Content-Range: bytes $start-$last/$total`r`n" }

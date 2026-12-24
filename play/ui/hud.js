@@ -19,50 +19,86 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 .play-view .play-canvas-host canvas.looking { cursor: grabbing; }
 .play-view .play-prompt { bottom: 72px; }
 
+/* ── The top of the picture ──────────────────────────────────────────────────
+   One row (.hud-bar) and one card (.hud-goal), nothing else. The card's first
+   line is the next step (gold); its second is somebody who asks for you (rose) or
+   something optional (teal). Messages come under the card: --hud-b is its lower
+   edge, measured in mountHud(). Room for a notch: --sa-*. */
+.play-view { --sa-t: env(safe-area-inset-top, 0px); --sa-l: env(safe-area-inset-left, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); }
+.play-view .hud-bar { position: absolute; z-index: 10; top: calc(12px + var(--sa-t)); left: calc(16px + var(--sa-l)); right: calc(16px + var(--sa-r)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.play-view .hud-bar > * { position: static; flex: none; box-sizing: border-box; height: 38px; margin: 0; padding: 0 13px; display: flex; align-items: center; font-size: 13px; line-height: 1.2; letter-spacing: 0.01em; white-space: nowrap; pointer-events: auto; }
+.play-view .hud-bar > .play-back-btn { margin-right: auto; }
+.play-view .hud-bar > .play-audio-gear { width: 38px; padding: 0; justify-content: center; }
+.play-view .hud-bar .badge-label { white-space: pre; }
+.play-view .hud-dash { display: none; }
+/* The index: a gauge of the story. Wide window: a small plate under the row. */
+.play-view .hud-bar > .play-normalcy { position: absolute; top: 46px; right: 0; height: 30px; padding: 0 11px; gap: 9px; }
+.play-view .play-normalcy .normalcy-label { margin: 0; font-size: 12px; letter-spacing: 0.02em; }
+.play-view .play-normalcy .normalcy-seg { width: 9px; height: 9px; border-radius: 50%; border-color: rgba(190,205,240,0.65); }
+.play-view .play-normalcy .normalcy-seg.on { border-color: transparent; }
+
+.play-view .hud-goal { position: absolute; z-index: 11; top: calc(8px + var(--sa-t)); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(440px, calc(100vw - 680px)); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 5px 16px 5px 6px; border: 1px solid var(--k-line); border-radius: 27px; background: rgba(13,20,42,0.9); pointer-events: none; }
+.play-view .hud-goal:not(:has(> .visible)) { display: none; }
+.play-view .hud-goal > .play-compass, .play-view .hud-goal > .play-compass2 { display: none; }
+.play-view .hud-goal > .play-compass.visible { display: contents; }
+.play-view .hud-goal > .play-compass2.visible { display: flex; }
+.play-view .hud-goal .play-compass-dial { width: 42px; height: 42px; box-sizing: border-box; box-shadow: none; }
+.play-view .hud-goal:has(> .play-compass2.visible) .play-compass-dial { grid-row: 1 / span 2; }
+.play-view .hud-goal .play-compass-label { min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; white-space: normal; text-wrap: pretty; text-align: left; font-size: 14px; line-height: 1.35; letter-spacing: 0.01em; }
+/* A conversation, a window, a scene: there is nowhere to go just now. */
+.play-view:is(.play-busy, .st-open, .gd-act, .play-cinema) .hud-goal { display: none; }
+
+/* A small window or a phone: icons and numbers instead of words, all in the one row. */
+@media (max-width: 1000px), (max-height: 560px) {
+  .play-view .hud-bar { top: calc(8px + var(--sa-t)); left: calc(8px + var(--sa-l)); right: calc(8px + var(--sa-r)); gap: 6px; }
+  .play-view .hud-bar > * { height: 44px; padding: 0 11px; font-size: 14px; }
+  .play-view .hud-bar .hud-word, .play-view .play-normalcy .normalcy-label { display: none; }
+  .play-view .hud-dash { display: inline; }
+  .play-view .hud-bar > .play-back-btn { width: 44px; padding: 0; justify-content: center; margin: 0; }
+  .play-view .hud-bar > .play-tier-badge { flex: 0 1 auto; min-width: 44px; margin-right: auto; }
+  .play-view .play-tier-badge .hud-value { overflow: hidden; text-overflow: ellipsis; }
+  .play-view .hud-bar > .play-audio-gear { width: 44px; }
+  .play-view .play-badge-hud { gap: 6px; }
+  .play-view .hud-bar > .play-normalcy { position: static; height: 44px; min-width: 44px; padding: 0 9px; justify-content: center; }
+  .play-view .play-normalcy .normalcy-bar { gap: 4px; }
+  .play-view .play-normalcy .normalcy-seg { width: 8px; height: 8px; }
+  .play-view .hud-goal { max-width: calc(100vw - 420px - var(--sa-l) - var(--sa-r)); }
+}
+@media (max-width: 700px) {
+  .play-view .hud-goal { top: calc(58px + var(--sa-t)); max-width: calc(100vw - 16px - var(--sa-l) - var(--sa-r)); }
+}
+@media (max-width: 1000px), (max-height: 560px) {
+  /* A tip hangs right under its label; the card makes way for it. */
+  .play-view.hud-tip .hud-goal { visibility: hidden; }
+}
+
 /* The compass arrow has a head and a tail, so its tip is clear at every angle. */
-.play-view .play-compass-arrow { width: 30px; height: 38px; clip-path: polygon(50% 0%, 100% 47%, 69% 47%, 69% 100%, 31% 100%, 31% 47%, 0% 47%); }
-.play-view .play-compass-dial { width: 58px; height: 58px; }
+.play-view .play-compass-arrow { width: 21px; height: 28px; clip-path: polygon(50% 0%, 100% 47%, 69% 47%, 69% 100%, 31% 100%, 31% 47%, 0% 47%); }
 .play-view .play-compass.behind .play-compass-dial { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,193,7,0.75), inset 0 0 10px rgba(0,0,0,0.5); }
 
-/* The second compass: somebody who wants to talk (rose), or the optional chapter (teal). */
-.play-view .play-compass2 { position: absolute; top: 108px; left: 50%; transform: translateX(-50%); z-index: 11; display: flex; align-items: center; gap: 7px; padding: 3px 12px 3px 4px; border-radius: 999px; background: rgba(38,17,34,0.92); border: 1.5px solid #ff8fb1; color: #ffd3e0; font-size: 12px; font-weight: 700; line-height: 1.3; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.25s ease; max-width: calc(100vw - 24px); }
-.play-view .play-compass2.visible { opacity: 1; visibility: visible; }
-.play-view .play-compass2-dial { flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,143,177,0.2); }
-.play-view .play-compass2-arrow { width: 13px; height: 18px; background: #ff8fb1; clip-path: polygon(50% 0%, 100% 47%, 69% 47%, 69% 100%, 31% 100%, 31% 47%, 0% 47%); }
-.play-view .play-compass2.side { background: rgba(10,34,40,0.92); border-color: #5fd0c5; color: #c9f3ee; }
-.play-view .play-compass2.side .play-compass2-dial { background: rgba(95,208,197,0.2); }
+/* The second line: somebody who wants to talk (rose), or something optional (teal). */
+.play-view .play-compass2 { grid-column: 2; min-width: 0; align-items: center; gap: 7px; color: #ffb9cd; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.play-view .play-compass2-dial { flex: none; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+.play-view .play-compass2-arrow { width: 12px; height: 16px; background: #ff8fb1; clip-path: polygon(50% 0%, 100% 47%, 69% 47%, 69% 100%, 31% 100%, 31% 47%, 0% 47%); }
+.play-view .play-compass2.side { color: #a9ece4; }
 .play-view .play-compass2.side .play-compass2-arrow { background: #5fd0c5; }
-.play-view:has(.play-compass2.visible) .play-toast.play-toast { top: 150px; }
 
 /* No HUD text under 12 px. */
-.play-view .play-compass-label, .play-view .play-kdq-badge, .play-view .elev-badge-line, .play-view .intro-eyebrow { font-size: 12px; }
-.play-view .play-normalcy .normalcy-label { font-size: 12px; letter-spacing: 0.03em; }
+.play-view .elev-badge-line, .play-view .intro-eyebrow { font-size: 12px; }
 .play-view .play-audio-panel .aud-note, .play-view .play-audio-panel .aud-credits,
 .play-view .play-audio-panel .aud-choice-btn { font-size: 12px; }
-.play-view .play-kdq-badge { top: 148px; }
-.play-view .play-toast:not(.play-toast-hint):not(.play-promotion-toast) { top: 116px; }
-.play-view .play-promotion-toast { top: 112px; }
+/* Every message starts under the card, never on it. */
+.play-view .play-toast.play-toast { top: var(--hud-b, 124px); }
+.play-view:is(.play-busy, .st-open, .hud-tip) .play-toast-hint { visibility: hidden; transition: none; }
 .play-view .play-audio-panel { max-height: calc(100% - 72px); overflow-y: auto; z-index: 26; }
 .play-view .dlg-card { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; outline: none; }
 .play-view .play-elevator-modal .elev-panel { max-height: calc(100% - 24px); overflow-y: auto; }
 .play-view .intro-card { max-height: calc(100% - 16px); overflow-y: auto; }
 .play-view .intro-card .intro-need { font-size: 13px; border-left: 3px solid var(--gold); padding: 8px 12px; background: rgba(217,180,91,0.12); }
 
-/* Phone held upright: one row for the buttons, the compass under it, then the pills. */
+/* Phone held upright. */
 @media (max-width: 700px) {
-  .play-view .play-back-btn { top: 12px; left: 12px; padding: 9px 12px; }
-  .play-view .play-audio-gear { right: 12px; }
-  .play-view .play-tier-badge { top: 12px; right: 56px; padding: 10px 12px; max-width: calc(100vw - 198px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .play-view .play-compass { top: 58px; }
-  .play-view .play-badge-hud { top: 58px; right: 12px; }
-  .play-view .play-compass2 { top: 194px; white-space: nowrap; }
-  .play-view:has(.play-compass2.visible) .play-kdq-badge { top: 230px; }
-  .play-view:has(.play-compass2.visible) .play-toast.play-toast { top: 236px; }
-  .play-view:has(.play-compass2.visible) .play-toast.play-promotion-toast { top: 236px; }
-  .play-view .play-normalcy { top: 148px; right: 12px; }
-  .play-view .play-kdq-badge { top: 198px; right: 12px; }
-  .play-view .play-promotion-toast { top: 204px; }
-  .play-view .play-toast:not(.play-promotion-toast), .play-view .play-toast.play-toast-hint { top: 236px; max-width: calc(100vw - 32px); width: max-content; border-radius: 14px; text-align: center; }
+  .play-view .play-toast:not(.play-promotion-toast), .play-view .play-toast.play-toast-hint { max-width: calc(100vw - 16px); width: max-content; border-radius: 14px; text-align: left; }
   body[data-ccq-input="touch"] .play-view .play-prompt { bottom: calc(218px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px); }
 }
 /* Phone held sideways: jump goes beside Talk, so the pills keep the right edge. */
@@ -76,6 +112,38 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
   .play-view .play-dialogue .dlg-card { flex: 0 1 auto; width: 56vw; max-width: 56vw; min-height: 0; padding-left: 20px; }
   .play-view .intro-card { padding-bottom: 0; }
   .play-view .intro-card .intro-btn { position: sticky; bottom: 10px; margin-bottom: 14px; box-shadow: 0 0 0 10px var(--k-ink-800); }
+}
+
+/* Over anything a click can use (ui/walkTo.js). */
+.play-view .play-canvas-host canvas.can-use { cursor: pointer; }
+/* The line "press E" is about the 3D view: gone while something else has the controls. */
+.play-view.play-busy .play-prompt { display: none !important; }
+/* A hint can be closed, and waits while the mouse is on it (ui/hints.js). */
+.play-view .play-toast.play-toast-hint { display: flex; align-items: center; gap: 8px; padding-right: 6px; pointer-events: auto; }
+.play-view .play-toast-hint:not(.visible) { pointer-events: none; }
+.play-view .play-toast-hint .hint-text { flex: 1; }
+.play-view .play-toast-hint .hint-x { flex: none; width: 44px; height: 44px; margin: -8px 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 8px; color: #f0cd7a; cursor: pointer; }
+.play-view .play-toast-hint .hint-do { flex: none; min-height: 44px; margin: -8px 0; padding: 0 14px; background: none; border: 1px solid #a8842f; border-radius: 8px; color: #f0cd7a; font: inherit; font-weight: 700; cursor: pointer; }
+.play-view .play-toast-hint .hint-x .ico { width: 16px; height: 16px; margin: 0; }
+.play-view .play-promotion-toast .prom-skip { margin-top: 8px; font: 500 13px/1.4 var(--font-body); color: #d5dcec; }
+.play-view .aud-hints { margin: 10px 0; font-size: 13px; line-height: 1.45; color: var(--k-text); }
+.play-view .aud-hints summary { min-height: 28px; font-weight: 600; color: var(--k-gold-hi); cursor: pointer; }
+.play-view .aud-hints ul { margin: 6px 0 0 18px; }
+.play-view .aud-hints li { margin-bottom: 6px; }
+
+/* Low window with a keyboard: a big zoom, or a small laptop. The middle of the
+   picture stays free: arrows are the dial only, hints sit at the bottom edge,
+   and only one message shows in the middle at a time. */
+@media (max-height: 560px) {
+  body[data-ccq-input="keys"] .play-view .play-help { display: none; }
+  body[data-ccq-input="keys"] .play-view .play-prompt { bottom: 14px; }
+  html body[data-ccq-input="keys"] .play-view .play-toast.play-toast-hint:not(.play-promotion-toast) { top: auto; bottom: 14px; z-index: 27; }
+  body[data-ccq-input="keys"] .play-view:has(.play-prompt.visible) .play-toast.play-toast-hint { display: none; }
+  html body[data-ccq-input="keys"] .play-view.play-busy .play-toast.play-toast-hint { display: none; }
+  body[data-ccq-input="keys"] .play-view .play-audio-panel { top: 8px; max-height: calc(100% - 16px); width: min(620px, calc(100% - 32px)); }
+  body[data-ccq-input="keys"] .play-view .play-audio-panel .aud-body { columns: 2; column-gap: 24px; }
+  body[data-ccq-input="keys"] .play-view .play-audio-panel .aud-col { display: contents; }
+  body[data-ccq-input="keys"] .play-view .play-audio-panel .aud-row, body[data-ccq-input="keys"] .play-view .play-audio-panel .aud-credits { break-inside: avoid; }
 }
 
 /* The labels in the corner explain themselves: click, tap, or Tab and Enter. */
@@ -96,21 +164,11 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 .play-view.play-busy .play-interact-btn.visible, .play-view.play-busy .play-help { display: none !important; }
 /* The speaker stands in the upper half: only the lower half is darkened. */
 .play-view .play-dialogue { background: linear-gradient(to top, rgba(10,18,35,0.62), rgba(10,18,35,0.18) 48%, rgba(10,18,35,0) 72%); }
-/* Neither arrow stays up in a conversation: people's speech bubbles stand where they are. */
-.play-view.play-busy:has(.play-dialogue.visible) .play-compass, .play-view.play-busy:has(.play-dialogue.visible) .play-compass2 { display: none; }
-/* A hint that arrives during a conversation keeps clear of the speaker's face. */
-.play-view.play-busy:has(.play-dialogue.visible) .play-toast.play-toast-hint { top: 72px; left: 16px; transform: none; max-width: min(300px, 30vw); border-radius: 12px; text-align: left; }
-@media (max-width: 700px) {
-  .play-view.play-busy:has(.play-dialogue.visible) .play-toast.play-toast-hint { top: 8px; left: 12px; right: 12px; width: auto; max-width: none; }
-  .play-view.play-busy:has(.play-dialogue.visible) .play-normalcy, .play-view.play-busy:has(.play-dialogue.visible) .play-badge-hud, .play-view.play-busy:has(.play-dialogue.visible) .play-kdq-badge { display: none; }
-}
 /* Jump belongs to the same kit as Talk and the joystick. */
 .play-view .play-jump-btn { background: rgba(26,39,68,0.88); color: #f0cd7a; border-color: rgba(201,164,76,0.95); }
 
 /* The ending: nothing on the picture but the picture (play/ceremony/finale.js). */
-.play-view.play-cinema .play-back-btn, .play-view.play-cinema .play-audio-gear, .play-view.play-cinema .play-tier-badge,
-.play-view.play-cinema .play-badge-hud, .play-view.play-cinema .play-normalcy, .play-view.play-cinema .play-kdq-badge,
-.play-view.play-cinema .play-compass, .play-view.play-cinema .play-compass2, .play-view.play-cinema .play-help, .play-view.play-cinema .play-prompt,
+.play-view.play-cinema .hud-bar, .play-view.play-cinema .hud-goal, .play-view.play-cinema .play-help, .play-view.play-cinema .play-prompt,
 .play-view.play-cinema .hud-info, .play-view.play-cinema .play-audio-panel, .play-view.play-cinema .dlg-close,
 .play-view.play-cinema .play-toast:not(.play-promotion-toast) { display: none !important; }
 
@@ -143,7 +201,7 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 body.ccq-reduced-motion .play-view * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 `;
 
-let live = null, view = null, observer = null;
+let live = null, view = null, observer = null, sizes = null;
 
 function region(id) {
   const el = document.createElement('div');
@@ -163,6 +221,7 @@ export function mountHud({ host, canvas, dialogueEl, reduced }) {
   }
   document.body.classList.toggle('ccq-reduced-motion', !!reduced);
   view = host.closest('.play-view') || host.parentElement || host;
+  watchTop();
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'The Kedash Corp office in 3D');
   const about = document.createElement('p');
@@ -180,6 +239,7 @@ export function mountHud({ host, canvas, dialogueEl, reduced }) {
       if (card) closeHudInfo();
       if (!card || card.getAttribute('role')) return;
       card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
       card.setAttribute('aria-label', card.querySelector('.dlg-name')?.textContent.trim() || 'Conversation');
       card.tabIndex = -1;
       try { card.focus({ preventScroll: true }); } catch {}
@@ -189,7 +249,21 @@ export function mountHud({ host, canvas, dialogueEl, reduced }) {
   document.getElementById('play-prompt')?.setAttribute('role', 'button');
   const lift = document.querySelector('#play-elevator-modal .elev-panel');
   lift?.setAttribute('role', 'dialog');
+  lift?.setAttribute('aria-modal', 'true');
   lift?.setAttribute('aria-label', 'Elevator');
+}
+
+// Where the row and the card end: messages start there (--hud-b).
+function watchTop() {
+  sizes?.disconnect();
+  const v = view, parts = [...v.querySelectorAll('.hud-bar, .hud-goal')];
+  const measure = () => {
+    const low = Math.max(0, ...parts.map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.bottom));
+    v.style.setProperty('--hud-b', `${Math.round(low - v.getBoundingClientRect().top) + 8}px`);
+  };
+  sizes = new ResizeObserver(measure);
+  for (const e of [v, ...parts]) sizes.observe(e);
+  measure();
 }
 
 // ─── What a label means ──────────────────────────────────────────────────────
@@ -232,17 +306,18 @@ export function closeHudInfo() {
   if (infoFor) infos[infoFor]?.el.classList.remove('hud-explained');
   infoAuto = false;
   infoEl?.remove();
+  view?.classList.remove('hud-tip');
   infoEl = null; infoFor = '';
 }
 // Everything else in the corners of the view that a tip may not cover.
-const HUD_PARTS = '.play-back-btn, .play-audio-gear, .play-tier-badge, .play-badge-hud, .play-normalcy, .play-kdq-badge, .play-compass-dial, .play-compass-label, .play-compass2.visible, .play-compass2.visible, .play-prompt.visible, .play-joystick, .play-jump-btn, .play-interact-btn';
+const HUD_PARTS = '.hud-bar > *, .hud-goal, .play-prompt.visible, .play-joystick, .play-jump-btn, .play-interact-btn, .play-reset-view';
 // Beside the label (left or right), else under or over it, else under the whole column.
 function placeInfo(el, target) {
   const v = view.getBoundingClientRect(), at = target.getBoundingClientRect();
   const w = el.offsetWidth, h = el.offsetHeight, GAP = 14;
   const a = { l: at.left - v.left, r: at.right - v.left, t: at.top - v.top, b: at.bottom - v.top };
   const cx = (a.l + a.r) / 2, cy = (a.t + a.b) / 2;
-  const parts = [...view.querySelectorAll(HUD_PARTS)].map((p) => p.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+  const parts = [...view.querySelectorAll(HUD_PARTS)].filter((p) => getComputedStyle(p).visibility !== 'hidden').map((p) => p.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
     .map((r) => ({ l: r.left - v.left, r: r.right - v.left, t: r.top - v.top, b: r.bottom - v.top }));
   const fitX = (x) => Math.max(12, Math.min(v.width - w - 12, x)), fitY = (y) => Math.max(12, Math.min(v.height - h - 12, y));
   const column = Math.max(a.b, ...parts.filter((p) => p.t < v.height * 0.5).map((p) => p.b));
@@ -275,6 +350,7 @@ function openHudInfo(id, byItself = false) {
   infoEl.textContent = text;
   infoEl.addEventListener('click', closeHudInfo);
   view.appendChild(infoEl);
+  view.classList.add('hud-tip');
   placeInfo(infoEl, it.el);
   it.el.classList.add('hud-explained');
   infoAt = performance.now(); infoAuto = byItself;
@@ -288,6 +364,7 @@ export const showHudInfoOnce = (id) => !busy && performance.now() - lastAuto > T
 
 export function unmountHud() {
   closeHudInfo();
+  sizes?.disconnect(); sizes = null;
   view?.classList.remove('play-busy', 'play-cinema', 'play-shot');
   busy = false; lastAuto = -1e9; retried.clear();
   infos = {};
@@ -308,10 +385,10 @@ function say(which, text) {
 export const announceSpeech = (who, text) => say('speech', who ? `${who}: ${text}` : text);
 export const announceGuide = (text) => say('guide', text);
 
-// Screen areas a floating name tag must stay out of: the touch buttons.
+// Screen areas a floating name tag must stay out of: the row and the card at the top, the touch buttons.
 export function tagKeepOut() {
-  if (document.body.dataset.ccqInput !== 'touch') return [];
-  return ['play-jump-btn', 'play-interact-btn', 'play-joystick']
+  const touch = document.body.dataset.ccqInput === 'touch';
+  return ['play-back-btn', 'play-tier-badge', 'play-normalcy', 'play-badge-hud', 'play-audio-gear', 'hud-goal', ...(touch ? ['play-jump-btn', 'play-interact-btn', 'play-joystick', 'play-reset-view'] : [])]
     .map((id) => document.getElementById(id)?.getBoundingClientRect())
     .filter((r) => r && r.width > 0);
 }

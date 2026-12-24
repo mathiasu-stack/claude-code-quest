@@ -99,26 +99,49 @@ class Stations {
   lock(s) { return this.done(s.ch) || window.Progress.isLessonComplete(this.ctx.progress(), this._after(s)) ? '' : this.ctx.lessonLock(s.ch, this._after(s)); }
 
   // ── Building ──────────────────────────────────────────────────────────────
-  build(f) {
+  // With `rest` (async, false = stop) it breathes between two stations and returns a promise.
+  build(f, rest) {
     if (this.built.has(f)) return; this.built.add(f);
     const root = new THREE.Group(); root.name = `stations_floor${f}`; root.userData.floor = f; this.ctx.scene.add(root);
-    for (const [ch, job] of Object.entries(JOBS)) {
-      if (job.floor !== f || !RIGS[ch]) continue;
+    const jobs = Object.entries(JOBS).filter(([ch, job]) => job.floor === f && RIGS[ch]);
+    const one = ([ch, job]) => {
       try {
         const g = new THREE.Group(); g.name = `station_${ch}`; g.position.set(job.at[0], this.ctx.baseY(f), job.at[1]); g.rotation.y = (job.turn || 0) * Math.PI / 180; root.add(g);
         const k = new Kit(g, { low: this.low, sound, calm: reducedMotion() }), rig = RIGS[ch](k);
         const s = { ch, job, g, k, rig, i: 0, entered: 0, start: k.snap() };
         this.list.push(s); this._register(s, root);
         if (this.done(ch)) this._finished(s);
+        else { const i = this._kept().steps?.[ch] || 0; if (i > 0 && i < job.steps.length) this._upTo(s, i); }
         if (this._passed(ch)) k.seal.scale.setScalar(1);
       } catch (e) { console.warn(`[stations] ${ch} failed`, e); }
-    }
+    };
+    if (rest) return (async () => { for (const j of jobs) { one(j); if (!await rest()) return; } })();
+    jobs.forEach(one);
   }
   // The finished look: every right act, all at once.
-  async _finished(s) {
-    s.k.quick(true); s.i = s.rig.good.length;
-    for (let i = 0; i < s.rig.good.length; i++) { await s.rig.enter?.[i]?.(s.k); await s.rig.good[i](s.k); }
+  _finished(s) { return this._upTo(s, s.rig.good.length); }
+  async _upTo(s, n) {
+    s.k.quick(true); s.i = n;
+    for (let i = 0; i < n; i++) { await s.rig.enter?.[i]?.(s.k); await s.rig.good[i](s.k); }
+    s.entered = n;
     s.k.quick(false);
+  }
+  // Steps done in half-finished stations, and the open one, for a reload of this tab.
+  _kept() { try { return JSON.parse(sessionStorage.getItem('ccq_stations')) || {}; } catch { return {}; } }
+  remember() {
+    const steps = {};
+    for (const s of this.list) if (!this.done(s.ch) && s.i > 0) steps[s.ch] = s.i;
+    const T = this.cur && !this.busy && this.panel?.querySelector('textarea');
+    try { sessionStorage.setItem('ccq_stations', JSON.stringify({ steps, open: this.cur?.ch || null, text: T ? T.value : '' })); } catch {}
+  }
+  // After a reload: open the station that was open, at the same step.
+  async resume() {
+    const { open, text } = this._kept(), s = open && this.list.find((q) => q.ch === open && q.job.floor === this.ctx.floor());
+    if (!s || this.lock(s) || this.done(s.ch)) return false;
+    await this.open(s);
+    const T = this.cur === s && this.panel.querySelector('textarea');
+    if (T && text) { T.value = text; this.grow?.(); }
+    return true;
   }
   _register(s, root) {
     const front = new THREE.Vector3(0, 0, 0.75).applyAxisAngle(new THREE.Vector3(0, 1, 0), s.g.rotation.y).add(s.g.position);
@@ -162,6 +185,7 @@ class Stations {
     if (this.cur || this.ctx.locked()) return;
     if (!window.PRACTICE || !window.Practice) return;
     this.cur = s; this.ctx.setLocked(true); sound('pick'); this.back = document.activeElement;
+    s.k.calm = reducedMotion(); this.remember();
     this._mount(); this._stand(s); this.camFrom = null;
     this.ctx.view.classList.add('st-open'); s.it.glow.visible = false;
     if (this.done(s.ch) && s.i >= s.job.steps.length) { this._doneCard(s, true); return; }
@@ -209,6 +233,7 @@ class Stations {
   _bar(s, said) { const P = this._panel(true); P.innerHTML = `<div class="st-said">${said ? `“${esc(said)}”` : '…'}</div><button type="button" class="st-btn second" data-a="skip">Skip</button>`; this._focus('.st-btn'); }
 
   async _answer(input, said) {
+    const leave = `<button type="button" class="st-x" data-a="close" aria-label="Leave ${esc(this.cur.job.name)}">×</button>`;
     const s = this.cur, st = this._step(s), r = window.Practice.check(st, input, st.shell);
     if (r.empty || this.busy) return;
     this.busy = true; this.text = typeof input === 'string' ? input : '';
@@ -216,11 +241,11 @@ class Stations {
     if (r.ok) {
       sound('right'); await s.rig.good[s.i](s.k);
       s.k.quick(false); this.busy = false; if (this.gone) return;
-      const why = r.say || st.good || ''; s.i++;
+      const why = r.say || st.good || ''; s.i++; this.remember();
       if (s.i >= s.job.steps.length) { const pp = this._reward(s); if (this.cur === s) this._doneCard(s, false, pp, why); return; }
       if (this.cur !== s) return;
       const P = this._panel(false);
-      P.innerHTML = `<div class="st-head"><h3>That worked</h3><span class="st-count">Step ${s.i} of ${s.job.steps.length} done</span></div>${why ? `<p class="st-why ok">${rich(why)}</p>` : ''}<div class="st-row"><button type="button" class="st-btn" data-a="next">Next step</button></div>`;
+      P.innerHTML = `<div class="st-head"><h3>That worked</h3><span class="st-count">Step ${s.i} of ${s.job.steps.length} done</span>${leave}</div>${why ? `<p class="st-why ok">${rich(why)}</p>` : ''}<div class="st-row"><button type="button" class="st-btn" data-a="next">Next step</button></div>`;
       this._focus('.st-btn'); announceGuide(`That worked. ${why.replace(/[`*]/g, '')}`);
       return;
     }
@@ -232,7 +257,7 @@ class Stations {
     if (this.gone) return;
     if (this.cur !== s) { s.k.restore(before); return; }
     const P = this._panel(false);
-    P.innerHTML = `<div class="st-head"><h3>Claude did what you said</h3></div><p class="st-why">${rich(r.say || 'Read the situation once more.')}</p>
+    P.innerHTML = `<div class="st-head"><h3>Claude did what you said</h3>${leave}</div><p class="st-why">${rich(r.say || 'Read the situation once more.')}</p>
       ${st.kind === 'prompt' ? `<ul class="st-has">${st.needs.map((n) => (r.got?.includes(n) ? `<li class="got">✓ has: ${rich(n.label)}</li>` : `<li class="not">○ missing: ${rich(n.label)}</li>`)).join('')}</ul>` : ''}
       <div class="st-row"><button type="button" class="st-btn" data-a="again">Put it back, try again</button></div>`;
     this._focus('.st-btn'); announceGuide(`Not yet. ${String(r.say || '').replace(/[`*]/g, '')}`);
@@ -261,7 +286,7 @@ class Stations {
     const s = this.cur; if (!s) return;
     if (this.before && !this.busy) { s.k.restore(this.before); this.before = null; }
     if (this.done(s.ch) && s.i < s.job.steps.length && !this.busy) { s.i = 0; s.entered = 0; s.k.restore(s.start.filter((x) => x.m !== s.k.seal), 0).then(() => { if (this.cur !== s) this._finished(s); }); }
-    this.cur = null; this.panel.hidden = true; this.ctx.view.classList.remove('st-open');
+    this.cur = null; this.panel.hidden = true; this.ctx.view.classList.remove('st-open'); this.remember();
     for (const m of this.hidden || []) m.visible = true; this.hidden = []; s.it.glow.visible = true;
     const cam = this.ctx.camera(); if (cam?.view?.enabled) cam.clearViewOffset(); this.shift = 0;
     if (this.walk && this.walk.t < 1) { this.walk.t = 1; this._walk(0); } this.walk = null;
@@ -285,6 +310,7 @@ class Stations {
       e.stopPropagation();   // no walking meanwhile
     };
     window.addEventListener('keydown', this.onKey, true);
+    window.addEventListener('pagehide', this.onHide = () => this.remember());
   }
   _panel(act) { this.panel.hidden = false; this.panel.classList.toggle('act', act); this.panel.scrollTop = 0; return this.panel; }
   _focus(sel) { this.panel.querySelector(sel)?.focus({ preventScroll: true }); }
@@ -340,7 +366,7 @@ class Stations {
     this.gone = true; for (const s of this.list) s.k.dispose();
     for (const m of this.hidden || []) m.visible = true;
     this.panel?.remove(); this.ctx.view?.classList.remove('st-open');
-    if (this.onKey) window.removeEventListener('keydown', this.onKey, true);
+    if (this.onKey) { window.removeEventListener('keydown', this.onKey, true); window.removeEventListener('pagehide', this.onHide); }
     const cam = this.ctx.camera(); if (this.cur && cam?.view?.enabled) cam.clearViewOffset();
     this.cur = null;
   }

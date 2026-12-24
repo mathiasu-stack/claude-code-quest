@@ -21,11 +21,11 @@ const BOUNDS = { 1: [-32.9, 13.4, -32.9, 32.7], default: [-17.7, 17.7, -17.7, 17
 // True when a straight line from (ax, az) to (bx, bz) passes through the box grown by r.
 function crosses(c, r, ax, az, bx, bz) {
   let t0 = 0, t1 = 1;
-  const dx = bx - ax, dz = bz - az;
-  for (const [p, d, lo, hi] of [[ax, dx, c.minX - r, c.maxX + r], [az, dz, c.minZ - r, c.maxZ + r]]) {
+  for (let k = 0; k < 2; k++) {        // x, then z; no arrays here: this runs hundreds of times a frame
+    const p = k ? az : ax, d = k ? bz - az : bx - ax, lo = (k ? c.minZ : c.minX) - r, hi = (k ? c.maxZ : c.maxX) + r;
     if (Math.abs(d) < 1e-9) { if (p <= lo || p >= hi) return false; continue; }
     let a = (lo - p) / d, b = (hi - p) / d;
-    if (a > b) [a, b] = [b, a];
+    if (a > b) { const s = a; a = b; b = s; }
     if (a > t0) t0 = a;
     if (b < t1) t1 = b;
     if (t0 >= t1) return false;

@@ -101,13 +101,14 @@ function getLoader() {
 //  couch: white (chrome) texels bleed onto the leather as smears, on a base so
 //  dark it read as black marble. Paint them leather and lift the colour.
 //  (ch02/ch03 playtest, 2026-12-22)
-function repaintTexture(tex, eachPixel) {
+function repaintTexture(tex, eachPixel, max) {
   const img = tex?.image;
   if (!img?.width) return tex;
   const c = document.createElement('canvas');
-  c.width = img.width; c.height = img.height;
-  const ctx = c.getContext('2d');
-  ctx.drawImage(img, 0, 0);
+  const k = Math.min(1, max / img.width);
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, c.width, c.height);
   const data = ctx.getImageData(0, 0, c.width, c.height);
   const d = data.data;
   for (let i = 0; i < d.length; i += 4) {
@@ -143,7 +144,7 @@ function fixMaterials(id, root) {
     root.traverse((o) => {
       if (!o.isMesh || !o.material) return;
       for (const m of [].concat(o.material)) {
-        try { if (m.map) m.map = repaintTexture(m.map, REPAINT[id]); }
+        try { if (m.map) m.map = repaintTexture(m.map, REPAINT[id], id === 'bookshelf' ? 1024 : 512); }
         catch (e) { console.warn(`[decorationAssets] ${id} repaint skipped`, e); }
         if (id === 'couch') { m.roughness = 0.9; m.envMapIntensity = 0.3; m.color.setScalar(3.2); }
         m.needsUpdate = true;
@@ -190,6 +191,7 @@ export function whenDecoration(id, prio = PRIO.FLOOR) {
 // the first second, which their builder cannot place later. Everything else in
 // the building is placed when it arrives.
 const LOBBY_IDS = ['reception_desk', 'plant', 'door', 'window', 'kit_sofa'];
+export const lobbyFiles = () => LOBBY_IDS.map((id) => ASSET_DIR + FILES[id] + CACHE_BUST);
 export function preloadDecorations() {
   return Promise.all(LOBBY_IDS.map((id) => whenDecoration(id, PRIO.START)));
 }

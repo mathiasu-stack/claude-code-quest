@@ -15,7 +15,7 @@ const CANVAS_H = 96;         // makeNpcNameTag's canvas (512 x 96), letters `use
 const SIGHT_MS = 180;        // how often one person's line of sight is checked again
 
 export class NameTagSystem {
-  // player: () => Object3D; walls: () => meshes that hide people behind them.
+  // player: () => Object3D; walls: () => visible meshes that hide people behind them.
   constructor({ camera, npcMeshes, player, walls }) {
     this.camera = camera;
     this.npcMeshes = npcMeshes;
@@ -54,7 +54,7 @@ export class NameTagSystem {
     const dt = Math.min(0.1, (now - this._last) / 1000);
     this._last = now;
     const p = this.player()?.position;
-    const walls = hidden ? [] : this.walls().filter((w) => w.visible);
+    let walls = null;   // only looked up when somebody's line of sight is checked
     cam.updateMatrixWorld();
     const tanHalf = Math.tan(cam.fov * Math.PI / 360);
     const shown = [];
@@ -73,7 +73,7 @@ export class NameTagSystem {
       }
       if (!u._size) u._size = { x: tag.scale.x, y: tag.scale.y };
       const at = tag.getWorldPosition(u._at || (u._at = new THREE.Vector3()));
-      if (!(u._sightAt > now)) { u._sight = this._inSight(m, at, walls); u._sightAt = now + SIGHT_MS * (0.8 + Math.random() * 0.4); }
+      if (!(u._sightAt > now)) { walls ||= this.walls(); u._sight = this._inSight(m, at, walls); u._sightAt = now + SIGHT_MS * (0.8 + Math.random() * 0.4); }
       const v = this._pos.copy(at).applyMatrix4(cam.matrixWorldInverse);
       const depth = -v.z;
       if (!u._sight || depth < 0.4) { u._want = false; this._fade(tag, dt, depth < 0.4); continue; }

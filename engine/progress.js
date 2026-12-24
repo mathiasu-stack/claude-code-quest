@@ -338,7 +338,7 @@ function recordKnowledgeCheck(progress, lessonId, correct, firstTry) {
     knowledgeChecks: {
       ...progress.knowledgeChecks,
       // firstTry = right on the very first attempt (a wrong first answer is not).
-      [lessonId]: { correct, firstTry: !!firstTry && !!correct, attempts: 1, until: correct ? 0 : Date.now() + KC_WAIT_MS },
+      [lessonId]: { correct, firstTry: !!firstTry && !!correct, attempts: 1, until: 0 },   // the first miss has no wait
     },
   };
 }
@@ -677,7 +677,7 @@ function usedSessions(progress, testId) {
 }
 
 // ── Waiting time after a failed quiz or a failed paste ───────────────────
-const QUIZ_WAITS = [30, 120, 300]; // seconds after the 1st, 2nd, 3rd+ failure
+const QUIZ_WAITS = [0, 30, 120, 300]; // seconds after the 1st, 2nd, 3rd, 4th+ failure: one slip costs nothing
 const QUIZ_FORGET_MS = 12 * 3600 * 1000; // a new day starts from zero
 
 function quizWaitMs(progress, quizId) {

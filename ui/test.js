@@ -340,6 +340,26 @@ function _mcqShuffleIndexes(n) {
 // handler can grade against ORIGINAL correctIndexes without re-shuffling.
 const _mcqAttempts = new Map();
 
+// The open quiz, kept for a reload of this tab: the same questions in the same
+// order, with the answers picked so far.
+const QUIZ_KEY = 'ccq_quiz_open';
+let _quizRestored = false;
+function keepQuiz(chapterId, attempt) {
+  try {
+    if (!attempt) sessionStorage.removeItem(QUIZ_KEY);
+    else sessionStorage.setItem(QUIZ_KEY, JSON.stringify({ chapterId, ids: attempt.drawn.map(q => q.id), displayOrders: attempt.displayOrders, selections: attempt.selections }));
+  } catch { /* storage blocked: the quiz still works */ }
+}
+function keptQuiz(chapterId, theoreticalTest) {
+  try {
+    const k = JSON.parse(sessionStorage.getItem(QUIZ_KEY));
+    if (k?.chapterId !== chapterId) return null;
+    const drawn = k.ids.map(id => theoreticalTest.questionPool.find(q => q.id === id));
+    if (!drawn.length || !drawn.every(Boolean)) return null;
+    return { drawn, displayOrders: k.displayOrders, selections: k.selections };
+  } catch { return null; }
+}
+
 function buildMcqAttempt(theoreticalTest, seen = []) {
   const pool = Array.isArray(theoreticalTest?.questionPool) ? theoreticalTest.questionPool : [];
   const drawCount = Math.min(Number(theoreticalTest?.drawCount || 6), pool.length);
@@ -568,6 +588,7 @@ function renderTest(chapterId, targetEl = null) {
       attempt.selections = attempt.drawn.map(() => []);
       _mcqAttempts.set(chapterId, attempt);
     }
+    keepQuiz(chapterId, attempt);
 
     const { drawn, displayOrders, selections } = attempt;
     const drawCount = drawn.length;
@@ -582,7 +603,7 @@ function renderTest(chapterId, targetEl = null) {
         const letter = String.fromCharCode(65 + displayIdx);
         return `
           <label class="mcq-option" data-qi="${qi}" data-orig="${origIdx}">
-            <input type="${inputType}" name="mcq-q${qi}" data-qi="${qi}" data-orig="${origIdx}" />
+            <input type="${inputType}" name="mcq-q${qi}" data-qi="${qi}" data-orig="${origIdx}" ${selections[qi].includes(origIdx) ? 'checked' : ''} />
             <span class="mcq-option-letter">${letter}</span>
             <span class="mcq-option-text">${(window.kcInline || String)(opt)}</span>
           </label>
@@ -627,6 +648,7 @@ function renderTest(chapterId, targetEl = null) {
           // single — replace
           selections[qi] = input.checked ? [orig] : [];
         }
+        keepQuiz(chapterId, attempt);
       });
     });
 
@@ -635,8 +657,13 @@ function renderTest(chapterId, targetEl = null) {
     });
   }
 
-  // Opening the test always starts a new attempt.
+  // Opening the test always starts a new attempt, except right after a reload.
   _mcqAttempts.delete(chapterId);
+  if (!_quizRestored && theoreticalTest) {
+    _quizRestored = true;
+    const kept = keptQuiz(chapterId, theoreticalTest);
+    if (kept) _mcqAttempts.set(chapterId, kept);
+  }
   if (mode === TEST_MODE_THEORETICAL && theoreticalTest) renderTheoretical();
   else                                                   renderPractical();
 }
@@ -905,6 +932,7 @@ function handleMcqSubmit(ch, theoreticalTest, attempt) {
   // Another tab may have failed this quiz a moment ago.
   if (Progress.quizWaitMs(Progress.load(), theoreticalTest.id) > 0) { renderTest(ch.id, document.querySelector('.test-view')?.parentElement); return; }
   _mcqAttempts.delete(ch.id);
+  keepQuiz(ch.id, null);
   const result = Evaluator.evaluateMcq(selections, theoreticalTest, attempt.drawn);
 
   const levelBefore = window.Scoring ? Scoring.getLevel(progress.totalXP).label : null;
@@ -1057,9 +1085,22 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
   Lesson.injectCopyButtons(feedbackEl);
 
   feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  landOnResult(feedbackEl);
 
   applyPassSideEffectsUi(result, test, ch, levelBefore);
   bindBackToPlay(result.passed);
+}
+
+// The result is a heading with the keyboard on it: a screen reader says it, and
+// Tab goes on from there instead of from the top of the page.
+function landOnResult(feedbackEl) {
+  const banner = feedbackEl.querySelector('.feedback-banner'), title = banner?.querySelector('.feedback-title');
+  if (!title) return;
+  banner.setAttribute('role', 'status');
+  title.setAttribute('role', 'heading');
+  title.setAttribute('aria-level', '2');
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
 }
 
 // What this pass is worth, said plainly.
@@ -1191,6 +1232,7 @@ function renderMcqFeedback(result, theoreticalTest, attempt, wasAlreadyPassed, c
   Lesson.injectCopyButtons(feedbackEl);
 
   feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  landOnResult(feedbackEl);
 
   applyPassSideEffectsUi(result, theoreticalTest, ch, levelBefore);
   bindBackToPlay(result.passed);

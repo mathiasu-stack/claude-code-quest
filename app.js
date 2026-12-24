@@ -2,14 +2,111 @@ const App = {
   progress: null,
   _currentView: 'dashboard',
   _currentParams: {},
+  _modals: [],       // open windows of openModal(), the top one last
 
   init() {
-    AdminGate.sync();
-    AdminGate.maybeApplyFinaleDryRun();
-    this.progress = Progress.load();
-    this._applyMotion();
-    this._watchToasts();
-    this.boot();
+    try {
+      AdminGate.sync();
+      AdminGate.maybeApplyFinaleDryRun();
+      this.progress = Progress.load();
+      this._applyMotion();
+      this._watchToasts();
+      this.boot();
+    } catch (err) {
+      this._showBroken(err);
+    }
+    this._watchStorage();
+  },
+
+  // Something broke while a page was drawn: say so, with a way on. Never an
+  // empty page.
+  _showBroken(err) {
+    console.error('[app] page failed:', err);
+    document.body.classList.remove('in-play', 'on-landing');
+    const main = document.getElementById('main-content');
+    main.innerHTML = `
+      <section class="app-broken" role="alert">
+        <h1 tabindex="-1">This page did not open</h1>
+        <p>Something went wrong in the game. Your progress is still saved in this browser.</p>
+        <p>Try the page again first. If it keeps happening, go to the dashboard: every lesson and test is there as well.</p>
+        <p><button type="button" class="btn-primary" data-act="reload">Try again</button>
+          <button type="button" class="btn-secondary" data-act="dashboard">Go to the dashboard</button>
+          <button type="button" class="btn-secondary" data-act="export">Download my progress</button></p>
+      </section>`;
+    main.querySelector('[data-act="reload"]').addEventListener('click', () => window.location.reload());
+    main.querySelector('[data-act="dashboard"]').addEventListener('click', () => {
+      window.location.hash = '#/dashboard';
+      window.location.reload();
+    });
+    main.querySelector('[data-act="export"]').addEventListener('click', () => this.exportProgress());
+    main.querySelector('h1').focus();
+  },
+
+  // ── The browser refuses to save (engine/storage.js) ─────────────────────
+  _watchStorage() {
+    const show = () => this._showStorageProblem(window.SafeStorage?.problem);
+    window.addEventListener('ccq-storage-problem', show);
+    window.addEventListener('ccq-storage-ok', () => {
+      document.getElementById('storage-banner')?.remove();
+      document.body.classList.remove('not-saved');
+      this.notice('Saving works again. Your progress is stored in this browser.');
+    });
+    window.addEventListener('beforeunload', e => {
+      if (!window.SafeStorage?.problem || !(this.progress?.playerName)) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+    if (window.SafeStorage?.problem) show();
+  },
+
+  _showStorageProblem(problem) {
+    if (!problem || document.getElementById('storage-banner')) return;
+    document.body.classList.add('not-saved');
+    const full = problem.kind === 'full';
+    const el = document.createElement('section');
+    el.id = 'storage-banner';
+    el.className = 'storage-banner';
+    el.setAttribute('role', 'alert');
+    el.innerHTML = `
+      <div class="sb-text">
+        <strong>Your progress is not being saved.</strong>
+        ${full ? 'This browser has no storage space left for this game.' : 'This browser does not let this game store anything.'}
+        You can play on, but when you close this tab, what you do now is lost.
+        <details><summary>How to fix it</summary><ul>
+          ${full ? '<li>In the browser settings, open “Clear browsing data” and remove cached images and files. Leave “Cookies and site data” ticked off, because your progress is in there.</li>'
+            : '<li>Are you in a private or incognito window? Open the game in a normal window.</li><li>Otherwise, allow cookies and site data for this page in the browser settings.</li>'}
+          <li>Then press “Try saving again”.</li>
+          <li>To be safe, download your progress now. You can bring it back later with “Import progress” in the menu.</li>
+        </ul></details>
+      </div>
+      <div class="sb-actions">
+        <button type="button" class="btn-primary" data-act="export">Download my progress</button>
+        <button type="button" class="btn-secondary" data-act="retry">Try saving again</button>
+        <button type="button" class="btn-secondary" data-act="hide">Hide</button>
+      </div>`;
+    // First in the page, so it is also first in the tab order and never inert.
+    document.body.prepend(el);
+    el.querySelector('[data-act="export"]').addEventListener('click', () => this.exportProgress());
+    el.querySelector('[data-act="retry"]').addEventListener('click', () => {
+      if (!window.SafeStorage.retry()) this.notice('Saving still does not work. Open “How to fix it” for what to try.');
+    });
+    // Hidden means small, not gone: "Not saved" stays in the corner and opens it again.
+    el.querySelector('[data-act="hide"]').addEventListener('click', () => this._shrinkStorageBanner(true));
+  },
+
+  // Also when a form or the office opens: the banner would lie over its buttons.
+  _shrinkStorageBanner(focusIt) {
+      const el = document.getElementById('storage-banner');
+      if (!el || el.classList.contains('small')) return;
+      el.classList.add('small');
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sb-chip';
+      chip.textContent = 'Not saved';
+      chip.setAttribute('aria-label', 'Progress is not being saved. Show what to do.');
+      chip.addEventListener('click', () => { chip.remove(); el.classList.remove('small'); el.querySelector('button').focus(); });
+      el.appendChild(chip);
+      if (focusIt) chip.focus();
   },
 
   touchActivity() {
@@ -28,7 +125,171 @@ const App = {
     this.renderSidebar();
     this.setupMobileNav();
     this._applyAdminBodyClass();
-    this.navigate('landing');
+    this._startHistory();
+    this._warmPlay();
+  },
+
+  // ── Address bar and browser history ─────────────────────────────────────
+  // Every page has its own address after the #, so Back, Forward, reload and a
+  // copied link all work: #/dashboard, #/chapter/ch01, #/lesson/ch01/ch01-l02,
+  // #/test/ch01, #/shop, #/office. The title page has none. A link can never
+  // open more than a click: navigate() asks canOpen() either way.
+  _routeOf(view, params = {}) {
+    const id = encodeURIComponent;
+    if (view === 'landing') return '';
+    if (view === 'play') return '#/office';
+    if (view === 'chapter') return `#/chapter/${id(params.chapterId)}`;
+    if (view === 'lesson') return `#/lesson/${id(params.chapterId)}/${id(params.lessonId)}`;
+    if (view === 'test') return `#/test/${id(params.chapterId)}`;
+    return view === 'shop' ? '#/shop' : '#/dashboard';
+  },
+
+  _parseRoute(hash) {
+    const m = /^#\/([a-z]+)(?:\/([^/]+))?(?:\/([^/]+))?\/?$/.exec(hash || '');
+    if (!m) return null;
+    let [, view, a, b] = m;
+    try { a = a && decodeURIComponent(a); b = b && decodeURIComponent(b); } catch { return null; }
+    if (view === 'office') return { view: 'play', params: {} };
+    if (view === 'dashboard' || view === 'shop') return { view, params: {} };
+    if ((view === 'chapter' || view === 'test') && a) return { view, params: { chapterId: a } };
+    if (view === 'lesson' && a && b) return { view, params: { chapterId: a, lessonId: b } };
+    return null;
+  },
+
+  _hasPlayer() {
+    return !!this.progress.playerName && ['hero', 'heroine'].includes(this.progress.playerCharacter);
+  },
+
+  _startHistory() {
+    window.addEventListener('popstate', e => this._onPop(e));
+    window.addEventListener('pagehide', () => this._keepPage());
+    const kept = history.state?.ccq ? history.state : null;
+    let to = this._parseRoute(location.hash) || { view: 'landing', params: {} };
+    if (kept && kept.view === to.view) to = { view: to.view, params: { ...kept.params, ...to.params } };
+    this._histAt = kept?.i || 0;
+    // The office was open in this tab and was reloaded without its address: back
+    // to the office (play.js sets the flag once the office stands). Taken away
+    // first, so if opening it breaks the page, the next reload is the title page.
+    try {
+      if (sessionStorage.getItem('ccq_play_live') === '1' && to.view === 'landing' && this._hasPlayer()) to = { view: 'play', params: {} };
+      sessionStorage.removeItem('ccq_play_live');
+    } catch {}
+    // The office failed to open twice in a row: the title page, not a third try.
+    let tries = 0;
+    try { tries = +sessionStorage.getItem('ccq_office_tries') || 0; sessionStorage.removeItem('ccq_office_tries'); } catch {}
+    const gaveUp = to.view === 'play' && tries >= 2;
+    if (!this._hasPlayer() && to.view !== 'landing') {
+      this.navigate('landing', {}, 'replace');
+      this._ensureName(() => this.navigate(to.view, to.params));
+      return;
+    }
+    if (to.view === 'play' && !gaveUp) {
+      // Back must find a page of ours behind the office, also when the office
+      // is the first page of this tab.
+      if (!this._histAt) this.navigate('landing', {}, 'replace');
+      try { sessionStorage.setItem('ccq_office_tries', String(tries)); } catch {}
+      this.navigate('play', to.params, this._histAt ? 'replace' : 'push');
+      return;
+    }
+    this.navigate(gaveUp ? 'landing' : to.view, gaveUp ? {} : to.params, 'replace');
+    if (gaveUp) this.notice('The 3D office did not open. Try once more, or use the dashboard: every lesson and test is there too.');
+    this._putBack(kept?.scroll);
+  },
+
+  _writeHistory(view, params, how) {
+    if (how === 'none') return;
+    const url = location.pathname + location.search + this._routeOf(view, params);
+    const state = { ccq: true, view, params, i: this._histAt || 0, scroll: 0 };
+    try {
+      const here = history.state;
+      const samePage = here?.ccq && this._routeOf(here.view, here.params) === this._routeOf(view, params);
+      if (how === 'replace' || samePage || !here?.ccq) { history.replaceState(state, '', url); return; }
+      history.replaceState({ ...here, scroll: this._scrollNow }, '');
+      this._histAt = state.i = (here.i || 0) + 1;
+      history.pushState(state, '', url);
+    } catch { /* a sandboxed page without history: the game works without it */ }
+  },
+
+  // Back arrived somewhere the player should not go yet: put this page's own
+  // entry back on top.
+  _stay() {
+    this._histAt = (history.state?.i || 0) + 1;
+    const view = this._currentView, params = this._pageParams || {};
+    try {
+      history.pushState({ ccq: true, view, params, i: this._histAt, scroll: 0 }, '',
+        location.pathname + location.search + this._routeOf(view, params));
+    } catch {}
+  },
+
+  _onPop(e) {
+    const to = e.state?.ccq ? e.state : this._parseRoute(location.hash) || { view: 'landing', params: {} };
+    const modal = this._modals[this._modals.length - 1];
+    if (modal && !modal.leaving) { this._stay(); modal.close(); return; }
+    if (document.getElementById('sidebar')?.classList.contains('open')) { this._stay(); this.closeSidebar(); return; }
+    if (this._currentView === 'play' && to.view !== 'play' && !this._mayLeave) {
+      if (modal) modal.close({ restoreFocus: false });      // Back a second time: yes, leave
+      else {
+        this._stay();
+        // The window on top closes first; with nothing open, ask.
+        if (!window.Play?.closeTop?.()) this._askLeaveOffice();
+        return;
+      }
+    }
+    this._mayLeave = false;
+    this._histAt = to.i || 0;
+    if (this._currentView === 'play' && to.view === 'play') return;
+    if (!this._hasPlayer() && to.view !== 'landing') { this.navigate('landing', {}, 'replace'); return; }
+    this.navigate(to.view, to.params || {}, 'replace');
+    this._putBack(to.scroll);
+  },
+
+  _askLeaveOffice() {
+    const { overlay, close } = this.openModal(`
+      <h2 id="leave-title">Leave the office?</h2>
+      <p id="leave-desc">Your progress is saved, and you come back to the spot where you stand now.</p>
+      <button type="button" class="btn-primary modal-btn" id="leave-stay">Stay in the office</button>
+      <button type="button" class="btn-secondary modal-cancel-btn" id="leave-go">Leave</button>
+    `, { labelledBy: 'leave-title', describedBy: 'leave-desc', initialFocus: '#leave-stay' });
+    this._modals[this._modals.length - 1].leaving = true;
+    overlay.querySelector('#leave-stay').addEventListener('click', () => close());
+    overlay.querySelector('#leave-go').addEventListener('click', () => {
+      close({ restoreFocus: false });
+      this._mayLeave = true;
+      history.back();
+    });
+  },
+
+  // Where the page was scrolled to and what was typed in it, for a reload.
+  get _scrollNow() { return document.getElementById('main-content')?.scrollTop || 0; },
+
+  _keepPage() {
+    const fields = {};
+    for (const f of document.querySelectorAll('#main-content textarea[id], #main-content input[type="text"][id]')) {
+      if (f.value.trim() && !f.closest('.practice')) fields[f.id] = f.value;
+    }
+    try {
+      if (history.state?.ccq) history.replaceState({ ...history.state, scroll: this._scrollNow }, '');
+      sessionStorage.setItem('ccq_typed', JSON.stringify({ route: location.hash, fields }));
+    } catch {}
+  },
+
+  // Once, after a reload: type back what was there.
+  restoreTyped() {
+    let kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem('ccq_typed')); sessionStorage.removeItem('ccq_typed'); } catch {}
+    if (!kept || kept.route !== location.hash) return;
+    for (const [id, value] of Object.entries(kept.fields || {})) {
+      const f = document.getElementById(id);
+      if (!f || f.value) continue;
+      f.value = value;
+      f.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  },
+
+  _putBack(scroll) {
+    if (this._currentView !== 'play') this.restoreTyped();
+    const main = document.getElementById('main-content');
+    if (scroll > 0 && this._currentView !== 'play') main.scrollTop = scroll;
   },
 
   // Stamps body.is-admin when the admin passcode was entered this session.
@@ -42,18 +303,24 @@ const App = {
   isAdmin() { return AdminGate.isAdmin(); },
 
   // ── Reduced motion ──────────────────────────────────────────────────────
-  // True when the computer asks for less motion, or the player ticked "Reduce
-  // motion" in the menu (localStorage ccq_motion = 'reduce'). The 3D game may
+  // The computer's own setting, unless the player chose otherwise in the menu or
+  // in the office settings (localStorage ccq_motion = 'reduce' | 'full'). The 3D game may
   // read this at any time; `ccq-motion-change` fires on window when it changes.
   reducedMotion() {
-    try { if (localStorage.getItem('ccq_motion') === 'reduce') return true; } catch {}
+    try {
+      const own = localStorage.getItem('ccq_motion');
+      if (own === 'reduce') return true;
+      if (own === 'full') return false;
+    } catch {}
     return !!motionQuery?.matches;
   },
 
   setReducedMotion(on) {
     try {
-      if (on) localStorage.setItem('ccq_motion', 'reduce');
-      else localStorage.removeItem('ccq_motion');
+      // What the computer itself asks for is the default; only a choice that
+      // differs from it is kept.
+      if (!!on === !!motionQuery?.matches) localStorage.removeItem('ccq_motion');
+      else localStorage.setItem('ccq_motion', on ? 'reduce' : 'full');
     } catch {}
     this._applyMotion();
   },
@@ -61,6 +328,9 @@ const App = {
   _applyMotion() {
     const reduced = this.reducedMotion();
     document.documentElement.classList.toggle('reduce-motion', reduced);
+    document.body.classList.toggle('ccq-reduced-motion', reduced);   // play/ui/hud.js
+    const box = document.getElementById('reduce-motion-toggle');
+    if (box) box.checked = reduced;
     window.dispatchEvent(new CustomEvent('ccq-motion-change', { detail: { reduced } }));
   },
 
@@ -138,9 +408,15 @@ const App = {
     overlay.innerHTML = `<div class="modal ${className}" role="dialog" aria-modal="true" tabindex="-1"
       ${labelledBy ? `aria-labelledby="${labelledBy}"` : ''} ${describedBy ? `aria-describedby="${describedBy}"` : ''}>${html}</div>`;
     const behind = [...document.body.children].filter(el =>
-      !el.inert && el.id !== 'live-region' && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName));
+      !el.inert && el.id !== 'live-region' && el.id !== 'storage-banner' && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName));
     behind.forEach(el => { el.inert = true; });
     document.body.appendChild(overlay);
+    this._shrinkStorageBanner();
+    const inPlay = this._currentView === 'play';
+    if (inPlay) window.Play?.hold?.(true);
+    // On the first page of a tab, Back would leave the site and the window with
+    // it: one more entry of the same page, so Back closes the window instead.
+    else if (history.state?.ccq && !history.state.i) this._stay();
 
     const focusable = () => [...overlay.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex="0"]')]
       .filter(el => !el.disabled && el.offsetParent !== null);
@@ -159,11 +435,16 @@ const App = {
     const close = ({ restoreFocus = true } = {}) => {
       if (!overlay.isConnected) return;
       overlay.remove();
+      this._modals = this._modals.filter(m => m !== entry);
       document.removeEventListener('keydown', onKeydown, true);
       behind.forEach(el => { el.inert = false; });
-      if (restoreFocus && returnTo?.isConnected) returnTo.focus();
+      if (inPlay) window.Play?.hold?.(false);
+      if (restoreFocus && returnTo?.isConnected && returnTo !== document.body) returnTo.focus();
+      else if (restoreFocus && inPlay) window.Play?.focusWorld?.();
       onClose?.();
     };
+    const entry = { close };
+    this._modals.push(entry);
     document.addEventListener('keydown', onKeydown, true);
     overlay.addEventListener('mousedown', e => { if (e.target === overlay) close(); });
 
@@ -276,7 +557,7 @@ const App = {
   // character; otherwise asks for what is missing first and only proceeds on
   // submit (dismissal = stay put).
   _ensureName(then) {
-    if (this.progress.playerName && ['hero', 'heroine'].includes(this.progress.playerCharacter)) { then(); return; }
+    if (this._hasPlayer()) { then(); return; }
     this.showNameModal(then);
   },
 
@@ -300,7 +581,9 @@ const App = {
     return { ok: true };
   },
 
-  navigate(view, params = {}) {
+  // `how`: 'push' (a new history entry), 'replace' (this page takes the place of
+  // the current entry).
+  navigate(view, params = {}, how = 'push') {
     AdminGate.sync();
     document.querySelector('.app-notice')?.remove();
     const gate = this.canOpen(view, params);
@@ -315,8 +598,18 @@ const App = {
     document.body.classList.toggle('in-play', view === 'play');
     document.body.classList.toggle('on-landing', view === 'landing');
     if (view !== 'landing') document.getElementById('sidebar')?.classList.remove('hidden-on-landing');
+    this._writeHistory(view, params, how);
     this._currentView = view;
     this._currentParams = params;
+    this._pageParams = params;      // the lesson window in the office overwrites _currentParams
+    try { this._draw(view, params); }
+    catch (err) { this._showBroken(err); return; }
+    this.updateSidebarActive(view, params);
+    this._arriveOn(view);
+  },
+
+  _draw(view, params) {
+    if (view === 'play') this._shrinkStorageBanner();
     switch (view) {
       case 'dashboard':
         Dashboard.renderDashboard();
@@ -343,8 +636,6 @@ const App = {
       default:
         Dashboard.renderDashboard();
     }
-    this.updateSidebarActive(view, params);
-    this._arriveOn(view);
   },
 
   // After a page change: name the page in the tab and to screen readers, and
@@ -364,73 +655,46 @@ const App = {
     this.announce(pageTitle);
   },
 
+  // The page itself is ui/landing.js, which has usually drawn it already.
   renderLanding() {
-    const main = document.getElementById('main-content');
-    const sidebar = document.getElementById('sidebar');
-    // The landing page is the front door — keep the sidebar tucked away
-    // so the player sees the title screen, not the chapter list.
-    if (sidebar) sidebar.classList.add('hidden-on-landing');
-    const hasName = !!this.progress?.playerName;
-    const playerName = escHtml(this.progress?.playerName || 'New Hire');
-    const isReturning = (this.progress?.totalXP || 0) > 0
-      || (this.progress?.completedLessons?.length || 0) > 0;
-    const ctaLabel = isReturning ? 'CONTINUE' : 'BEGIN TRAINING';
-    const subline = isReturning
-      ? `Welcome back, <strong>${playerName}</strong>. Kedash Corp will see you now.`
-      : (hasName
-        ? `Welcome, <strong>${playerName}</strong>. Your first day at Kedash Corp begins now.`
-        : 'Welcome. Your first day at Kedash Corp begins now.');
-
-    main.innerHTML = `
-      <div class="landing-view">
-        <div class="landing-art" aria-hidden="true">
-          <img class="landing-room" src="ui/title/lobby.webp" alt="" width="1344" height="768">
-          <img class="landing-cast" src="ui/title/cast.webp" alt="" width="1500" height="840">
-          <div class="landing-shade"></div>
-        </div>
-
-        <div class="landing-content">
-          <div class="landing-brand">${Icons.wordmark()}</div>
-          <div class="landing-subtitle">Training Programme</div>
-          <h1 class="landing-title">Claude Code<br>Quest</h1>
-          <p class="landing-flavor">${subline}</p>
-          <div class="landing-actions">
-            <button class="landing-play-btn" id="landing-play-btn">
-              <span class="landing-play-icon" aria-hidden="true">${Icons.svg('play')}</span>
-              <span class="landing-play-label">${ctaLabel}</span>
-            </button>
-            <button class="landing-secondary-btn" id="landing-dashboard-btn">
-              View dashboard
-            </button>
-          </div>
-          <p class="landing-unofficial">Unofficial training game. Not affiliated with or endorsed by Anthropic.
-            <button type="button" class="landing-about-btn" id="landing-about-btn">About and what you need</button></p>
-          ${isReturning ? `
-            <div class="landing-stats">
-              <span>Level: <strong>${escHtml(this.getCurrentTierLabel())}</strong></span>
-              <span>·</span>
-              <span><strong>${this.progress?.totalXP || 0}</strong> PP</span>
-              <span>·</span>
-              <span>Day-<strong>${this.progress?.currentStreak || 1}</strong> streak</span>
-            </div>` : ''}
-        </div>
-      </div>
-    `;
-
-    document.getElementById('landing-about-btn').addEventListener('click', () => this.showAbout());
-    document.getElementById('landing-play-btn').addEventListener('click', () => {
-      this._ensureName(() => {
-        this.navigate('play');
-      });
-    });
-    document.getElementById('landing-dashboard-btn').addEventListener('click', () => {
-      this._ensureName(() => {
-        this.navigate('dashboard');
-      });
+    const p = this.progress;
+    const returning = (p?.totalXP || 0) > 0 || (p?.completedLessons?.length || 0) > 0;
+    Landing.render(p, returning ? this.getCurrentTierLabel() : '');
+    Landing.ready({
+      play: () => this._ensureName(() => this.navigate('play')),
+      dashboard: () => this._ensureName(() => this.navigate('dashboard')),
+      about: () => this.showAbout(),
     });
   },
 
+  // ── The 3D office's code (play/play.js, three.js and 150 more files) ──────
+  // Fetched when the office opens, or earlier while a page has nothing else to
+  // do. Resolves with window.Play; after a failure the next call tries again.
+  loadPlay() {
+    this._playCode ||= import('./play/play.js')
+      .then(() => window.Play)
+      .catch(err => { this._playCode = null; throw err; });
+    return this._playCode;
+  },
+
+  // Once the page is drawn and quiet: get the office ready, so that opening it
+  // takes seconds less. The 2D pages also borrow their sounds and the "where to go
+  // next" line from there (window.PlayAudio, PlayHints). Not for a player who asked
+  // the browser to save data, or on a very slow line.
+  _warmPlay() {
+    const c = navigator.connection;
+    if (c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || ''))) return;
+    const idle = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 4000 }) : fn => setTimeout(fn, 500);
+    const start = () => setTimeout(() => idle(() => {
+      this.loadPlay().then(play => { if (this._currentView === 'landing') idle(() => play.warm?.()); }, () => {});
+    }), 1200);
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+  },
+
   renderPlayView() {
+    // Counted up here, forgotten when the office stands (play.js): see _startHistory.
+    try { sessionStorage.setItem('ccq_office_tries', String((+sessionStorage.getItem('ccq_office_tries') || 0) + 1)); } catch {}
     const main = document.getElementById('main-content');
     const playerName = escHtml(this.progress?.playerName || 'New Hire');
     main.innerHTML = `
@@ -438,22 +702,28 @@ const App = {
         <h1 class="sr-only">The 3D office</h1>
         <p class="sr-only">This is a 3D office you walk through. Every lesson and quiz is also on the dashboard, which works with a keyboard and a screen reader.</p>
         <div class="play-canvas-host" id="play-canvas-host" role="group" aria-label="3D view of the Kedash Corp office"></div>
-        <button class="play-back-btn" id="play-back-btn">${Icons.svg('back')} Dashboard</button>
-        <div class="play-tier-badge" id="play-tier-badge">Level: ${this.getCurrentTierLabel()}</div>
-        <div class="play-help">WASD or arrows to walk · Shift to run · Q / E turn the view · E next to someone to talk</div>
-        <div class="play-badge-hud" id="play-badge-hud" title="Your badge: the floors you may visit">
-          <span class="badge-icon" aria-hidden="true">${Icons.svg('badge')}</span>
-          <span class="badge-label">F<span id="play-badge-level">1</span></span>
-        </div>
-        <div class="play-compass" id="play-compass">
-          <div class="play-compass-dial">
-            <div class="play-compass-arrow" id="play-compass-arrow"></div>
+        <!-- One row at the top (play/ui/hud.js): on a small screen .hud-word is left out. -->
+        <div class="hud-bar" id="hud-bar">
+          <button class="play-back-btn" id="play-back-btn" aria-label="Dashboard">${Icons.svg('back')}<span class="hud-word">Dashboard</span></button>
+          <div class="play-tier-badge" id="play-tier-badge" aria-label="Level: ${this.getCurrentTierLabel()}"><span class="hud-word">Level:&nbsp;</span><span class="hud-value">${this.getCurrentTierLabel()}</span></div>
+          <div class="play-badge-hud" id="play-badge-hud" title="Your badge: the floors you may visit">
+            <span class="badge-icon" aria-hidden="true">${Icons.svg('badge')}</span>
+            <span class="badge-label">F<span id="play-badge-level">1</span></span>
           </div>
-          <div class="play-compass-label" id="play-compass-label"></div>
         </div>
-        <div class="play-compass2" id="play-compass2">
-          <span class="play-compass2-dial"><span class="play-compass2-arrow"></span></span>
-          <span class="play-compass2-label"></span>
+        <div class="play-help">WASD or arrows to walk · Shift to run · Q / E turn the view · E next to someone to talk</div>
+        <!-- One card for where to go: the next step, and under it who else is asking. -->
+        <div class="hud-goal" id="hud-goal">
+          <div class="play-compass" id="play-compass">
+            <div class="play-compass-dial">
+              <div class="play-compass-arrow" id="play-compass-arrow"></div>
+            </div>
+            <div class="play-compass-label" id="play-compass-label"></div>
+          </div>
+          <div class="play-compass2" id="play-compass2">
+            <span class="play-compass2-dial"><span class="play-compass2-arrow"></span></span>
+            <span class="play-compass2-label"></span>
+          </div>
         </div>
         <div class="play-elevator-modal" id="play-elevator-modal">
           <div class="elev-panel">
@@ -469,7 +739,7 @@ const App = {
           <div class="play-joystick-thumb" id="play-joystick-thumb"></div>
         </div>
         <button class="play-interact-btn" id="play-interact-btn">Talk</button>
-        <button class="play-jump-btn" id="play-jump-btn" aria-label="Jump">${Icons.svg('up')}</button>
+        <button class="play-jump-btn" id="play-jump-btn" aria-label="Jump">${Icons.svg('up')}<span aria-hidden="true">Jump</span></button>
 
         <div class="play-intro-overlay" id="play-intro-overlay">
           <div class="intro-card" role="dialog" aria-labelledby="intro-title">
@@ -486,14 +756,23 @@ const App = {
         <div class="play-dialogue" id="play-dialogue" role="region" aria-label="Conversation"></div>
       </div>
     `;
-    const tryStart = (attempts = 0) => {
+    const tryStart = () => {
       const host = document.getElementById('play-canvas-host');
-      if (!host) return; // player navigated away mid-poll
-      if (window.Play && window.Play.start) {
-        window.Play.start(host);
-      } else if (attempts < 50) {
-        setTimeout(() => tryStart(attempts + 1), 100);
-      } else {
+      if (!host) return;
+      // Until the office's own loading screen is up (loadingOverlay.js, same look).
+      const card = document.createElement('div');
+      card.className = 'play-boot';
+      card.setAttribute('role', 'status');
+      card.innerHTML = `<div class="play-boot-mark">${Icons.wordmark()}</div><div class="play-boot-title">Opening the office</div>`;
+      host.appendChild(card);
+      this.loadPlay().then(play => {
+        if (!host.isConnected) return;       // the player went to another page meanwhile
+        const started = play.start(host);
+        setTimeout(() => card.remove(), 400);
+        return started;
+      }, err => {
+        console.error('[app] the 3D office did not load:', err);
+        if (!host.isConnected) return;
         host.innerHTML = `
           <div class="play-load-fail">
             <p>The 3D office has not loaded yet. Usually that means a slow connection. Give it a moment, then try again.</p>
@@ -503,12 +782,12 @@ const App = {
         `;
         host.querySelector('#play-retry-btn').addEventListener('click', () => {
           host.innerHTML = '';
-          tryStart(0);
+          tryStart();
         });
         host.querySelector('#play-reload-btn').addEventListener('click', () => {
           window.location.reload();
         });
-      }
+      });
     };
     tryStart();
   },
@@ -573,6 +852,7 @@ const App = {
         <button type="button" class="reset-btn backup-btn" id="export-progress-btn">Export progress</button>
         <button type="button" class="reset-btn backup-btn" id="import-progress-btn">Import progress</button>
         <input type="file" id="import-progress-file" accept=".json,application/json" style="display:none">
+        ${savedCopy() ? '<button type="button" class="reset-btn backup-btn" id="undo-reset-btn">Bring back my old save</button>' : ''}
         <button type="button" class="reset-btn" id="reset-progress-btn">Reset Progress</button>
         <p class="sidebar-unofficial">Unofficial. Not affiliated with or endorsed by Anthropic.</p>
       </div>
@@ -597,10 +877,6 @@ const App = {
     document.getElementById('about-btn').addEventListener('click', () => { App.closeSidebar(); App.showAbout(); });
     document.getElementById('reduce-motion-toggle').addEventListener('change', e => {
       App.setReducedMotion(e.target.checked);
-      if (!e.target.checked && App.reducedMotion()) {
-        e.target.checked = true;
-        App.notice('Your computer itself asks for reduced motion, so it stays on here.');
-      }
     });
 
     sidebar.querySelectorAll('.nav-item').forEach(el => {
@@ -614,20 +890,8 @@ const App = {
       });
     });
 
-    document.getElementById('export-progress-btn').addEventListener('click', () => {
-      const json = JSON.stringify(Progress.exportAllData(), null, 2);
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const d = new Date();
-      const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      a.href = url;
-      a.download = `ccq-backup-${stamp}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
+    document.getElementById('export-progress-btn').addEventListener('click', () => App.exportProgress());
+    document.getElementById('undo-reset-btn')?.addEventListener('click', () => App.showUndoReset());
 
     const importInput = document.getElementById('import-progress-file');
     document.getElementById('import-progress-btn').addEventListener('click', () => {
@@ -638,20 +902,8 @@ const App = {
       importInput.value = '';
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!confirm('Replace current progress with this backup?')) return;
-          if (Progress.importAllData(parsed)) {
-            window.location.reload();
-          } else {
-            window.alert('That file isn\'t a Claude Code Quest backup.');
-          }
-        } catch {
-          window.alert('Couldn\'t read that file. It is not a backup of this game.');
-        }
-      };
-      reader.onerror = () => window.alert('Couldn\'t read that file.');
+      reader.onload = () => App.showImport(reader.result, file.name);
+      reader.onerror = () => App.showImportProblem(file.name, 'The browser could not read it. Save the file on this computer first, not in a cloud folder that is offline, and pick it again.');
       reader.readAsText(file);
     });
 
@@ -676,14 +928,96 @@ const App = {
     });
   },
 
+  // Every backup is one JSON file (Progress.exportAllData).
+  exportProgress() {
+    const json = JSON.stringify(Progress.exportAllData(), null, 2);
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    a.href = url;
+    a.download = `ccq-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    this.notice(`Your progress was downloaded as ${a.download}. Keep that file. “Import progress” in the menu reads it.`);
+  },
+
+  showImportProblem(name, why) {
+    const { overlay, close } = this.openModal(`
+      <h2 id="import-title">That file did not work</h2>
+      <p id="import-desc"><strong>${escHtml(name)}</strong>: ${why}</p>
+      <p>Your current progress has not changed.</p>
+      <button type="button" class="btn-primary modal-btn" id="import-ok">OK</button>
+    `, { labelledBy: 'import-title', describedBy: 'import-desc', initialFocus: '#import-ok' });
+    overlay.querySelector('#import-ok').addEventListener('click', () => close());
+  },
+
+  // Shows whose save the file holds before it replaces anything.
+  showImport(text, name) {
+    const looksFor = 'A backup of this game is a file named “ccq-backup-” with a date, ending in .json. You get one with “Export progress”.';
+    let payload = null, save = null;
+    try { payload = JSON.parse(text); } catch { this.showImportProblem(name, `It is not a backup of this game. ${looksFor}`); return; }
+    if (payload?.app !== 'ccq-backup' || !payload.keys || typeof payload.keys !== 'object') {
+      this.showImportProblem(name, `It is not a backup of this game. ${looksFor}`); return;
+    }
+    try { save = JSON.parse(payload.keys.ccq_progress); } catch {}
+    if (!save || typeof save !== 'object' || !Array.isArray(save.completedLessons)) {
+      this.showImportProblem(name, 'It is a backup of this game, but the progress in it is missing or damaged. Try an older backup file.'); return;
+    }
+    const line = p => `${escHtml(p.playerName || 'New Hire')}, ${p.totalXP || 0} PP, ${(p.completedLessons || []).length} lessons done`;
+    const { overlay, close } = this.openModal(`
+      <h2 id="import-title">Replace your progress with this backup?</h2>
+      <dl class="import-compare" id="import-desc">
+        <div><dt>In the file</dt><dd>${line(save)}</dd></div>
+        <div><dt>In this browser now</dt><dd>${line(this.progress)}</dd></div>
+      </dl>
+      <p>The game keeps a copy of what you have now. “Bring back my old save” in the menu puts it back.</p>
+      <button type="button" class="btn-primary modal-btn" id="import-go">Replace my progress</button>
+      <button type="button" class="btn-secondary modal-cancel-btn" id="import-cancel">Cancel</button>
+    `, { labelledBy: 'import-title', describedBy: 'import-desc', initialFocus: '#import-cancel' });
+    overlay.querySelector('#import-cancel').addEventListener('click', () => close());
+    overlay.querySelector('#import-go').addEventListener('click', () => {
+      if (!keepCopy('import')) this.exportProgress();
+      Progress.reset();
+      Progress.importAllData(payload);
+      forgetOpenPages();
+      window.location.reload();
+    });
+  },
+
+  // Undo for a reset or an import: swaps the kept copy with the current save.
+  showUndoReset() {
+    const copy = savedCopy();
+    if (!copy) return;
+    const old = JSON.parse(copy.data.keys.ccq_progress);
+    const when = new Date(copy.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    const { overlay, close } = this.openModal(`
+      <h2 id="undo-title">Bring back your old save?</h2>
+      <p id="undo-desc">The game kept a copy on ${when}, just before you ${copy.why === 'import' ? 'imported a backup' : 'reset your progress'}: <strong>${escHtml(old.playerName || 'New Hire')}, ${old.totalXP || 0} PP, ${(old.completedLessons || []).length} lessons done</strong>. It takes the place of your current save, and that one becomes the copy.</p>
+      <button type="button" class="btn-primary modal-btn" id="undo-go">Bring it back</button>
+      <button type="button" class="btn-secondary modal-cancel-btn" id="undo-cancel">Cancel</button>
+    `, { labelledBy: 'undo-title', describedBy: 'undo-desc', initialFocus: '#undo-cancel' });
+    overlay.querySelector('#undo-cancel').addEventListener('click', () => close());
+    overlay.querySelector('#undo-go').addEventListener('click', () => {
+      if (!keepCopy('import')) this.exportProgress();
+      Progress.reset();
+      Progress.importAllData(copy.data);
+      forgetOpenPages();
+      window.location.reload();
+    });
+  },
+
   // Confirmation modal for the destructive reset — requires typing RESET
   // so a stray click can't wipe a save; points at Export as the backup.
   showResetModal() {
     const { overlay, close } = this.openModal(`
         <div class="modal-logo" aria-hidden="true">${Icons.svg('warning')}</div>
         <h2 id="reset-title">Reset all progress?</h2>
-        <p id="reset-desc">This wipes <strong>everything</strong>: PP, completed lessons, test results, story progress, purchases. It cannot be undone.</p>
-        <p>Want a safety net? Use <strong>Export progress</strong> first to download a backup you can import later.</p>
+        <p id="reset-desc">This removes <strong>everything</strong>: PP, completed lessons, test results, story progress, purchases. You start again as a new hire.</p>
+        <p>The game keeps one copy of your save in this browser. “Bring back my old save” in the menu puts it back. To keep it for longer, or for another computer, download it as well:</p>
+        <button type="button" class="btn-secondary modal-cancel-btn" id="reset-export-btn">Download a backup</button>
         <input type="text" id="reset-confirm-input" class="modal-input" placeholder="Type RESET to confirm" aria-label="Type RESET to confirm" autocomplete="off">
         <button class="modal-danger-btn" id="reset-confirm-btn" disabled>Reset everything</button>
         <button class="btn-secondary modal-cancel-btn" id="reset-cancel-btn">Cancel</button>
@@ -696,9 +1030,14 @@ const App = {
     });
     confirmBtn.addEventListener('click', () => {
       if (confirmBtn.disabled) return;
+      // No room for the copy in this browser: it goes to the downloads instead.
+      if (!keepCopy('reset')) this.exportProgress();
       Progress.reset();
+      forgetOpenPages();
+      location.hash = '';
       window.location.reload();
     });
+    overlay.querySelector('#reset-export-btn').addEventListener('click', () => this.exportProgress());
     overlay.querySelector('#reset-cancel-btn').addEventListener('click', () => close());
   },
 
@@ -727,7 +1066,9 @@ const App = {
   // progress change goes through refreshSidebar, so keep it current here.
   refreshTierBadge() {
     const el = document.getElementById('play-tier-badge');
-    if (el) el.textContent = `Level: ${this.getCurrentTierLabel()}`;
+    if (!el) return;
+    el.querySelector('.hud-value').textContent = this.getCurrentTierLabel();
+    el.setAttribute('aria-label', `Level: ${this.getCurrentTierLabel()}`);
   },
 
   // The phone menu. While it is open the page behind it is inert.
@@ -775,6 +1116,29 @@ const App = {
     });
   },
 };
+
+// The copy that a reset or an import makes first. Its key has no `ccq_` prefix:
+// it must not end up inside exported backups.
+const COPY_KEY = 'ccqbackup';
+function savedCopy() {
+  try {
+    const c = JSON.parse(localStorage.getItem(COPY_KEY));
+    return c?.data?.keys?.ccq_progress ? c : null;
+  } catch { return null; }
+}
+function keepCopy(why) {
+  if (!localStorage.getItem('ccq_progress')) return true;
+  try {
+    localStorage.setItem(COPY_KEY, JSON.stringify({ at: Date.now(), why, data: Progress.exportAllData() }));
+    return !window.SafeStorage?.problem;
+  } catch { return false; }
+}
+// What this tab remembers about open pages belongs to the save it came from.
+function forgetOpenPages() {
+  for (const k of ['ccq_open', 'ccq_stations', 'ccq_typed', 'ccq_quiz_open', 'ccq_practice_step', 'ccq_play_pos', 'ccq_play_live', 'ccq_next_stop', 'ccq_promotion_for', 'ccq_dance_for']) {
+    try { sessionStorage.removeItem(k); } catch {}
+  }
+}
 
 function escHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -967,7 +1331,7 @@ function maybeApplyFinaleDryRun() {
     alert('finaledry: unlock admin first, then reload with ?finaledry=1'); return;
   }
   buildFinaleDrySave();
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', location.pathname + location.hash);
 }
 
 function buildFinaleDrySave() {

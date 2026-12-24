@@ -15,7 +15,7 @@
   "characters": [
     {
       "id": "hero",
-      "file": "hero.glb",
+      "file": "hero.glb", "lod": "hero_lod.glb",
       "available": true,
       "tags": ["male", "polo", "backpack", "stylized", "player"],
       "scale": 1.0,
@@ -32,7 +32,7 @@
     },
     {
       "id": "hero_hoodie",
-      "file": "hero_hoodie.glb",
+      "file": "hero_hoodie.glb", "lod": "hero_hoodie_lod.glb",
       "available": true,
       "tags": ["male", "hoodie", "tshirt", "chinos", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -49,7 +49,7 @@
     },
     {
       "id": "hero_blazer",
-      "file": "hero_blazer.glb",
+      "file": "hero_blazer.glb", "lod": "hero_blazer_lod.glb",
       "available": true,
       "tags": ["male", "blazer", "shirt", "chinos", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -66,7 +66,7 @@
     },
     {
       "id": "hero_weekend",
-      "file": "hero_weekend.glb",
+      "file": "hero_weekend.glb", "lod": "hero_weekend_lod.glb",
       "available": true,
       "tags": ["male", "bomber", "tshirt", "jeans", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -83,7 +83,7 @@
     },
     {
       "id": "hero_exec",
-      "file": "hero_exec.glb",
+      "file": "hero_exec.glb", "lod": "hero_exec_lod.glb",
       "available": true,
       "tags": ["male", "three-piece-suit", "tie", "executive", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -100,7 +100,7 @@
     },
     {
       "id": "heroine_casual",
-      "file": "heroine_casual.glb",
+      "file": "heroine_casual.glb", "lod": "heroine_casual_lod.glb",
       "available": true,
       "tags": ["female", "cardigan", "jeans", "glasses", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -117,7 +117,7 @@
     },
     {
       "id": "heroine_weekend",
-      "file": "heroine_weekend.glb",
+      "file": "heroine_weekend.glb", "lod": "heroine_weekend_lod.glb",
       "available": true,
       "tags": ["female", "leather-jacket", "leggings", "boots", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -134,7 +134,7 @@
     },
     {
       "id": "heroine_base",
-      "file": "heroine_base.glb",
+      "file": "heroine_base.glb", "lod": "heroine_base_lod.glb",
       "available": true,
       "tags": ["female", "t-shirt", "jeans", "sneakers", "crossbody-bag", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -151,7 +151,7 @@
     },
     {
       "id": "heroine_smart",
-      "file": "heroine_smart.glb",
+      "file": "heroine_smart.glb", "lod": "heroine_smart_lod.glb",
       "available": true,
       "tags": ["female", "blazer", "pencil-skirt", "heels", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -168,7 +168,7 @@
     },
     {
       "id": "heroine_exec",
-      "file": "heroine_exec.glb",
+      "file": "heroine_exec.glb", "lod": "heroine_exec_lod.glb",
       "available": true,
       "tags": ["female", "pantsuit", "heels", "executive", "stylized", "player", "outfit"],
       "scale": 1.0,
@@ -185,7 +185,7 @@
     },
     {
       "id": "ines",
-      "file": "ines.glb",
+      "file": "ines.glb", "lod": "ines_lod.glb",
       "available": true,
       "tags": ["female", "child", "visitor", "rigged"],
       "scale": 1.0,
@@ -200,7 +200,7 @@
     },
     {
       "id": "western_male",
-      "file": "western_male.glb",
+      "file": "western_male.glb", "lod": "western_male_lod.glb",
       "available": true,
       "tags": ["male", "western", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -208,7 +208,7 @@
     },
     {
       "id": "western_female",
-      "file": "western_female.glb",
+      "file": "western_female.glb", "lod": "western_female_lod.glb",
       "available": true,
       "tags": ["female", "western", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -216,7 +216,7 @@
     },
     {
       "id": "maya",
-      "file": "maya.glb",
+      "file": "maya.glb", "lod": "maya_lod.glb",
       "available": true,
       "tags": ["female", "ceo", "pantsuit", "heels", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -227,7 +227,7 @@
     },
     {
       "id": "elena",
-      "file": "elena.glb",
+      "file": "elena.glb", "lod": "elena_lod.glb",
       "available": true,
       "tags": ["female", "strategist", "velvet-jacket", "scarf", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -238,7 +238,7 @@
     },
     {
       "id": "diana",
-      "file": "diana.glb",
+      "file": "diana.glb", "lod": "diana_lod.glb",
       "available": true,
       "tags": ["female", "compliance", "blazer", "bob", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -249,7 +249,7 @@
     },
     {
       "id": "rena",
-      "file": "rena.glb",
+      "file": "rena.glb", "lod": "rena_lod.glb",
       "available": true,
       "tags": ["female", "infosec", "tech-jacket", "ponytail", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -260,7 +260,7 @@
     },
     {
       "id": "priya_engelhardt",
-      "file": "priya_engelhardt.glb",
+      "file": "priya_engelhardt.glb", "lod": "priya_engelhardt_lod.glb",
       "available": true,
       "tags": ["female", "ai-operations", "high-collar", "glasses", "bun", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -271,7 +271,7 @@
     },
     {
       "id": "noor",
-      "file": "noor.glb",
+      "file": "noor.glb", "lod": "noor_lod.glb",
       "available": true,
       "tags": ["female", "hijab", "cardigan", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -282,7 +282,7 @@
     },
     {
       "id": "aisha",
-      "file": "aisha.glb",
+      "file": "aisha.glb", "lod": "aisha_lod.glb",
       "available": true,
       "tags": ["female", "south-asian", "denim-shirt", "headphones", "braid", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -293,7 +293,7 @@
     },
     {
       "id": "raj",
-      "file": "raj.glb",
+      "file": "raj.glb", "lod": "raj_lod.glb",
       "available": true,
       "tags": ["male", "south-asian", "beard", "glasses", "knit-vest", "bow-tie", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -304,7 +304,7 @@
     },
     {
       "id": "mei",
-      "file": "mei.glb",
+      "file": "mei.glb", "lod": "mei_lod.glb",
       "available": true,
       "tags": ["female", "east-asian", "red-jacket", "pixie-cut", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -315,7 +315,7 @@
     },
     {
       "id": "kenji",
-      "file": "kenji.glb",
+      "file": "kenji.glb", "lod": "kenji_lod.glb",
       "available": true,
       "tags": ["male", "east-asian", "patterned-shirt", "topknot", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -326,7 +326,7 @@
     },
     {
       "id": "sarah",
-      "file": "sarah.glb",
+      "file": "sarah.glb", "lod": "sarah_lod.glb",
       "available": true,
       "tags": ["female", "african", "blue-turtleneck", "curly-bun", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -337,7 +337,7 @@
     },
     {
       "id": "african_male",
-      "file": "african_male.glb",
+      "file": "african_male.glb", "lod": "african_male_lod.glb",
       "available": true,
       "tags": ["male", "african", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -345,7 +345,7 @@
     },
     {
       "id": "african_female",
-      "file": "african_female.glb",
+      "file": "african_female.glb", "lod": "african_female_lod.glb",
       "available": true,
       "tags": ["female", "african", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -353,7 +353,7 @@
     },
     {
       "id": "easian_male",
-      "file": "easian_male.glb",
+      "file": "easian_male.glb", "lod": "easian_male_lod.glb",
       "available": true,
       "tags": ["male", "east-asian", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -361,7 +361,7 @@
     },
     {
       "id": "easian_female",
-      "file": "easian_female.glb",
+      "file": "easian_female.glb", "lod": "easian_female_lod.glb",
       "available": true,
       "tags": ["female", "east-asian", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -369,7 +369,7 @@
     },
     {
       "id": "sasian_male",
-      "file": "sasian_male.glb",
+      "file": "sasian_male.glb", "lod": "sasian_male_lod.glb",
       "available": true,
       "tags": ["male", "south-asian", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -377,7 +377,7 @@
     },
     {
       "id": "sasian_female",
-      "file": "sasian_female.glb",
+      "file": "sasian_female.glb", "lod": "sasian_female_lod.glb",
       "available": true,
       "tags": ["female", "south-asian", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -385,7 +385,7 @@
     },
     {
       "id": "hijab_female",
-      "file": "hijab_female.glb",
+      "file": "hijab_female.glb", "lod": "hijab_female_lod.glb",
       "available": true,
       "tags": ["female", "arab", "hijab", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -393,7 +393,7 @@
     },
     {
       "id": "arab_male",
-      "file": "arab_male.glb",
+      "file": "arab_male.glb", "lod": "arab_male_lod.glb",
       "available": true,
       "tags": ["male", "arab", "ethnic", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "stanceFactor": 0.65, "statureVary": true,
@@ -401,7 +401,7 @@
     },
     {
       "id": "stan",
-      "file": "stan.glb",
+      "file": "stan.glb", "lod": "stan_lod.glb",
       "available": true,
       "tags": ["male", "western", "staff", "rigged"],
       "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
@@ -438,7 +438,7 @@
     },
     {
       "id": "executive_male_01",
-      "file": "marcus.glb",
+      "file": "marcus.glb", "lod": "marcus_lod.glb",
       "available": true,
       "tags": ["male", "business", "executive", "rigged"],
       "scale": 1.0,
@@ -480,7 +480,7 @@
     },
     {
       "id": "business_female_01",
-      "file": "linda.glb",
+      "file": "linda.glb", "lod": "linda_lod.glb",
       "available": true,
       "tags": ["female", "business", "professional", "rigged", "crimson"],
       "scale": 1.0,

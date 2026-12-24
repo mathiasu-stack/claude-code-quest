@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { clone as cloneSkeletal } from 'three/addons/utils/SkeletonUtils.js';
 import { dressCrowd, isCrowdRig } from './crowdLooks.js';
+import { addLod } from './lod.js';
 
 // Mixamo's FBX→GLB conversion stamps a per-export instance number onto the
 // `mixamorig` bone prefix (e.g. `mixamorig4:Hips` in one file vs
@@ -221,6 +222,10 @@ export function makeGltfCharacter(look, assetLoader) {
 
   const group = new THREE.Group();
   group.add(inst.root);
+  // Which body is drawn, how often it is posed (lod.js).
+  const lodInfo = gltf.userData?.lod || null;
+  const detail = addLod({ group, root: inst.root, skeleton, lod: lodInfo, wantFull: lodInfo && !lodInfo.whole ? () => assetLoader.requestFull?.(assetId) : null });
+  detail.lodInfo = lodInfo;
 
   // Find a "head" node we can hand to the head-rotation code in
   // play.js:2136-2152. Prefer the rig's Head bone; fall back to an
@@ -350,6 +355,7 @@ export function makeGltfCharacter(look, assetLoader) {
   // Used by the outfit / accessory tier system to put a tie on the
   // chest, glasses on the head, watch on the wrist, etc.
   function attachAt(semantic, child) {
+    detail.touch();
     if (!inst.skeleton) {
       group.add(child);
       return;
@@ -622,6 +628,8 @@ export function makeGltfCharacter(look, assetLoader) {
 
   // Per-frame update. Pass dt seconds.
   function update(dt /*, now */) {
+    dt = detail.due(dt);
+    if (!dt) return;
     if (hopRest) {   // take the hop off again before the clip writes its pose
       for (const [b, q] of hopRest.bones) b.quaternion.copy(q);
       inst.root.position.y = hopRest.y;
@@ -762,6 +770,7 @@ export function makeGltfCharacter(look, assetLoader) {
     const local = hand.matrixWorld.clone().invert().multiply(group.matrixWorld).multiply(want);
     local.decompose(obj.position, obj.quaternion, obj.scale);
     hand.add(obj);
+    detail.touch();
     for (const boneName in saved) inst.skeleton.getBoneByName(boneName).quaternion.copy(saved[boneName]);
     group.updateMatrixWorld(true);
     return true;
@@ -773,6 +782,9 @@ export function makeGltfCharacter(look, assetLoader) {
     actions,
     clips: inst.animations,
     setMotion,
+    touch: detail.touch,        // after turning a bone from outside update()
+    setDetail: detail.show,     // 'full' | 'mid' | 'far' outside the game's own scene
+    get detail() { return detail.level; },
     setGroundSpeed,
     setHop,
     clipSpeeds,

@@ -196,7 +196,7 @@ export class Finale {
       const g = api.painting(), cam = api.camera();
       if (g) {
         const p = g.getWorldPosition(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
-        const s = Math.max(0, this.paint / 2.8);
+        const s = api.calm ? 0 : Math.max(0, this.paint / 2.8);
         cam.position.copy(p).addScaledVector(n, 3.9 + s * 0.6).setY(p.y - 0.25);
         cam.lookAt(p.x, p.y - 1.05, p.z);
         cam.fov = cam.aspect < 0.8 ? 66 : 56; cam.updateProjectionMatrix();
@@ -216,6 +216,7 @@ export class Finale {
     const sk = c.m.userData?.gltfChar?.skeleton;
     if (!sk) return;
     if (!c.b) { const f = (n) => sk.bones.find((b) => b.name === n || b.name.endsWith(n)); c.b = ['Left', 'Right'].map((s) => [f(s + 'Arm'), f(s + 'ForeArm'), f(s + 'Hand')]); }
+    c.m.userData.gltfChar.touch?.();
     c.m.updateWorldMatrix(true, true);
     const yaw = c.m.rotation.y, f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), l = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     const gap = 0.045 + 0.13 * Math.pow(Math.abs(Math.sin(this.time * c.rate * 0.5 + c.off)), 0.8);

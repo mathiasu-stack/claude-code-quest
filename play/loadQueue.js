@@ -21,6 +21,7 @@ export function raise(url, prio) {
   const w = _waiting.find((x) => x.url === url);
   if (w && prio < w.prio) w.prio = prio;
   if (prio === PRIO.START) count(w || [..._active].find((x) => x.url === url));
+  if (w) pump();
 }
 // Put a download on the loading screen's list.
 function count(job) {
@@ -32,7 +33,7 @@ function count(job) {
 export function busy() { return _active.size > 0 || _waiting.length > 0; }
 
 export function beginProgress() { _track = { items: new Map() }; }
-export function endProgress() { _track = null; }
+export function endProgress() { _track = null; pump(); }
 // Files the loading screen counts that do not come through this queue (pictures).
 export function trackItem(key, promise) {
   const it = _track && { frac: 0, bytes: 0, done: false };
@@ -59,6 +60,9 @@ function pump() {
       const a = _waiting[i], b = _waiting[best];
       if (a.prio < b.prio || (a.prio === b.prio && a.n < b.n)) best = i;
     }
+    // While a loading screen is up, only what it waits for: the rest would share
+    // the line and make the player wait longer.
+    if (_track && _waiting[best].prio > PRIO.START) return;
     const job = _waiting.splice(best, 1)[0];
     // One place stays free for something the player is waiting for.
     if (job.prio >= PRIO.LATER && _active.size >= 2) { _waiting.push(job); return; }

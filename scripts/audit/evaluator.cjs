@@ -25,7 +25,7 @@
 //   5.11 Two kinds of pass: pasted = self-reported, 60 % of the points, outlined
 //        Playbook piece; verified = all of it. An upgrade pays the rest, once.
 //        Saves from before keep what they were paid.
-//   5.12 A failed try uses up its code, and pastes wait 30 s, 2 min, 5 min
+//   5.12 A failed try uses up its code, and pastes wait: nothing, 30 s, 2 min, 5 min
 //   5.13 Every test has an outcome, three "stuck" answers, and steps that each say
 //        what you should see and are judged by a rule; at most one ready-made text
 //        per test, and never for the part the chapter teaches
@@ -239,7 +239,7 @@ function main() {
     q = P.rotateTestNonce(P.recordQuizTry(q, 'ch01-test', false), 'ch01-test').progress;
     waits.push(Math.round(P.quizWaitMs(q, 'ch01-test') / 1000)); codes.add(P.getTestNonce(q, 'ch01-test'));
   }
-  report('5.12', 'A failed try gets a new code and a growing wait', [waits.join() !== '30,120,300,300' && `waits ${waits}`, codes.size < 4 && 'the code stays the same',
+  report('5.12', 'A failed try gets a new code and a growing wait', [waits.join() !== '0,30,120,300' && `waits ${waits}`, codes.size < 4 && 'the code stays the same',
     P.quizWaitMs(P.recordQuizTry(q, 'ch01-test', true), 'ch01-test') > 0 && 'still waiting after a pass'].filter(Boolean));
 
   const supplied = (s) => /<pre>/.test(s.do) || [...s.do.matchAll(/`([^`]+)`/g)].some(m => m[1].length >= 60);
