@@ -1449,7 +1449,7 @@ turned Maya down; cues like {pause} are acted out and not printed.
 **auto-ch10-l01**
 - `introByTier.T4.text`: Sit. Dr. Engelhardt, AI Operations. Three models, three prices. Most people never touch the dial, and they pay for the largest one to correct a comma. You will choose. One job, one model, one reason.
 - `introByTier.T4.heroReply`: Three models. Go on.
-- `doneIntroByTier.T7`: Seven audits. Yours is the only one without a remark in red. Keep it that way.
+- `doneIntroByTier.T7`: Six files closed, one file open. The open one is yours. No remarks so far.
 
 **auto-ch10-l04**
 - `introAppendByTier.T4`: Take the small engine unless you have a reason. Dr. Engelhardt will ask you for the reason. She doesn't ask twice.
@@ -1474,7 +1474,7 @@ turned Maya down; cues like {pause} are acted out and not printed.
 
 **auto-ch15-l01**
 - `introByTier.T5`: Voss. Three settings files, one order. Learn the order. Then tell me what Claude may do, what it must ask, and what it may never do. In the file. Not in your own words.
-- `doneIntroByTier.T7`: Your file still holds. I check it every morning. One new rule: you may tell her no. Use it.
+- `doneIntroByTier.T7`: There is one new rule in the building. You may tell her no. It is under allow. Use it.
 - `greeting`: Voss. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files.
 
 **auto-ch15-l02**
@@ -1486,7 +1486,7 @@ turned Maya down; cues like {pause} are acted out and not printed.
 
 **auto-ch16-l05**
 - `introByTier.T6.text`: Write the note for a machine that nobody watches as if a stranger will find it. I came across one of those in this building. Whoever wrote it had thought of everything, except that somebody might read it.
-- `doneIntroByTier.T7`: Your note is still pinned up here. I asked a stranger to follow it. He got to the end.
+- `doneIntroByTier.T7`: I pinned a note up here, for whoever looks after that machine next. I asked a stranger to follow it. He got to the end.
 
 **marcus**
 - `doneIntroByTier.T7`: There are two people on that box now. It runs the same as before. It sounds better.
@@ -1555,11 +1555,11 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `afterNo.doneIntroByTier.T0`: Seven audits. Six mistakes and one refusal. A refusal is not a mistake. I have written that down.
 
 **auto-ch14-l01**
-- `doneIntroByTier.T5`: You gave that card away, and you left it alone. Most people take it back after a minute. I counted.
+- `doneIntroByTier.T5`: Handing a card over is easy. Leaving it alone is the work. Most people take it back after a minute. I counted.
 - `afterNo.doneIntroByTier.T0`: Your card is in the last column. It doesn't say hired, it says done. That's the column that counts.
 
 **auto-ch15-l01**
-- `doneIntroByTier.T6`: Allow: your list. Ask: your list. Deny: everything I would deny. Your file holds when I leave the room. I tested it.
+- `doneIntroByTier.T6`: Allow, ask, deny. You know which is which when nobody is in the room. That is all I ask of anyone.
 - `afterNo.doneIntroByTier.T0`: She asked. You denied it. The rule held. I have no remarks.
 
 **auto-ch16-l05**
@@ -1675,7 +1675,7 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `body`: USAGE, ONE SEAT /  / Model for every job: the largest /  /   Rename a file ........ largest /   Sum up one email ..... largest /   Correct a comma ...... largest /  / Budget for the whole program: used up / Program: less than half done /  / [In pen: The renamed file is beautiful. It should not have cost this much. M.]
 
 **document house_rules**
-- `byTier.T3`: The same three rules you put in your CLAUDE.md, word for word. Nadia's email said they were inherited. Year 1. But the third one is in newer ink.
+- `byTier.T3`: The same three rules as in the CLAUDE.md chapter, word for word. Nadia's email said they were inherited. Year 1. But the third one is in newer ink.
 
 **handoff**
 - `lesson.7.0`: That was my one lesson. I only have the one.
@@ -1955,7 +1955,7 @@ Ends with: Every word?
 ### beat05 (after chapter 5; Kenji Tanaka)
 Compass and memo: Kenji found something
 
-1. **Kenji Tanaka**: "Yo. You know how to share a command now. Look at this folder."
+1. **Kenji Tanaka**: "Yo. You can share a command now, so look at this folder."
    - paper: commands/ /   40 files /   owner: June-ho Baek /   shared with: nobody
 
 2. **Kenji Tanaka**: "Forty of them. Nice names, clean, and nobody ever got one."
@@ -1964,7 +1964,7 @@ Compass and memo: Kenji found something
 
 3. **Kenji Tanaka**: "Then one day he was gone. Forty things stopped on the same morning."
 
-4. **You (thought)**: June-ho Baek. Cole Andrade. People here had names, and then they were gone.
+4. **You (thought)**: June-ho Baek, Cole Andrade. People here had names, and then they were gone.
 
 Ends with: I'll share mine.
 
@@ -2025,7 +2025,7 @@ Ends with: I'll keep an eye on the list.
 
 6. **Ines**: "They're real. They know their one lesson really well, and they're not allowed to talk about the people before you."
 
-7. **Ines**: "Linda works here, and Sarah, and Marcus, and three upstairs. {pause:500}I counted. It's a really big building for that."
+7. **Ines**: "Linda works here, and Sarah, and Marcus, and three upstairs. {pause:500}I counted, and it's a really big building for that."
    - "Why would anybody do this?" -> I don't know. I think it's about the big meeting.
    - "Who is it all for?" -> For you. There's only ever one new person.
 
@@ -2081,13 +2081,13 @@ Ends with: Poor Alex.
 2. **Sarah Chen**: "You're the seventh."
    - action: seventh_sting
 
-3. **You (thought)**: Six people before me. Cole Andrade. June-ho Baek. Margo Fell. I've been reading their names since chapter 4.
+3. **You (thought)**: Cole Andrade, June-ho Baek, Margo Fell. I've been reading their names since chapter 4.
 
 4. **Sarah Chen**: "I made all seven phone calls. I'd like yours to be the last one."
    - "Why me?" -> There is a reason. It isn't mine to give.
    - "What happened to the other six?" -> One mistake each. I drove every one of them to the station.
 
-5. **Sarah Chen**: "Dr. Engelhardt has the files, by the CH12 sign. Finish her chapter and she'll open them."
+5. **Sarah Chen**: "Dr. Engelhardt has the files, by the CH12 sign. She'll open them when you finish her chapter."
 
 Ends with: I'll ask her.
 
@@ -2178,7 +2178,7 @@ Compass and memo: Rena has a formal notice
 
 6. **Rena Voss**: "There is one more chapter, and one you may skip. Build something of your own, then ask Marcus."
 
-7. **You (thought)**: She's upstairs. I'm not sure I want what she is offering. I want to ask her why.
+7. **You (thought)**: She's upstairs. I'm not sure I want what she is offering, but I want to ask her why.
 
 Ends with: One more chapter.
 
@@ -2219,6 +2219,7 @@ Ends with: I'll sit down.
 ### mayaScene (floor M; Maya Kedash)
 
 1. **Maya Kedash**: "I had a sentence ready for this, and now I don't like it. {pause:700}I'm Maya."
+   **You (thought)** *(only if all nine pages were read)*: Dana, Tomás, Yuki, Cole, June-ho, Margo. I have read every page about them, and I want to hear her say it.
 
 2. **Maya Kedash**: "Please, sit. I've read every answer you sent in, so I know you and you don't know me, and I'm sorry about that."
    - "You watched me the whole time." -> Yes. It's what I do instead of talking to people.

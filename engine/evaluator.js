@@ -12,9 +12,12 @@ function checkCriterion(type, value, submission, context) {
       const nonce = context?.nonce;
       return !!nonce && lower.includes(String(nonce).toLowerCase());
     }
-    case 'check':
-      // Claude looked at the player's folder and answered check number `value`.
-      return !!_checkAnswer(submission, value)?.yes;
+    case 'part':
+      // One file or reply that the run printed (`=== name ===` … `=== end ===`).
+      return partOk(value, submission);
+    case 'diff':
+      // The game compares two printed files itself. value = { from, to, max }.
+      return diffOk(value, submission);
     case 'regex': {
       try {
         return new RegExp(value, 'i').test(submission);
@@ -164,17 +167,88 @@ function findRun(submission, spec = {}, context = {}) {
   return { problem: s.trim() ? 'no-run' : 'empty' };
 }
 
-// "CHECK 2: YES. reason" → { yes, reason }. Tolerates bold, dashes and dots.
-// If Claude answered a check twice, one NO is enough to fail it.
-function _checkAnswer(text, n) {
-  // After YES or NO only the separator goes: the reason may start with a name
-  // such as `.mcp.json` or .claude/settings.json, and must keep its first characters.
-  const gap = '(?:[ \\t,:;)*_\\u2013\\u2014]|\\.(?![A-Za-z])|-+(?![\\w-]))*';
-  const re = new RegExp('CHECK\\W*' + Number(n) + '\\b[^A-Za-z0-9\\n]*(YES|NO)\\b' + gap + '([^\\n]*)', 'gi');
-  const all = [...String(text || '').matchAll(re)];
-  if (!all.length) return null;
-  const no = all.find(m => m[1].toUpperCase() === 'NO');
-  return { yes: !no, reason: (no || all[0])[2].trim() };
+// ── What the run printed, judged by the game ─────────────────────────────
+// The run copies the learner's files (and what Claude made with them) between
+// `=== name ===` and `=== end ===`. The rules below read those parts. Claude is
+// never asked whether its own work is good (teaching review, beta cycle 6).
+// save_server.py (_part, _rule_ok) and offline_server.ps1 (Get-Part, Test-Rule)
+// hold the same three functions for the receipt; scripts/audit/evaluator.cjs compares.
+
+// The heading of a part, in lower case; '' for `=== ===`; null for any other line.
+function _partHead(line) {
+  const m = /^[\s>*`#]*={3,}[ \t]*(.*?)[ \t]*={3,}[\s*`]*$/.exec(line);
+  return m ? m[1].replace(/[`*]/g, '').trim().toLowerCase() : null;
+}
+
+// The text of one part, or null. '*' is everything Claude said.
+function partText(text, name) {
+  const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  const want = String(name).toLowerCase();
+  if (want === '*') return lines.join('\n');
+  const at = lines.findIndex(l => { const h = _partHead(l); return !!h && (h === want || h.endsWith('/' + want)); });
+  if (at < 0) return null;
+  const out = [];
+  for (const l of lines.slice(at + 1)) {
+    if (_partHead(l)) break;
+    if (!/^\s*```[\w-]*\s*$/.test(l)) out.push(l);
+  }
+  const body = out.join('\n').trim();
+  return /^\W*missing\W*$/i.test(body) ? null : body;
+}
+
+// value = { part, re?, not?, min?, minChars?, maxWords?, maxLines?, less?, kind? }
+//   re, not   a pattern or a list: every `re` must be there, no `not` may be
+//   min       how often each `re` must be there (default 1)
+//   less      ['after', 'before']: the first number after one word is lower than after the other
+//   kind      an artifact kind (checkArtifact), e.g. 'settings'
+function partOk(v, text) {
+  const s = partText(text, v.part);
+  if (!s) return false;
+  const hits = (re) => { try { return [...s.matchAll(new RegExp(re, 'gim'))].length; } catch { return -1; } };
+  const list = (x) => (x === undefined ? [] : [].concat(x));
+  if (list(v.re).some(re => hits(re) < (v.min || 1)) || list(v.not).some(re => hits(re) !== 0)) return false;
+  if (v.minChars && s.length < Number(v.minChars)) return false;
+  if (v.maxWords && s.split(/\s+/).length > Number(v.maxWords)) return false;
+  if (v.maxLines && s.split('\n').length > Number(v.maxLines)) return false;
+  if (v.kind && !checkArtifact({ kind: v.kind }, s)) return false;
+  if (v.less) {
+    const [a, b] = v.less.map(word => {
+      const m = new RegExp(word + '[\\s\\S]{0,300}?(\\d[\\d.,]*)\\s*([km]?)\\s*(?:/|of\\b|tokens)', 'i').exec(s);
+      if (!m) return NaN;
+      const unit = { k: 1e3, m: 1e6 }[m[2].toLowerCase()];
+      return unit ? parseFloat(m[1].replace(',', '.')) * unit : Number(m[1].replace(/[.,]/g, ''));
+    });
+    if (!(a < b)) return false;
+  }
+  return true;
+}
+
+// Between 1 and `max` lines went out, and between 1 and `max` came in.
+function diffOk(v, text) {
+  const [a, b] = [v.from, v.to].map(n => partText(text, n));
+  if (!a || !b) return false;
+  const lines = (s) => s.split('\n').map(l => l.trim()).filter(Boolean);
+  const gone = (from, to) => { const left = lines(to); return lines(from).filter(l => { const i = left.indexOf(l); if (i >= 0) left.splice(i, 1); return i < 0; }).length; };
+  const out = gone(a, b), into = gone(b, a);
+  return out >= 1 && into >= 1 && out <= v.max && into <= v.max;
+}
+
+// ── Different details in every attempt ───────────────────────────────────
+// test.slots = { name: [one value per version] }. The attempt's code picks the
+// version, so the page, the local server and the grader agree without asking.
+function variantOf(code, count) {
+  return count > 1 ? [...String(code || '')].reduce((n, c) => n + c.charCodeAt(0), 0) % count : 0;
+}
+const variantCount = (test) => Math.max(1, ...Object.values(test?.slots || {}).map(v => v.length));
+
+// A copy of the test with every {slot} filled in for this code. {nonce} stays.
+function fillTest(test, code) {
+  const v = variantOf(code, variantCount(test));
+  const fill = (x) => typeof x === 'string'
+    ? x.replace(/\{([a-zA-Z]\w*)\}/g, (all, k) => (test.slots?.[k] ? test.slots[k][v] : all))
+    : Array.isArray(x) ? x.map(fill)
+    : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, k === 'slots' ? y : fill(y)])) : x;
+  return fill(test);
 }
 
 function checkArtifact(spec, submission, context = {}) {
@@ -282,7 +356,7 @@ function evaluate(submission, criteria, minLength, passThreshold, context = {}) 
     };
   }
 
-  // A test with evidence is graded on what Claude said in the real run, never on
+  // A test with evidence is graded on what the real run printed, never on
   // words typed around it. No valid run → there is nothing to grade.
   const evidence = criteria.find(c => c.type === 'evidence');
   const found = evidence ? findRun(trimmed, evidence.value, context) : null;
@@ -294,13 +368,15 @@ function evaluate(submission, criteria, minLength, passThreshold, context = {}) 
   let missingRequired = false;
   const criteriaResults = criteria.map(c => {
     const passed = c.type === 'evidence' ? !!found.run : checkCriterion(c.type, c.value, graded, context);
-    // Every check is a must: a pass means Claude found all of it.
-    const required = !!c.required || c.type === 'check';
-    const note = c.type === 'check' ? _checkAnswer(graded, c.value)?.reason : '';
+    // Every rule is a must: a pass means the whole piece of work is there.
+    const required = !!c.required || c.type === 'part' || c.type === 'diff';
+    // The part was not in the output at all: say so, that is another problem than a wrong one.
+    const names = c.type === 'part' ? [c.value.part] : c.type === 'diff' ? [c.value.from, c.value.to] : [];
+    const absent = found?.run ? names.filter(n => partText(graded, n) === null) : [];
     totalWeight += c.weight;
     if (passed) earnedWeight += c.weight;
     if (required && !passed) missingRequired = true;
-    return { description: c.description, improvement: c.improvement, passed, weight: c.weight, required, note };
+    return { description: c.description, improvement: c.improvement, passed, weight: c.weight, required, absent };
   });
 
   const score = totalWeight === 0 ? 100 : Math.round((earnedWeight / totalWeight) * 100);
@@ -351,4 +427,4 @@ function evaluateMcq(attempt, theoreticalTest, drawnQuestions) {
   return { passed, score, correctCount, total, perQuestion };
 }
 
-window.Evaluator = { evaluate, evaluateMcq, checkArtifact, findRun };
+window.Evaluator = { evaluate, evaluateMcq, checkArtifact, findRun, partText, variantOf, variantCount, fillTest };

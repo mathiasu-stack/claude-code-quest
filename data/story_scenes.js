@@ -188,7 +188,7 @@ window.STORY_SCENES = {
     endLabel: 'I\'ll share mine.',
     beats: [
       {
-        text: '"Yo. You know how to share a command now. Look at this folder."',
+        text: '"Yo. You can share a command now, so look at this folder."',
         paper: 'commands/\n  40 files\n  owner: June-ho Baek\n  shared with: nobody',
       },
       {
@@ -199,7 +199,7 @@ window.STORY_SCENES = {
       {
         text: '"Then one day he was gone. Forty things stopped on the same morning."',
       },
-      think('June-ho Baek. Cole Andrade. People here had names, and then they were gone.'),
+      think('June-ho Baek, Cole Andrade. People here had names, and then they were gone.'),
     ],
   },
 
@@ -291,7 +291,7 @@ window.STORY_SCENES = {
         text: '"They\'re real. They know their one lesson really well, and they\'re not allowed to talk about the people before you."',
       },
       {
-        text: '"Linda works here, and Sarah, and Marcus, and three upstairs. {pause:500}I counted. It\'s a really big building for that."',
+        text: '"Linda works here, and Sarah, and Marcus, and three upstairs. {pause:500}I counted, and it\'s a really big building for that."',
         choices: ['Why would anybody do this?', 'Who is it all for?'],
         replies: ['I don\'t know. I think it\'s about the big meeting.', 'For you. There\'s only ever one new person.'],
       },
@@ -374,14 +374,14 @@ window.STORY_SCENES = {
         text: '"You\'re the seventh."',
         action: 'seventh_sting',
       },
-      think('Six people before me. Cole Andrade. June-ho Baek. Margo Fell. I\'ve been reading their names since chapter 4.'),
+      think('Cole Andrade, June-ho Baek, Margo Fell. I\'ve been reading their names since chapter 4.'),
       {
         text: '"I made all seven phone calls. I\'d like yours to be the last one."',
         choices: ['Why me?', 'What happened to the other six?'],
         replies: ['There is a reason. It isn\'t mine to give.', 'One mistake each. I drove every one of them to the station.'],
       },
       {
-        text: '"Dr. Engelhardt has the files, by the CH12 sign. Finish her chapter and she\'ll open them."',
+        text: '"Dr. Engelhardt has the files, by the CH12 sign. She\'ll open them when you finish her chapter."',
       },
     ],
   },
@@ -529,7 +529,7 @@ window.STORY_SCENES = {
       {
         text: '"There is one more chapter, and one you may skip. Build something of your own, then ask Marcus."',
       },
-      think('She\'s upstairs. I\'m not sure I want what she is offering. I want to ask her why.'),
+      think('She\'s upstairs. I\'m not sure I want what she is offering, but I want to ask her why.'),
     ],
   },
 
@@ -600,6 +600,12 @@ window.STORY_SCENES = {
     beats: [
       {
         text: '"I had a sentence ready for this, and now I don\'t like it. {pause:700}I\'m Maya."',
+      },
+      {
+        when: 'allPages',
+        speaker: YOU,
+        thought: true,
+        text: 'Dana, Tomás, Yuki, Cole, June-ho, Margo. I have read every page about them, and I want to hear her say it.',
       },
       {
         text: '"Please, sit. I\'ve read every answer you sent in, so I know you and you don\'t know me, and I\'m sorry about that."',

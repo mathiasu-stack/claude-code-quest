@@ -26,7 +26,7 @@ window.CURRICULUM = [
 <span class="ts-cy">&gt;</span> Hi
 <span class="ts-ok">●</span> Hello! I'm Claude Code. I can read, change and create files in this
 folder. It is empty right now. Shall we write something, or do you
-want to ask a question first?</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+want to ask a question first?</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>Congratulations on your first day! You have been given an AI assistant: <strong>Claude Code</strong>. It was made for programmers, but it is just as good at the files on your desk: reports, customer replies, price lists, meeting notes.</p>
 <p>Claude Code is made by Anthropic, the company behind the Claude AI. A chat window can only talk about your files. Claude Code works <em>inside a folder on your computer</em>. It opens the files, changes them, and runs commands for you.</p>
 <h3>What Claude Code can do</h3>
@@ -34,7 +34,7 @@ want to ask a question first?</div><div class="term-shot-cap">Simulated terminal
   <li>Read, write and tidy up files in a whole folder at once</li>
   <li>Run commands on your computer and explain what came back</li>
   <li>Explain a spreadsheet, a long policy or an error message</li>
-  <li>Follow your standing instructions from a file called <code>CLAUDE.md</code></li>
+  <li>Follow your standing instructions from <code>CLAUDE.md</code>, a plain text file that Claude reads at the start of every session (Chapter 6)</li>
   <li>Search the web, connect to other services, and use skills you write yourself</li>
 </ul>
 <h3>An example</h3>
@@ -67,11 +67,11 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
         content: `<h2>Getting Claude Code Running</h2>
 <p>You install Claude Code with one line of text. The recommended installer brings everything it needs.</p>
 <h3>1. Open a terminal</h3>
-<p>A <strong>terminal</strong> is a window where you type commands instead of clicking.</p>
+<p>A <strong>terminal</strong> is a window where you type commands instead of clicking. Never used one? The official <a href="https://code.claude.com/docs/en/terminal-guide" target="_blank" rel="noopener">terminal guide for beginners</a> shows every step.</p>
 <ul>
   <li><strong>Windows</strong>: press <kbd>Win</kbd>, type <code>powershell</code> and open <strong>Windows PowerShell</strong>. Each line starts with <code>PS C:\\</code>. If you do not see <code>PS</code>, you are in the older Command Prompt, and the line below will not work there.</li>
   <li><strong>Mac</strong>: press <kbd>⌘</kbd>+<kbd>Space</kbd>, type <code>Terminal</code> and press Enter.</li>
-  <li><strong>Linux</strong>: press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.</li>
+  <li><strong>Linux</strong>: on most versions, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>, or search for Terminal in your list of programs.</li>
 </ul>
 <p>To paste: <kbd>Ctrl</kbd>+<kbd>V</kbd> or right-click in PowerShell, <kbd>⌘</kbd>+<kbd>V</kbd> on a Mac, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on Linux. Then press Enter.</p>
 <h3>2. Install (recommended way)</h3>
@@ -79,10 +79,10 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
 <pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
 <p>Mac and Linux:</p>
 <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
-<p>Nothing seems to happen while it downloads. Leave the window open and wait. When it is done, <strong>open a new terminal window</strong> and check:</p>
+<p>It can look as if nothing happens while it downloads. Leave the window open until you read <em>Claude Code successfully installed!</em> Then <strong>open a new terminal window</strong> and check:</p>
 <pre><code>claude --version</code></pre>
 <p>A version number means it worked. "Not recognized" or "command not found" usually means that you are still in the old window, or that your computer does not know the install folder yet.</p>
-<p><strong>Windows fix:</strong> the installer may end with a note that <code>.local\\bin</code> "is not in your PATH". Paste these two lines in PowerShell and press Enter. Nothing is printed, and that is normal. Then open a new window and check again.</p>
+<p><strong>Windows fix:</strong> the installer may end with a note that <code>.local\\bin</code> "is not in your PATH". The PATH is the list of folders where your computer looks for programs, and the new folder is not on it yet. Paste these two lines in PowerShell and press Enter. Nothing is printed, and that is normal. Then open a new window and check again.</p>
 <pre><code>$currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
 [Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\\.local\\bin" -replace ';+', ';').TrimStart(';'), 'User')</code></pre>
 <p>The official <a href="https://code.claude.com/docs/en/troubleshoot-install" target="_blank" rel="noopener">install help</a> has the same fix and the one for Mac.</p>
@@ -94,7 +94,8 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
 </ul>
 <h3>Staying up to date</h3>
 <p>The recommended install updates itself. <code>claude update</code> does it right now, and <code>claude doctor</code> checks that your setup is healthy.</p>
-<div class="callout"><strong>Other routes.</strong> Your IT team may prefer <code>winget install Anthropic.ClaudeCode</code> (Windows), <code>brew install --cask claude-code</code> (Mac with Homebrew) or npm, which needs Node.js ${FACTS.nodeMinForNpm} or later. WinGet and Homebrew installs do not update themselves by default. No terminal at all? The <a href="https://code.claude.com/docs/en/desktop-quickstart" target="_blank" rel="noopener">desktop app</a> includes Claude Code, but this course shows the terminal.</div>`,
+<div class="callout"><strong>No terminal at all?</strong> The <a href="https://code.claude.com/docs/en/desktop-quickstart" target="_blank" rel="noopener">desktop app</a> includes Claude Code, with buttons. This course shows the terminal.</div>
+<div class="callout"><strong>For the technically curious.</strong> Some IT teams prefer another way to install, such as <code>winget install Anthropic.ClaudeCode</code> (Windows), <code>brew install --cask claude-code</code> (Mac with Homebrew) or npm, which needs Node.js ${FACTS.nodeMinForNpm} or later. WinGet and Homebrew installs do not update themselves by default. On Windows, Claude Code can also use a free program called git. It is optional, and Chapter 3 explains it.</div>`,
         check: {
           question: 'You pasted the install line into the terminal and it finished. How do you check that Claude Code is really there?',
           options: [
@@ -117,7 +118,7 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
 cd kedash-support
 claude</code></pre>
 <p><code>mkdir</code> makes a new folder. A new terminal window opens in your own home folder, also written as <code>~</code>, so that is where <code>kedash-support</code> will be. Not sure where you are? Type <code>pwd</code>, and the terminal prints the folder.</p>
-<div class="callout"><strong>The first question.</strong> In a new folder, Claude Code first asks whether you trust the files in it. <strong>"No, exit" is already selected</strong>, so pressing Enter without reading closes the program. For a folder of your own, choose the "Yes" line with the arrow keys, then press Enter. Closed by accident? Type <code>claude</code> again.</div>
+<div class="callout"><strong>The first question.</strong> In a new folder, Claude Code first asks whether you trust the files in it. <strong>Read before you press Enter</strong>, because one of the answers closes the program. For a folder of your own, go to the "Yes" line with the arrow keys, then press Enter. Closed by accident? Type <code>claude</code> again.</div>
 <h3>The session loop</h3>
 <ol>
   <li>You type a message and press Enter</li>
@@ -167,7 +168,7 @@ claude --resume price-list     # open the session with this name</code></pre>
   <span class="ts-bad">- Monday to Friday: 09:00 to 17:00</span>
   <span class="ts-ok">+ Monday to Friday: 08:30 to 17:00</span>
 
-<span class="ts-dim">⏵⏵ auto mode on (shift+tab to cycle)</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-dim">⏵⏵ auto mode on (shift+tab to cycle)</span></div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <h3>Does it ask first?</h3>
 <p>That depends on the <strong>permission mode</strong>, shown on the line at the bottom. In <strong>auto mode</strong>, where most terminal sessions start, a second AI model checks actions and blocks the ones it judges risky. In <strong>manual mode</strong>, Claude stops and asks you before most edits and commands. New here? Press <kbd>Shift+Tab</kbd> once and work in manual mode for a while.</p>
 <h3>Slash commands</h3>
@@ -207,13 +208,13 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
 <span class="ts-dim">  Model:</span>   <span class="ts-gold">${FACTS[FACTS.defaultModelKey].id}</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see your own version. A higher number is fine.</div></div>
 <p>Claude Code is updated very often. Commands get new names, new features appear, old ways of working disappear. This training was right when it was checked, but parts of it will go out of date.</p>
 <h3>Why this matters</h3>
-<p>A course about Excel formulas stays true for years. Claude Code changes every few weeks. A real example: this course was checked on 3 December 2026 and named Opus 5.5 as the standard model. Nineteen days later the standard was Opus 5.6, and the lesson was wrong. If you trust an old page too much, you can be wrong with full confidence.</p>
+<p>A course about Excel formulas stays true for years. Claude Code changes every few weeks. Even the standard model, the AI that answers you, is replaced by a newer one from time to time. A page that named it correctly last month can be wrong today.</p>
 <h3>How to stay current</h3>
 <p>Three quick checks, typed in the terminal (not inside a Claude session):</p>
 <ul>
   <li><strong><code>claude --version</code></strong>: the version you have</li>
   <li><strong><code>claude doctor</code></strong>: is your setup healthy?</li>
-  <li><strong><code>claude --help</code></strong>: the main commands of your version (the docs list a few more)</li>
+  <li><strong><code>claude --help</code></strong>: the main commands of your version. The list is long, so look only for the word you need (the docs list a few more)</li>
 </ul>
 <p>The official docs are at <a href="https://code.claude.com/docs" target="_blank" rel="noopener">code.claude.com/docs</a>. When this course and the docs disagree, believe the docs.</p>
 <h3>What the verification stamp means</h3>
@@ -342,15 +343,15 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
         },
         {
           id: 'ch01-q08', type: 'single',
-          prompt: 'Which command verifies your Claude Code installation and prints the version?',
+          prompt: 'The installer says it is done. You type <code>claude</code> in the same window, and the answer is "not recognized". What do you try first?',
           options: [
-            '<code>claude doctor</code>',
-            '<code>claude --version</code>',
-            '<code>claude --show-version</code>',
-            '<code>claude update</code>',
+            'Pay for a plan first, because the command only works after that',
+            'Open a new terminal window, and type <code>claude --version</code> there',
+            'Paste the install line again, until the window finds the command',
+            'Look for the Claude Code icon on the desktop, and click on that',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Installation & Setup": <code>claude --version</code> prints the version you have. <code>claude doctor</code> checks the health of your setup, and <code>claude update</code> installs a newer version.',
+          explanation: 'Lesson "Installation & Setup": the old window does not know the new program yet. In a new window, a version number means that the install worked.',
         },
         {
           id: 'ch01-q09', type: 'multi',
@@ -414,7 +415,7 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
 <span class="ts-cy">&gt;</span> In faq.html, the "Reset password" link goes to a missing page.
 Point it to /account/reset. Change nothing else.
 
-<span class="ts-ok">●</span> Done. I changed that one link in faq.html and nothing else.</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-ok">●</span> Done. I changed that one link in faq.html and nothing else.</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>The <strong>prompt</strong> is the message you type to Claude. How exact it is decides most of the quality you get back. When something is missing, Claude makes a reasonable guess, and that guess is often wrong for your situation.</p>
 <h3>Vague and specific</h3>
 <table>
@@ -435,15 +436,15 @@ Point it to /account/reset. Change nothing else.
 <div class="callout"><strong>Common mistake.</strong> Adding "please be very careful" or "this is urgent". Claude cannot do anything with that. A file name helps more than any adjective.</div>
 <p><strong>When you can be vague:</strong> when you do not know the answer yet. "What looks odd in this report?" is a fine opening question. Be specific as soon as something has to change.</p>`,
         check: {
-          question: 'You asked Claude to "improve the contact form" and it restyled the whole page. You only wanted an error when the email is empty. What do you send next?',
+          question: 'You asked Claude to "improve the invitation letter" and it rewrote the whole letter. You only wanted the new meeting room in it. What do you send next?',
           options: [
-            'Improve the contact form again, but do it properly and more carefully this time',
-            'In `contact.html`, show an error when the email is empty; leave the styling alone',
-            'That is not what I meant, so please undo it and try something different',
-            'Make the contact form more professional, user-friendly and modern',
+            'Improve the invitation letter again, but do it properly and more carefully this time',
+            'Undo that. In `invitation.txt`, change only the room to 204, and leave the rest',
+            'That is not what I meant at all, so please undo it and try something different',
+            'Make the invitation letter more professional, friendly and modern',
           ],
           correctIndex: 1,
-          explanation: 'It names the file, the behaviour you expect and what must not change. The others leave Claude guessing again.',
+          explanation: 'It names the file, the result you expect and what must not change. The others leave Claude guessing again.',
         },
       },
       {
@@ -753,7 +754,7 @@ and by which date? Quote the sentence.</code></pre>
 <span class="ts-ok">●</span> Three files mention it:
   contact.md, line 4
   templates/welcome.md, line 12
-  templates/late-invoice.md, line 9</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+  templates/late-invoice.md, line 9</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>By hand you would open every file. Claude searches them in one go, and nothing has changed yet.</p>
 <h3>Useful questions</h3>
 <ul>
@@ -793,8 +794,9 @@ refund answer. Nothing else.</code></pre>
 <ul>
   <li><strong>Ask:</strong> "Undo that last change." Fine for one small edit.</li>
   <li><strong><code>/rewind</code></strong>, or <kbd>Esc</kbd> twice on an empty line: pick an earlier point, and put Claude's file edits back to how they were.</li>
-  <li><strong>git:</strong> a free program that keeps saved versions of a folder. Each saved version is called a <strong>commit</strong>. You can ask Claude to do it: "Save a version of this folder with git."</li>
+  <li><strong>Your own copy:</strong> before a big job, copy the whole folder in your file manager, or ask Claude to do it. There is nothing to install, and it brings back everything.</li>
 </ul>
+<div class="callout"><strong>What is git?</strong> You will meet this word in every text about Claude Code. git is a separate free program that keeps saved versions of a folder, so that you can compare them and go back. A saved version is called a <strong>commit</strong>.<br><br><strong>You do not need it for this course.</strong> A copy of the folder and <code>/rewind</code> are enough. Without git only a few extras are missing, such as <code>/diff</code> (Chapter 5).<br><br><strong>Do I have it?</strong> Type <code>git --version</code> in the terminal, not inside Claude. A number means yes. Most Macs have it, and a Mac without it offers to install it when you type that line. Windows does not include it: use the <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">official installer</a>, keep clicking Next, then open a new terminal window.</div>
 <div class="callout"><strong>Common mistake.</strong> Closing the terminal to get rid of a bad edit. The file on your disk is already changed. Closing the window or clearing the chat does not change it back.</div>
 <p><strong>When to go broad:</strong> for a first draft, when there is nothing to protect yet. As soon as a text is nearly right, switch to small edits.</p>`,
         check: {
@@ -802,7 +804,7 @@ refund answer. Nothing else.</code></pre>
           options: [
             '`/rewind`, and pick the point before those edits',
             '`/clear`, which removes the conversation and the edits',
-            '`git commit`, so that the edits are no longer pending',
+            '`/compact`, which folds the edits into a summary',
             'Close the terminal, so that the edits are never saved',
           ],
           correctIndex: 0,
@@ -810,17 +812,17 @@ refund answer. Nothing else.</code></pre>
         },
       },
       {
-        id: 'ch06-l03', title: 'Multi-file Operations & The Safe Refactor Playbook', xpReward: 60, videos: [{"title": "Claude Code in a 1 Million Line Codebase: What Works, What Doesn't", "channel": "Edward Donner", "url": "https://www.youtube.com/watch?v=k5JxbbwEVGo"}],
+        id: 'ch06-l03', title: 'A new product name in every file', xpReward: 60, videos: [{"title": "Claude Code in a 1 Million Line Codebase: What Works, What Doesn't", "channel": "Edward Donner", "url": "https://www.youtube.com/watch?v=k5JxbbwEVGo"}],
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Working Across Files</h2>
 <p>Your product gets a new name, and 40 files mention the old one. Claude can change all of them in one job. It does more than search and replace: it can see that "the HelpDesk" in a contract is the product, and "our help desk" in an email is a team.</p>
-<p>A mistake in 40 files is also 40 times as annoying. <strong>Refactoring</strong> is the programmers' word for reorganising many files without changing what they do. They have a safe routine for it, and it works just as well for documents.</p>
-<h3>The safe refactor playbook</h3>
+<p>A mistake in 40 files is also 40 times as annoying. So work in a fixed order, and keep a way back.</p>
+<h3>The safe routine</h3>
 <ol>
   <li><strong>Scope first.</strong> Find out what is touched, before anything changes. <pre><code>List every file that mentions HelpDesk, with the sentence.
 Don't change anything yet.</code></pre></li>
-  <li><strong>Save your state.</strong> Make a git commit (a saved version), or simply copy the folder. Now you can always go back.</li>
+  <li><strong>Keep a copy.</strong> Copy the whole folder and give the copy a clear name, such as <code>help-pages-before-rename</code>. Now you can always go back. (If you use git, a commit does the same.)</li>
   <li><strong>Read a plan.</strong> Use Plan Mode (Chapter 4) and read the full plan before the work starts.</li>
   <li><strong>Work in phases.</strong> First the shared templates, then the FAQ, then the contracts. Not everything in one turn.</li>
   <li><strong>Test after each phase.</strong> Open two or three files yourself. A mistake in phase one is cheap to fix. A mistake that you find at the end is in every file.</li>
@@ -866,7 +868,8 @@ Don't change anything yet.</code></pre></li>
 <pre><code>Before you change anything, explain your plan and list every
 file you will touch.</code></pre>
 <h3>A safety net</h3>
-<p>Save a version with git before a big job (ask Claude: "Commit everything as it is now"). If the job goes wrong, <code>git restore .</code> brings the saved files back to that version. The dot belongs to the command. Files that Claude newly created stay, so delete those yourself.</p>
+<p>Copy the folder before a big job. If the job goes wrong, try <code>/rewind</code> first: it takes back the edits that Claude made. For everything else you have your copy.</p>
+<div class="callout"><strong>For the technically curious.</strong> Does the folder use git? Then <code>git restore .</code> brings the files that git knows back to their last saved version (the dot belongs to the command). Leave Claude first with <code>/exit</code>, and type it yourself in the terminal. In auto mode, Claude is normally stopped from running it for you, because it throws away work that is not saved.</div>
 <div class="callout"><strong>Common mistake.</strong> In auto mode, edits usually go through without asking you. "Claude did not ask" does not mean "there is nothing to check". Look at the diff afterwards, or use manual mode for important files.</div>
 <p><strong>When a quick look is enough:</strong> for drafts that only you will see. For prices, contracts and anything a customer reads, always do the full check.</p>`,
         check: {
@@ -882,7 +885,7 @@ file you will touch.</code></pre>
         },
       },
       {
-        id: 'ch06-l05', title: 'Test-driven Prompting', xpReward: 60, videos: [{"title": "Building verification loops in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=mQZB0l-rhxE"}],
+        id: 'ch06-l05', title: 'Write the checks first', xpReward: 60, videos: [{"title": "Building verification loops in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=mQZB0l-rhxE"}],
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Write Down What "Right" Means</h2>
@@ -906,8 +909,7 @@ file you will touch.</code></pre>
   <li>There is no "almost right".</li>
   <li>Unusual cases, like the missing order number, stand in the file. Nobody forgets them.</li>
 </ul>
-<h3>How programmers do it</h3>
-<p>Programmers write such checks as small programs, in files with names like <code>format.test.js</code>. The computer runs them all and reports which ones pass. The request sounds the same: "Make every test in this file pass, then run them."</p>
+<p>Programmers call this <strong>test-driven</strong> work. You will meet the word in other courses. It means the same: first the checks, then the work.</p>
 <div class="callout"><strong>Common mistake.</strong> Letting Claude be the only judge of its own work. It can say YES to a check that failed. Count the words of one reply yourself, or test the numbers in a spreadsheet.</div>
 <p><strong>When not to use it:</strong> for work where taste decides, such as a slogan. Ask for five versions and choose one.</p>`,
         check: {
@@ -990,12 +992,12 @@ file you will touch.</code></pre>
           options: [
             'List every file that will be touched, before anything changes',
             'Do the whole change in one go, so that nothing is half finished',
-            'Commit the current state, so that you can go back to it',
+            'Copy the folder first, so that you can go back to it',
             'Read the full plan in Plan Mode before the work starts',
             'Leave the tests until the last file is done',
           ],
           correctIndexes: [0, 2, 3],
-          explanation: 'Lesson "Multi-file Operations & The Safe Refactor Playbook": know the scope, save your state, read the plan, then work in phases and test after each one.',
+          explanation: 'Lesson "A new product name in every file": know the scope, save your state, read the plan, then work in phases and test after each one.',
         },
         {
           id: 'ch06-q05', type: 'single',
@@ -1007,7 +1009,7 @@ file you will touch.</code></pre>
             'Do the whole replacement again, to be on the safe side',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "Multi-file Operations & The Safe Refactor Playbook": end with a final search for the old name. It finds anything left over in one prompt.',
+          explanation: 'Lesson "A new product name in every file": end with a final search for the old name. It finds anything left over in one prompt.',
         },
         {
           id: 'ch06-q06', type: 'single',
@@ -1023,27 +1025,27 @@ file you will touch.</code></pre>
         },
         {
           id: 'ch06-q07', type: 'single',
-          prompt: 'Your folder is under version control (git). What do you do just before you give Claude a big job?',
+          prompt: 'Claude is about to rewrite 60 letters in a shared folder. What do you do just before that?',
           options: [
             'Turn off the approval prompts',
             'Close all the other programs',
             'Delete the files you do not need',
-            'Commit the current version',
+            'Copy the folder as it is now',
           ],
           correctIndexes: [3],
-          explanation: 'Lesson "Reviewing Changes Before Accepting": a commit is a saved version. If the job goes wrong, <code>git restore .</code> brings you back to it.',
+          explanation: 'Lesson "Reviewing Changes Before Accepting": with a copy you can always go back. <code>/rewind</code> takes back Claude\'s own edits, but not what a terminal command moved or deleted.',
         },
         {
           id: 'ch06-q08', type: 'single',
-          prompt: 'What does "test-driven prompting" mean?',
+          prompt: 'Claude has to write ten customer replies that all follow the same five rules. How do you get the most reliable result?',
           options: [
-            'You try several prompts and keep the one that works best',
-            'You ask for the work first, and for the tests when it is done',
-            'You give the tests first, and Claude works until they pass',
-            'You let Claude decide by itself whether the work is correct',
+            'Try several prompts, and keep the replies that read best',
+            'Ask for the ten replies now, and think of the rules later',
+            'Give the rules as checks first, and ask for replies that pass',
+            'Let Claude decide by itself whether its replies are correct',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "Test-driven Prompting": the tests describe exactly what "right" means. Claude can check its own work against them, and so can you.',
+          explanation: 'Lesson "Write the checks first": the checks say exactly what "right" means. Claude can go through them one by one, and so can you.',
         },
         {
           id: 'ch06-q09', type: 'multi',
@@ -1055,7 +1057,7 @@ file you will touch.</code></pre>
             'You do not have to look at the result yourself any more',
           ],
           correctIndexes: [1, 2],
-          explanation: 'Lesson "Test-driven Prompting": tests leave no room for "almost right", and they keep the unusual cases. You still review what Claude made.',
+          explanation: 'Lesson "Write the checks first": tests leave no room for "almost right", and they keep the unusual cases. You still review what Claude made.',
         },
         {
           id: 'ch06-q10', type: 'single',
@@ -1079,7 +1081,7 @@ file you will touch.</code></pre>
             'A new set of tests, written by Claude without your version',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Test-driven Prompting": first Claude lists the cases, so you can see that it understood them. The work itself comes in the second turn.',
+          explanation: 'Lesson "Write the checks first": first Claude lists the cases, so you can see that it understood them. The work itself comes in the second turn.',
         },
       ],
     },
@@ -1103,16 +1105,15 @@ file you will touch.</code></pre>
 <p>You want to sort 60 loose files into folders. In Plan Mode you ask:</p>
 <pre><code>Sort the files in this folder into invoices, contracts and notes.</code></pre>
 <p>Nothing moves. You get a list instead: "1. Make three folders. 2. Move these 31 files to invoices …" You notice that a contract stands under invoices, you say so, and the plan changes. That costs one sentence. Sixty wrongly sorted files would cost you an hour.</p>
-<h3>The six permission modes</h3>
-<p>Plan is one of six <strong>permission modes</strong>. A mode decides what Claude may do without asking you.</p>
+<h3>The permission modes</h3>
+<p>Plan is one of the <strong>permission modes</strong>. A mode decides what Claude may do without asking you. You need four:</p>
 <ul>
   <li><strong>default</strong> (on screen: "manual mode"): asks before most edits and commands. Good for sensitive files.</li>
   <li><strong>acceptEdits</strong>: file edits go through, most other commands still ask.</li>
   <li><strong>plan</strong>: reads and plans, and waits with the edits.</li>
   <li><strong>auto</strong>: a second AI model checks actions instead of you. Most terminal sessions start here.</li>
-  <li><strong>dontAsk</strong>: only what you allowed beforehand runs, the rest is refused. For scripts that run without a person.</li>
-  <li><strong>bypassPermissions</strong>: almost no checks. Only for a separate test machine where nothing can get lost. Not for your work computer.</li>
 </ul>
+<p>There are two more, <code>dontAsk</code> for scripts that run without a person (Chapter 15) and <code>bypassPermissions</code>, which switches almost all checks off. Never use that last one on your work computer.</p>
 <p>To start a session directly in Plan Mode:</p>
 <pre><code>claude --permission-mode plan</code></pre>
 <div class="callout"><strong>Common mistake.</strong> Treating Plan Mode as a locked door. It holds back Claude's own edits, but a command that runs during planning can still change a file. For files that must not change, keep a copy.</div>
@@ -1143,9 +1144,9 @@ file you will touch.</code></pre>
 <span class="ts-dim">Would you like to proceed?</span>
 <span class="ts-sel">❯ Yes, and use auto mode</span>
   Yes, manually approve edits
-  Tell Claude what to change
+  No, keep planning
 
-<span class="ts-dim">⏸ plan mode on (shift+tab to cycle)</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-dim">⏸ plan mode on (shift+tab to cycle)</span></div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>Press <kbd>Shift+Tab</kbd> to go to the next permission mode. The order is auto, manual, accept edits, plan, and then auto again. The line at the bottom of the screen names the active one:</p>
 <ul>
   <li><code>⏵⏵ auto mode on</code>: a second AI model checks actions instead of you.</li>
@@ -1162,7 +1163,7 @@ file you will touch.</code></pre>
   <li>When the plan is ready, Claude asks whether to proceed. Choose "Yes, and use auto mode", or "Yes, manually approve edits" if you want to see each edit first</li>
   <li>Claude carries out the plan. It remembers everything you decided</li>
 </ol>
-<div class="callout"><strong>Common mistake.</strong> Pressing Shift+Tab while Claude asks "Would you like to proceed?" At that question it does not change the mode: it <em>approves the plan</em>, and the work starts. To stay in planning, choose "Tell Claude what to change" or press <kbd>Esc</kbd>.</div>
+<div class="callout"><strong>Common mistake.</strong> Pressing Shift+Tab while Claude asks "Would you like to proceed?" At that question it does not change the mode: it <em>approves the plan</em>, and the work starts. To stay in planning, choose "No, keep planning" and say what to change, or press <kbd>Esc</kbd>.</div>
 <div class="callout"><strong>No plan mode when you press Shift+Tab?</strong> In a wide terminal window (110 characters or more) that runs in fullscreen mode, newer versions leave it out. Type <code>/plan</code> there, and the plan opens in a panel beside the chat. In that panel your normal mode stays active, so Claude <em>can</em> edit files while you plan. Want the strict version? Start with <code>claude --permission-mode plan</code>.</div>
 <h3>What Plan Mode does not stop</h3>
 <p>Claude's own edits normally wait for your approval. Commands are different. Claude may run commands while it plans, to look around, and in auto mode the second AI model decides which ones are fine. A command can change a file. So Plan Mode is a strong habit, not a guarantee.</p>
@@ -1297,12 +1298,12 @@ Add a step for faq.md.</code></pre>
   <li><strong>Very old points.</strong> The last 100 per session are kept, and they are cleaned up after about 30 days.</li>
 </ul>
 <p>One exception: once Claude has edited a file itself, later changes to <em>that</em> file by a command are undone too. The same can happen to a change that you or a colleague made in it. So check the file after a restore.</p>
-<div class="callout"><strong>Checkpoints are not a backup.</strong> Save a version with git, or copy the folder, before risky work. And what has left your computer is gone: <code>/rewind</code> cannot un-send an email.</div>
+<div class="callout"><strong>Checkpoints are not a backup.</strong> Copy the folder before risky work. And what has left your computer is gone: <code>/rewind</code> cannot un-send an email.</div>
 <h3>The recovery ladder</h3>
 <ol>
   <li><kbd>Esc</kbd>, and say it again more clearly. The cheapest fix.</li>
   <li><code>/rewind</code> to the last good point, and ask better with what you have learned.</li>
-  <li><code>git</code> or your copy, for everything a command did, and for everything older.</li>
+  <li>Your copy of the folder (or git, if you use it), for everything a command did, and for everything older.</li>
 </ol>`,
         check: {
           question: 'Claude renamed 40 files with a terminal command, and then edited three other files. You run `/rewind` and choose "Restore code". What happens to the 40 new names?',
@@ -1313,7 +1314,7 @@ Add a step for faq.md.</code></pre>
             'They stay, because 40 files are too many',
           ],
           correctIndex: 1,
-          explanation: '`/rewind` only takes back the edits that Claude made with its own edit tools. What a terminal command changed must be undone in another way, for example with git.',
+          explanation: '`/rewind` only takes back the edits that Claude made with its own edit tools. What a terminal command changed must be undone in another way, for example from your copy of the folder.',
         },
       },
     ],
@@ -1343,15 +1344,15 @@ Add a step for faq.md.</code></pre>
       questionPool: [
         {
           id: 'ch12-q20', type: 'single',
-          prompt: 'How do you open the rewind menu to roll back to an earlier checkpoint?',
+          prompt: 'Claude has just edited three letters the wrong way. You want the letters and the talk back as they were before your last message. What do you do?',
           options: [
-            'Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> twice, or run <code>/back</code>',
-            'Press <kbd>Shift</kbd>+<kbd>Tab</kbd> twice, or run <code>/plan</code>',
-            'Press <kbd>Esc</kbd> twice, or run <code>/rewind</code>',
-            'Press <kbd>Ctrl</kbd>+<kbd>C</kbd> twice, or run <code>/clear</code>',
+            'Press <kbd>Esc</kbd> once, because stopping Claude also takes back its edits',
+            'Switch to Plan Mode, because the edits do not count there',
+            'Press <kbd>Esc</kbd> twice on the empty line, and pick that point',
+            'Run <code>/clear</code>, because the edits belong to the conversation',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "Course-Correcting: Esc, Checkpoints and /rewind": press <kbd>Esc</kbd> twice on an empty prompt, or type <code>/rewind</code>. Then you pick the point to go back to.',
+          explanation: 'Lesson "Course-Correcting: Esc, Checkpoints and /rewind": press <kbd>Esc</kbd> twice on an empty line, or type <code>/rewind</code>, and pick the point. Stopping Claude, clearing the chat or changing the mode leaves the edited files as they are.',
         },
         {
           id: 'ch12-q21', type: 'multi',
@@ -1529,20 +1530,16 @@ Add a step for faq.md.</code></pre>
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>The Command Vocabulary</h2>
-<p>A <strong>slash command</strong> starts with <code>/</code> and goes to the program itself, not to the AI. You need about six of them every week. The rest you look up here.</p>
+<p>A <strong>slash command</strong> starts with <code>/</code> and goes to the program itself, not to the AI. You need five of them every week. The rest you look up when you need it.</p>
 <div class="term-shot" data-shot="ch11-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /help
 
 <span class="ts-gold">Commands</span>
- /clear        Clear conversation history and free up context
- /compact      Summarize the conversation to reclaim context
- /context      Show what fills the context window
- /diff         Show what changed in your files
- /init         Write a first CLAUDE.md for this folder
- /model        Switch the model
- /resume       Go back to an earlier session
- /usage        Show how much you have used
+ /clear        Start a new conversation with empty context
+ /compact      Free up context by summarizing the conversation so far
+ /context      Visualize current context usage as a colored grid
+ /help         Show help and available commands
 
-<span class="ts-dim">…plus your own skills</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-dim">…and many more</span></div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <h3>Every week</h3>
 <table>
   <thead><tr><th>Command</th><th>What it does</th></tr></thead>
@@ -1551,37 +1548,31 @@ Add a step for faq.md.</code></pre>
     <tr><td><code>/compact</code></td><td>Shorten a long conversation and go on. Add what to keep: <code>/compact Keep the price decisions</code></td></tr>
     <tr><td><code>/resume</code></td><td>Go back to an earlier session (<code>/continue</code> does the same)</td></tr>
     <tr><td><code>/rewind</code></td><td>Go back to an earlier point (or press <kbd>Esc</kbd> twice)</td></tr>
-    <tr><td><code>/diff</code></td><td>Show what changed in your files (needs a folder with git)</td></tr>
-    <tr><td><code>/exit</code></td><td>End the session</td></tr>
+    <tr><td><code>/context</code></td><td>Show what fills Claude's memory for this session, as a coloured grid</td></tr>
   </tbody>
 </table>
-<h3>To see what is going on</h3>
+<h3>When you forget the name</h3>
+<p>Type <code>/</code> and wait: a list opens. Type a few more letters, and it shows only what fits. <code>/help</code> explains the commands.</p>
+<details>
+<summary><strong>For later: the other commands in this course</strong> (open this list when you need one)</summary>
 <table>
   <thead><tr><th>Command</th><th>What it does</th></tr></thead>
   <tbody>
-    <tr><td><code>/help</code></td><td>List the commands</td></tr>
-    <tr><td><code>/context</code></td><td>A coloured grid of what fills Claude's memory for this session, including the memory files that loaded</td></tr>
-    <tr><td><code>/usage</code></td><td>How much you have used, and an estimate of the cost (<code>/cost</code> does the same)</td></tr>
-    <tr><td><code>/status</code></td><td>Version, model and account</td></tr>
-    <tr><td><code>/skills</code></td><td>List the skills you can use (Chapter 10)</td></tr>
-    <tr><td><code>/agents</code></td><td>A reminder of where subagents live (Chapter 14). It has no menu</td></tr>
-  </tbody>
-</table>
-<h3>To set things up</h3>
-<table>
-  <thead><tr><th>Command</th><th>What it does</th></tr></thead>
-  <tbody>
-    <tr><td><code>/init</code></td><td>Write a first CLAUDE.md for this folder</td></tr>
-    <tr><td><code>/memory</code></td><td>Open the files in which Claude keeps your instructions</td></tr>
+    <tr><td><code>/init</code></td><td>Write a first CLAUDE.md for this folder (next lesson)</td></tr>
+    <tr><td><code>/skills</code></td><td>List the skills you can use (lesson 3)</td></tr>
+    <tr><td><code>/diff</code></td><td>Show what changed in your files, if the folder uses git (lesson 6)</td></tr>
+    <tr><td><code>/memory</code></td><td>Open the files in which Claude keeps your instructions (Chapter 6)</td></tr>
+    <tr><td><code>/usage</code></td><td>How much you have used, and an estimate of the cost</td></tr>
     <tr><td><code>/model</code></td><td>Choose the AI model, for now and for new sessions (Chapter 12)</td></tr>
-    <tr><td><code>/fast</code></td><td>Faster answers for extra money, on ${FACTS.fastModeModels}</td></tr>
-    <tr><td><code>/output-style</code></td><td>Change how Claude writes, for example <code>/output-style concise</code></td></tr>
-    <tr><td><code>/permissions</code></td><td>See and change what Claude may do without asking (Chapter 15)</td></tr>
-    <tr><td><code>/config</code></td><td>Open the settings</td></tr>
     <tr><td><code>/mcp</code></td><td>See the services Claude is connected to (Chapter 13)</td></tr>
+    <tr><td><code>/permissions</code></td><td>See and change what Claude may do without asking (Chapter 15)</td></tr>
+    <tr><td><code>/status</code></td><td>Version, model and account</td></tr>
+    <tr><td><code>/output-style</code></td><td>Change how Claude writes, for example <code>/output-style concise</code></td></tr>
+    <tr><td><code>/fast</code></td><td>Faster answers for extra money, on ${FACTS.fastModeModels}</td></tr>
   </tbody>
 </table>
-<div class="callout"><strong>Common mistake.</strong> Learning this list by heart. Type <code>/</code> and a few letters, and Claude Code shows what fits.</div>
+</details>
+<div class="callout"><strong>Common mistake.</strong> Learning commands by heart. Five are enough to work, and the <code>/</code> list remembers the others for you.</div>
 <p><strong>And Plan Mode?</strong> Press <kbd>Shift+Tab</kbd> until you see "plan mode on", or type <code>/plan</code>. Chapter 4 shows how it works.</p>`,
         check: {
           question: 'A long session feels slow. You want to see what is filling the context window. Which command do you run?',
@@ -1620,7 +1611,7 @@ Customer reply templates and FAQ pages in Markdown.
   <li><strong>Correct</strong> what is wrong.</li>
   <li><strong>Delete</strong> what Claude can see for itself, or what does not apply.</li>
   <li><strong>Add</strong> what no file says: "Always write 'you', never 'the customer'."</li>
-  <li><strong>Save a version</strong> with git, if the folder uses it.</li>
+  <li><strong>Read it once more.</strong> Every line will count in every session.</li>
 </ol>
 <p>Later, <code>/memory</code> opens the file again. It shows a list, because you can also have a personal CLAUDE.md for all your folders. Choose the one for this project.</p>
 <div class="callout"><strong>Common mistake.</strong> Taking the draft as finished. A wrong line in CLAUDE.md is worse than no line, because Claude follows it in every session.</div>
@@ -1629,12 +1620,12 @@ Customer reply templates and FAQ pages in Markdown.
           question: '`/init` wrote a CLAUDE.md that says your help pages are in English only. You also have them in French. What now?',
           options: [
             'Run `/init` again until it finds the French pages',
-            'Correct the line yourself, then commit the file',
+            'Correct that line yourself, and keep the rest',
             'Leave it: Claude will find the French pages each time',
             'Delete the file: `/init` can\'t help with this project',
           ],
           correctIndex: 1,
-          explanation: '`/init` writes a first draft. You fix what is wrong, trim it, and commit it.',
+          explanation: '`/init` writes a first draft. You correct what is wrong and cut what nobody needs. Claude follows this file in every session, so a wrong line keeps coming back.',
         },
       },
       {
@@ -1657,7 +1648,7 @@ Customer reply templates and FAQ pages in Markdown.
 
 <span class="ts-cy">&gt;</span> What does weekly-report do?
 
-<span class="ts-ok">●</span> It builds the Friday report from tickets.csv.</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-ok">●</span> It builds the Friday report from tickets.csv.</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>Here you wanted to write a prompt for the weekly report. You don't have to. Type <code>/weekly-report</code>, and you get the report in the form that your team already uses.</p>
 <p>The list shows the names, not what they do. So ask Claude, as in the picture. "project" means that the skill is stored in this folder, and everybody who has the folder can use it. "user" means that it is only on your own computer.</p>
 <h3>The small version: one text file</h3>
@@ -1667,12 +1658,12 @@ Customer reply templates and FAQ pages in Markdown.
 <div class="callout"><strong>Common mistake.</strong> Running a skill you don't know, just because the name sounds right. Ask first: "What does weekly-report do, and which files does it change?"</div>
 <p><strong>When you can skip it:</strong> in your own folder, or for a quick question. Claude also finds a fitting skill by itself in many cases, because it always sees the short descriptions.</p>`,
         check: {
-          question: 'You join a project and need to write its release notes. What is a smart first step?',
+          question: 'You join a team and have to write its weekly report. What is a smart first step?',
           options: [
             'Run `/skills` to see if the team has one for this',
-            'Run `/init` so that Claude writes the release notes',
-            'Write a long prompt that explains what release notes are',
-            'Run `/agents` and pick a release writer from the menu',
+            'Run `/init` so that Claude writes the weekly report',
+            'Write a long prompt that explains what a weekly report is',
+            'Run `/agents` and pick a report writer from the menu',
           ],
           correctIndex: 0,
           explanation: '`/skills` lists every skill in the project, so you don\'t rebuild what the team already has. `/agents` has no menu: it only tells you where subagents live.',
@@ -1721,44 +1712,30 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>From "On My Computer" to "On Everyone's"</h2>
-<p>Say you built a skill that answers refund requests, and it works well. It lives in a folder called <code>.claude/</code> on your computer. Now three colleagues want it too. You could tell them which files to copy, and tell them again after every change.</p>
-<p>A <strong>plugin</strong> is the packaged version: one folder that can hold skills, subagents, <strong>hooks</strong> (small automatic actions, Chapter 15) and <strong>MCP servers</strong> (connections to other services, Chapter 13). Others install it once and get your updates.</p>
-<h3>What goes in one</h3>
-<pre><code>my-plugin/
-├── .claude-plugin/
-│   └── plugin.json     # name, description, version
-├── skills/             # &lt;name&gt;/SKILL.md
-├── agents/             # subagent definitions
-├── hooks/hooks.json    # the hooks block from settings.json
-└── .mcp.json           # MCP servers</code></pre>
-<div class="callout"><strong>The classic mistake.</strong> Only <code>plugin.json</code> goes inside <code>.claude-plugin/</code>. All other folders (<code>skills/</code>, <code>agents/</code>, <code>hooks/</code>) are beside it, not in it. Putting them inside is a common reason why a plugin loads with nothing in it.</div>
-<p>You don't have to build this by hand. Ask Claude: <code>Turn my refund-reply skill into a plugin called kedash-support.</code></p>
-<h3>Try one without installing it</h3>
-<pre><code>claude --plugin-dir ./my-plugin      # load it for this session only
-/reload-plugins                       # inside Claude: pick up your changes</code></pre>
-<p>A skill from a plugin gets the plugin's name in front: the skill <code>hello</code> in <code>my-plugin</code> is called with <code>/my-plugin:hello</code>. So two plugins can each have a <code>report</code> skill without a mix-up.</p>
-<h3>Standalone or plugin?</h3>
-<table><thead><tr><th></th><th><code>.claude/</code></th><th>Plugin</th></tr></thead><tbody>
-  <tr><td><strong>You type</strong></td><td><code>/hello</code></td><td><code>/my-plugin:hello</code></td></tr>
-  <tr><td><strong>Reach</strong></td><td>This project, or your user account</td><td>Any folder, any colleague</td></tr>
-  <tr><td><strong>Best for</strong></td><td>Your own work, experiments</td><td>Sharing, with versions</td></tr>
-</tbody></table>
-<p>First build it in <code>.claude/</code>, where you can change it quickly. Make it a plugin when somebody else wants it.</p>
-<h3>Getting and sharing plugins</h3>
-<p>Plugins come from <strong>marketplaces</strong>: a marketplace is an online folder with a catalogue. Type <code>/plugin</code> to look around and install. Anthropic's own one, <code>claude-plugins-official</code>, is already there. A company can have a private one that nobody outside sees. Before you share a plugin, check it in the terminal:</p>
-<pre><code>claude plugin validate ./my-plugin</code></pre>
+<p>A <strong>skill</strong> is a saved recipe that Claude follows for one kind of job. You will write your first one in Chapter 10. Say you have one that answers refund requests, and it works well. It lives in a folder on your computer. Now three colleagues want it too. You could tell them which files to copy, and tell them again after every change.</p>
+<p>A <strong>plugin</strong> is the packaged version: one folder that can hold several skills and other additions to Claude Code. Others install it once and get your updates.</p>
+<h3>Getting a plugin</h3>
+<p>Type <code>/plugin</code> to look around and install. Plugins come from a <strong>marketplace</strong>, an online catalogue. Anthropic's own one, <code>claude-plugins-official</code>, is already there. A company can have a private one that nobody outside sees.</p>
 <div class="callout"><strong>Be careful what you install.</strong> A plugin can run commands on your computer. Take plugins only from people you trust, and ask your IT team first on a work computer.</div>
+<h3>Skill in a folder, or plugin?</h3>
+<table><thead><tr><th></th><th>Skill in your folder</th><th>Plugin</th></tr></thead><tbody>
+  <tr><td><strong>Who has it</strong></td><td>You, or everyone who shares the folder</td><td>Everyone who installs it, in any folder</td></tr>
+  <tr><td><strong>You type</strong></td><td><code>/refund-reply</code></td><td><code>/kedash-support:refund-reply</code></td></tr>
+  <tr><td><strong>Best for</strong></td><td>Your own work, first tries</td><td>Sharing with other teams, with updates</td></tr>
+</tbody></table>
+<p>The plugin's name comes in front, so two plugins can each have a <code>report</code> skill without a mix-up. First build the skill in your own folder, where you can change it quickly. Make it a plugin when another team wants it.</p>
+<div class="callout"><strong>For the technically curious.</strong> You don't have to build a plugin by hand. Ask Claude: <code>Turn my refund-reply skill into a plugin called kedash-support.</code> Inside, only the file <code>plugin.json</code> goes in the folder <code>.claude-plugin/</code>. The folder <code>skills/</code> stands beside it, not in it. Mixing that up is a common reason why a plugin loads with nothing in it. To try it without installing, start Claude with <code>claude --plugin-dir ./kedash-support</code>.</div>
 <p><strong>When not to use it:</strong> for one skill in one shared folder. Everyone who has the folder has the skill already.</p>`,
         check: {
-          question: 'You built a plugin with a `skills/` folder. It loads, but its skills don\'t show up. What do you check first?',
+          question: 'On a forum you find a plugin that "does all your invoices". You want to try it on your work computer. What do you do first?',
           options: [
-            'That `plugin.json` is in the `skills/` folder',
-            'That `skills/` is beside `.claude-plugin/`, not inside it',
-            'That each skill is also listed in `settings.json`',
-            'That the plugin has been published to a marketplace',
+            'Install it, because a plugin can only read your files',
+            'Find out who made it, and ask your IT team about it',
+            'Install it, and remove it again if something goes wrong',
+            'Copy its files to your folder, because that is always safe',
           ],
           correctIndex: 1,
-          explanation: 'Only `plugin.json` goes inside `.claude-plugin/`. Putting the other folders in there is the most common reason a plugin loads with nothing in it.',
+          explanation: 'A plugin can run commands on your computer, and removing it does not undo what they did. Take plugins only from people you trust.',
         },
       },
       {
@@ -1766,41 +1743,45 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Delegate, Then Verify</h2>
-<p>One habit saves you more trouble than any other: <strong>never send out work that you haven't looked at</strong>. Two commands make looking cheap. Both need a folder that uses <strong>git</strong>, the program that keeps saved versions. If yours does not, ask Claude: <code>Set up git in this folder and save a first version.</code></p>
-<h3>/diff: see exactly what changed</h3>
-<p><code>/diff</code> shows what is different from the last saved version, including every edit Claude made to those files. Ask two things: did I expect a change in each of these files? Is something gone that should still be there? If it says that the terminal is too narrow, make the window wider and try again.</p>
+<p>One habit saves you more trouble than any other: <strong>never send out work that you haven't looked at</strong>. You need a list of what changed, a <strong>diff</strong>. There are two ways to get it.</p>
+<h3>Without git: compare with your copy</h3>
+<p>You copied the folder or the file before the job (Chapter 3). So ask:</p>
+<pre><code>Compare prices.csv with prices-before.csv.
+Show every line that is different, old and new. Change nothing.</code></pre>
+<h3>With git: /diff</h3>
+<p>Does the folder use git, the program from Chapter 3 that keeps saved versions? Then type <code>/diff</code>. It shows what is different from the last saved version, including every edit Claude made to those files. If it says that the terminal is too narrow, make the window wider and try again.</p>
+<h3>Reading it</h3>
+<p>Ask two things: did I expect a change in each of these files? Is something gone that should still be there?</p>
 <pre><code>  prices.csv
 - Basic,19.00,monthly
 + Basic,21.00,monthly
 - Team,49.00,monthly</code></pre>
 <p>You asked for one new price. The diff also shows that the Team row is gone. Claude's summary may say only "price updated". The diff is the proof.</p>
-<h3>/code-review: a second pair of eyes</h3>
-<p>This command looks for mistakes in the changes. It is made for program code: small scripts, formulas, web pages. It works on the side with a fresh view, so it is not influenced by your conversation.</p>
-<pre><code>/code-review          # look for mistakes in your latest changes
-/code-review high     # look at more, and accept some false alarms
-/code-review --fix    # also repair what it finds</code></pre>
-<p>The levels go from <code>low</code> (only what it is sure about) to <code>max</code>. Higher levels cost more. <code>/review</code> is another name for the same command.</p>
-<p>For a text, ask in your own words, preferably in a new session: <code>Compare offer.md with prices.csv. List every number that does not match.</code></p>
+<h3>A second pair of eyes</h3>
+<p>Let Claude check the text as well, preferably in a new session. There it has a fresh view, and is not influenced by your conversation:</p>
+<pre><code>Compare offer.md with prices.csv.
+List every number that does not match.</code></pre>
+<div class="callout"><strong>For the technically curious.</strong> For program code, such as a small script or a web page in a folder with git, there is a ready-made command. <code>/code-review</code> looks for mistakes in your latest changes, and <code>/code-review --fix</code> also repairs what it finds.</div>
 <h3>The loop before you ship</h3>
 <ol>
   <li>Give Claude the job, with a plan if it is a big one (Chapter 4).</li>
-  <li><code>/diff</code>: is this what you asked for?</li>
+  <li>Look at the list of changes: is this what you asked for?</li>
   <li>Test it yourself: open the file, check two or three numbers.</li>
   <li>Ask for a review, and repair what it finds.</li>
-  <li>Save a version, with a note that says <em>why</em> you changed it.</li>
+  <li>Keep the old copy until the new version has been used for a while.</li>
 </ol>
 <div class="callout"><strong>A review is evidence, not a verdict.</strong> Treat it like comments from a careful colleague: most are right, some are wrong, and you decide.</div>
 <p><strong>When it is too much:</strong> for a note to yourself. For anything that goes to a customer, steps 2 and 3 are the minimum.</p>`,
         check: {
-          question: 'You asked for one small correction, and Claude says "done". How do you check that it touched nothing else?',
+          question: 'You asked for one small correction in the price list, and Claude says "done". How do you check that it touched nothing else?',
           options: [
             'Read its summary, which names each change it made',
-            'Run `/diff`, and read what changed in your files',
+            'Compare the list with your copy, line by line',
             'Run `/compact`, and read the short version of the job',
             'Run `/init`, and see if the project is still in order',
           ],
           correctIndex: 1,
-          explanation: '`/diff` shows every change in your files that is not saved in git yet. A summary is what Claude says it did, and the diff is the proof.',
+          explanation: 'Let Claude list each line that differs from your copy, or run `/diff` if the folder uses git. A summary is what Claude says it did. The comparison is the proof.',
         },
       },
     ],
@@ -1831,39 +1812,39 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
       questionPool: [
         {
           id: 'ch11-q20', type: 'single',
-          prompt: 'You type <code>/code-review</code> and nothing else. What does it look at?',
+          prompt: 'You keep no saved versions, only a copy of <code>prices.csv</code> from this morning. Claude has just changed the file. How do you see what is different?',
           options: [
-            'All the files in the project, including the old ones',
-            'The last file that Claude opened in this session',
-            'Your own new changes, which are not shared yet',
-            'The changes that your colleagues made this week',
+            'Ask Claude whether it is sure that it changed only the right line',
+            'Open the new file, and look whether the prices seem all right',
+            'Ask Claude to compare both files, and to list each line that differs',
+            'Run <code>/rewind</code>, because it prints all the lines that changed',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "Review Before You Ship: /diff and /code-review": it checks your new work, both the changes you have already saved in git but not shared, and the ones you have not saved there yet.',
+          explanation: 'Lesson "Review Before You Ship: /diff and /code-review": compare the file with your copy, line by line. A lost row is hard to see in the new file alone, because it is not there.',
         },
         {
           id: 'ch11-q21', type: 'single',
-          prompt: 'What does <code>--fix</code> add to <code>/code-review</code>?',
+          prompt: 'Claude has written an offer with 20 prices, and it goes to a customer today. Which second check helps most?',
           options: [
-            'After the review, Claude also changes your files to fix what it found',
-            'After the review, Claude also commits the fixes and sends them out',
-            'Before the review, Claude asks you which problems it should look for',
-            'Before the review, Claude repairs the mistakes from the last one',
+            'Ask in a new session which numbers in the offer differ from the price list',
+            'Ask in the same session whether all of the prices in the offer are right',
+            'Ask Claude to write the offer again, and then send the second version',
+            'Ask Claude to make the offer sound more careful about the prices',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Review Before You Ship: /diff and /code-review": it fixes the findings in your files, and your permission mode still applies. You decide yourself when to commit.',
+          explanation: 'Lesson "Review Before You Ship: /diff and /code-review": a fresh session is not influenced by your conversation, and a comparison with the price list finds real mistakes. Then you check two or three numbers yourself.',
         },
         {
           id: 'ch11-q01', type: 'single',
-          prompt: 'Which command looks at your project and writes a first <code>CLAUDE.md</code> for it?',
+          prompt: 'In every new session you explain again what is in this folder. Which command gives you a first draft of a file that does it for you?',
           options: [
-            '<code>/memory</code>',
-            '<code>/skills</code>',
-            '<code>/help</code>',
-            '<code>/init</code>',
+            '<code>/memory</code>, which asks you some questions about the folder',
+            '<code>/compact</code>, which shortens your explanation and keeps it',
+            '<code>/resume</code>, which carries it over to all new sessions',
+            '<code>/init</code>, which looks at the files and writes a <code>CLAUDE.md</code>',
           ],
           correctIndexes: [3],
-          explanation: 'Lesson "/init and Project Setup": <code>/init</code> writes the first draft. <code>/memory</code> opens the memory files that already exist, so that you can edit them.',
+          explanation: 'Lesson "/init and Project Setup": <code>/init</code> writes the draft, and you correct it. Claude then reads <code>CLAUDE.md</code> at the start of every session in this folder.',
         },
         {
           id: 'ch11-q02', type: 'single',
@@ -1930,10 +1911,10 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
           id: 'ch11-q07', type: 'single',
           prompt: '<code>/init</code> has just written your <code>CLAUDE.md</code>. What do you do with it?',
           options: [
-            'Commit it as it is, because Claude has read the project',
-            'Correct the mistakes, shorten it, and commit it',
+            'Leave it as it is, because Claude has read the whole project',
+            'Correct the mistakes, shorten it, and then keep it',
             'Run <code>/init</code> every week, so that it stays correct',
-            'Add everything you know about the company, and commit it',
+            'Add everything you know about the company to it',
           ],
           correctIndexes: [1],
           explanation: 'Lesson "/init and Project Setup": it is a first draft. Fix what is wrong, keep it short, and point to longer documents instead of copying them in.',
@@ -1977,7 +1958,7 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
         },
         {
           id: 'ch11-q11', type: 'single',
-          prompt: 'Claude says that it is done. How do you see for yourself exactly what it changed?',
+          prompt: 'Claude says that it is done. Your folder uses git. How do you see for yourself exactly what it changed?',
           options: [
             'Run <code>/diff</code>, which shows every change in your files',
             'Run <code>/compact</code>, which sums up what was done',
@@ -2012,7 +1993,7 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
   faqs/            6 pages
   templates/       9 reply templates
   escalations/     3 notes
-  internal-notes/  not for customers</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+  internal-notes/  not for customers</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>Every new session starts fresh: Claude does not remember that you explained your tone of voice yesterday. <strong>CLAUDE.md</strong> solves this. It is a simple text file in your folder, and Claude Code reads it at the start of every session.</p>
 <h3>An example</h3>
 <pre><code># Kedash support
@@ -2046,7 +2027,7 @@ Replies to customers of the ticket system.
             '`./.claude/CLAUDE.md`',
           ],
           correctIndex: 2,
-          explanation: '`CLAUDE.local.md` is for your own overrides in one project and stays out of git. The other three are shared with the team.',
+          explanation: '`CLAUDE.local.md` is for your own additions in one folder, and you do not share it. The other three are for the whole team.',
         },
       },
       {
@@ -2054,7 +2035,7 @@ Replies to customers of the ticket system.
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Claude's Desk Has a Limited Size</h2>
-<p>Think of a desk. Everything Claude needs for this conversation lies on it: your messages, its answers, every file it opened, and your CLAUDE.md. This desk is called the <strong>context window</strong>, and its size is measured in <strong>tokens</strong>. A token is a piece of a word. One English word is roughly one and a half tokens.</p>
+<p>Think of a desk. Everything Claude needs for this conversation lies on it: your messages, its answers, every file it opened, and your CLAUDE.md. This desk is called the <strong>context window</strong>, and its size is measured in <strong>tokens</strong>. A token is a piece of a word. One English word is ${FACTS.tokens.perWord}.</p>
 <p>The current models (${FACTS.opus.name}, ${FACTS.sonnet.name} and ${FACTS.haiku.name}) have a big desk: ${FACTS.opus.context} tokens, or 1,000,000. Claude Code normally tidies up long before that, at about 400,000. So <code>/context</code> may show the smaller number. Even so, a full desk is a messy desk.</p>
 <h3>What "context rot" looks like</h3>
 <p>In a long session, two things happen. Old instructions get lost among all the new text. And when the desk is nearly full, Claude Code replaces the older part of the conversation with a summary, so details disappear.</p>
@@ -2115,7 +2096,7 @@ paths:
 # Rules for customer replies
 - Start with the customer's name
 - One clear next step at the end</code></pre>
-<p>The part between the dashed lines is called <strong>frontmatter</strong>: settings at the top of a text file. Here it says: load this rule when Claude works with a file in <code>templates/</code>. In all other sessions it costs nothing. Programmers use the same trick for a code folder such as <code>src/api/</code>. A rule file <em>without</em> <code>paths</code> is always loaded, just like CLAUDE.md.</p>
+<p>The part between the dashed lines is called <strong>frontmatter</strong>: settings at the top of a text file. Here it says: load this rule when Claude works with a file in <code>templates/</code>. In all other sessions it costs nothing. A rule file <em>without</em> <code>paths</code> is always loaded, just like CLAUDE.md.</p>
 <p>Rules for all your folders go in <code>~/.claude/rules/</code>. If two rules contradict each other, Claude may follow either one, so clean that up.</p>
 <div class="callout"><strong>Is my rule loaded?</strong> Type <code>/context all</code> and look under <strong>Memory files</strong>. If it is not in the list, Claude has not seen it. A rule with <code>paths</code> appears only after Claude has opened a matching file.</div>
 <div class="callout"><strong>Common mistake.</strong> Adding a line after every small annoyance, and never deleting one. Read the file once a month and cut what nobody needs.</div>
@@ -2137,11 +2118,11 @@ paths:
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>One File for the Whole Team</h2>
-<p>If CLAUDE.md is in a folder that your team shares, every colleague's Claude reads the same instructions. A customer then gets the same tone from Jordan as from you. Teams often share such a folder with git: when you save a version (a "commit") and send it out, everyone gets the new file.</p>
+<p>If CLAUDE.md is in a folder that your team shares, every colleague's Claude reads the same instructions. A customer then gets the same tone from Jordan as from you. A folder on the company drive is enough: change the file once, and every new session of your colleagues starts with the new version.</p>
 <h3>What to agree on</h3>
 <ul>
   <li><strong>Firm limits</strong> that count for everyone</li>
-  <li><strong>Exact commands and file names</strong>, not descriptions. "Take <code>templates/refund.md</code>" works, "take the refund template" may not. For programmers this is the place for the exact test command.</li>
+  <li><strong>Exact commands and file names</strong>, not descriptions. "Take <code>templates/refund.md</code>" works, "take the refund template" may not.</li>
   <li><strong>Where things are</strong>: the Business Brain, the skills, the templates</li>
 </ul>
 <h3>Example of a lean team file</h3>
@@ -2313,7 +2294,7 @@ Skills: type /skills to see them</code></pre>
         },
         {
           id: 'ch03-q10', type: 'single',
-          prompt: 'You commit CLAUDE.md to the folder that your team shares. What changes for your colleagues?',
+          prompt: 'You put CLAUDE.md in the folder that your team shares. What changes for your colleagues?',
           options: [
             'Their own personal settings are replaced by the ones you use',
             'Their sessions can now be read by the whole team',
@@ -2325,15 +2306,15 @@ Skills: type /skills to see them</code></pre>
         },
         {
           id: 'ch03-q11', type: 'single',
-          prompt: 'What counts towards the limit of the context window?',
+          prompt: 'You typed only ten short messages today, but <code>/context</code> shows that the window is nearly full. What filled it?',
           options: [
-            'Only your own messages, because the answers are free',
-            'Only the files, because messages are too short to matter',
-            'Your messages, the answers, and the files that Claude reads',
-            'Only this week\'s sessions, because older ones are removed',
+            'The sessions from last week, which are loaded again each morning',
+            'The ten messages, because each of them is saved several times',
+            'The files that Claude opened, and the answers that it wrote',
+            'The other programs that are open on your computer at the moment',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "The Context Window and Context Rot": everything in the conversation counts, and so does your CLAUDE.md. That is why long sessions and long files cost you quality.',
+          explanation: 'Lesson "The Context Window and Context Rot": everything in the conversation counts: your messages, the answers, each file that Claude reads, and your CLAUDE.md. Long files fill the desk much faster than short questions.',
         },
       ],
     },
@@ -2400,7 +2381,7 @@ tone there, in ten lines. Then point to it from CLAUDE.md.
 <span class="ts-ok">●</span> Update(CLAUDE.md)
 
 <span class="ts-ok">●</span> Done. Please check line 6: half of your replies say "Hi", the
-other half "Dear". Which one is right?</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+other half "Dear". Which one is right?</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>The folder goes in the project itself, or in a folder that all your projects can reach. A fixed layout helps Claude, and your colleagues, to find the right file. This is the layout of the Kedash method. The names are our choice, so change them if others suit you better:</p>
 <h3>Recommended structure</h3>
 <pre><code>.business-brain/
@@ -2499,15 +2480,15 @@ contradicts another file. Don't change anything.</code></pre>
       questionPool: [
         {
           id: 'ch02-q01', type: 'single',
-          prompt: 'What is a Business Brain?',
+          prompt: 'Claude writes "users" in every newsletter, and your company never says that. You have corrected it five times. What do you do now?',
           options: [
-            'A paid add-on that teaches Claude about your industry',
-            'A special AI model trained on your company documents',
-            'A folder of files that explain your business to Claude',
-            'A record of everything that Claude did for your company',
+            'Correct it a sixth time, but in capital letters',
+            'Switch to a bigger model that knows more companies',
+            'Write the rule in the voice file that Claude can read for each text',
+            'Check each newsletter for that word before you send it out',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "What is a Business Brain?": it is a normal folder with your brand voice, clients, strategy and special words. You write it once, and Claude can read it for any task.',
+          explanation: 'Lesson "What is a Business Brain?": Claude cannot know a rule that nobody wrote down. Write it once in a file about your voice, and it helps with every text after that.',
         },
         {
           id: 'ch02-q02', type: 'single',
@@ -2536,15 +2517,15 @@ contradicts another file. Don't change anything.</code></pre>
         },
         {
           id: 'ch02-q04', type: 'single',
-          prompt: 'Where does this course keep the Business Brain folder?',
+          prompt: 'Three colleagues each keep their own copy of the voice guide, and the copies no longer match. Where does the one good version go?',
           options: [
-            'In your personal <code>~/.claude/</code> folder, next to your settings',
-            'In your online Claude account, under your profile',
-            'In the <code>.claude/skills/</code> folder, as one long skill',
-            'In the main folder of the project, as <code>.business-brain/</code>',
+            'In the private <code>~/.claude/</code> folder of the person who wrote it',
+            'In an email to all three, so that each can save it again',
+            'In the first message of each session that writes a text',
+            'In the project folder that all of them share, with a pointer to it',
           ],
           correctIndexes: [3],
-          explanation: 'Lesson "Structuring the Business Brain Folder": it sits in the project itself, or in a folder that all your projects share. That way, the whole team uses the same files.',
+          explanation: 'Lesson "Structuring the Business Brain Folder": it goes in the project itself, or in a folder that all your projects can reach. Then everyone\'s Claude reads the same version.',
         },
         {
           id: 'ch02-q05', type: 'multi',
@@ -2703,8 +2684,8 @@ contradicts another file. Don't change anything.</code></pre>
     <tr><td>Knowledge about brand, clients or product</td><td>Business Brain, with a pointer in CLAUDE.md</td></tr>
     <tr><td>A job with steps that you repeat</td><td>A skill (<code>.claude/skills/</code>)</td></tr>
     <tr><td>What you learned about one skill</td><td><code>learnings.md</code>, beside that skill</td></tr>
-    <tr><td>A correction Claude should not need twice</td><td>Auto-memory: say "remember this"</td></tr>
-    <tr><td>A fact about this project that ends some day</td><td>Auto-memory</td></tr>
+    <tr><td>A fact about this project that only you need, or that ends some day</td><td><code>CLAUDE.local.md</code> in the folder, with the end date in the line</td></tr>
+    <tr><td>A small correction that would be nice to keep</td><td>Auto-memory: say "remember this", and Claude writes the note</td></tr>
   </tbody>
 </table>
 <h3>Six examples from Kedash</h3>
@@ -2714,25 +2695,26 @@ contradicts another file. Don't change anything.</code></pre>
   <li>The four-page voice guide. <strong>Business Brain</strong>. Long, and only needed for texts.</li>
   <li>The seven steps of the Friday report. <strong>Skill</strong>. The same job every week.</li>
   <li>"The report counted closed tickets twice, so filter first." <strong>learnings.md</strong> of that skill.</li>
-  <li>"I answer Jordan's tickets until 30 May." <strong>Auto-memory</strong>. Only you need it, and only until 30 May.</li>
+  <li>"I answer Jordan's tickets until 30 May." <strong>CLAUDE.local.md</strong>, with the date. Only you need it, and you can see the line and delete it on 31 May.</li>
 </ul>
+<p>Why not auto-memory for that last one? Auto-memory is Claude's notebook, not yours. Claude decides what is worth a note, and nothing removes it when the date has passed.</p>
 <h3>Two mistakes that everyone makes</h3>
 <p><strong>The voice guide in CLAUDE.md.</strong> It is long, and most jobs don't need it. Write one line that points to it.</p>
 <p><strong>Work steps in CLAUDE.md.</strong> Ten steps for the Friday report are in the way for the other four days. Make a skill of them.</p>
 <h3>The test</h3>
 <p>Before you add a line to CLAUDE.md, ask: "Does this help with <em>almost every</em> job in this folder?" If not, it belongs somewhere else.</p>
 <div class="callout"><strong>Not sure?</strong> Ask Claude: <code>Read my CLAUDE.md. Which lines are only useful for one kind of job, and where should they go?</code></div>
-<p><strong>When to break the rule:</strong> if colleagues also need to know a temporary fact. They cannot see your auto-memory. Then put it in the project CLAUDE.md with the end date, and delete it afterwards.</p>`,
+<p><strong>When to break the rule:</strong> if colleagues also need to know a temporary fact. They cannot see your <code>CLAUDE.local.md</code>. Then put it in the project CLAUDE.md with the end date, and delete it afterwards.</p>`,
         check: {
           question: 'In this project you only work mornings until 30 May, and only your own Claude needs to know. Where should that fact live?',
           options: [
             'Project CLAUDE.md: it is a permanent project rule',
             'Global CLAUDE.md: it applies to all of your projects',
             'A skill: it is a workflow that you will run again',
-            'Auto-memory: it is a project fact that expires',
+            '`CLAUDE.local.md`: with the end date in the line',
           ],
           correctIndex: 3,
-          explanation: 'A fact with an end date that only you need can stay in auto-memory. If colleagues need it too, put it in the project CLAUDE.md with the end date.',
+          explanation: 'Only you need it, and only in this project, so it goes in your own file there, where you can see it and delete it. Auto-memory is Claude\'s notebook: Claude decides what it writes down.',
         },
       },
     ],
@@ -2919,7 +2901,7 @@ Usage by model:
   ${FACTS[FACTS.defaultModelKey].id}:  4.6k input, 9.8k output,
   <span class="ts-ok">289.1k cache read</span>, 14.2k cache write
 
-<span class="ts-ok">Prompt cache (main):   12 requests · 91% of input tokens from cache</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-ok">Prompt cache (main):   12 requests · 91% of input tokens from cache</span></div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>The <strong>context window</strong> is Claude's desk: everything in this conversation lies on it (Chapter 6). Its size is measured in <strong>tokens</strong>, which are pieces of words. ${FACTS.opus.name}, ${FACTS.sonnet.name} and ${FACTS.haiku.name} all have room for 1,000,000 of them. Claude Code normally tidies up at about 400,000.</p>
 <p>That is a lot. But each time you press Enter, Claude goes through the whole desk again. A full desk makes answers slower, dearer and often worse.</p>
 <h3>What takes up space</h3>

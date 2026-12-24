@@ -44,3 +44,23 @@ Review and issue list: `D:\AI\game\beta\cycle-02\`. Proof: `cycle-02\fix\<rules|
   headings; full list in `cycle-02\fix\writing\lines.md`. 159 new voice recordings.
 - **Not done**: splitting the hands-on tests into check-ins with the assessor.
 
+## Cycle 3: storyline and plot (25 issues, 16 plot holes)
+Review, issue list and beat map: `D:\AI\game\beta\cycle-03\`. The whole story in play order:
+`cycle-03\fix\lead\script.md`. Decisions: `cycle-03\fix\decisions.md`. Old and new lines: `cycle-03\fix\editor\changes.md`.
+
+- **A staged scene at the end of every chapter**, with a named character, tied to what the chapter taught and shown
+  on the compass. New opening. Maya and Ines meet on screen.
+- **Choices are remembered and quoted back**; the final offer can be refused, with a full ending of its own, and a
+  "no" can later become a "yes". After a "no", eleven people have their own lines.
+- **The ending fits the game as it is**: 17 chapters, the capstone on the player's own computer, chapter 16
+  optional, separate lines for quiz-only players.
+- **Logic**: one consistent account of who the teachers are, six named predecessors planted as clues from chapter 1
+  (four new readable documents), twists no longer announced early, the hero's replies answer what was said, Marcus
+  has lines of his own throughout. The secret room's cards and screens match the story.
+- **Voices**: pack rebuilt locally (891 files, 32 MB). Ten rarely heard lines have no recording.
+- **Decisions you can reverse**: seven real staff, teachers are real contract trainers, walkers are actors; Maya
+  sends the empty elevator down daily at half past three; the job offered is "the second chair" with the right to
+  say no; the six letters are posted and the Program ends either way; the player uses their own login.
+- **Not done**: reports placed in their lesson rooms with teacher reactions; new clothes for Maya (needs a model).
+- **Not tested**: one unbroken playthrough from chapter 1 to the end; how the recordings sound.
+

@@ -32,7 +32,7 @@ const PLAYER_RANKS = [
   'Lead', 'Principal', 'Director',
 ];
 
-const EVALUATOR_TYPES = new Set(['keyword', 'regex', 'length', 'structure', 'nonce', 'check']);
+const EVALUATOR_TYPES = new Set(['keyword', 'regex', 'length', 'structure', 'nonce', 'part', 'diff']);
 const STRUCTURE_NAMES = new Set(['numbered-steps', 'question-mark', 'code-block']);
 
 const findings = [];

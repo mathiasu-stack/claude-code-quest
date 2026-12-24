@@ -58,7 +58,7 @@ window.CURRICULUM.push({
       },
     },
     {
-      id: 'ch17-l02', title: 'Anatomy of an Autonomous Agent', xpReward: 150, videos: [],
+      id: 'ch17-l02', title: 'Four beats: start, look, think, do', xpReward: 150, videos: [],
       lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
       content: `<h2>Trigger, Fetch, Reason, Act</h2>
 <p>An <strong>autonomous agent</strong> is a helper that does a whole job by itself, from the start signal to the result. That sounds big. But nearly all of them have the same four beats. (The names are the Kedash method. They describe ordinary Claude Code pieces that you know.)</p>
@@ -180,21 +180,21 @@ window.CURRICULUM.push({
           'Trigger → Reason → Act → Fetch',
         ],
         correctIndexes: [0],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": something starts it, it gets the facts, it judges them, then it does something you can see.',
+        explanation: 'Lesson "Four beats: start, look, think, do": something starts it, it gets the facts, it judges them, then it does something you can see.',
       },
       {
         id: 'ch17-q02', type: 'single',
         prompt: 'The Money Sentinel runs <code>claude -p</code> every day at 7am. Which beat is that schedule?',
         options: ['Fetch', 'Trigger', 'Reason', 'Act'],
         correctIndexes: [1],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": the trigger is whatever starts the run, here the 7am schedule.',
+        explanation: 'Lesson "Four beats: start, look, think, do": the trigger is whatever starts the run, here the 7am schedule.',
       },
       {
         id: 'ch17-q03', type: 'single',
         prompt: 'Your agent has to read your email. Which file sets up that connection?',
         options: ['<code>README.md</code>', '<code>SKILL.md</code>', '<code>.mcp.json</code>', '<code>learnings.md</code>'],
         correctIndexes: [2],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": Fetch goes through an MCP connection, and <code>.mcp.json</code> describes it.',
+        explanation: 'Lesson "Four beats: start, look, think, do": Fetch goes through an MCP connection, and <code>.mcp.json</code> describes it.',
       },
       {
         id: 'ch17-q04', type: 'multi',
@@ -207,7 +207,7 @@ window.CURRICULUM.push({
           'A click on a browser add-on',
         ],
         correctIndexes: [0, 2, 4],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": a schedule or a click starts the run. A skill holds the know-how, and permissions set the limits.',
+        explanation: 'Lesson "Four beats: start, look, think, do": a schedule or a click starts the run. A skill holds the know-how, and permissions set the limits.',
       },
       {
         id: 'ch17-q05', type: 'single',
@@ -219,7 +219,7 @@ window.CURRICULUM.push({
           'Give that part to a subagent of its own',
         ],
         correctIndexes: [3],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": a subagent takes a focused part of the job, such as sorting, so the main flow stays clean.',
+        explanation: 'Lesson "Four beats: start, look, think, do": a subagent takes a focused part of the job, such as sorting, so the main flow stays clean.',
       },
       {
         id: 'ch17-q06', type: 'multi',
@@ -288,7 +288,7 @@ window.CURRICULUM.push({
           'The message it sends at the end',
         ],
         correctIndexes: [0],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": the four beats are the spine of the kit. The other pieces follow from them.',
+        explanation: 'Lesson "Four beats: start, look, think, do": the four beats are the spine of the kit. The other pieces follow from them.',
       },
       {
         id: 'ch17-q12', type: 'single',
@@ -307,7 +307,7 @@ window.CURRICULUM.push({
           'The clock that starts it at 7am',
         ],
         correctIndexes: [0, 2],
-        explanation: 'Lesson "Anatomy of an Autonomous Agent": a calendar and your notes contain facts. The message is the Act beat, and the clock is the Trigger.',
+        explanation: 'Lesson "Four beats: start, look, think, do": a calendar and your notes contain facts. The message is the Act beat, and the clock is the Trigger.',
       },
       {
         id: 'ch17-q14', type: 'single',

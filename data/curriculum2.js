@@ -27,7 +27,7 @@ window.CURRICULUM.push(
 <span class="ts-ok">●</span> Write(reports/week-51.md)
 
 <span class="ts-ok">●</span> The report for week 51 is ready. 212 tickets, 9 more than last
-week. Most questions were about invoices.</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+week. Most questions were about invoices.</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>The full instructions are in the file. The report has the same form each week, and a colleague can run it when Nadia is on holiday.</p>
 <h3>Two ways to start a skill</h3>
 <ul>
@@ -35,7 +35,7 @@ week. Most questions were about invoices.</div><div class="term-shot-cap">Simula
   <li><strong>Claude:</strong> if your request fits the description of a skill, Claude can use it by itself. "Can you do the weekly numbers?" may be enough.</li>
 </ul>
 <h3>Skills that are already there</h3>
-<p>Claude Code brings some skills along, such as <code>/code-review</code>. Other commands, such as <code>/clear</code>, are part of the program and not skills. For you it makes no difference: you type both the same way. In older texts you may read about "custom commands" in <code>.claude/commands/</code>. Those files still work, and skills are the newer form.</p>
+<p>Claude Code brings some skills along, such as <code>/code-review</code> for people who write programs. Other commands, such as <code>/clear</code>, are part of the program and not skills. For you it makes no difference: you type both the same way. In older texts you may read about "custom commands" in <code>.claude/commands/</code>. Those files still work, and skills are the newer form.</p>
 <div class="callout"><strong>Common mistake.</strong> Sending out the result without reading it because "the skill always works". A skill makes the work even. It does not make it right. If the file is wrong, the report is wrong.</div>
 <p><strong>When not to use one:</strong> for a job you do once. Write a prompt. If you type it a third time, make it a skill.</p>`,
         check: {
@@ -51,7 +51,7 @@ week. Most questions were about invoices.</div><div class="term-shot-cap">Simula
         },
       },
       {
-        id: 'ch08-l02', title: 'Progressive Disclosure: Why Skills Beat Static Config', xpReward: 95, videos: [{"title": "What are skills?", "channel": "Claude", "url": "https://www.youtube.com/watch?v=bjdBVZa66oU"}],
+        id: 'ch08-l02', title: 'Which text goes where?', xpReward: 95, videos: [{"title": "What are skills?", "channel": "Claude", "url": "https://www.youtube.com/watch?v=bjdBVZa66oU"}],
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Only Pay for What You Use</h2>
@@ -78,14 +78,14 @@ week. Most questions were about invoices.</div><div class="term-shot-cap">Simula
   <li>Good: <code>description: Turn meeting notes into a list of actions with owner and date. Use when the user has notes from a meeting.</code></li>
 </ul>
 <p>Say what it does <em>and</em> when to use it.</p>
-<div class="callout"><strong>Common mistake.</strong> Putting a firm rule only in a skill. If the skill isn't used, Claude has never read the rule. "Never commit to main" or "never mention internal notes" must always be on the desk, so it goes in CLAUDE.md.</div>
+<div class="callout"><strong>Common mistake.</strong> Putting a firm rule only in a skill. If the skill isn't used, Claude has never read the rule. "Never send a reply without the ticket number" must always be on the desk, so it goes in CLAUDE.md.</div>
 <p><strong>When it hardly matters:</strong> if you have three short instructions. Leave them in CLAUDE.md, and make skills when the file no longer fits on a screen.</p>`,
         check: {
           question: 'You are sorting four instructions. Which one belongs in CLAUDE.md, and not in a skill?',
           options: [
-            'Never commit directly to main',
-            'How to write the release notes',
-            'The steps of a security review',
+            'Never send a reply without the ticket number',
+            'How to write the notes of a team meeting',
+            'The steps for checking a new contract',
             'The layout of the monthly report',
           ],
           correctIndex: 0,
@@ -147,7 +147,7 @@ in this folder. Show me the file.</code></pre>
         },
       },
       {
-        id: 'ch08-l04', title: 'Hook-based Skills', xpReward: 95, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
+        id: 'ch08-l04', title: 'A copy, every single time', xpReward: 95, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Things That Must Happen Every Time</h2>
@@ -167,7 +167,7 @@ in this folder. Show me the file.</code></pre>
 </ul>
 <p>There are more than 30, and the <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">documentation</a> lists them all.</p>
 <h3>Example: a sound when Claude is done</h3>
-<p>Hooks stand in a settings file: <code>.claude/settings.json</code> for one folder, or <code>~/.claude/settings.json</code> for all of yours. On Windows:</p>
+<p>Hooks stand in a settings file: <code>.claude/settings.json</code> for one folder, or <code>~/.claude/settings.json</code> for all of yours. It is written in <strong>JSON</strong>, a strict form in which programs store settings: braces, names in quotes, commas between the parts. You only need to recognise it. One missing comma breaks the file, so let Claude write it (Chapter 15 shows how to check it). On Windows:</p>
 <pre><code>{
   "hooks": {
     "Stop": [
@@ -181,15 +181,15 @@ in this folder. Show me the file.</code></pre>
 <p>On a Mac, the command is <code>afplay /System/Library/Sounds/Glass.aiff</code>. You don't have to write this yourself. Ask Claude: <code>Add a hook that plays a sound when you are done.</code></p>
 <h3>Only for some tools: the matcher</h3>
 <p>With tool moments such as <code>PreToolUse</code>, a field called <code>matcher</code> says for which tools the hook runs: <code>"matcher": "Edit|Write"</code> means only when Claude changes or creates a file. Leave it empty, and the hook runs for all tools. <code>Stop</code> has no matcher.</p>
-<p>Programmers use a <code>Stop</code> hook to run a <strong>linter</strong>, a small program that finds mistakes in code. Every time, not only when somebody thinks of it.</p>
+<p>The copy from the start of this lesson uses that matcher with <code>PreToolUse</code>: before Claude changes a file, the old version is copied. Every time, not only when somebody thinks of it.</p>
 <div class="callout"><strong>Common mistake.</strong> Copying a hook from the internet without understanding it. It runs on your computer, with your rights, without asking you. Let Claude explain it first.</div>
 <p><strong>When not to use it:</strong> for work that needs judgement, such as "check whether the tone is right". That is a job for a skill, or for you. Chapter 15 goes further into hooks.</p>
 <p><strong>Which hooks are switched on here?</strong> Type <code>/hooks</code>, and Claude Code shows you the list.</p>`,
         check: {
-          question: 'Your `/fix-bug` skill says "always run the linter". When you work without that skill, the linter never runs. What do you need?',
+          question: 'Your `/price-update` skill says "always keep a copy of the old file". When you work without that skill, no copy is made. What do you need?',
           options: [
             'The same line copied into each of your skills',
-            'A `Stop` hook that runs the linter when Claude is done',
+            'A hook that copies the file before each change',
             'Stronger wording in the skill, such as "ALWAYS"',
             'A second skill that reminds you to run the first one',
           ],
@@ -244,7 +244,7 @@ in this folder. Show me the file.</code></pre>
             'A new skill is private first, and the team sees it a week later',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Progressive Disclosure: Why Skills Beat Static Config": only names and descriptions are loaded at the start. That is why a large collection of skills costs very little.',
+          explanation: 'Lesson "Which text goes where?": only names and descriptions are loaded at the start. That is why a large collection of skills costs very little.',
         },
         {
           id: 'ch08-q03', type: 'single',
@@ -256,7 +256,7 @@ in this folder. Show me the file.</code></pre>
             'How to turn meeting notes into a list of actions',
           ],
           correctIndexes: [3],
-          explanation: 'Lesson "Progressive Disclosure: Why Skills Beat Static Config": you only need it when you have meeting notes. The other three matter all the time, so they stay in CLAUDE.md.',
+          explanation: 'Lesson "Which text goes where?": you only need it when you have meeting notes. The other three matter all the time, so they stay in CLAUDE.md.',
         },
         {
           id: 'ch08-q04', type: 'multi',
@@ -317,7 +317,7 @@ in this folder. Show me the file.</code></pre>
             'When a session begins (<code>SessionStart</code>)',
           ],
           correctIndexes: [1, 2, 4],
-          explanation: 'Lesson "Hook-based Skills": hooks follow what happens inside Claude Code itself. They do not see what other programs or other people do.',
+          explanation: 'Lesson "A copy, every single time": hooks follow what happens inside Claude Code itself. They do not see what other programs or other people do.',
         },
         {
           id: 'ch08-q09', type: 'single',
@@ -329,7 +329,7 @@ in this folder. Show me the file.</code></pre>
             'The <code>matcher</code> field, which filters on the tool name',
           ],
           correctIndexes: [3],
-          explanation: 'Lesson "Hook-based Skills": <code>matcher</code> says for which tools the hook runs. Leave it empty, and the hook runs for all of them.',
+          explanation: 'Lesson "A copy, every single time": <code>matcher</code> says for which tools the hook runs. Leave it empty, and the hook runs for all of them.',
         },
         {
           id: 'ch08-q10', type: 'single',
@@ -341,7 +341,7 @@ in this folder. Show me the file.</code></pre>
             'Answering a customer who asks an unusual question',
           ],
           correctIndexes: [2],
-          explanation: 'Lesson "Hook-based Skills": hooks are for checks that must happen every time, whatever the task is. Work that needs judgement belongs in a skill or a conversation.',
+          explanation: 'Lesson "A copy, every single time": hooks are for checks that must happen every time, whatever the task is. Work that needs judgement belongs in a skill or a conversation.',
         },
         {
           id: 'ch08-q11', type: 'single',
@@ -353,7 +353,7 @@ in this folder. Show me the file.</code></pre>
             'Ten files, all imported in CLAUDE.md',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Progressive Disclosure: Why Skills Beat Static Config": Claude loads ten short descriptions and the two skills you use. Each of the other setups loads all ten workflows.',
+          explanation: 'Lesson "Which text goes where?": Claude loads ten short descriptions and the two skills you use. Each of the other setups loads all ten workflows.',
         },
       ],
     },
@@ -493,12 +493,12 @@ Only the reply, ready to send. Save it in replies/.</code></pre>
           question: 'Your new skill does well on its first real task. On the second, you have to correct the tone. What next?',
           options: [
             'Add the tone rule to the skill, then test it again',
-            'Commit it now: one good run out of two is enough',
+            'Share it now: one good run out of two is enough',
             'Correct the tone by hand each time that you use it',
             'Delete the skill and start again from an empty file',
           ],
           correctIndex: 0,
-          explanation: 'A correction you make by hand belongs in the skill\'s quality criteria. Repeat until it runs cleanly, then commit it.',
+          explanation: 'A correction you make by hand belongs in the skill\'s quality criteria. Repeat until it runs without your help, then share it.',
         },
       },
       {
@@ -579,15 +579,15 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
       questionPool: [
         {
           id: 'ch09-q01', type: 'single',
-          prompt: 'What is the most common mistake when people build a skill?',
+          prompt: 'You want a skill for holiday requests, a job you have never done with Claude. A colleague says: "Just write the file now, that saves time." What is the risk?',
           options: [
-            'They test it on real tasks before they share it with the team',
-            'They write the skill before they have done the job with Claude',
-            'They write down what went wrong while they were trying it out',
-            'They write the skill in plain words, and not as a real program',
+            'Claude Code refuses a skill for a job that was never done by hand',
+            'The file describes the job as you imagine it, not as it really goes',
+            'The skill will work, but only for the person who wrote the file',
+            'The file gets too long, because Claude adds every case it can think of',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Walk Before You Codify": a skill made from imagination is a guess. Do the job with Claude a few times first, and you will know what the skill needs.',
+          explanation: 'Lesson "Walk Before You Codify": a skill made from imagination is a guess. Do the job with Claude a few times first, and your corrections tell you what the skill needs.',
         },
         {
           id: 'ch09-q02', type: 'multi',
@@ -617,12 +617,12 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
         },
         {
           id: 'ch09-q04', type: 'single',
-          prompt: 'How many manual runs does the lesson recommend before writing the skill file?',
+          prompt: 'You did a new job with Claude for the first time, and it went perfectly. Is it time to write the skill?',
           options: [
-            'At least 3 good runs, on real tasks',
-            'Just 1 good run, on a made-up task',
-            'About 20 runs, on the same example',
-            'None, if you describe the job very well',
+            'Not yet: do it on two more real tasks, and see what you correct',
+            'Yes: one perfect run shows that you have found the right prompt',
+            'Yes: Claude can invent some more examples while it writes the file',
+            'No: a job that goes well by hand does not need a skill at all',
           ],
           correctIndexes: [0],
           explanation: 'Lesson "Walk Before You Codify": one run can go well by luck. After three real tasks you have seen which corrections keep coming back.',
@@ -739,7 +739,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
   4. Sonnet    <span class="ts-dim">Most efficient for simpler tasks</span>
   5. Haiku     <span class="ts-dim">Fastest for quick answers</span>
 
-<span class="ts-dim">s to use this session only · enter to save · esc to cancel</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-dim">s to use this session only · enter to save · esc to cancel</span></div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p><em>You leave the Methodology Lab with a stack of skills under your arm. Dr. Priya Engelhardt, Head of AI Operations, is waiting at her console with her arms folded.</em></p>
 <p><em>"Claude Code starts almost everyone on ${FACTS[FACTS.defaultModelKey].name}. Most people never touch the dial, and use the big engine to fix a typo. The others take the cheapest one for everything, and do the work twice. I'm going to teach you to choose. Sit down."</em></p>
 <h3>Three engines for every day</h3>
@@ -805,7 +805,6 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
 <pre><code>claude -p "Summarise notes.md in five lines" --model haiku</code></pre>
 <h3>What about the size of the desk?</h3>
 <p>There is nothing to set. All current models have ${FACTS.opus.context} tokens. But look at the price: ${FACTS.haiku.name} costs five times as much for prompts over ${FACTS.haiku.longPromptThreshold} tokens. For one very long document it is not the bargain it seems.</p>
-<div class="callout"><strong>You may also see <code>ultracode</code>.</strong> With <code>/effort ultracode</code>, Claude splits a big job into many steps and helpers. That uses far more tokens. Leave it for later.</div>
 <div class="callout"><strong>Common mistake.</strong> Writing "use Haiku for this" in your prompt or in CLAUDE.md. That does not change the model of your session. Only <code>/model</code> or <code>--model</code> does.</div>
 <p><strong>When to leave the dials alone:</strong> if the answers are good and you are within your limit.</p>`,
         check: {
@@ -825,8 +824,8 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Where Your Money Goes</h2>
-<p>Priya shows last month's bill on the wall. "This team spent £4,200 on Claude Code. Half of it was avoidable. Let me show you why."</p>
-<p>With a subscription you don't get a bill like this one, but the same things use up your limit.</p>
+<p><strong>On a plan such as Pro or Max you pay in limit, not in money.</strong> You don't get a bill for each question, but every plan has a limit, and the habits in this lesson make it last longer. Teams that pay by use get a real bill.</p>
+<p>Priya shows such a bill on the wall. "This team spent $4,200 on Claude Code last month. Half of it was avoidable. Let me show you why."</p>
 <h3>The price of each engine</h3>
 <p>You pay per <strong>token</strong> (a piece of a word). <em>In</em> is what Claude reads, <em>out</em> is what it writes. Prices in dollars per million tokens:</p>
 <table>
@@ -857,7 +856,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
 </ul>
 <div class="callout"><strong>Common mistake.</strong> Keeping a session open over lunch "to save money". After a long break the discount is gone, and the whole old conversation counts in full. For a new job, a new session is cheaper.</div>
 <p><strong>When not to count tokens:</strong> if the job takes five minutes. Your own time costs more.</p>
-<p><em>For the technicians: the setting <code>${FACTS.cache.ttlSetting}</code> chooses between <code>5m</code> and <code>1h</code>. Storing for an hour costs more than storing for five minutes.</em></p>`,
+<p><em>For the technically curious: the setting <code>${FACTS.cache.ttlSetting}</code> chooses between <code>5m</code> and <code>1h</code>. Storing for an hour costs more than storing for five minutes.</em></p>`,
         check: {
           question: 'You have ten questions about the same large file. What is the cheapest way to ask them?',
           options: [
@@ -950,10 +949,15 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
       questionPool: [
         {
           id: 'ch10-q01', type: 'single',
-          prompt: 'You have a Pro, Max or Team plan and start Claude Code for the first time. Which model do you get?',
-          options: [FACTS.opus.name, FACTS.sonnet.name, FACTS.haiku.name, FACTS.fable.name],
-          correctIndexes: [['opus', 'sonnet', 'haiku', 'fable'].indexOf(FACTS.defaultModelKey)],
-          explanation: 'Lesson "Meet the Engines": you start on ' + FACTS[FACTS.defaultModelKey].name + ', unless your organisation has chosen something else. For simple work, you can switch to a cheaper model yourself.',
+          prompt: 'You never chose a model, and your company may have set its own start. How do you find out which one is answering you?',
+          options: [
+            'Type <code>/model</code>, and look which line has the tick',
+            'Ask it a hard question, and judge by the quality of the answer',
+            'Look at the price of your plan, because each plan has one model',
+            'Run <code>claude update</code>, because the newest one then answers',
+          ],
+          correctIndexes: [0],
+          explanation: 'Lesson "Meet the Engines": <code>/model</code> shows the list and the one you have now. The names change every few months, so look it up instead of learning it by heart.',
         },
         {
           id: 'ch10-q02', type: 'multi',
@@ -1159,7 +1163,7 @@ claude mcp add NAME -- COMMAND                   # a program on your computer</c
 <span class="ts-cy">&gt;</span> Use claude-docs: how do I give a session a name?
 
 <span class="ts-ok">●</span> Type /rename and the name inside a session, or start it with
-claude -n and the name.</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+claude -n and the name.</div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <h3>Where the connection is stored</h3>
 <ul>
   <li><strong>Only for you, in this folder:</strong> the normal case. It is written in <code>~/.claude.json</code> in your home folder.</li>
@@ -1568,7 +1572,7 @@ Northcliff and Delta.</code></pre>
         },
       },
       {
-        id: 'ch14-l04', title: 'Multi-Session Command Center', xpReward: 135, videos: [],
+        id: 'ch14-l04', title: 'Three jobs are running. Who needs you?', xpReward: 135, videos: [],
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Several Projects at Once</h2>
@@ -1868,7 +1872,7 @@ claude stop ID         # stop one</code></pre>
             'For small edits that you want to have finished quickly',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Multi-Session Command Center": a session has its own history, and you can steer it over a longer time. A subagent does one limited job and then stops.',
+          explanation: 'Lesson "Three jobs are running. Who needs you?": a session has its own history, and you can steer it over a longer time. A subagent does one limited job and then stops.',
         },
         {
           id: 'ch14-q11', type: 'multi',
@@ -1881,7 +1885,7 @@ claude stop ID         # stop one</code></pre>
             'Where somebody has to make a judgement call',
           ],
           correctIndexes: [1, 2, 4],
-          explanation: 'Lesson "Multi-Session Command Center": check what cannot be undone, what others build on, and what needs human judgement. Checking every small step only slows you down.',
+          explanation: 'Lesson "Three jobs are running. Who needs you?": check what cannot be undone, what others build on, and what needs human judgement. Checking every small step only slows you down.',
         },
       ],
     },
@@ -2391,7 +2395,7 @@ cat ~/.ssh/id_ed25519.pub | ssh anna@192.168.1.50 "mkdir -p ~/.ssh &amp;&amp; ca
         },
       },
       {
-        id: 'ch16-l03', title: 'Installing Node.js and Claude Code', xpReward: 125, videos: [],
+        id: 'ch16-l03', title: 'Set up Claude Code on the server', xpReward: 125, videos: [],
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Claude Code Moves In</h2>
@@ -2448,7 +2452,7 @@ outdated.md. I may lose this connection.
 <span class="ts-ok">●</span> I'll work through them and write each result to outdated.md.
 You can come back to this session at any time.
 
-<span class="ts-tmuxbar">[claude-work] 0:claude*                      "remote-box" 23:14</span></div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
+<span class="ts-tmuxbar">[claude-work] 0:claude*                      "remote-box" 23:14</span></div><div class="term-shot-cap">Simplified screen. Yours will look a little different.</div></div>
 <p>The bar at the bottom shows that you are in tmux. Now leave: press <kbd>Ctrl</kbd>+<kbd>B</kbd>, let go, then press <kbd>D</kbd> (for "detach"). Claude goes on. If the connection simply breaks, it goes on as well.</p>
 <p>Later, from any computer:</p>
 <pre><code>ssh remote-box
@@ -2745,7 +2749,7 @@ our three competitors</code></pre>
             'Use the app store of the home server',
           ],
           correctIndexes: [0],
-          explanation: 'Lesson "Installing Node.js and Claude Code": the native installer is best on most machines, but a Synology is a special system. There, take the <code>npm</code> way.',
+          explanation: 'Lesson "Set up Claude Code on the server": the native installer is best on most machines, but a Synology is a special system. There, take the <code>npm</code> way.',
         },
         {
           id: 'ch16-q05', type: 'single',
@@ -2757,7 +2761,7 @@ our three competitors</code></pre>
             'You add it to each prompt that you send from a script',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Installing Node.js and Claude Code": Claude Code finds the key under that name by itself. Never put a key in CLAUDE.md or in a prompt, because others may read those.',
+          explanation: 'Lesson "Set up Claude Code on the server": Claude Code finds the key under that name by itself. Never put a key in CLAUDE.md or in a prompt, because others may read those.',
         },
         {
           id: 'ch16-q06', type: 'multi',

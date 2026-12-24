@@ -60,25 +60,15 @@ try {
     const out = new Map();
     window.__voiceTap = (l) => { const k = l.voice + '\n' + l.text; if (!out.has(k)) out.set(k, l); };
     const dlg = () => document.querySelector('[data-typewriter]')?.closest('.dlg-card')?.parentElement;
-    // Talk to someone: a pending story scene plays to its last line, then is
-    // marked seen by hand (finishing it for real starts the elevator ride).
+    // Talk to someone: a pending story scene is closed and marked seen by hand
+    // (finishing it for real starts the elevator ride).
     const talk = (npc) => {
       for (let guard = 0; guard < 6; guard++) {
         const sceneId = T.pendingSceneFor(npc);
         T.openDialogue(npc);
         if (!T.isSceneActive()) { T.showHeroBeat(); T.closeDialogue(); return; }
-        // Once per answer: a beat with `replies` has a different next line for each.
-        const { beats, endLabel } = window.STORY_SCENES[sceneId];
-        const takes = Math.max(1, ...beats.map((b) => b.replies?.length || 1));
-        for (let take = 0; take < takes; take++) {
-          if (take) T.openDialogue(npc);
-          for (let i = 1; i < beats.length; i++) {
-            const c = dlg().querySelectorAll('.dlg-choice');
-            if (c[0].textContent === endLabel) break;   // beats with an unmet `when` are left out
-            c[Math.min(take, c.length - 1)].click();
-          }
-          dlg().querySelector('.dlg-close').click();
-        }
+        // Its lines were all collected by playAll below, in every version: only close it.
+        dlg().querySelector('.dlg-close').click();
         window.Story.markSceneSeen(sceneId);
         if (sceneId === 'mayaScene') window.Story.markSceneSeen('finale');
       }

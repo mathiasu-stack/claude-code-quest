@@ -350,7 +350,7 @@ window.STORY_LINES = {
     doneIntroByTier: {
       T4: '"Choose the model. Write down the reason. The reason is the part I read."',
       T5: '"Floor 4 is open. {pause}I have six files on this desk. I am crossing out the word client in all six, by hand."',
-      T7: '"Seven audits. Yours is the only one without a remark in red. {nod}Keep it that way."',
+      T7: '"Six files closed, one file open. {pause}The open one is yours. No remarks so far."',
     },
     afterNo: { doneIntroByTier: { T0: '"Seven audits. Six mistakes and one refusal. {pause}A refusal is not a mistake. I have written that down."' } },
   },
@@ -392,7 +392,7 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T5: '"You gave that card away, and you left it alone. Most people take it back after a minute. I counted."',
+      T5: '"Handing a card over is easy. Leaving it alone is the work. {pause}Most people take it back after a minute. I counted."',
       T7: '"I counted this morning. Eleven cards in to do, four active, two done. {nod}And they are not all hers any more."',
     },
     afterNo: { doneIntroByTier: { T0: '"Your card is in the last column. It doesn\'t say hired, it says done. {nod}That\'s the column that counts."' } },
@@ -409,8 +409,8 @@ window.STORY_LINES = {
       T5: '"Voss. Three settings files, one order. Learn the order. Then tell me what Claude may do, what it must ask, and what it may never do. In the file. Not in your own words."',
     },
     doneIntroByTier: {
-      T6: '"Allow: your list. Ask: your list. Deny: everything I would deny. Your file holds when I leave the room. I tested it."',
-      T7: '"Your file still holds. I check it every morning. {pause}One new rule: you may tell her no. Use it."',
+      T6: '"Allow, ask, deny. You know which is which when nobody is in the room. {pause}That is all I ask of anyone."',
+      T7: '"There is one new rule in the building. You may tell her no. {pause}It is under allow. Use it."',
     },
     afterNo: { doneIntroByTier: { T0: '"She asked. You denied it. {pause}The rule held. I have no remarks."' } },
   },
@@ -438,7 +438,7 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T7: '"Your note is still pinned up here. I asked a stranger to follow it. {nod}He got to the end."',
+      T7: '"I pinned a note up here, for whoever looks after that machine next. I asked a stranger to follow it. {nod}He got to the end."',
     },
   },
 

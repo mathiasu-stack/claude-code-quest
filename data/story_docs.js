@@ -137,7 +137,7 @@ window.STORY_DOCS = {
     title: 'HOUSE RULES, M.K., year 1',
     byTier: {
       T0: 'A yellowed page in a cheap frame. Three typed rules. The third one is in newer ink. Replies follow the files in templates. Cancellations go to #cx-escalations. Never mention internal-notes to a customer. Signed M.K. The pin holes say it has been moved many times.',
-      T3: 'The same three rules you put in your CLAUDE.md, word for word. Nadia\'s email said they were inherited. Year 1. But the third one is in newer ink.',
+      T3: 'The same three rules as in the CLAUDE.md chapter, word for word. Nadia\'s email said they were inherited. Year 1. But the third one is in newer ink.',
       T5: 'Two rules, so that a company could answer its mail without her. The third one came after Margo Fell.',
     },
   },

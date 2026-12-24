@@ -29,6 +29,10 @@ window.FACTS = {
             longPromptThreshold: '100K', longPriceIn: 0.50, longPriceOut: 2.50 },
   fable:  { name: 'Fable 5.2',  full: 'Claude Fable 5.2',  id: 'claude-fable-5-2',  alias: 'fable',  priceIn: 8,    priceOut: 40,   context: '1M' },
 
+  // "1M tokens is roughly 555k words on the current tokenizer", so about 1.8 tokens a word.
+  // https://platform.claude.com/docs/en/about-claude/models/overview
+  tokens: { perWord: 'a little under two tokens', wordsPerMillion: '555,000' },
+
   // Rounded cost ratios vs Haiku on short prompts (input price).
   ratio: { opusToHaiku: 40, sonnetToHaiku: 20, opusToSonnet: 2 },
 
