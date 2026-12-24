@@ -23,9 +23,9 @@ export const NPC_CASTING = {
   sarah:   { gltfAssetId: 'sarah',              fallbackAssetId: 'african_female' },   // own Gemini design, Tripo model, Mixamo rig (2026-12-24)
   // Elena: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
   elena:   { gltfAssetId: 'elena',              fallbackAssetId: 'western_female' },
-  raj:     { gltfAssetId: 'sasian_male',        fallbackAssetId: 'western_male' },
-  mei:     { gltfAssetId: 'easian_female',      fallbackAssetId: 'western_female' },
-  noor:    { gltfAssetId: 'hijab_female',       fallbackAssetId: 'sasian_female' },
+  raj:     { gltfAssetId: 'raj',                fallbackAssetId: 'sasian_male' },   // own Gemini design, Tripo model, Mixamo rig (2026-12-24)
+  mei:     { gltfAssetId: 'mei',                fallbackAssetId: 'easian_female' },
+  noor:    { gltfAssetId: 'noor',               fallbackAssetId: 'hijab_female' },   // own Gemini design, Tripo model, Mixamo rig (2026-12-24)
   ines:    { gltfAssetId: 'ines',               fallbackAssetId: null }, // child visitor — static Meshy mesh
   // FIN-03 — Maya: Gemini design, Tripo model, Mixamo rig (2026-12-23).
   maya:    { gltfAssetId: 'maya',               fallbackAssetId: 'western_female' },

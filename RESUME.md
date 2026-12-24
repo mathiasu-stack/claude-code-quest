@@ -8,6 +8,39 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## NOOR 3D MODEL (2026-12-24)
+
+Noor Ali has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\noor\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/noor.glb`, `noor_walk.glb`, `noor_run.glb`. Manifest: new entry `noor`.
+- `npcCasting.js`: `noor` uses it (fallback `hijab_female`, now worn only by the generic colleagues).
+- Reading glasses on a gold chain are real geometry, bound to the same bones as the blouse behind them.
+- Posture passes; gait fails 24 rows (raw Mixamo clips; Aisha and Kenji have 19), so no audit flags in her entry.
+- Revert: point the `noor` casting line back at `hijab_female` (fallback `sasian_female`), remove her manifest entry and the three files.
+
+## RAJ 3D MODEL (2026-12-24)
+
+Raj Patel has his own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\raj\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/raj.glb`, `raj_walk.glb`, `raj_run.glb`. Manifest: new entry `raj`.
+- `npcCasting.js`: `raj` uses it (fallback `sasian_male`, now worn only by the generic colleagues).
+- The round gold glasses are real geometry on the head bone, without lenses.
+- Posture passes; gait fails 15 rows (raw Mixamo clips, like Kenji's 19), so no audit flags in his entry.
+- Revert: point the `raj` casting line back at `sasian_male` (fallback `western_male`), remove his manifest entry and the three files.
+
+## MEI 3D MODEL (2026-12-24)
+
+Mei Chen has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:
+`D:\AI\characters\mei\` (`NOTES.md`, `build.sh`, `check\sheet.png`).
+
+- New: `play/assets/characters/mei.glb`, `mei_walk.glb`, `mei_run.glb`. Manifest: new entry `mei`.
+- `npcCasting.js`: `mei` uses it (fallback `easian_female`, now worn only by the generic colleagues).
+- The silver ear cuff on her left ear is real geometry on the head bone.
+- Posture passes; gait fails 19 rows (raw Mixamo clips, like Kenji's 19), so no audit flags in her entry.
+- Revert: point the `mei` casting line back at `easian_female` (fallback `western_female`), remove her manifest entry and the three files.
+
 ## SARAH 3D MODEL (2026-12-24)
 
 Sarah Chen has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:

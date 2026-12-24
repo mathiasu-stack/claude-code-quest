@@ -270,6 +270,17 @@
       "extraAnimations": ["priya_engelhardt_walk.glb", "priya_engelhardt_run.glb"]
     },
     {
+      "id": "noor",
+      "file": "noor.glb",
+      "available": true,
+      "tags": ["female", "hijab", "cardigan", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.39,-0.96,0.02], "forearm": [0.02,-0.98,0.24], "hand": [-0.07,-0.97,0.2]},
+      "walkArmSpread": {"walk":6,"run":2},
+      "clipSpeeds": {"walk": 1.56, "run": 4.06},
+      "extraAnimations": ["noor_walk.glb", "noor_run.glb"]
+    },
+    {
       "id": "aisha",
       "file": "aisha.glb",
       "available": true,
@@ -279,6 +290,28 @@
       "walkArmSpread": {"walk":4,"run":2},
       "clipSpeeds": {"walk": 1.57, "run": 4.10},
       "extraAnimations": ["aisha_walk.glb", "aisha_run.glb"]
+    },
+    {
+      "id": "raj",
+      "file": "raj.glb",
+      "available": true,
+      "tags": ["male", "south-asian", "beard", "glasses", "knit-vest", "bow-tie", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.27,-0.96,0.02], "forearm": [0.02,-0.98,0.22], "hand": [0.00,-0.97,0.18]},
+      "walkArmSpread": {"walk": 0, "run": 0},
+      "clipSpeeds": {"walk": 1.62, "run": 4.23},
+      "extraAnimations": ["raj_walk.glb", "raj_run.glb"]
+    },
+    {
+      "id": "mei",
+      "file": "mei.glb",
+      "available": true,
+      "tags": ["female", "east-asian", "red-jacket", "pixie-cut", "rigged"],
+      "scale": 1.0, "yOffset": 0.0, "ownArmMotion": true,
+      "idlePose": {"arm": [0.42,-0.96,0.02], "forearm": [-0.03,-0.98,0.24], "hand": [-0.05,-0.97,0.2]},
+      "walkArmSpread": {"walk":2,"run":0},
+      "clipSpeeds": {"walk": 1.65, "run": 4.31},
+      "extraAnimations": ["mei_walk.glb", "mei_run.glb"]
     },
     {
       "id": "kenji",
