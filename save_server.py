@@ -155,7 +155,9 @@ MAX_REQUEST = 16 * 1024 * 1024  # 16 MB total payload ceiling
 TTS_CACHE_DIR = os.path.join(PROJECT_ROOT, 'tts-cache')
 # Voice lines shipped with the game (made by scripts/tts/build-voice-pack.mjs):
 # the same <sha256>.mp3 names as the cache. They give copies without a voice
-# backend (the public NAS, the offline zip) the same voices as the dev PC.
+# backend (the public NAS, the offline zip) the same voices as the dev PC. The
+# game fetches these files itself, as static files, and asks /tts only for a line
+# that is not listed in index.json there.
 TTS_PACK_DIR = os.path.join(PROJECT_ROOT, 'play', 'assets', 'voices')
 TTS_MAX_TEXT = 800          # chars per line; long lines are rejected
 TTS_TIMEOUT = 15            # seconds for the Azure round-trip
@@ -859,6 +861,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    # This one line isn't in the pack and nothing here can make it: the browser
+    # speaks it and keeps asking for the next ones. 204, not 404, because it is
+    # an answer and not a fault: a 404 shows up as an error in the console.
+    def _send_no_line(self):
+        self.send_response(204)
+        self.send_header('Cache-Control', 'no-store')
+        self._send_cors()
+        self.end_headers()
+
     def _handle_tts(self):
         try:
             n = int(self.headers.get('Content-Length', '0') or '0')
@@ -906,9 +917,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         if not use_azure and not local_url:
             if os.path.isdir(TTS_PACK_DIR):
-                # This one line isn't in the pack: the browser speaks it and
-                # keeps asking for the next ones.
-                return self._send_json(404, {'ok': False, 'error': 'line not in the voice pack'})
+                return self._send_no_line()
             # Nothing at all → tell the client to use its built-in voices.
             return self._send_json(503, {'ok': False, 'error': 'tts not configured'})
 
@@ -952,10 +961,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return e.code, None
         except (urllib.error.URLError, TimeoutError, OSError):
             # Backend not running → same as unconfigured: the pack's lines
-            # still play (404 = only this one is missing), else browser voices.
-            code = 404 if os.path.isdir(TTS_PACK_DIR) else 503
-            self._send_json(code, {'ok': False, 'error': 'local tts unavailable'})
-            return code, None
+            # still play (204 = only this one is missing), else browser voices.
+            if os.path.isdir(TTS_PACK_DIR):
+                self._send_no_line()
+                return 204, None
+            self._send_json(503, {'ok': False, 'error': 'local tts unavailable'})
+            return 503, None
 
     def _azure_tts(self, key, region, voice, text):
         lang = '-'.join(voice.split('-')[:2])  # en-US-GuyNeural → en-US

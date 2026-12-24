@@ -24,8 +24,8 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
    line is the next step (gold); its second is somebody who asks for you (rose) or
    something optional (teal). Messages come under the card: --hud-b is its lower
    edge, measured in mountHud(). Room for a notch: --sa-*. */
-.play-view { --sa-t: env(safe-area-inset-top, 0px); --sa-l: env(safe-area-inset-left, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); }
-.play-view .hud-bar { position: absolute; z-index: 10; top: calc(12px + var(--sa-t)); left: calc(16px + var(--sa-l)); right: calc(16px + var(--sa-r)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.play-view { --hud-top: 12px; --sa-t: env(safe-area-inset-top, 0px); --sa-l: env(safe-area-inset-left, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); }
+.play-view .hud-bar { position: absolute; z-index: 10; top: calc(var(--hud-top) + var(--sa-t)); left: calc(16px + var(--sa-l)); right: calc(16px + var(--sa-r)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
 .play-view .hud-bar > * { position: static; flex: none; box-sizing: border-box; height: 38px; margin: 0; padding: 0 13px; display: flex; align-items: center; font-size: 13px; line-height: 1.2; letter-spacing: 0.01em; white-space: nowrap; pointer-events: auto; }
 .play-view .hud-bar > .play-back-btn { margin-right: auto; }
 .play-view .hud-bar > .play-audio-gear { width: 38px; padding: 0; justify-content: center; }
@@ -50,13 +50,15 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 
 /* A small window or a phone: icons and numbers instead of words, all in the one row. */
 @media (max-width: 1000px), (max-height: 560px) {
-  .play-view .hud-bar { top: calc(8px + var(--sa-t)); left: calc(8px + var(--sa-l)); right: calc(8px + var(--sa-r)); gap: 6px; }
+  .play-view { --hud-top: 8px; }
+  .play-view .hud-bar { left: calc(8px + var(--sa-l)); right: calc(8px + var(--sa-r)); gap: 6px; }
   .play-view .hud-bar > * { height: 44px; padding: 0 11px; font-size: 14px; }
   .play-view .hud-bar .hud-word, .play-view .play-normalcy .normalcy-label { display: none; }
   .play-view .hud-dash { display: inline; }
   .play-view .hud-bar > .play-back-btn { width: 44px; padding: 0; justify-content: center; margin: 0; }
   .play-view .hud-bar > .play-tier-badge { flex: 0 1 auto; min-width: 44px; margin-right: auto; }
-  .play-view .play-tier-badge .hud-value { overflow: hidden; text-overflow: ellipsis; }
+  /* "Senior Consultant" takes two short lines when the row is full. */
+  .play-view .play-tier-badge .hud-value { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.2; }
   .play-view .hud-bar > .play-audio-gear { width: 44px; }
   .play-view .play-badge-hud { gap: 6px; }
   .play-view .hud-bar > .play-normalcy { position: static; height: 44px; min-width: 44px; padding: 0 9px; justify-content: center; }
@@ -88,7 +90,7 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 .play-view .play-audio-panel .aud-note, .play-view .play-audio-panel .aud-credits,
 .play-view .play-audio-panel .aud-choice-btn { font-size: 12px; }
 /* Every message starts under the card, never on it. */
-.play-view .play-toast.play-toast { top: var(--hud-b, 124px); }
+.play-view .play-toast.play-toast { top: calc(var(--hud-top) + var(--sa-t) + var(--hud-b, 112px)); }
 .play-view:is(.play-busy, .st-open, .hud-tip) .play-toast-hint { visibility: hidden; transition: none; }
 .play-view .play-audio-panel { max-height: calc(100% - 72px); overflow-y: auto; z-index: 26; }
 .play-view .dlg-card { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; outline: none; }
@@ -253,13 +255,13 @@ export function mountHud({ host, canvas, dialogueEl, reduced }) {
   lift?.setAttribute('aria-label', 'Elevator');
 }
 
-// Where the row and the card end: messages start there (--hud-b).
+// How far below the top of the row the row and the card reach: messages start there (--hud-b).
 function watchTop() {
   sizes?.disconnect();
   const v = view, parts = [...v.querySelectorAll('.hud-bar, .hud-goal')];
   const measure = () => {
     const low = Math.max(0, ...parts.map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.bottom));
-    v.style.setProperty('--hud-b', `${Math.round(low - v.getBoundingClientRect().top) + 8}px`);
+    v.style.setProperty('--hud-b', `${Math.round(low - parts[0].getBoundingClientRect().top) + 8}px`);
   };
   sizes = new ResizeObserver(measure);
   for (const e of [v, ...parts]) sizes.observe(e);
@@ -389,6 +391,7 @@ export const announceGuide = (text) => say('guide', text);
 export function tagKeepOut() {
   const touch = document.body.dataset.ccqInput === 'touch';
   return ['play-back-btn', 'play-tier-badge', 'play-normalcy', 'play-badge-hud', 'play-audio-gear', 'hud-goal', ...(touch ? ['play-jump-btn', 'play-interact-btn', 'play-joystick', 'play-reset-view'] : [])]
-    .map((id) => document.getElementById(id)?.getBoundingClientRect())
+    .map((id) => document.getElementById(id)).concat(document.querySelector('.play-toast-hint.visible'))
+    .map((e) => e?.getBoundingClientRect())
     .filter((r) => r && r.width > 0);
 }

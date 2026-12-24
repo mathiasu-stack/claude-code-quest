@@ -398,6 +398,29 @@ export function renderToCanvas(mesh, canvas, onReady) {
 // `onReady` is called with the dataURL once an in-flight deferred render
 // finishes (so the dialogue card that prompted the request can swap its
 // emoji for the real face without waiting for the player to reopen).
+// The same picture, made in small steps, for the moment a conversation opens: this
+// second renderer needs its own shaders and copies of the pictures, 60 ms at once.
+export async function portraitSoon(mesh, id, onReady) {
+  if (id && cache.has(id)) { onReady(cache.get(id)); return; }
+  const pause = () => new Promise((r) => setTimeout(r, 20));
+  try {
+    await pause();
+    if (!mesh || mesh.userData?.rigPending || !ensureStudio()) return;
+    await pause();
+    const subject = cloneCharacter(mesh), maps = new Set();
+    subject.traverse((o) => {
+      if (o.isSprite) { o.visible = false; return; }
+      for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap']) if (m[k] && _textureReady(m[k])) maps.add(m[k]);
+    });
+    const from = performance.now(), mats = renderer.compile(subject, camera, studioScene);
+    while (performance.now() - from < 1500 && [...mats].some((m) => { const p = renderer.properties.get(m).currentProgram; return p && !p.isReady(); })) await pause();
+    for (const p of [...renderer.info.programs]) { p.getUniforms(); await pause(); }
+    for (const t of maps) { renderer.initTexture(t); await pause(); }
+  } catch { /* getPortrait below does it in one go */ }
+  const url = getPortrait(mesh, id, onReady);
+  if (url) onReady(url);
+}
+
 export function getPortrait(mesh, id, onReady) {
   if (id && cache.has(id)) return cache.get(id);
   if (!mesh || mesh.userData?.rigPending || !ensureStudio()) return null;   // still downloading: no picture of the stand-in

@@ -217,17 +217,15 @@ export function surfaceThemeFor(chapterId) {
 const _textures = new Map();   // file -> THREE.Texture | null (failed)
 const _pending = new Map();
 
+// What is really downloaded: a WebP of the same size, or half the size on low graphics.
+// (The .jpg next to it is the original. Made with D:\AI\game\beta\cycle-04\fix\loading, 2026-12-24.)
+const fileUrl = (file) => TEXTURE_DIR + file.replace('.jpg', isLowGraphics() ? '-512.webp' : '.webp');
+
 function loadFile(file) {
   if (_pending.has(file)) return _pending.get(file);
   const p = new Promise((resolve) => {
-    new THREE.TextureLoader().load(TEXTURE_DIR + file, (tex) => {
+    new THREE.TextureLoader().load(fileUrl(file), (tex) => {
       const low = isLowGraphics();
-      if (low && tex.image.width > 512) {
-        const c = document.createElement('canvas');
-        c.width = c.height = 512;
-        c.getContext('2d').drawImage(tex.image, 0, 0, 512, 512);
-        tex.image = c;
-      }
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.anisotropy = low ? 2 : 8;   // the renderer caps it to what the GPU has
@@ -252,7 +250,7 @@ export function preloadSurfaces(chapterIds) {
   }
   return Promise.all(surfaceNames(chapterIds).map(loadFile));
 }
-export const surfaceFiles = (chapterIds) => surfaceNames(chapterIds).map((f) => TEXTURE_DIR + f);
+export const surfaceFiles = (chapterIds) => surfaceNames(chapterIds).map(fileUrl);
 function surfaceNames(chapterIds) {
   const names = new Set();
   for (const t of chapterIds.map(surfaceThemeFor)) {

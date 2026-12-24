@@ -30,14 +30,15 @@ const VALID = new Set(['auto', 'high', 'low']);
 // What the sampler decided, in stages (0 = nothing wrong). Kept for this tab only:
 // a machine that was busy once shouldn't be branded slow forever, but a reload in
 // the same sitting starts where it left off instead of stuttering again.
-//   desktop   1 fewer pixels   2 + the sun's shadows stand still   3 Low
-//   touch     1..3 fewer pixels (TOUCH_RATIOS)                     4 Low
+//   desktop   1 fewer pixels   2 + the sun's shadows stand still   3 Low   4 Low + coarse
+//   touch     1..3 fewer pixels (TOUCH_RATIOS)                     4 Low   5 Low + coarse
 const STAGE_KEY = 'ccq_auto_stage';
 let _stage = 0;
 let _autoLow = false;
 const lowStage = () => (isMobile() ? 4 : 3);
+const COARSE = 0.7;   // pixels per CSS pixel when even Low is too slow (no working graphics card)
 function setStage(n, keep = true) {
-  _stage = Math.min(n, lowStage());
+  _stage = Math.min(n, lowStage() + 1);
   _autoLow = _stage >= lowStage();
   if (keep) try { if (_stage) sessionStorage.setItem(STAGE_KEY, String(_stage)); else sessionStorage.removeItem(STAGE_KEY); } catch {}
 }
@@ -92,6 +93,7 @@ export function wantsAntialias() {
 // any amount of geometry. Supersedes the copy in mobile.js.
 export function effectivePixelRatio() {
   const dpr = window.devicePixelRatio || 1;
+  if (autoStage() > lowStage()) return COARSE;
   // Touch screens are held close and have two or three pixels per CSS pixel:
   // 1.25 looked like stairs. Start at 2 and let the sampler below step it down
   // on a phone that drops frames. 'low' stays at the cheap setting.
@@ -122,7 +124,7 @@ const SOFTWARE_RENDERER = /swiftshader|basic render|llvmpipe|softpipe|software|m
 
 export function probeHardware() {
   if (getGraphicsMode() !== 'auto' || _autoLow) return null;
-  const giveUp = () => setStage(lowStage(), false);
+  const giveUp = (more = 0) => setStage(lowStage() + more, false);
   let canvas = null;
   let gl = null;
   try {
@@ -137,7 +139,7 @@ export function probeHardware() {
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
     if (name && SOFTWARE_RENDERER.test(name)) {
-      giveUp();
+      giveUp(1);
       return `software-renderer:${name}`;
     }
     // A machine reporting very few logical cores is usually a thin client or
@@ -195,7 +197,7 @@ export function holdSampler(on) { _hold = Math.max(0, _hold + (on ? 1 : -1)); _l
 export function noteFrame(nowMs) {
   const gap = nowMs - _last, first = !_last;
   _last = nowMs;
-  if (_autoLow || getGraphicsMode() !== 'auto') return 0;
+  if (_stage > lowStage() || getGraphicsMode() !== 'auto') return 0;
   if (!_from) _from = nowMs + WARMUP_MS;
   if (_hidden || document.hidden) { _hidden = document.hidden; return 0; }
   if (first || _hold || gap > PAUSE_MS || nowMs < _from || nowMs - gap < _quietUntil) return 0;
@@ -207,7 +209,7 @@ export function noteFrame(nowMs) {
   if (spike && !_doubt) { _doubt = true; return 0; }
   _doubt = false;
   const was = effectivePixelRatio();
-  setStage(avg > AWFUL_MS ? (isMobile() ? _stage + 2 : 3) : _stage + 1);
+  setStage(avg > AWFUL_MS && !_autoLow ? (isMobile() ? _stage + 2 : 3) : _stage + 1);
   // Skip notches this screen never had (one pixel per CSS pixel).
   while (_stage <= (isMobile() ? 3 : 1) && effectivePixelRatio() >= was) setStage(_stage + 1);
   _from = nowMs + SETTLE_MS;

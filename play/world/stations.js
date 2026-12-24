@@ -31,7 +31,6 @@ import * as RIGS2 from './stationRigs2.js';
 import * as RIGS3 from './stationRigs3.js';
 
 const RIGS = { ...RIGS1, ...RIGS2, ...RIGS3 };
-const NEAR = 22;            // metres: further away only the body of a station is drawn
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // {{opus}} and the like: model names from data/facts.js
 const rich = (s) => window.Practice.inline(String(s).replace(/\{\{(opus|sonnet|haiku|fable)\}\}/g, (_, m) => window.FACTS[m].name));
@@ -331,14 +330,8 @@ class Stations {
   // ── Every frame ───────────────────────────────────────────────────────────
   update(dt) {
     if (this.gone) return;
-    const f = this.ctx.floor(), p = this.ctx.player();
-    this.t += dt; const look = this.t > 0.3; if (look) this.t = 0;
-    for (const s of this.list) {
-      if (s.k.moving) s.k.update(dt);
-      if (!look || !p || s.job.floor !== f) continue;
-      const near = Math.hypot(p.position.x - s.job.at[0], p.position.z - s.job.at[1]) < NEAR;
-      if (s.k.ready.visible !== near) for (const m of s.k.parts) if (m.parent === s.g) m.visible = near;
-    }
+    // (Far stations need no simpler version: at rest world/batch.js draws them with the rest of the floor.)
+    for (const s of this.list) if (s.k.moving) s.k.update(dt);
     if (!this.cur) return;
     this._walk(dt); this._camera(dt);
   }

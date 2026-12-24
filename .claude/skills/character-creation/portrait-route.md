@@ -53,8 +53,13 @@ this file is the order of work and the traps.
 7. **Install**: `build.sh install` runs `shade_tex.py` (per-surface brightness: trousers about x0.68, hair about
    x1.22, deep skin about x0.80; pull saturated colours back to the portrait), exports at 1024, compresses and
    copies `<id>.glb`, `<id>_walk.glb`, `<id>_run.glb` into `play/assets/characters/`. Target under 1 MB.
+   Then make the light copy: `bash D:/AI/tools/gltf/character_lod_all.sh <game>/play/assets/characters <id>` writes
+   `<id>_lod.glb` (about 8,000 triangles for normal distance, 3,400 for far away; the game downloads this one first and
+   the original only for a close look on High, `play/characters/lod.js`). Run it again after every change to `<id>.glb`,
+   commit it with the model, and look at the character at 1.6, 5 and 15 m on Low graphics. Small separate pieces
+   (glasses, chain, studs) are kept whole by the script; check they are there.
 8. **Manifest**: `set_manifest.py '<idlePose json>' '<walkArmSpread json>' [walk m/s] [run m/s]` with the values
-   from `posture.mjs --tune <id>`: `ownArmMotion: true`, `extraAnimations`, `clipSpeeds`. Leave `gaitAudit` off
+   from `posture.mjs --tune <id>`: `ownArmMotion: true`, `extraAnimations`, `clipSpeeds`, `"lod": "<id>_lod.glb"`. Leave `gaitAudit` off
    (raw Mixamo clips fail 15 to 24 gait rows; the owner accepted that). Aim for an arm hang near 16°; 24° passes
    the audit but looks like holding the arms out.
 9. **Casting**: `npcCasting.js` → own model, the generic body as `fallbackAssetId`. In `play/play.js` remove any

@@ -20,7 +20,7 @@ export function clearBust(host) {
 // The picture is a sibling of the card, not a child: the card scrolls when it is
 // tall, and a scrolling box would cut the picture off at its top edge.
 //
-// `repaint(img)` may return another picture address to show instead: the shared
+// `repaint(img)` may return another picture address (or a promise of it) to show instead: the shared
 // portraits in this person's own colours.
 export function applyBust(portraitEl, file, onMissing, repaint) {
   const card = portraitEl?.closest('.dlg-card');
@@ -50,7 +50,11 @@ function place(host, card, file, onMissing, repaint) {
       painted = true;
       let url = null;
       try { url = repaint(img); } catch (e) { console.warn('[portraits] repaint failed:', e); }
-      if (url) { img.onload = show; img.src = url; return; }
+      if (url) {
+        const use = (u) => { img.onload = show; img.src = u; };
+        if (url.then) url.then(use, () => show()); else use(url);   // no recoloured one: the shared picture as it is
+        return;
+      }
     }
     img.classList.add('ready');
     // A phone held upright has no room for the picture beside the person: there

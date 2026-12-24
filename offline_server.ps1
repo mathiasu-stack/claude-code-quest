@@ -9,11 +9,10 @@
     two endpoints as save_server.py (read "Verified runs" there and "Server
     security model" in CLAUDE.md). They run one fixed Claude Code command for
     the game's own page on this computer. PowerShell handles the game's static payload
-    fine, but the Python server's /save (room editor) and /tts (neural
-    narration) endpoints are not reimplemented here. Both answer 503, which
-    the client already treats as "offline" — narration falls back to the
-    browser's built-in voices, exactly as it does on the live site when
-    Azure isn't configured.
+    fine, the recorded character voices included (play/assets/voices/*.mp3).
+    The Python server's /save (room editor) is not reimplemented here and
+    answers 503; /tts (making a voice for a line without a recording) answers
+    204, and the browser's built-in voice reads that line.
 
     Binds 127.0.0.1 via a plain TCP socket: no admin rights, no HttpListener
     URL reservation, and no Windows Firewall prompt. Needs PowerShell 3+
@@ -342,8 +341,11 @@ try {
     return
   }
   if ($method -eq 'POST') {
-    # /tts and /save are Python-server features; 503 is the client's
-    # documented "fall back to local voices / editor unavailable" path.
+    # The recorded voices are plain files (play/assets/voices), which the game
+    # fetches itself. It asks /tts only for a line without a recording; 204 = this
+    # server can't make one, so the browser speaks it.
+    if ($target -eq '/tts') { Send-Simple $stream '204 No Content' '' 'application/json'; return }
+    # /save (room editor) is a Python-server feature.
     Send-Simple $stream '503 Service Unavailable' '{"ok":false,"error":"offline"}' 'application/json'
     return
   }
@@ -469,7 +471,7 @@ $live = New-Object System.Collections.ArrayList
 # Shared by all requests: one verified run at a time, a cap per hour.
 $verify = [hashtable]::Synchronized(@{ Lock = (New-Object object); Starts = @(); PerHour = 20; TimeoutMs = 180000 })
 
-Write-Host "[offline_server] listening on 127.0.0.1:$Port | static root: $Root | no /save, no /tts"
+Write-Host "[offline_server] listening on 127.0.0.1:$Port | static root: $Root | voices from play/assets/voices, no /save"
 
 try {
   while ($true) {

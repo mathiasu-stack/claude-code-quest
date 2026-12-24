@@ -251,13 +251,16 @@ Agent reports, scripts and screenshots: `D:\AI\game\review\fix\<agent>\`. Asset 
   passed test no longer takes the pass back.
 - **Playbook board** lights only for a real pasted file: `Progress.hasPlaybookPiece/recordPlaybookPiece`, noted in
   ui/test.js after a hands-on answer. After a Quiz pass, pasting just the file in Hands-on adds the piece.
-- **Voice pack**: `play/assets/voices/<sha256(voice\ntext)>.mp3` (636 lines, 28 MB, tracked in git), served by /tts
-  before the cache when no Azure key is set; a line that isn't in it answers 404 and only that line uses the browser
-  voice. The NAS needs only `git pull` + a server restart. **After changing dialogue, names or casting run**
-  `node scripts/tts/build-voice-pack.mjs` (plays the whole story headless, asks Kokoro for new lines, deletes stale
-  ones). After changing VOICE_MAP add `--rebuild`.
+- **Voice pack**: `play/assets/voices/<sha256(voice\ntext)>.mp3` (925 lines, tracked in git) + `index.json`. Since 2026-12-25 the
+  game fetches them itself as static files (`play/audio/voice.js`), so they also play in the Windows copy without
+  Python; /tts is asked only for a line that is not listed (204 = "can't", the browser speaks it). **After changing
+  dialogue, names or voices run** `node scripts/tts/build-voice-pack.mjs` (`--dry-run` first): it plays the whole
+  story headless and records what changed. Who has which voice: `play/audio/voiceCast.js`. What it sounds like:
+  `VOICE_MAP` in `scripts/tts/kokoro_server.py`. Names and terms: `pronunciation.json`. Moods: `directions.json`.
+  The service on 8941 runs the copy in the main folder and is not used by the build.
 - **Scene voices**: scene beats now use their speaker's voice (`setSpeaker` / `voiceProfileByName` in play.js); all
-  scenes used one default voice before. Ines = Kokoro af_jessica raised x1.22 (`CHILD_RAISE`, ~260 Hz).
+  scenes used one default voice before. Ines = af_jessica moved away from the adult voices inside Kokoro (~240 Hz,
+  no pitch trick); a real child voice needs another engine.
 - **Azure cost check**: the whole game is 87,393 spoken characters. Free tier 500,000 a month; paid $15 per million.
 - **Stan redone from scratch** (Gemini 3-view sheet with the hero's sheet as style reference -> Tripo H3.5 -> Mixamo
   Walking/Running; D:\AI\characters\stan\v5, notes in LESSONS.md "stan v5"). Upright; holds the blue folder in his hand
@@ -2162,3 +2165,12 @@ one only when jumping while going backward; walking backward "moonwalks" -> back
   game model" route for any new look of an existing character.** First Tripo suit kept in final\old_tripo_exec_v1.
   clipSpeeds walk 1.55, run 4.05, walk_back 0.48, run_back 2.69. Tripo credits now 2570. Audit 213 findings, all
   posture/gait rows in the accepted categories (hero_exec posture 19, gait 31).
+
+## 2026-12-25 — nine-theme soundtrack (beta, UNCOMMITTED; nobody has listened to it yet)
+- `play/audio/themes.js` = the score as text (9 pieces, 216-240 s each, own key/tempo/chords/tunes) + `composeBar()`, pure, runs in
+  Node. `proceduralMusic.js` = synth voices + one-theme player. `musicDirector.js` = place, turns, saved position
+  (localStorage `ccq_music_pos`), Calm/Full/Off, cross-fades. `zoneConfig.musicRotation` = place → themes.
+- `musicPlaceNow()` in play.js is polled at 1 Hz in update(); update() stands still during a conversation, so the ending calls
+  `audio.musicPlace('finale')` itself. Voice lines duck the music (`AudioManager.duckForVoice`, called in voice.js).
+- `USE_SAMPLED_PIANO` in proceduralMusic.js: false drops the CC BY-SA piano (synth electric piano plays its notes). Owner to decide.
+- Checks and WAV previews: `D:\AI\game\beta\audio\fix-music\` (score.mjs, game.mjs, finale.mjs, wav\).

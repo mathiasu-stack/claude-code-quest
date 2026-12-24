@@ -5,6 +5,8 @@ import {
   isLowGraphics, wantsAntialias, effectivePixelRatio, noteFrame, noteLoadHitch, holdSampler, shadowsFrozen, isAutoDowngraded, setGraphicsMode, resetSampler, probeHardware,
 } from './lighting/quality.js';
 import { PostFxPipeline } from './postfx/composer.js';
+import './world/stillMatrices.js';
+import { Batcher } from './world/batch.js';
 import { DustMotes } from './lighting/dust-motes.js';
 import { buildSkyEnvTexture, disposeEnv } from './lighting/envProbe.js';
 import { audio } from './audio/AudioManager.js';
@@ -16,7 +18,6 @@ import {
   playClearanceChime, playAnomalySting, playFloorMChime, updateServerHum,
   playElevatorRide,
 } from './audio/procedural.js';
-import { musicForZone, procForZone } from './audio/zoneConfig.js';
 import { mountAudioSettings, unmountAudioSettings } from './audio/settings.js';
 import { startAmbience, stopAmbience, tickAmbience, applyStoryTierAudio } from './audio/ambience.js';
 import { speakLine, setVoiceEnabled, isVoiceEnabled } from './audio/voice.js';
@@ -31,7 +32,7 @@ import { unmountCustomization } from './characters/customization.js';
 import { playerRigId } from './characters/lookLadder.js';
 import { getAssetLoader } from './characters/assetLoader.js';
 import { makeGltfCharacter } from './characters/gltfCharacter.js';
-import { tickCharacters, manageShadows, lodReport } from './characters/lod.js';
+import { tickCharacters, manageShadows } from './characters/lod.js';
 import { resolveAssetForCharacter, CAST_OVERRIDES } from './characters/npcCasting.js';
 import { createLoadingOverlay } from './characters/loadingOverlay.js';
 import { PRIO, busy as modelsLoading, trackItem } from './loadQueue.js';
@@ -90,14 +91,14 @@ import { mountLessonOverlay, unmountLessonOverlay, restoreLessonOverlay, closeOr
 import { buildReceptionWindows, buildLibraryArchedWindow, buildReceptionHallway } from './world/depth.js';
 import { createGarden } from './world/garden.js';
 import { buildPlayerDesk, DESK_FOOTPRINT } from './world/playerDesk.js';
-import { PLAY_AREA } from './world/gardenLayout.js';
+import { PLAY_AREA, GARDEN } from './world/gardenLayout.js';
 import { createStations } from './world/stations.js';
 import { Wayfinder, clearSight } from './world/wayfinding.js';
 import { TimeOfDay } from './world/timeOfDay.js';
 import { LiveAgents, AMBIENT_IDENTITIES } from './world/liveAgents.js';
 import { NameTagSystem, showSpeechBubble, nameTagHeight } from './ui/nameTags.js';
 import { openPlanModeExercise, isPlanModeOpen } from './ui/planModeExercise.js';
-import { getPortrait } from './ui/portraitStudio.js';
+import { portraitSoon } from './ui/portraitStudio.js';
 import { applyBust, clearBust } from './ui/bustPortraits.js';
 import { setCrowdRoster, tintPortrait } from './characters/crowdLooks.js';
 import { createDialogueCamera } from './ui/dialogueCamera.js';
@@ -313,7 +314,7 @@ const ZONE_COUNT = 16;
 // Floor M's lighting zone — deliberately past the 0..15 chapter zones so it
 // gets its own identity preset (zone-presets.js FLOORM_PRESET) instead of
 // inheriting reception's. Out-of-range consumers all fall back safely:
-// getSkyPresetForZone(16) → RECEPTION sky, procForZone(16) → 'reception'
+// getSkyPresetForZone(16) → RECEPTION sky, music → musicPlaceNow()
 // (music is stopped on Floor M anyway), ambienceBedForZone(16) → 'office'.
 const FLOOR_M_ZONE = 16;
 const ZONE_BOUNDS = Array.from({ length: ZONE_COUNT }, (_, i) => ({
@@ -838,6 +839,7 @@ const _camRayOrigin = new THREE.Vector3();
 const _camCeilProbe = new THREE.Vector3();
 let ceremony = null;
 let garden = null;   // the Prompt Garden (world/garden.js)
+let batcher = null;    // draws what stands still in a few big pieces (world/batch.js)
 let stations = null;   // one hands-on station per chapter room (world/stations.js)
 let playerDesk = null;   // the player's own desk in the lobby (world/playerDesk.js)
 let player, npcMeshes = [];
@@ -2428,7 +2430,7 @@ function registerRoomBuilders() {
   registerRoomBuilder('elevator', (pos, rotY, args, ctx) => {
     try {
       const elev = buildElevator(ctx.scene, { mobile: isLowGraphics() });
-      if (elev?.tick) ctx.decoTickers.push((dt, now) => elev.tick(dt, now));
+      if (elev?.tick) { const t = (dt, now) => elev.tick(dt, now); t.everywhere = true; ctx.decoTickers.push(t); }
       elevatorRef = elev;
     } catch (e) { console.warn('elevator failed', e); }
     return null;
@@ -3120,7 +3122,8 @@ function officeChapterIds(floorIdx) {
   return (window.CURRICULUM || []).slice(first, first + CHAPTERS_PER_FLOOR).map((c) => c.id);
 }
 
-function buildFloorOffice(floorIdx) {
+// rest(): asked between pieces of work (pacer); false: the player left.
+async function buildFloorOffice(floorIdx, rest) {
   const y0 = floorBaseY(floorIdx);
   const wallH = FLOOR_OFFICE_WALL_H;
   const H = FLOOR_OFFICE_HALF;     // shorthand
@@ -3279,13 +3282,16 @@ function buildFloorOffice(floorIdx) {
   addBox(0.34, 0.16, span,  coveInset, coveY, 0, coveLipMat);
   addBox(0.12, 0.06, span,  coveInset - 0.02, glowY, 0, coveGlowMat);
 
+  if (!await rest()) return;
   surfaces.dress(scene, {
     floor: floorIdx, y0, wallH, wallT: WALL_T,
     windows: WIN_OFFSETS.map((at) => ({ at, w: WIN_W, bottom: SILL_TOP, top: HEAD_BOT, mullion: 0.06 })),
   });
 
+  if (!await rest()) return;
   // Distant skyline so the new windows look onto a city, not the void.
   buildOfficeSkyline(floorIdx);
+  if (!await rest()) return;
 
   // Internal walls are now per-floor and live in data/rooms.js as
   // `wall` entries under each office_floor{N} room. That lets each
@@ -3308,7 +3314,8 @@ function buildFloorOffice(floorIdx) {
   // floor-relative.
   const room = window.ROOM_BY_ID && window.ROOM_BY_ID(`office_floor${floorIdx}`);
   if (room) {
-    loadRoom(scene, room, { scene, decoTickers, yOffset: y0, onLate: latePlaced(scene) });
+    await loadRoom(scene, room, { scene, decoTickers, yOffset: y0, onLate: latePlaced(scene), rest });
+    if (!await rest()) return;
     dressPartitions(scene, { chapterId: officeChapterIds(floorIdx)[0], entries: room.objects.filter((o) => o.type === 'wall'), y0, floor: floorIdx });
   }
 
@@ -3332,11 +3339,12 @@ function buildFloorOffice(floorIdx) {
     chSign.userData.floor = floorIdx;
     scene.add(chSign);
   }
-  entranceSigns(scene, floorIdx, y0, wallH);
-  floorMarks(scene, floorIdx, y0);
-  buildDirectory(scene, floorIdx, y0, floorThemeName);
-  buildArrival(scene, floorIdx, y0, floorThemeName);
-  if (floorIdx === 4) dressBoardroom(scene, y0, floorThemeName);
+  for (const piece of [() => entranceSigns(scene, floorIdx, y0, wallH), () => floorMarks(scene, floorIdx, y0),
+    () => buildDirectory(scene, floorIdx, y0, floorThemeName), () => buildArrival(scene, floorIdx, y0, floorThemeName),
+    () => { if (floorIdx === 4) dressBoardroom(scene, y0, floorThemeName); }]) {
+    if (!await rest()) return;
+    piece();
+  }
 }
 
 // Compute the override XZ position for a chapter-5+ NPC, placing it in
@@ -3362,6 +3370,21 @@ function floorOfficePositionForNPC(npcDef) {
 // Iterate scene and toggle visibility based on userData.floor.
 // Skip cross-floor objects (and their descendants).
 function applyFloorVisibility() {
+  showOnlyFloor();
+  freeOtherFloors();
+  // Re-hide locked collectibles (option 1) after the floor cull re-shows them.
+  try { tickReadableNotes(); } catch {}
+}
+// Low: the small lamps are off (the lift cab, table lamps, the halo under the lobby
+// roof). Every lamp costs every pixel, and these light a metre or two of floor.
+let _lampsOff = [];
+function smallLamps(on) {
+  if (on) { for (const o of _lampsOff) o.visible = true; _lampsOff = []; return; }
+  const kept = new Set([...(lighting?.pool.point || []), ...(lighting?.pool.spot || [])].map((s) => s.light));
+  scene.traverseVisible((o) => { if (o.isPointLight && o.distance > 0 && o.distance <= 10 && !kept.has(o)) { o.visible = false; _lampsOff.push(o); } });
+}
+let _shownFloor = 1;   // what is visible just now: readyFloor looks at a floor before the player is there
+function showOnlyFloor() {
   scene.traverse((obj) => {
     if (obj === scene) return;
     if (isCrossFloor(obj)) return;
@@ -3369,8 +3392,10 @@ function applyFloorVisibility() {
     if (f === undefined) return;
     obj.visible = (f === currentFloor);
   });
-  // Re-hide locked collectibles (option 1) after the floor cull re-shows them.
-  try { tickReadableNotes(); } catch {}
+  _shownFloor = currentFloor;
+  // Whole pieces of the other floors: not even their places are worked out.
+  for (const o of scene.children) if (o.userData.floor !== undefined && !o.userData.crossFloor && !o.isLight) o.matrixWorldAutoUpdate = o.userData.floor === currentFloor;
+  if (isLowGraphics() && currentFloor !== FLOOR_M_INDEX) smallLamps(false);
 }
 
 // Register AABBs for the chest-height+ static furniture so the player
@@ -3417,7 +3442,7 @@ function latePlaced(target) {
     if (_building) { show(); return; }   // the end of buildWorld makes the colliders and walls once
     // On screen as soon as its shaders are ready, not one long frame earlier.
     node.traverse((o) => { o.visible = false; });
-    warmShaders(node, target).then(() => { if (scene === target) show(); });
+    warmShaders(node, target).then(() => { if (scene === target) { show(); batcher?.note(node.userData.floor || 1); markLate(node); } });
     // One model can place twenty pieces: rebuild once for all of them.
     clearTimeout(_lateTimer);
     _lateTimer = setTimeout(() => {
@@ -4592,6 +4617,7 @@ function spawnNPC(npcDef) {
 // stand-in out of sight until it is here (or can't be loaded), so nobody
 // changes from a box figure into a person in front of the player.
 const RIG_NEAR_M = 12;   // the reception around the start; the library is farther
+const RIG_FLOOR_M = 22;  // farther than this nobody is fetched yet: several seconds of walking away
 function awaitRig(mesh) {
   if (!mesh.userData.rigPending) return;
   const hidden = new THREE.Group();
@@ -4599,13 +4625,15 @@ function awaitRig(mesh) {
   hidden.name = 'waiting-for-rig';
   while (mesh.children.length) hidden.add(mesh.children[0]);
   mesh.add(hidden);
-  const near = isNearPlayer(mesh);
-  if (near || !onThriftyLine()) gltfAssetLoader.request(mesh.userData.rigPending, near ? PRIO.NEAR : PRIO.FLOOR);
+  requestRig(mesh);
 }
-function isNearPlayer(mesh) {
+function requestRig(mesh) {
+  if (isNearPlayer(mesh)) gltfAssetLoader?.request(mesh.userData.rigPending, PRIO.NEAR);
+  else if (!onThriftyLine() && isNearPlayer(mesh, RIG_FLOOR_M)) gltfAssetLoader?.request(mesh.userData.rigPending, PRIO.FLOOR);
+}
+function isNearPlayer(mesh, reach = onThriftyLine() ? RIG_NEAR_M * 1.8 : RIG_NEAR_M) {   // nothing else loads by itself on such a line
   if ((mesh.userData.floor || 1) !== currentFloor) return false;
   const p = player?.position;
-  const reach = onThriftyLine() ? RIG_NEAR_M * 1.8 : RIG_NEAR_M;   // nothing else loads by itself there
   return !p || Math.hypot(p.x - mesh.position.x, p.z - mesh.position.z) < reach;
 }
 // The player asked their browser to save data, or the line is very slow: load
@@ -4620,7 +4648,7 @@ function tickPendingRigs(nowMs) {
   if (nowMs < _rigTickAt) return;
   _rigTickAt = nowMs + 1000;
   for (const m of npcMeshes) {
-    if (m.userData.rigPending && isNearPlayer(m)) gltfAssetLoader?.request(m.userData.rigPending, PRIO.NEAR);
+    if (m.userData.rigPending) requestRig(m);
   }
 }
 // A rig is here. Its pictures and shaders go to the graphics card first, then
@@ -4631,6 +4659,7 @@ function tickPendingRigs(nowMs) {
 function warmShaders(what, target = scene) {
   const r = renderer;
   let mats;
+  what.traverse?.((o) => { onePass(o); smallPictures(o); });
   // High graphics draws into a buffer, which needs its own version of each shader.
   const was = r.getRenderTarget();
   try { r.setRenderTarget(postfx?.composer?.renderTarget1 || null); mats = r.compile(what, camera, target); }
@@ -4652,7 +4681,9 @@ async function rigArrived(id) {
   if (gltf) {
     try {
       noteLoadHitch();
-      gltf.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) if (m.map) renderer.initTexture(m.map); });
+      const maps = new Set(), rest = pacer(() => scene !== target);
+      gltf.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) if (m.map) maps.add(m.map); });
+      for (const t of maps) { renderer.initTexture(t); if (!await rest()) return; }
       const ready = warmShaders(gltf.scene, target);
       await Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]);
     } catch (e) { console.warn('[play] rig warm-up skipped:', e); }
@@ -4672,6 +4703,7 @@ async function rigArrived(id) {
 // props re-applied) and preserves the live transform so wanderers
 // don't snap back to their roster spot. Triggered per-asset via
 // assetLoader.onAssetResolved.
+let _moreUpgrades = false;
 function upgradeProceduralNpcs() {
   if (!scene || !gltfAssetLoader) return;
   let swapped = 0;
@@ -4686,7 +4718,8 @@ function upgradeProceduralNpcs() {
     }
     // Ambient liveAgents bodies aren't spawnNPC products (no _isNpc);
     // liveAgents.upgradeAmbients() below handles them.
-    if (ud.gltfChar || !ud._isNpc || !ud.npc) continue;
+    if (ud.gltfChar || !ud._isNpc || !ud.npc || ud._noUpgrade) continue;
+    if (swapped) { _moreUpgrades = true; break; }   // one body per frame: building one takes some ms
     const assetId = resolveAssetForCharacter(ud.npc.id, gltfAssetLoader);
     if (!assetId || !gltfAssetLoader.getResolved(assetId)) continue;
     const pos = mesh.position.clone();
@@ -4701,6 +4734,7 @@ function upgradeProceduralNpcs() {
       // Respawn failed — put the procedural body back rather than
       // losing the NPC entirely.
       console.warn(`[play] NPC upgrade respawn failed for ${ud.npc.id}:`, err);
+      ud._noUpgrade = true;
       scene.add(mesh);
       npcMeshes.push(mesh);
       continue;
@@ -4709,13 +4743,18 @@ function upgradeProceduralNpcs() {
     fresh.position.copy(pos);
     fresh.rotation.y = rotY;
     fresh.visible = visible;
+    markLate(fresh);
     swapped += 1;
   }
   if (liveAgents) {
-    swapped += liveAgents.upgradeAmbients();
+    if (!swapped && (swapped = liveAgents.upgradeAmbients((look) => {
+      const id = look._gltfAsset || (look._id && resolveAssetForCharacter(look._id, gltfAssetLoader));
+      return !!id && !!gltfAssetLoader.getResolved(id);
+    }))) _moreUpgrades = true;
     // Routine driver holds mesh refs by id — refresh them after any swap.
     if (swapped) liveAgents.reindex();
   }
+  if (_moreUpgrades) { _moreUpgrades = false; const target = scene; requestAnimationFrame(() => { if (scene === target) upgradeProceduralNpcs(); }); }
   if (swapped) console.info(`[play] upgraded ${swapped} NPC(s) from procedural to GLTF`);
 }
 
@@ -4779,11 +4818,11 @@ async function _restoreSavedFloor() {
 // first instead of building the floor twice.
 let _floorLoad = null;   // { scene, floor, promise }
 function loadFloor(f) {
-  if (loadedFloors.has(f)) return Promise.resolve(loadedFloors);
+  if (loadedFloors.has(f) && !(needsWarm(f) && f !== currentFloor)) return Promise.resolve(loadedFloors);
   if (_floorLoad && _floorLoad.scene === scene && _floorLoad.floor === f) return _floorLoad.promise;
   const job = { scene, floor: f, promise: null };
   _floorLoad = job;
-  job.promise = _loadFloor(f).finally(() => { if (_floorLoad === job) _floorLoad = null; });
+  job.promise = (loadedFloors.has(f) ? _wakeFloor(f) : _loadFloor(f)).finally(() => { if (_floorLoad === job) _floorLoad = null; });
   return job.promise;
 }
 // Every model floor `f` needs: its furniture and the people who work there.
@@ -4800,10 +4839,17 @@ function nextPaint() {
   return new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 100); });
 }
 
+// The first visit to a floor, behind the loading card: in small pieces, so the card
+// keeps moving, with nothing left over for the first picture of the new floor.
+let _covered = 0;   // > 0: the 3D view is behind a card, so loop() draws nothing
+let _dark = false;  // the same for the lift ride, until the player stands on the new floor
 async function _loadFloor(f) {
-  const target = scene;
+  const target = scene, first = decoTickers.length;
   const overlay = createLoadingOverlay();
   overlay.show(f === FLOOR_M_INDEX ? 'Going down' : `Loading floor ${f}, ${floorThemeName(f)}`);
+  holdSampler(true);
+  const rest = pacer(() => scene !== target);
+  const cover = setTimeout(() => { _covered++; }, reducedMotion() ? 50 : 350);   // once the card has faded in
   try {
     // The people and furniture of this floor are often here already (they load
     // while the floor before it is played). After 15 s the floor opens anyway
@@ -4834,15 +4880,17 @@ async function _loadFloor(f) {
       overlay.setMessage(`Building floor ${f}, ${floorThemeName(f)}`);
       await nextPaint();
       if (scene !== target) return loadedFloors;
-      buildFloorOffice(f);
-      stations?.build(f);
+      await buildFloorOffice(f, rest);
+      if (scene !== target) return loadedFloors;
+      await stations?.build(f, rest);
       // Furniture that is already here is placed in the next moment: open the
       // floor with it in place and solid.
       await new Promise((r) => setTimeout(r, 0));
       if (scene !== target) return loadedFloors;
       rebuildColliders();
     }
-    spawnNPCsForFloor(f);
+    for (const def of npcDefsForFloor(f)) { spawnNPC(def); if (!await rest()) return loadedFloors; }
+    for (const t of decoTickers.slice(first)) t.floor ??= f;
     // Collectible notes on this floor were just built by loadRoom —
     // the interactable wipe already happened (buildWorld), so they
     // can register immediately.
@@ -4851,12 +4899,77 @@ async function _loadFloor(f) {
     // that the camera-occlusion path needs to know about.
     refreshCameraWalls();
     loadedFloors.add(f);
+    // (While the office itself is starting, start() does this for the floor it opens on.)
+    if (!_startOverlay) { overlay.setMessage('Almost there'); await readyFloor(f, rest); }
   } catch (err) {
     console.warn(`[play] loadFloor(${f}) failed:`, err);
   } finally {
+    clearTimeout(cover); _covered = 0;
+    holdSampler(false);
     overlay.hide();
   }
   return loadedFloors;
+}
+
+// A floor that was here before (freeOtherFloors): only the graphics card has to catch up.
+async function _wakeFloor(f) {
+  const target = scene, overlay = createLoadingOverlay();
+  const late = setTimeout(() => overlay.show(`Floor ${f}, ${floorThemeName(f)}`), 500);
+  holdSampler(true); _covered++;
+  try { await readyFloor(f, pacer(() => scene !== target)); }
+  catch (err) { console.warn(`[play] floor ${f} not prepared:`, err); }
+  finally { clearTimeout(late); _covered = 0; holdSampler(false); overlay.hide(); }
+  return loadedFloors;
+}
+
+// Everything floor `f` needs on the graphics card, before it is shown: the things
+// that stand still in big pieces, the shaders under its own lights, pictures, shapes.
+async function readyFloor(f, rest) {
+  if (!scene || !renderer) return;
+  const was = currentFloor;
+  currentFloor = f;
+  // The number of lights is part of every shader: exactly those of that floor. Nothing
+  // is drawn until the player is there (_covered, _dark), so the old floor never sees them.
+  if (lighting) lighting.applyPreset(currentZoneIndex());
+  showOnlyFloor();
+  currentFloor = was;
+  if (!batcher?.floors.has(f)) await batcher?.bake(f, rest);
+  if (!await rest()) return;
+  await warmDrawn(drawnNow(f), () => !scene, f);
+  _cold.delete(f); _late.delete(f);
+}
+
+// ── Floors nobody is on ─────────────────────────────────────────────────────
+// Their pictures and shapes leave the graphics card a while after the player has
+// gone; the objects themselves stay, so nothing is downloaded or built again.
+// What this floor also uses (shared models, wood, letters) is left alone.
+const _cold = new Set(), _late = new Set();
+// Something came to a floor while nobody was there: the next ride prepares it.
+function markLate(o) { const f = o.userData.floor; if (f && f !== currentFloor && loadedFloors.has(f)) _late.add(f); }
+const needsWarm = (f) => _cold.has(f) || _late.has(f);
+let _freeTimer = 0;
+function freeOtherFloors() {
+  clearTimeout(_freeTimer);
+  const target = scene, here = currentFloor;
+  _freeTimer = setTimeout(async () => {
+    const stop = () => scene !== target || currentFloor !== here || _covered > 0 || !!_floorLoad;
+    if (!renderer || stop()) return;
+    const rest = pacer(stop), keep = new Set();
+    const things = (o, act) => {
+      if (o.geometry) act(o.geometry);
+      if (o.isInstancedMesh) act(o);
+      for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture && !m[k].isRenderTargetTexture) act(m[k]);
+    };
+    for (const o of scene.children) if (o.userData.floor === undefined || o.userData.floor === here || o.userData.crossFloor) o.traverse((q) => things(q, (r) => keep.add(r)));
+    for (const f of loadedFloors) {
+      if (f === here || _cold.has(f)) continue;
+      const gone = new Set();
+      for (const o of scene.children) if (o.userData.floor === f && !o.userData.crossFloor) o.traverse((q) => things(q, (r) => { if (!keep.has(r)) gone.add(r); }));
+      if (!await rest()) return;
+      _cold.add(f);
+      for (const r of gone) { r.dispose(); if (!await rest()) return; }
+    }
+  }, isLowGraphics() ? 4000 : 12000);
 }
 
 // ONE rule for which meshes stop the chase camera (both wall sweeps use it).
@@ -6113,6 +6226,8 @@ const FINALE_BUBBLE_ALIAS = {
   engelhardt: ['fin-engelhardt'],
   sam:   ['fin-sam'],
 };
+// Three of them teach upstairs: their name (and so their voice) when no stand-in is there.
+const FINALE_MENTORS = { engelhardt: 'ch10-l01', sam: 'ch14-l01', rena: 'ch15-l01' };
 const FINALE_CAST = ['fin-elena', 'fin-rena', 'fin-maya', 'fin-engelhardt', 'fin-sam'];
 const STORY_MENTORS_CAST = (lessonId) => {
   const { first, last, role, portrait, rig } = STORY_MENTORS[lessonId];
@@ -6149,7 +6264,8 @@ function finaleStage() {
     // The spoken lines, one at a time in the dialogue box. done(true): the player closed it.
     runLines: (lines, done) => {
       const beats = lines.map(({ npc, text, action }) => {
-        const n = _findNpcMesh(_finaleId(npc))?.userData?.npc || NPCS.find(x => x.id === npc) || { name: npc, role: '', portrait: '' };
+        const n = _findNpcMesh(_finaleId(npc))?.userData?.npc || NPCS.find(x => x.id === npc)
+          || (FINALE_MENTORS[npc] ? STORY_MENTORS_CAST(FINALE_MENTORS[npc]) : { name: npc, role: '', portrait: '' });
         return { speaker: { name: n.name, role: n.role, portrait: n.portrait }, text, action };
       });
       if (!runScene({ id: 'finale', endLabel: 'Continue →', beats }, { pitch: 1, onComplete: () => done(false), onAbort: () => done(true) })) done(false);
@@ -6201,6 +6317,8 @@ let _finaleComing = false;
 // yes: the ceremony follows; no: Linda and the letters (scene `finaleNo`).
 // `here`: the player said yes later, to Maya in the lobby: no ride, no reunion.
 async function _startFinaleChain(yes = true, here = false) {
+  _musicEnding = true;
+  try { audio.musicPlace('finale'); } catch {}   // now: the poll in update() waits while a scene runs
   if (here) { _finaleComing = true; document.getElementById('play-fade')?.classList.add('opaque'); inputLocked = true; }
   // Land two steps from Ines's chair, looking at her. Consumed by
   // spawnPlayerOnFloor inside the ride below (under the fade, so no teleport).
@@ -6268,6 +6386,7 @@ function _endWithNo() {
 // epilogueOnly, so this only does the live in-place transition).
 let epilogueChairAdded = false;
 function applyEpilogueState() {
+  _musicEnding = false;
   _removeFinaleCast();
   // Maya resolves to floor 1 now (finale seen) — respawn near reception.
   const oldMaya = _findNpcMesh('maya');
@@ -6628,9 +6747,7 @@ function applyPortraitImage(el, mesh, cacheKey, file) {
       el.classList.add('has-img');
       el.innerHTML = `<img class="dlg-portrait-img" src="${url}" alt="">`;
     };
-    swap(getPortrait(mesh, cacheKey, (lateUrl) => {
-      if (dialogueEl?.classList.contains('visible')) swap(lateUrl);
-    }));
+    portraitSoon(mesh, cacheKey, (url) => { if (dialogueEl?.classList.contains('visible')) swap(url); });
   };
   // A shared portrait is shown in the clothes this person wears.
   const rig = file?.startsWith('pool_') && file.slice(5), who = mesh?.userData?.npc?.id;
@@ -7150,7 +7267,7 @@ function _makeObjectiveRing(tint) {
   const grp = new THREE.Group();
   const mat = (opacity) => new THREE.MeshBasicMaterial({
     color: tint, transparent: true, opacity,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
   });
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.64, 48), mat(0.9));
   ring.rotation.x = -Math.PI / 2;
@@ -7510,12 +7627,18 @@ function explainHudOnce() {
   if ((p?.badgeFloor || 1) > 1) showHudInfoOnce('badge');
 }
 
-// Which procedural soundtrack to play for a zone. Normally the zone's mood
-// (zoneConfig.procForZone), but POST-FINALE the lobby (zone 0) plays the 5th
-// composition, 'resolution' — the Canon finally arriving home.
-function procTrackFor(idx) {
-  try { if (idx === 0 && Story.sceneSeen('finale')) return 'resolution'; } catch {}
-  return procForZone(idx);
+// Where the player is, for the music (audio/musicDirector.js): one of the places
+// in zoneConfig.musicRotation. Polled once a second in update().
+let _musicEnding = false;   // from Maya's scene until the ending is over
+let _rideToM = false;
+const MUSIC_FLOORS = { 2: 'floor2', 3: 'floor3', 4: 'floor4' };
+function musicPlaceNow() {
+  if (_musicEnding) return 'finale';
+  if (_rideToM || currentFloor === FLOOR_M_INDEX) return 'secret';
+  if (currentFloor > 1) return MUSIC_FLOORS[currentFloor] || 'floor4';
+  // Out of the front door (the lobby's zone reaches over the garden).
+  if (player.position.z > GARDEN.z0 && player.position.x > GARDEN.x0) return 'garden';
+  return currentZoneIndex() !== 0 ? 'floor1' : storyEnded() ? 'lobbyAfter' : 'lobby';
 }
 
 function lookAtElevator(dt) {
@@ -8012,13 +8135,9 @@ function update(dt) {
         // the lighting manager own fog now (sky still drives its own dome
         // shader for the visible horizon band).
       }
-      // Crossfade zone music + ambience bed. fail-silent inside
-      // AudioManager. Floor M stays music-free AND bed-free (AUDIO-02) —
-      // only the arrival chime plays there; the silence is the point.
+      // Crossfade the ambience bed. Floor M has none (AUDIO-02): only the
+      // arrival chime, and a minute of silence before its music.
       if (currentFloor !== FLOOR_M_INDEX) {
-        // Procedural piano per zone (no audio files). 4 moods spread
-        // across the zones — see zoneConfig.procForZone + proceduralMusic.js.
-        try { const _t = procTrackFor(idx); audio.startProceduralMusic(`zone-${_t}`, _t, 2500); } catch {}
         try { startAmbience(idx); } catch {}
       } else {
         try { stopAmbience(1200); } catch {}
@@ -8069,7 +8188,7 @@ function update(dt) {
   // Animated decorations (clock hands, server LEDs, demo screens, globe spin)
   if (decoTickers.length) {
     const _now = performance.now();
-    for (let i = 0; i < decoTickers.length; i++) decoTickers[i](dt, _now);
+    for (const t of decoTickers) if (t.everywhere || (t.floor || 1) === currentFloor) t(dt, _now);
   }
   // AUDIO-03: sustained hum near the ch16 server rack (floor 4). The hum
   // sits a semitone lower once the capstone is passed — the rack relaxes.
@@ -8092,6 +8211,7 @@ function update(dt) {
     try {
       const _tier = Story.getTier();
       applyStoryTierAudio(_tier);
+      if (!_covered && !_startOverlay) audio.musicPlace(musicPlaceNow(), _tier >= 4 && _tier <= 6 && !storyEnded());   // not under the loading screen
       tickAmbience();
       updateNormalcyMeter(_tier);
       explainHudOnce();
@@ -8343,8 +8463,10 @@ function applyGraphicsStage() {
   try {
     const low = isLowGraphics();
     if (renderer.getPixelRatio() !== effectivePixelRatio()) { renderer.setPixelRatio(effectivePixelRatio()); resize(); }
-    if (low && postfx) { postfx.dispose(); postfx = null; }
-    else if (!low && !postfx) {
+    // Only the glow goes. Drawing straight to the screen from now on would build every
+    // shader again: 1 to 5 s of standstill, on the very machine that is too slow.
+    if (postfx) postfx.bloom.enabled = !low;
+    if (!low && !postfx) {
       postfx = new PostFxPipeline(renderer, scene, camera, { mobile: isMobile() });
       if (lighting) postfx.applyPreset(lighting.getPostFx());
       postfx.resize(container.clientWidth, container.clientHeight);
@@ -8362,6 +8484,7 @@ function applyGraphicsStage() {
       _shadowless = [];
     }
     renderer.shadowMap.autoUpdate = !frozen;
+    if (!low) smallLamps(true);
     if (!low && !renderer.shadowMap.enabled) {   // built plain, now wanted in full
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -8372,6 +8495,18 @@ function applyGraphicsStage() {
   }
 }
 let _shadowless = [];
+// Furniture that arrived late, pictures that were painted again: once it is quiet
+// they join the big pieces, in small steps.
+let _tickBatchAt = 0;
+function tickBatches() {
+  const now = performance.now(), noted = batcher.dirty.get(currentFloor);
+  if (now < _tickBatchAt) return;
+  _tickBatchAt = now + 1000;
+  if (batcher.baking || modelsLoading() || _floorLoad || inputLocked) return;
+  if (batcher.floors.has(currentFloor) ? !noted || now - noted < 3000 : false) return;
+  const target = scene, floor = currentFloor;
+  batcher.bake(floor, pacer(() => scene !== target || currentFloor !== floor));
+}
 function graphicsTurnedDown() {
   applyGraphicsStage();
   if (_toldSlow) return;
@@ -8410,8 +8545,12 @@ function loop(frameAt) {
   // Outside update(): the garden goes on while the player's input is locked.
   try { garden?.update(dt); } catch (e) { console.warn('[play] garden stopped:', e); garden.dispose(); garden = null; inputLocked = false; }
   try { stations?.update(dt); } catch (e) { console.warn('[play] stations stopped:', e); stations.dispose(); stations = null; inputLocked = false; }
+  if (batcher && !_covered && !_dark && _shownFloor === currentFloor) {
+    if (isRoomEditorActive()) { if (batcher.floors.size) batcher.clear(); }
+    else { batcher.update(currentFloor); tickBatches(); }
+  }
   const _t1 = performance.now();
-  try {
+  if (!_covered && !_dark) try {
     if (postfx) postfx.render();
     else renderer.render(scene, camera);
   } catch (e) {
@@ -8523,15 +8662,49 @@ async function loadStart(overlay, left) {
 // card. Here the browser links them side by side while the loading screen moves,
 // and the rest goes in small helpings. `loop` draws the first frame after this.
 async function warmFirstFrame(left) {
-  const r = renderer, target = scene;
-  const drawn = [];
+  const target = scene;
+  await warmDrawn(drawnNow(currentFloor), () => left() || scene !== target);
+}
+const _usedPrograms = new WeakSet();
+// See-through and double-sided: three.js draws it twice and works out its shader key
+// twice, on every frame. Rings, glows and panes are flat: once is the same picture.
+function onePass(o) { for (const m of [].concat(o.material || [])) if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true; }
+// Low: pictures of 1024 pixels and more go to the graphics card at half that or less
+// (a quarter of the memory). Only before their first use, and not where see-through
+// edges would turn dark. The people have their own (characters/lod.js).
+const LOW_PICTURE = 512;
+function smallPictures(o) {
+  if (!isLowGraphics() || o.isSkinnedMesh) return;
+  for (const m of [].concat(o.material || [])) {
+    if (m.transparent || m.alphaTest) continue;
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) {
+      const t = m[k], im = t?.image;
+      if (!im || im instanceof HTMLCanvasElement || t.isCompressedTexture || t.isRenderTargetTexture || renderer.properties.get(t).__webglInit) continue;
+      if (im.complete === false || !(im.width > LOW_PICTURE) || (im instanceof ImageBitmap && t.flipY)) continue;
+      const c = document.createElement('canvas'), by = LOW_PICTURE / Math.max(im.width, im.height);
+      c.width = Math.max(1, Math.round(im.width * by)); c.height = Math.max(1, Math.round(im.height * by));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+      t.image = c; t.needsUpdate = true;
+    }
+  }
+}
+function drawnNow(floor) {
+  const drawn = new Set();
+  scene.traverse(onePass);
   scene.updateMatrixWorld();
-  scene.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) drawn.push(o); });
-  scene.traverse((o) => { if (o.isSkinnedMesh && !drawn.includes(o)) drawn.push(o); });   // the far bodies (characters/lod.js) wait hidden
+  scene.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material && o.layers.mask === 1) drawn.add(o); });
+  // The far bodies (characters/lod.js) wait hidden.
+  for (const c of scene.children) if (c.userData.floor === undefined || c.userData.crossFloor || c.userData.floor === floor) c.traverse((o) => { if (o.isSkinnedMesh) drawn.add(o); });
+  return [...drawn];
+}
+// The same for any list of meshes: floor = null looks from where the player starts,
+// else at that whole floor from above.
+async function warmDrawn(drawn, stop, floor = null) {
+  const r = renderer, target = scene;
   const buffer = postfx?.composer?.renderTarget1 || null;
-  const rest = pacer(() => left() || scene !== target);
-  for (let i = 0; i < drawn.length; i += 30) {
-    const some = drawn.slice(i, i + 30);
+  const rest = pacer(() => stop() || r !== renderer);
+  for (let i = 0; i < drawn.length; i += 10) {
+    const some = drawn.slice(i, i + 10);
     const was = r.getRenderTarget();
     r.setRenderTarget(buffer);
     // compile() only walks what it is given; the lights come from the scene.
@@ -8541,6 +8714,7 @@ async function warmFirstFrame(left) {
   }
   const seen = new Set();
   for (const o of drawn) {
+    smallPictures(o);
     if (o.isSkinnedMesh && !o.boundingSphere) { o.computeBoundingSphere(); if (!await rest()) return; }
     for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'lightMap']) {
       const t = m[k];
@@ -8553,30 +8727,41 @@ async function warmFirstFrame(left) {
   const until = performance.now() + 8000;
   while (performance.now() < until && r.info.programs.some((p) => !p.isReady())) {
     await new Promise((ok) => setTimeout(ok, 15));
-    if (left() || scene !== target) return;
+    if (stop() || r !== renderer) return;
   }
-  // The shapes and the first use of each program: draw the first picture in
-  // portions, each on layer 31, so that no portion takes long.
+  // Reading back what a new program needs (its uniforms) waits for the graphics card: one at a time.
+  for (const p of [...r.info.programs]) { if (_usedPrograms.has(p)) continue; _usedPrograms.add(p); try { p.getUniforms(); } catch { /* the first use reports it */ } if (!await rest()) return; }
+  // The shapes and the first use of each program: draw them once in portions, each
+  // on layer 31, into a tiny picture, so that no portion takes long.
   const PART = 31, auto = r.shadowMap.autoUpdate, was = r.getRenderTarget();
+  let eye = camera, small = null;
+  if (floor !== null) {
+    eye = new THREE.OrthographicCamera(-45, 45, 45, -45, 0.1, 60);
+    eye.position.set(-8, floorBaseY(floor) + 30, 0); eye.rotation.x = -Math.PI / 2;
+    if (buffer) { small = buffer.clone(); small.setSize(32, 32); }
+  }
   scene.traverse((o) => { if (o.isLight) o.layers.enable(PART); });
-  camera.updateMatrixWorld();
-  for (let i = 0; i < drawn.length; i += 60) {
-    const some = drawn.slice(i, i + 60);
-    const mask = camera.layers.mask;
+  eye.updateMatrixWorld();
+  for (let i = 0; i < drawn.length; i += 15) {
+    const some = drawn.slice(i, i + 15);
+    const mask = eye.layers.mask;
     for (const o of some) o.layers.enable(PART);
     try {
-      camera.layers.set(PART);
+      eye.layers.set(PART);
       r.shadowMap.autoUpdate = false;
-      r.setRenderTarget(buffer);
-      r.render(scene, camera);
+      r.setRenderTarget(small || buffer);
+      if (floor !== null && !buffer) r.setViewport(0, 0, 32, 32);
+      r.render(scene, eye);
     } catch (e) { console.warn('[play] first picture not prepared:', e); }
-    camera.layers.mask = mask;
+    eye.layers.mask = mask;
     r.shadowMap.autoUpdate = auto;
     r.setRenderTarget(was);
+    if (floor !== null && !buffer) { const v = r.getSize(new THREE.Vector2()); r.setViewport(0, 0, v.x, v.y); }
     for (const o of some) o.layers.disable(PART);
     if (!await rest()) break;
   }
-  scene?.traverse((o) => { if (o.isLight) o.layers.disable(PART); });
+  small?.dispose();
+  target.traverse((o) => { if (o.isLight) o.layers.disable(PART); });
 }
 
 // The next floor's models, once nothing else is downloading.
@@ -8674,7 +8859,7 @@ export async function start(host) {
       window.__playApi.worldState = () => ({
         THREE, scene, colliders, npcMeshes, player, camera, cameraWalls: () => _filteredCameraWalls(),
         PLAYER_RADIUS, FLOOR_HEIGHT_Y, FLOOR_M_INDEX, TALK_RANGE: 2.4, dialogueCamera: dlgCam,
-        floorBaseY, loadFloor, garden, stations, way, spawnPlayerOnFloor, look: (yaw) => { cameraYaw = yaw; },
+        floorBaseY, loadFloor, garden, stations, way, batcher: () => batcher, spawnPlayerOnFloor, look: (yaw) => { cameraYaw = yaw; },
         // build a floor if needed and show it the way the game does on arrival
         // the real dialogue functions, for the voice pack (scripts/tts/build-voice-pack.mjs)
         talk: {
@@ -8725,12 +8910,6 @@ export async function start(host) {
     const idx = currentZoneIndex();
     lighting.applyPreset(idx >= 0 ? idx : 0);
     lastZoneIdx = idx >= 0 ? idx : 0;
-    // Initial zone music — procedural piano (no audio file dependency).
-    // A moment later: building the piano takes a while, and nobody hears it under the loading screen.
-    setTimeout(() => {
-      if (left() || lastZoneIdx < 0) return;
-      try { const _t = procTrackFor(lastZoneIdx); audio.startProceduralMusic(`zone-${_t}`, _t, 2500); } catch {}
-    }, 2500);
     // Initial ambience bed. If the audio context is still locked (no
     // gesture yet) this records the pending zone; the 1 Hz tickAmbience
     // poll in update() starts the bed after the unlock.
@@ -8902,6 +9081,11 @@ export async function start(host) {
   }
   // Dust motes (desktop only — mobile gets count=0 and renders nothing).
   dust = new DustMotes(scene, { mobile: isLowGraphics() });
+  // What stands still, in a few big pieces (world/batch.js): before anything is sent to the graphics card.
+  batcher = new Batcher(scene, { low: isLowGraphics(), skip: (o) => o === player || npcMeshes.includes(o) || o.userData._isNpc,
+    ready: (mesh) => (_covered || _dark || _startOverlay ? null : warmShaders(mesh)) });
+  await batcher.bake(currentFloor, pacer(left)); if (left()) return;
+  if (isLowGraphics()) smallLamps(false);
   await warmFirstFrame(left);
   if (left()) return;
   gltfAssetLoader?.request('maya', PRIO.NEAR);  // the portrait on the reception wall
@@ -8991,6 +9175,9 @@ export async function start(host) {
   // From here on a reload comes back to the office (see LIVE_KEY).
   try { sessionStorage.setItem(LIVE_KEY, '1'); sessionStorage.removeItem('ccq_office_tries'); } catch {}
   loop();
+  // The first pictures (the shadow map, the people's shaders) still under the card.
+  await nextPaint(); await nextPaint(); await nextPaint();
+  if (left()) return;
   overlay.hide();
   _startOverlay = null;
   // After a reload: the lesson, test or station that was open.
@@ -9124,7 +9311,8 @@ async function requestFloorChange(targetFloor) {
   // lower, slower chime. Leaving M re-arms the zone-music detector so
   // both restart on arrival.
   if (targetFloor === FLOOR_M_INDEX) {
-    try { audio.stopMusic(600); } catch {}
+    _rideToM = true;
+    try { audio.musicPlace('secret'); } catch {}
     try { stopAmbience(600); } catch {}
     playFloorMChime();
   }
@@ -9146,8 +9334,11 @@ async function requestFloorChange(targetFloor) {
   // safe because input is locked and the fade is opaque — the user
   // sees the loading overlay (createLoadingOverlay inside loadFloor)
   // on top of the black fade.
-  if (!loadedFloors.has(targetFloor)) {
+  if (!loadedFloors.has(targetFloor) || needsWarm(targetFloor)) {
     const rideScene = scene;
+    if (fade) await new Promise((r) => setTimeout(r, 420));   // the dark first (.play-fade takes 0.4 s)
+    if (scene !== rideScene) return;
+    _dark = true;
     await loadFloor(targetFloor);
     if (scene !== rideScene) return;   // left the 3D view while the floor loaded
   }
@@ -9159,13 +9350,17 @@ async function requestFloorChange(targetFloor) {
   // ends as the doors open, so Floor-M arrival silence stays intact.
   try { playElevatorRide(rideMs / 1000 + 0.25); } catch {}
   setTimeout(() => {
-    currentFloor = targetFloor;
+    _dark = false;
+    if (!scene) return;   // left the 3D view during the ride
+    currentFloor = targetFloor; _rideToM = false;
     try { window.__playCurrentFloor = currentFloor; } catch {}
     // Re-arm the zone-music detector after a silent Floor-M stay — the
     // update() block restarts the music once currentFloor is normal again.
     if (leavingFloorM) lastZoneIdx = -1;
     applyFloorVisibility();
     spawnPlayerOnFloor(targetFloor);
+    // Before the first picture: one frame under the old floor's number of lights would build every shader again.
+    lighting?.applyPreset(currentZoneIndex());
     updateBadgeHud();
     if (_finaleComing) return;   // finale.js lifts the dark and gives the controls back
     if (fade) fade.classList.remove('opaque');
@@ -9223,7 +9418,7 @@ export function stop() {
   if (currentTypewriter) { currentTypewriter.cancel(); currentTypewriter = null; }
   if (isSceneActive()) abortScene();
   dialogueHeroBeat = null;
-  stage = null; dlgCam = null; hop = null; _finaleComing = false; _stoodSince = 0;
+  stage = null; dlgCam = null; hop = null; _finaleComing = false; _stoodSince = 0; _musicEnding = false; _rideToM = false;
   closeControls();
   unsubControls?.(); unsubControls = null;
   unmountHud();
@@ -9262,6 +9457,8 @@ export function stop() {
   if (playerDesk) { playerDesk.close(); playerDesk = null; }
   if (garden) { garden.dispose(); garden = null; }
   if (stations) { stations.dispose(); stations = null; }
+  clearTimeout(_freeTimer); _cold.clear(); _late.clear(); _covered = 0; _dark = false;
+  batcher?.dispose(); batcher = null;
   if (ceremony) { ceremony.dispose(); ceremony = null; }
   if (liveAgents) { liveAgents.dispose(); liveAgents = null; }
   // The asset loader is a singleton that outlives this play session —
@@ -9272,7 +9469,7 @@ export function stop() {
   if (postfx) { postfx.dispose(); postfx = null; }
   if (lighting) { lighting.dispose(); lighting = null; }
   resetSampler();   // measure afresh next time; what was turned down stays down (quality.js)
-  _shadowless = [];
+  _shadowless = []; _lampsOff = [];
   try { audio.stopMusic(800); } catch {}
   try { updateServerHum(false); } catch {}
   try { unmountAudioSettings(); } catch {}

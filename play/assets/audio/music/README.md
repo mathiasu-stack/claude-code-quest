@@ -1,5 +1,10 @@
 # Music slots
 
+> **Not in use.** The office music is nine written themes played live by the game
+> (`play/audio/themes.js`, `proceduralMusic.js`, `musicDirector.js`); nothing reads the
+> files below. `AudioManager.startMusic(name, url)` can still play one, but it decodes the
+> whole file into memory: stream it instead if finished tracks are ever added.
+
 Drop `.mp3` files at the paths below. The game **silently falls back to no music** if a file is missing — so empty slots are fine; the player just walks through that zone in silence.
 
 Engineering knobs:

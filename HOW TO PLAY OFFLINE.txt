@@ -41,6 +41,7 @@ another computer.
 
 Narration voices
 -----------------
-Some character dialogue uses higher-quality narration when online;
-offline, the game automatically falls back to your browser's built-in
-voices. Everything else works exactly the same offline.
+The recorded character voices are part of this download and play without
+internet. A line that has no recording is read by your browser's
+built-in voice. You can switch the recordings or all voices off in the
+settings (the gear button in the 3D office).

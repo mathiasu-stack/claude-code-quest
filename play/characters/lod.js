@@ -18,10 +18,10 @@ import * as THREE from 'three';
 import { isLowGraphics } from '../lighting/quality.js';
 
 const HIGH = { full: 2.3, talk: 7, mid: 12, every: 12 };   // metres from the camera
-const LOW = { full: 0, talk: 0, mid: 6, every: 6 };
+const LOW = { full: 0, talk: 0, mid: 8, every: 6 };
 const FETCH_FULL = 3.4;          // ask for the full body a little before it is needed
 const SHADOW_M = 7;              // who casts into the sun's shadow map; the soft patch under the feet does the rest
-const SHADOW_MOVING_MS = 32, SHADOW_STILL_MS = 125;
+const ROOM_MS = 500, STILL_MS = 125;
 const FULL_KEEP_MS = 20000;      // the graphics card forgets a full body nobody has needed for this long
 
 const people = new Set();
@@ -190,32 +190,55 @@ export function releaseFull(lods) {
 }
 
 // ── the sun's shadow map ────────────────────────────────────────────────────
-// Drawn 30 times a second at most while somebody near moves and 8 times while all stand still, with the far bodies
-// of the people near the player in it. play.js turns `autoUpdate` off to freeze it (quality.js): that wins.
+// The room is drawn into the map twice a second (that is where the triangles are) and kept as a copy. In between,
+// the map is that copy plus the far bodies of the people near the player: every frame while one of them moves,
+// 8 times a second while all stand still. play.js turns `autoUpdate` off to freeze the map (quality.js): that wins.
 export function manageShadows(renderer) {
-  const sm = renderer.shadowMap, draw = sm.render;
-  const sun = new THREE.Vector4();
-  let last = 0, skipped = 0;
+  const sm = renderer.shadowMap, draw = sm.render, gl = renderer.getContext();
+  const sun = new THREE.Vector4(), crowd = new THREE.Group();   // never in a scene: a list for draw()
+  let last = 0, roomAt = -1e9, still = null, stillOf = null;
+  const copy = (from, to) => {
+    const at = (t) => renderer.properties.get(t).__webglFramebuffer, st = renderer.state;
+    st.bindFramebuffer(gl.READ_FRAMEBUFFER, at(from)); st.bindFramebuffer(gl.DRAW_FRAMEBUFFER, at(to));
+    gl.blitFramebuffer(0, 0, from.width, from.height, 0, 0, to.width, to.height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    st.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+  };
+  renderer.domElement.addEventListener('webglcontextrestored', () => { stillOf = null; still?.dispose(); still = null; });
   sm.render = function (lights, scene, camera) {
-    if (!sm.enabled || !sm.autoUpdate || !lights.length) return draw.call(sm, lights, scene, camera);
-    const now = performance.now(), l = lights[0];
+    if (!sm.enabled || !sm.autoUpdate || lights.length !== 1 || !lights[0].shadow.autoUpdate) return draw.call(sm, lights, scene, camera);
+    const now = performance.now(), l = lights[0], shadow = l.shadow;
+    const lit = l.position.x !== sun.x || l.position.y !== sun.y || l.position.z !== sun.z || shadow.camera.right !== sun.w;
+    const room = !shadow.map || stillOf !== shadow.map || sm.needsUpdate || lit || now - roomAt > ROOM_MS;
     let moving = false;
     for (const h of people) {
       const p = h.group.position, r = h.group.rotation.y;
       if (h.shadow && (Math.abs(p.x - h.at.x) + Math.abs(p.y - h.at.y) + Math.abs(p.z - h.at.z) > 0.004 || Math.abs(r - h.turn) > 0.02)) moving = true;
     }
-    const lit = l.position.x !== sun.x || l.position.y !== sun.y || l.position.z !== sun.z || l.shadow?.intensity !== sun.w;
-    const missing = lights.some((x) => x.shadow && !x.shadow.map);
-    if (!missing && !sm.needsUpdate && !lit && (skipped < 1 || now - last < (moving ? SHADOW_MOVING_MS : SHADOW_STILL_MS) - 4)) { skipped += 1; return undefined; }
-    last = now; skipped = 0; sun.set(l.position.x, l.position.y, l.position.z, l.shadow?.intensity ?? 1);
-    const cast = [];
+    if (!room && !moving && now - last < STILL_MS) return undefined;
+    last = now;
+    if (room) {
+      roomAt = now; sun.set(l.position.x, l.position.y, l.position.z, shadow.camera.right);
+      draw.call(sm, lights, scene, camera);
+      if (!still || still.width !== shadow.map.width || still.height !== shadow.map.height) {
+        still?.dispose();
+        still = new THREE.WebGLRenderTarget(shadow.map.width, shadow.map.height, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+        renderer.initRenderTarget(still);
+      }
+      const rt = renderer.getRenderTarget();
+      renderer.setRenderTarget(shadow.map); copy(shadow.map, still); renderer.setRenderTarget(rt);
+      stillOf = shadow.map;
+    }
+    crowd.children.length = 0;
     for (const h of people) {
       h.at.copy(h.group.position); h.turn = h.group.rotation.y;
-      if (!h.shadow || h.hidden) continue;
-      for (const o of h.far) { cast.push([o, o.visible]); o.visible = o.castShadow = true; }
+      if (h.shadow && !h.hidden) crowd.children.push(...h.far);
     }
-    try { return draw.call(sm, lights, scene, camera); }
-    finally { for (const [o, was] of cast) { o.visible = was; o.castShadow = false; } }
+    const seen = crowd.children.map((o) => o.visible), clear = renderer.clear;
+    for (const o of crowd.children) o.visible = o.castShadow = true;
+    // draw() empties the map first: put the room there instead.
+    renderer.clear = () => copy(still, shadow.map);
+    try { return draw.call(sm, lights, crowd, camera); }
+    finally { renderer.clear = clear; crowd.children.forEach((o, i) => { o.visible = seen[i]; o.castShadow = false; }); }
   };
 }
 // For the console and the audits.

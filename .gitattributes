@@ -17,3 +17,9 @@ docs/                    export-ignore
 admin_config.json        export-ignore
 .claude/                 export-ignore
 docs/run-cycle-playbook.md  export-ignore
+# Originals of files the game loads in a lighter copy, and a rig only `?cast=` can show
+play/assets/textures/*.jpg  export-ignore
+play/assets/decorations/desk.glb  export-ignore
+play/assets/decorations/plant.glb  export-ignore
+play/assets/decorations/reception_desk.glb  export-ignore
+play/assets/characters/layered_proto.glb  export-ignore

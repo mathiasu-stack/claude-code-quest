@@ -34,7 +34,8 @@
 //   • Music files load with credentials:'omit' to be safe.
 
 import { isMobile } from '../lighting/mobile.js';
-import { createPianoPlayer, createCelebrationCue } from './proceduralMusic.js';
+import { createCelebrationCue } from './proceduralMusic.js';
+import { MusicDirector } from './musicDirector.js';
 
 const PREFS_KEY = 'ccq_audio_prefs';
 const CHANNEL_NAMES = ['music', 'sfx', 'ui', 'voice', 'ambience'];
@@ -42,8 +43,8 @@ const CHANNEL_NAMES = ['music', 'sfx', 'ui', 'voice', 'ambience'];
 const DEFAULT_PREFS = {
   master: 0.85,
   masterMute: false,
-  // 'calm' (default): ~30 s of music, then ~90 s of silence; 'full': the
-  // whole 32-bar form on loop; 'off': no music. See proceduralMusic.js.
+  // 'calm' (default): 60-90 s of music, 90 s of quiet, then the next part of the
+  // piece; 'full': without breaks; 'off': no music. See musicDirector.js.
   musicMode: 'calm',
   channels: {
     music:    { volume: 0.15, mute: false },   // was 0.22 (new players only)
@@ -58,6 +59,8 @@ const DEFAULT_PREFS = {
 // T0–T3, gentle cut deepening through T4–T6, restored at T7 (resolution).
 // Values are deliberately below the conscious-notice threshold.
 const MUSIC_SHELF_DB = { 4: -1.5, 5: -2.8, 6: -4.5 };
+// How far the music steps back while a character speaks.
+const VOICE_DUCK = 0.4;
 
 let _shared = null;
 
@@ -193,7 +196,8 @@ export class AudioManager {
         this.musicTierShelf.type = 'highshelf';
         this.musicTierShelf.frequency.value = 2400;
         this.musicTierShelf.gain.value = MUSIC_SHELF_DB[this._storyTier] || 0;
-        g.connect(this.musicTierShelf).connect(this.master);
+        this.voiceDuck = this.ctx.createGain();
+        g.connect(this.musicTierShelf).connect(this.voiceDuck).connect(this.master);
       } else {
         g.connect(this.master);
       }
@@ -457,67 +461,60 @@ export class AudioManager {
     this.music.lastUrl = url;
   }
 
-  // Procedural music track (chill 4-chord piano, no audio file). `spec`
-  // is a key into PIANO_TRACKS ('reception'|'library'|'andante'|'workshop')
-  // or a full track object. Routed through the same music channel gain as
-  // streamed music, so the tier shelf + master limiter apply uniformly.
-  startProceduralMusic(name, spec, fadeMs = 2500) {
-    if (!this.unlocked) { this._buildContext(); }
-    if (!this.ctx) return;
-    // Already playing this procedural track — no-op (avoids restarting on
-    // every zone re-entry).
-    this._lastProc = { name, spec };
-    if (this.music.current?.procName === name) return;
-    // Tear down whatever's playing (streamed or procedural).
-    this.stopMusic(fadeMs);
-    const mode = this.prefs.musicMode || 'calm';
-    if (mode === 'off') return;
-    const player = createPianoPlayer(this.ctx, this.channels.music.gain, spec, { mode });
-    player.start(fadeMs);
-    this.music.current = { proc: player, procName: name, name };
-    this.music.lastUrl = null;
-  }
+  // The office music (themes.js, played live). play.js calls this about once a
+  // second with where the player is; musicDirector.js does the rest.
+  musicPlace(place, tense) { this._musicDirector().setPlace(place, tense); }
+  _musicDirector() { return (this._director ||= new MusicDirector(this)); }
 
   // The nine-second cue for a passed chapter or a promotion. The office music
-  // steps aside for it and comes back afterwards. Silent when music is off.
+  // steps aside for it and carries on afterwards. Silent when music is off.
   playCelebration() {
     if (!this.unlocked) { this._buildContext(); }
     if (!this.ctx || this.getMusicMode() === 'off') return;
-    this.stopMusic(500);
-    const cue = createCelebrationCue(this.ctx, this.channels.music.gain, () => {
-      if (this.music.current?.proc !== cue) return;   // the player walked into another zone
-      this.music.current = null;
-      const last = this._lastProc;
-      if (last) this.startProceduralMusic(last.name, last.spec, 3000);
+    this._cue?.stop(300);
+    const director = this._musicDirector();
+    director.hold('cue', 0.5);
+    const cue = this._cue = createCelebrationCue(this.ctx, this.channels.music.gain, () => {
+      if (this._cue !== cue) return;
+      this._cue = null;
+      director.release('cue');
     });
-    this.music.current = { proc: cue, procName: 'celebration', name: 'celebration' };
     cue.start();
   }
 
-  // Music mode from the ⚙ panel: restarts the current zone track in the new mode.
+  // Music mode from the ⚙ panel.
   getMusicMode() { return this.prefs.musicMode || 'calm'; }
   setMusicMode(mode) {
     if (!['calm', 'full', 'off'].includes(mode)) return;
     this.prefs.musicMode = mode;
     this._savePrefs();
-    const last = this._lastProc;
-    if (!last || !this.ctx) return;
-    if (this.music.current?.proc) this.stopMusic(800);
-    this.music.current = null;
-    if (mode !== 'off') this.startProceduralMusic(last.name, last.spec, 1500);
+    if (mode === 'off') this._endCue(800);
+    this._musicDirector().setMode(mode);
+  }
+  _endCue(fadeMs) {
+    if (!this._cue) return;
+    this._cue.stop(fadeMs);
+    this._cue = null;
+    this._musicDirector().release('cue');
+  }
+
+  // Somebody is speaking: the music steps back until the line is over. Its own
+  // gain, so it adds to the lesson duck and never touches the Music slider.
+  duckForVoice(on) {
+    clearTimeout(this._voiceDuckTimer);
+    const set = (v, t) => { if (this.voiceDuck) this.voiceDuck.gain.setTargetAtTime(v, this.ctx.currentTime, t); };
+    if (on) set(VOICE_DUCK, 0.12);
+    // A moment's grace, so it does not pump between two lines.
+    else this._voiceDuckTimer = setTimeout(() => set(1, 0.7), 600);
   }
 
   stopMusic(fadeMs = 1500) {
-    if (!this.ctx || !this.music.current) return;
+    if (!this.ctx) return;
+    this._endCue(fadeMs);
+    this._director?.leave(fadeMs / 1000);
+    if (!this.music.current) return;
     const ctx = this.ctx;
     const old = this.music.current;
-    // Procedural track — has its own scheduler/teardown.
-    if (old.proc) {
-      try { old.proc.stop(fadeMs); } catch {}
-      this.music.current = null;
-      this.music.lastUrl = null;
-      return;
-    }
     const now = ctx.currentTime;
     const fade = Math.max(0.1, fadeMs / 1000);
     old.gain.gain.setTargetAtTime(0, now, fade / 3);

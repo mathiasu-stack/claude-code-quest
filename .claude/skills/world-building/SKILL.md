@@ -31,6 +31,9 @@ The full list and current licences: `D:\AI\tools\CHARACTER-PIPELINE.md`.
   script needs the `gltf-transform` CLI, which is not installed on the Windows PC: ask before installing it.
 - Local route (this PC): a concept picture (FLUX.1 schnell `generate-image.ps1`, or the owner's Gemini) →
   `image_to_3d.py <picture> --faces <n>` (TRELLIS.2) → check scale/orientation in Blender → optimise.
+- Too heavy (over about 15,000 triangles)? `node D:/AI/tools/gltf/prop_lite.mjs in.glb out_lite.glb <triangles>`
+  makes a lighter copy; compare the two pictures before switching `FILES`. Wall and floor pictures ship as
+  WebP plus a `-512.webp` for low graphics.
 - Budget, from what ships today: 24 props total 8.8 MB, typically 300–500 KB each, the largest (desk) 1.3 MB;
   textures at most 1024 px. Anything bigger needs a reason. Expensive effects are gated on `isLowGraphics()`
   (`play/lighting/quality.js`), never on `isMobile()`.

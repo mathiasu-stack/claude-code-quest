@@ -2864,7 +2864,7 @@ html.reduce-motion .dlg-bust.ready { animation: none; }
    NEW — Landing / title screen
    ============================================================ */
 
-#sidebar.hidden-on-landing { display: none; }
+#sidebar.hidden-on-landing, body.on-landing #sidebar { display: none; }
 
 .landing-view {
   position: fixed;

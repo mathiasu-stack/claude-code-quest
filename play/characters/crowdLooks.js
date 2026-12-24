@@ -364,10 +364,18 @@ const PICTURES = {
   hijab_female:   { face: [0.433, 0.260, 0.150, 0.155], collar: 0.480, hair: 0.64, scarf: true },
 };
 const pictures = new Map();   // id -> data URL
+// The address of the picture; a promise of it the first time. Painting happens in
+// slices and packing off the main thread: at once it froze the opening of a
+// conversation for 65 ms (300 on a slow computer).
 export function tintPortrait(img, rig, id) {
   const l = crowdLookFor(id, rig), P = PICTURES[rig];
   if (!l || !P) return null;
-  if (pictures.has(id)) return pictures.get(id);
+  if (!pictures.has(id)) {
+    pictures.set(id, paintPortrait(img, rig, l, P).then((url) => { pictures.set(id, url); return url; }, (e) => { pictures.delete(id); throw e; }));
+  }
+  return pictures.get(id);
+}
+async function paintPortrait(img, rig, l, P) {
   const c = document.createElement('canvas');
   const w = c.width = img.naturalWidth, h = c.height = img.naturalHeight;
   const g = c.getContext('2d', { willReadFrequently: true });
@@ -377,7 +385,9 @@ export function tintPortrait(img, rig, id) {
   const top = rgb(l.top), hair = rgb(l.hair);
   const [cx, cy, rx, ry] = P.face;
   const clothRef = P.cloth === 'dark' ? 62 : P.cloth === 'warm' ? 236 : 224;
+  let from = performance.now();
   for (let y = 0, i = 0; y < h; y++) {
+    if (performance.now() - from > 6) { await new Promise((r) => setTimeout(r, 0)); from = performance.now(); }
     const v = y / h;
     for (let x = 0; x < w; x++, i += 4) {
       if (!d[i + 3]) continue;
@@ -404,7 +414,7 @@ export function tintPortrait(img, rig, id) {
     }
   }
   g.putImageData(data, 0, 0);
-  const url = c.toDataURL('image/webp', 0.92);
-  pictures.set(id, url);
-  return url;
+  const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.92));
+  if (!blob) throw new Error('no picture');
+  return URL.createObjectURL(blob);
 }

@@ -20,14 +20,15 @@ const CACHE_BUST = '?v=20260528j';
 
 // Asset id → file (relative to ASSET_DIR).
 const FILES = {
-  desk: 'desk.glb',
+  // _lite: the same model with a quarter to half of the triangles, no visible difference (tools\gltf\prop_lite.mjs).
+  desk: 'desk_lite.glb',
   chair: 'chair.glb',
   monitor: 'monitor.glb',
-  reception_desk: 'reception_desk.glb',
+  reception_desk: 'reception_desk_lite.glb',
   door: 'door.glb',
   cabinet: 'cabinet.glb',
   elevator: 'elevator.glb',
-  plant: 'plant.glb',
+  plant: 'plant_lite.glb',
   table: 'table.glb',
   floor_mat: 'floor_mat.glb',
   window: 'window.glb',

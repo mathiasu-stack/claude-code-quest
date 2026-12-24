@@ -240,7 +240,7 @@ class Garden {
     hedge(b, G.x1 - w, G.x1, 11.3, G.z1, h, k); await pause();
     hedge(b, G.x0, G.x1 - w, G.z1 - w, G.z1, h, k); await pause();
     for (const [x, z] of [[G.x1 - w / 2, G.z1 - w / 2], [G.x1 - w / 2, 11.75], [G.x0 + 0.5, G.z1 - w / 2], [G.x1 - w / 2, 22]]) b.bush(x, h + 0.32, z, 0.52, 0.5, 0.52, this.low ? 120 : 380, { size: 0.12, colors: [0x4c8a38, 0x5a9a40, 0x3f7a33], low: -0.7 });
-    const add = async (br) => { if (this.gone) return; const m = mesh(br); this.root.add(m); await pause(); };
+    const add = async (br) => { if (this.gone) return; await this._addWarm(mesh(br)); await pause(); };
     await add(b);
     const c = new Brush(31), r = c.r, L = this.low ? 0.45 : 1;
     ivy(c, G.x0 + 0.02, 12, 32, 3.6, Math.round(5200 * L)); await pause();
@@ -264,15 +264,18 @@ class Garden {
       for (let i = 0; i < 900; i++) { const x = -9.3 + r() * 18.6, z = 13 + r() * 18.7; if (!free(x, z)) continue; for (let q = 0; q < 4; q++) { const t = r() * 6.283; c.leaf(new THREE.Vector3(x, 0, z), new THREE.Vector3(-Math.cos(t) * 0.6, 0.8, -Math.sin(t) * 0.6).normalize(), new THREE.Vector3(Math.cos(t) * 0.4, 0.9, Math.sin(t) * 0.4).normalize(), 0.08 + r() * 0.08, 0.02, 0x86b352, 1, new THREE.Vector3(0, 1, 0)); } if (i % 14 === 0) c.flower(new THREE.Vector3(x + 0.1, 0.07, z), new THREE.Vector3(0, 1, 0), 0.032, 0xffffff, 0xffc93c); }
     }
     await add(c);
-    this._backdrop(); await pause();
+    await this._backdrop(); await pause();
     // What earlier jobs planted, in one mesh
     this.planted = new Brush(51); let any = false;
     for (const rd of ROUNDS) if (this._cleared(rd) && REWARDS[rd.ch]) { REWARDS[rd.ch].build(this.planted); any = true; await pause(); }
     if (this.gone) return;
-    if (any) this.root.add(mesh(this.planted)); this.planted = null;
+    if (any) await this._addWarm(mesh(this.planted)); this.planted = null;
+    if (this.gone) return;
     this.ready = true;
   }
-  _backdrop() {
+  // Into the garden once its shader is ready: building one in the middle of a frame stops the game for a quarter of a second.
+  async _addWarm(m) { try { await this.ctx.warm(m, this.ctx.scene); } catch {} if (!this.gone) this.root.add(m); }
+  async _backdrop() {
     const geo = tree(this.low ? 45 : 110), m = paintMaterial(); m.color.setScalar(1.25); const r = rng(5), spots = [];
     for (let i = 0; i < 700 && spots.length < (this.low ? 50 : 95); i++) {
       const t = r() * 6.283, d = 24 + Math.pow(r(), 0.8) * 50, x = Math.cos(t) * d, z = 20 + Math.sin(t) * d;
@@ -285,9 +288,9 @@ class Garden {
     spots.push([14.5, 8.4], [15.4, 11.2]);   // in front of the skyline, seen from the garden
     const im = new THREE.InstancedMesh(geo, m, spots.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
     spots.forEach(([x, z], i) => { const s = 0.9 + r() * 0.9; M.compose(new THREE.Vector3(x, -0.05, z), q.setFromAxisAngle(up, r() * 6.3), new THREE.Vector3(s, s * (0.9 + r() * 0.3), s)); im.setMatrixAt(i, M); im.setColorAt(i, c.setHSL(0.24 + r() * 0.07, 0.25, 0.82 + r() * 0.16)); });
-    im.frustumCulled = false; this.root.add(im);
+    im.frustumCulled = false; await this._addWarm(im); if (this.gone) return;
     const hb = new Brush(6); for (let i = 0; i < 16; i++) { const t = (i / 16) * 6.283, d = 96 + r() * 18; hb.ball(0x86ab66, Math.cos(t) * d, -7, 20 + Math.sin(t) * d, 1, { sx: 30 + r() * 16, sy: 16 + r() * 9, sz: 26 + r() * 10, seg: 14, rows: 8 }); }
-    this.root.add(new THREE.Mesh(hb.geometry(), this.paint));
+    await this._addWarm(new THREE.Mesh(hb.geometry(), this.paint));
   }
 
   _begin() { this._mountPanel(); return this._grow().catch((e) => console.warn('[garden]', e)); }

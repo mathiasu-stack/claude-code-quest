@@ -415,16 +415,18 @@ export class LiveAgents {
   // Rebuild any ambient agent whose body is still procedural now that
   // its rig has resolved (mirrors play.js upgradeProceduralNpcs —
   // ambients aren't spawnNPC products, so the play.js pass skips
-  // them). Returns the number of bodies swapped.
-  upgradeAmbients() {
+  // them), one per call: building a body takes some ms. rigReady(look) says
+  // whether its model is here; asking makeCharacter built a whole stand-in to
+  // throw away. Returns the number of bodies swapped.
+  upgradeAmbients(rigReady) {
     let swapped = 0;
     for (const a of this.ambient) {
       if (!a?.mesh || a.mesh.userData?.gltfChar) continue;
       const old = a.mesh;
       const look = old.userData?.look;
-      if (!look) continue;
+      if (!look || a.noRig || !rigReady(look)) continue;
       const fresh = this.makeCharacter(look);
-      if (!fresh?.userData?.gltfChar) continue; // rig still missing — keep old body
+      if (!fresh?.userData?.gltfChar) { a.noRig = true; continue; }   // its model is unusable: keep the old body
       fresh.position.copy(old.position);
       fresh.rotation.y = old.rotation.y;
       fresh.visible = old.visible;
@@ -442,6 +444,7 @@ export class LiveAgents {
       this.scene.add(fresh);
       a.mesh = fresh;
       swapped += 1;
+      break;
     }
     return swapped;
   }

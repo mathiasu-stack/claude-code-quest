@@ -47,6 +47,21 @@ function plainTextures(root) {
   });
 }
 
+// Low graphics and phones: a quarter of the picture memory. Every second pixel is taken as it is (no mixing), for
+// the reason above: neighbours in these pictures belong to different clothes.
+async function halveTextures(root) {
+  const seen = new Set();
+  root?.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) for (const t of [m.map, m.emissiveMap]) if (t) seen.add(t); });
+  for (const t of seen) {
+    const im = t.image;
+    if (!im?.width || im.width <= 512 || typeof createImageBitmap !== 'function') continue;
+    try {
+      const small = await createImageBitmap(im, { resizeWidth: im.width / 2, resizeHeight: im.height / 2, resizeQuality: 'pixelated', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      t.image = small; t.needsUpdate = true; im.close?.();
+    } catch { /* the big one then */ }
+  }
+}
+
 export class AssetLoader {
   constructor() {
     this._gltfLoader = new GLTFLoader();
@@ -143,6 +158,7 @@ export class AssetLoader {
         if (!gltf) { this._files.delete(url); return null; }   // a later request may try again
         for (const sub of subs) if (sub) gltf.animations.push(...(sub.animations || []));
         plainTextures(gltf.scene);
+        if (isLowGraphics()) await halveTextures(gltf.scene);
         prepareCrowdRig(entry.id, gltf.scene);
         if (lod) splitLod(gltf);
         return gltf;

@@ -9,8 +9,9 @@
 // call repeatedly — re-uses existing DOM if already present).
 
 import { audio } from './AudioManager.js';
+import { USE_SAMPLED_PIANO } from './proceduralMusic.js';
 import { stopAmbience } from './ambience.js';
-import { isVoiceEnabled, setVoiceEnabled, isCloudVoiceEnabled, setCloudVoiceEnabled } from './voice.js';
+import { isVoiceEnabled, setVoiceEnabled, isRecordedVoiceEnabled, setRecordedVoiceEnabled } from './voice.js';
 import { openControls, inputMode } from '../ui/controls.js';
 import { recentHints } from '../ui/hints.js';
 import { lookSpeed, setLookSpeed, lookInverted, setLookInverted, resetView } from '../ui/lookPrefs.js';
@@ -144,7 +145,7 @@ export function mountAudioSettings(parent) {
       ));
     }
 
-    // Music mode: calm (short phrases with long silences) is the default.
+    // Music mode: calm (a minute or so of music, then quiet) is the default.
     panel.appendChild(choiceRow(
       'Music mode',
       [['calm', 'Calm'], ['full', 'Full'], ['off', 'Off']],
@@ -152,7 +153,7 @@ export function mountAudioSettings(parent) {
       (mode) => audio.setMusicMode(mode),
     ));
     panel.appendChild(el('div', { class: 'aud-note' }, [
-      'Calm: about 30 s of music, then 90 s of quiet. Full: continuous.',
+      'Calm: 60 to 90 seconds of music, then 90 seconds of quiet, and each time the piece goes on where it stopped. Full: music without breaks. Off: no music.',
     ]));
 
     // Character voices (Web Speech API TTS) on/off — gated separately from
@@ -163,13 +164,15 @@ export function mountAudioSettings(parent) {
       (on) => setVoiceEnabled(on),
     ));
 
-    // Neural (cloud) voices vs the on-device fallback. ON = human-sounding
-    // Azure voices (needs the server key; small per-line cost, cached).
+    // The recordings that ship with the game, or the browser's own voices.
     panel.appendChild(toggleRow(
-      'More natural voices (needs internet)',
-      isCloudVoiceEnabled(),
-      (on) => setCloudVoiceEnabled(on),
+      'Recorded character voices',
+      isRecordedVoiceEnabled(),
+      (on) => setRecordedVoiceEnabled(on),
     ));
+    panel.appendChild(el('div', { class: 'aud-note' }, [
+      'Recorded: a voice for each character, also without internet. Off: your browser reads the lines.',
+    ]));
 
     // ── View ─────────────────────────────────────────────────────────────
     const viewTitle = el('div', { class: 'aud-title aud-title-sub' }, ['View']);
@@ -225,7 +228,7 @@ export function mountAudioSettings(parent) {
 
     // Instrument samples attribution (CC BY / CC BY-SA 3.0 require a visible credit).
     panel.appendChild(el('div', { class: 'aud-credits' }, [
-      'Music samples: cello from FluidR3_GM (Frank Wen, CC BY 3.0); piano from Musyng Kite (CC BY-SA 3.0); both via ',
+      `Music samples: cello from FluidR3_GM (Frank Wen, CC BY 3.0)${USE_SAMPLED_PIANO ? '; piano from Musyng Kite (CC BY-SA 3.0); both' : ','} via `,
       el('a', { href: 'https://github.com/gleitz/midi-js-soundfonts', target: '_blank', rel: 'noopener' }, ['midi-js-soundfonts']),
       '.',
     ]));

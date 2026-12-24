@@ -56,34 +56,18 @@ export function musicForZone(idx) {
   return audioConfigForZone(idx).musicUrl;
 }
 
-// Procedural piano track per zone (no audio file — see proceduralMusic.js).
-// Four moods spread across the zones so adjacent areas feel distinct:
-//   'reception' (warm C major)   — onboarding / social / control rooms
-//   'library'   (pensive A minor)— quiet study / memory / lab spaces
-//   'andante'   (D minor, uncanny)— atrium / capstone / integration tension
-//   'workshop'  (gentle G major) — hands-on build spaces
-const ZONE_PROC = [
-  'reception', // 0 Reception
-  'library',   // 1 Library
-  'reception', // 2 Atrium (CLAUDE.md)  — was 'andante' (unresolved): soundtrack pass
-  'library',   // 3 Memory Vault
-  'reception', // 4 Communications Hub
-  'workshop',  // 5 File Workshop
-  'reception', // 6 Token Lounge
-  'workshop',  // 7 Skill Forge
-  'library',   // 8 Methodology Lab
-  'workshop',  // 9 Refinement Loop     — was 'andante'
-  'reception', // 10 Slash Command Center
-  'library',   // 11 Plan War Room
-  'workshop',  // 12 Integration Bay    — was 'andante'
-  'reception', // 13 Mission Control
-  'library',   // 14 Architect Studio
-  'andante',   // 15 NAS Server Room (capstone) — the one place the unresolved track still plays
-];
-
-export function procForZone(idx) {
-  if (idx < 0 || idx >= ZONE_PROC.length) return 'reception';
-  return ZONE_PROC[idx];
+// Which of the nine themes (themes.js) a place plays, in turns. Places come from
+// musicPlaceNow() in play.js: 'lobby', 'lobbyAfter' (once the story has ended),
+// 'floor1' (the study rooms round the lobby) to 'floor4', 'garden', 'secret'
+// (Floor M) and 'finale' (the ending while it runs).
+const ALONE = Object.fromEntries(['lobby', 'floor1', 'floor2', 'floor3', 'floor4', 'garden', 'secret', 'finale'].map((id) => [id, [id]]));
+const TENSE = Object.fromEntries(['lobby', 'floor1', 'floor2', 'floor3', 'floor4'].map((id) => [id, [id, id, 'tension']]));
+const AFTER = ['finale', 'lobby'];
+// While the story is tense (tiers 4-6, until either ending) every third turn is
+// the tension theme, except in the garden, which stays a place to rest.
+export function musicRotation(place, tense) {
+  if (place === 'lobbyAfter') return AFTER;
+  return (tense && TENSE[place]) || ALONE[place] || ALONE.lobby;
 }
 
 // Ambience bed name for a zone. Zones without an explicit bed (5+, the

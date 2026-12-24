@@ -45,13 +45,10 @@ export function plastic(color = 0xeceff1, shiny = false) {
   });
 }
 
-// Glass — uses transmission so it actually looks glassy. Falls back to
-// transparent on older devices.
+// Glass: blended. `transmission` would draw the whole room twice per frame.
 export function glass(color = 0xffffff, opacity = 0.18) {
-  return new THREE.MeshPhysicalMaterial({
+  return new THREE.MeshStandardMaterial({
     color,
-    transmission: 0.95,
-    thickness: 0.05,
     roughness: 0.05,
     metalness: 0,
     transparent: true,

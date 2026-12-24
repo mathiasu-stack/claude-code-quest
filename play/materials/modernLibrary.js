@@ -16,9 +16,9 @@
 //   brass()           — top floor accents
 //   darkStone()       — reception desk body
 //
-// Mobile fallback: PhysicalMaterial transmission is heavy on mobile.
-// `glassClear()` accepts `{ mobile: true }` and returns an alpha-blended
-// MeshStandardMaterial that costs nothing extra.
+// No glass here uses `transmission`: three.js then draws the whole room a second
+// time on every frame, and double-sided panes get a new shader key twice a frame.
+// Blended glass with a sharp highlight looks the same for flat panes.
 
 import * as THREE from 'three';
 
@@ -242,7 +242,7 @@ export function polishedChrome() {
   });
 }
 
-// Glass — uses transmission on desktop, alpha-blend fallback on mobile.
+// Glass: see-through by blending (see the top of this file).
 export function glassClear({ mobile = false, tint = 0xeaf3ff } = {}) {
   if (mobile) {
     return new THREE.MeshStandardMaterial({
@@ -250,16 +250,9 @@ export function glassClear({ mobile = false, tint = 0xeaf3ff } = {}) {
       metalness: 0.2, roughness: 0.05, depthWrite: false,
     });
   }
-  return new THREE.MeshPhysicalMaterial({
-    color: tint,
-    transmission: 0.92,
-    thickness: 0.06,
-    roughness: 0.04,
-    metalness: 0,
-    transparent: true,
-    opacity: 0.5,
-    ior: 1.45,
-    depthWrite: false,
+  return new THREE.MeshStandardMaterial({
+    color: tint, transparent: true, opacity: 0.16,
+    metalness: 0, roughness: 0.04, depthWrite: false,
   });
 }
 
@@ -270,14 +263,9 @@ export function glassFrosted({ mobile = false, tint = 0xf2f7fc } = {}) {
       metalness: 0.05, roughness: 0.55, depthWrite: false,
     });
   }
-  return new THREE.MeshPhysicalMaterial({
-    color: tint,
-    transmission: 0.65,
-    thickness: 0.18,
-    roughness: 0.5,
-    transparent: true,
-    opacity: 0.55,
-    depthWrite: false,
+  return new THREE.MeshStandardMaterial({
+    color: tint, transparent: true, opacity: 0.38,
+    metalness: 0, roughness: 0.5, depthWrite: false,
   });
 }
 

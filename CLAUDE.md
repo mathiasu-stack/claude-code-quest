@@ -77,6 +77,15 @@ ui/
 3. `ui/dashboard.js` → `ui/lesson.js` → `ui/test.js`
 4. `app.js`
 
+Loading speed (2026-12-24): only `engine/storage.js`, `ui/icons.js` and `ui/landing.js` run right away (they
+draw the title page); every other script has `defer`, same order, `<script src="…" defer>`. `play/play.js` has
+no tag: `App.loadPlay()` imports it on "Play in 3D", or in idle time after the page has loaded. So
+`window.Play`, `PlayAudio` and `PlayHints` may be missing on 2D pages: check before use. In
+`play.js` `start()` / `buildWorld()` run in slices (`await rest()` / `breathe()`) and check `left()` after each;
+anything that can wait gets a `loadQueue.js` priority above `START`. A mesh added after the start goes through
+`warmShaders()` first, or its shader build stops the game for a quarter of a second. Pictures and props have
+lighter shipped copies (`textures/*.webp`, `*_lite.glb`) beside the originals.
+
 Each file exposes its API on `window` (e.g. `window.Progress`, `window.CURRICULUM`). Do not reorder or introduce ES module imports without converting the whole app.
 
 - `engine/layout.js` (`window.Layout`) is the ONE chapter→floor→room→NPC-slot mapping, used by play.js, progress.js and the audits. Rooms hold 8 lesson NPCs (`LESSON_CAPACITY`); audit `layout::4.4` fails beyond that.
@@ -167,6 +176,8 @@ whole security boundary:
   `app.js` holds only its SHA-256. If it's unset, `/save` is disabled (that's
   the state of every offline copy). Rotating it means updating both.
 - `/errlog` stores no client IPs.
+- Text and GLB files are gzipped (cached in memory), every file has an ETag and answers 304, and Range works.
+  The browser re-checks each file on every visit (`no-cache`), which costs a round trip but no bytes.
 
 ## Remote access
 
@@ -239,10 +250,9 @@ server the NAS itself runs, just started by the player instead of by
 `offline_server.ps1` — a read-only static server in PowerShell (built into
 every Windows) that binds 127.0.0.1 via a plain `TcpListener`: no admin, no
 HttpListener URL reservation, no firewall prompt. It serves the whole game
-(incl. `.glb` MIME + Range requests) but does NOT reimplement `/save` or
-`/tts`; both answer 503, which the client already treats as offline
-(narration falls back to browser voices, room editor unavailable — it's
-admin-only). The `.bat` prefers `save_server.py` whenever Python exists.
+(incl. `.glb` MIME + Range requests, and the recorded voices, which are static files) but does NOT reimplement
+`/save` (503; the room editor is admin-only) or `/tts` (204: a line without
+a recording is read by the browser's own voice). The `.bat` prefers `save_server.py` whenever Python exists.
 Both launchers pass `127.0.0.1` as `save_server.py`'s optional 2nd argv
 `host` (default `0.0.0.0`, so the NAS is unaffected).
 

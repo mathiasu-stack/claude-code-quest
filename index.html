@@ -48,6 +48,9 @@
     })();
   </script>
 
+  <!-- The title page has no menu: said before anything is painted, or the page jumps sideways. app.js keeps it right. -->
+  <script>if (location.hash.indexOf('#/') !== 0) document.body.classList.add('on-landing');</script>
+
   <a class="skip-link" id="skip-link" href="#main-content">Skip to the page</a>
   <!-- Read aloud by screen readers: App.announce() writes here. -->
   <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>

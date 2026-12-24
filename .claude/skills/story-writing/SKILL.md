@@ -29,6 +29,10 @@ description: Write or change Claude Code Quest's story, quests, NPC dialogue, am
    (Educational Integrity Rule; "Chapter N" means play order — see the bible's §0 table for ids).
 5. Run the **story-continuity** agent on the new text: it lists contradictions with the bible, the
    data files and the cast, and spoilers ahead of the tier.
-6. Check in the game at the right story tier, then commit through the **release** skill.
+6. Record the new lines: `node scripts/tts/build-voice-pack.mjs --dry-run`, then without it. A changed letter is a
+   new recording; without one the browser's voice reads that line. A new speaker needs a row in
+   `play/audio/voiceCast.js` (never rely on the 3D model's name) and in `VOICE_MAP`; a new name or term
+   a row in `scripts/tts/pronunciation.json`; a quiet or urgent line one in `scripts/tts/directions.json`.
+7. Check in the game at the right story tier, then commit through the **release** skill.
 
 There is no audit for story data: the continuity check and reading it in the game are the only checks.

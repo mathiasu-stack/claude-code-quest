@@ -1,16 +1,23 @@
-// Character voices via the browser Web Speech API (SpeechSynthesis).
-//
-// Zero assets, zero licensing — matches the game's procedural-audio
-// philosophy. Every spoken line in the game flows through play.js
+// Character voices. Every spoken line in the game flows through play.js
 // startTypewriter(), which calls speakLine() here.
 //
-// The per-character "voice" is derived from the same blip pitch the
+// 1. The recordings that ship with the game: play/assets/voices/<sha256 of voice +
+//    text>.mp3, listed in index.json there. Plain static files, so they play from
+//    any server, also the Windows offline copy without Python. Who has which voice:
+//    voiceCast.js. Made by scripts/tts/build-voice-pack.mjs.
+// 2. A line without a recording: the server's /tts, if it has a voice service (the
+//    dev PC does, so new dialogue is heard before it is recorded).
+// 3. The browser's own voices (Web Speech API), also when the player switches the
+//    recordings off (⚙ → Recorded character voices).
+//
+// For 3 the "voice" is derived from the same blip pitch the
 // typewriter already uses (blipPitchForNpc in procedural.js): higher
 // pitch → higher utterance pitch + a higher/female-sounding system
 // voice when the platform exposes gender hints; lower → deeper. The
 // mapping is deterministic so a character always sounds the same.
 
 import { audio } from './AudioManager.js';
+import { castVoice } from './voiceCast.js';
 
 const LS_KEY = 'ccq_voice_enabled';
 
@@ -148,7 +155,7 @@ function pickVoice(profile) {
 // ─── Text cleanup ────────────────────────────────────────────────────────────
 // Strip what shouldn't be spoken: stage directions in parens, surrounding
 // quotes, leaked markdown/HTML, collapse whitespace.
-export function cleanForSpeech(raw) {
+export function cleanForSpeech(raw, keepQuotes = false) {
   if (raw == null) return '';
   let t = String(raw);
   // Strip HTML tags if any leak in.
@@ -165,121 +172,120 @@ export function cleanForSpeech(raw) {
   t = t.replace(/[*_`#>]/g, ' ');
   // Strip quote marks, but keep apostrophes inside words: dropping them made
   // the voice read "You ve got" and "Don t" (playtest, 2026-12-22).
-  t = t.replace(/[‘’]/g, "'").replace(/[“”"]/g, ' ');
+  t = t.replace(/[‘’]/g, "'");
+  if (!keepQuotes) t = t.replace(/[“”"]/g, ' ');
   const isWord = (c) => !!c && /[\p{L}\p{N}]/u.test(c);
   t = t.replace(/'/g, (q, i, all) => (isWord(all[i - 1]) && isWord(all[i + 1]) ? q : ' '));
-  // Collapse whitespace.
-  t = t.replace(/\s+/g, ' ').trim();
+  // Collapse whitespace, also the gap a dropped quote mark left before a comma,
+  // and the second full stop of: the lesson "What is Claude Code?".
+  t = t.replace(/\s+/g, ' ').replace(/ +([,;:!?]|\.(?!\w))/g, '$1').replace(/([!?])\.(?!\w)/g, '$1').trim();
   return t;
 }
 
-// ─── Cloud neural TTS (Azure) ────────────────────────────────────────────────
-// When the server's /tts endpoint is configured with an Azure key, we play
-// genuinely human neural voices instead of the on-device Web Speech voices.
-// If the endpoint is unconfigured/unreachable we fall back to local speech, so
-// the game still works offline / with no key.
-const CLOUD_LS_KEY = 'ccq_voice_cloud';
-let cloudPref = (() => {
-  try {
-    const raw = localStorage.getItem(CLOUD_LS_KEY);
-    if (raw === null) return true; // default: use cloud when available
-    return raw === '1' || raw === 'true';
-  } catch { return true; }
+// ─── The recordings ──────────────────────────────────────────────────────────
+// Its own key: the switch used to be called "needs internet", which was not true,
+// so an old "off" does not count.
+const PACK_LS_KEY = 'ccq_voice_recorded';
+let packPref = (() => {
+  try { return localStorage.getItem(PACK_LS_KEY) !== '0'; } catch { return true; }
 })();
-let cloudDisabledThisSession = false; // set after a 503 so we stop retrying
-let _cloudAudio = null;               // current HTMLAudioElement
+let serverHasNoVoices = false;        // set after a 503 so we stop asking /tts
+let _lineAudio = null;                // current HTMLAudioElement
 let _speakToken = 0;                  // guards against stale async responses
 
-export function isCloudVoiceEnabled() { return cloudPref; }
-export function setCloudVoiceEnabled(on) {
-  cloudPref = !!on;
-  try { localStorage.setItem(CLOUD_LS_KEY, cloudPref ? '1' : '0'); } catch {}
-  if (!cloudPref) cancelSpeech();
+export function isRecordedVoiceEnabled() { return packPref; }
+export function setRecordedVoiceEnabled(on) {
+  packPref = !!on;
+  try { localStorage.setItem(PACK_LS_KEY, packPref ? '1' : '0'); } catch {}
+  if (!packPref) cancelSpeech();
 }
 
-// Map a character profile → an Azure neural voice. The accent (profile.lang,
-// derived from the rig's ethnicity in play.js voiceProfileFor) picks the voice
-// LOCALE so a South-Asian rig sounds Indian-English, etc.; gender picks within
-// it; the id seed keeps a character consistent yet distinct from same-bucket peers.
-// Every bucket holds 3-4 names so same-rig NPCs (the chapter NPCs share ten
-// rigs) don't all speak with one voice. The en-NG / en-HK buckets borrow
-// neighbouring locales (Kenya, South Africa, Tanzania / Singapore,
-// Philippines) because Azure has one voice per gender there. The server's
-// local backend (scripts/tts/kokoro_server.py VOICE_MAP) casts each of these
-// names onto a Kokoro voice, so a name added here must be added there too.
-const AZ_VOICES = {
-  'en-US': { male: ['en-US-AndrewNeural', 'en-US-GuyNeural', 'en-US-BrianNeural', 'en-US-DavisNeural'],
-             female: ['en-US-AriaNeural', 'en-US-JennyNeural', 'en-US-MichelleNeural', 'en-US-AvaNeural'] },
-  'en-GB': { male: ['en-GB-RyanNeural', 'en-GB-ThomasNeural', 'en-GB-AlfieNeural', 'en-GB-ElliotNeural'],
-             female: ['en-GB-SoniaNeural', 'en-GB-LibbyNeural', 'en-GB-HollieNeural', 'en-GB-OliviaNeural'] },
-  'en-IN': { male: ['en-IN-PrabhatNeural', 'en-IN-AaravNeural', 'en-IN-KunalNeural', 'en-IN-RehaanNeural'],
-             female: ['en-IN-NeerjaNeural', 'en-IN-AashiNeural', 'en-IN-AnanyaNeural', 'en-IN-KavyaNeural'] },
-  'en-NG': { male: ['en-NG-AbeoNeural', 'en-KE-ChilembaNeural', 'en-ZA-LukeNeural', 'en-TZ-ElimuNeural'],
-             female: ['en-NG-EzinneNeural', 'en-KE-AsiliaNeural', 'en-ZA-LeahNeural', 'en-TZ-ImaniNeural'] },
-  'en-HK': { male: ['en-HK-SamNeural', 'en-SG-WayneNeural', 'en-PH-JamesNeural'],
-             female: ['en-HK-YanNeural', 'en-SG-LunaNeural', 'en-PH-RosaNeural'] },
-};
-// Named characters with a fixed voice, so the leads never share one:
-// Linda (Kokoro af_heart, its best-graded voice), Maya and Marcus. The seed
-// already gives Diana (Aria) and Elena (Jenny) the other two US women.
-// Ceremony stand-ins (fin-*) speak with the original character's voice.
-// With the local Kokoro backend there are no Indian / Nigerian / HK accents:
-// those names get US or UK voices.
-const AZ_CAST = {
-  linda: 'en-US-AvaNeural',
-  maya: 'en-US-MichelleNeural',
-  marcus: 'en-US-AndrewNeural',
-};
-// Azure's only child neural voice is the en-US girl 'Ana' — used for Ines
-// regardless of accent bucket (no child voices exist in the other locales).
-const AZ_CHILD_VOICE = 'en-US-AnaNeural';
-function azureVoiceFor(opts) {
-  if (opts.child) return AZ_CHILD_VOICE;
-  const id = (opts.id || '').replace(/^(fin|visit)-/, '');
-  // The player's own lines: not Marcus's voice, which the seed gave the hero.
-  if (id === 'player') return opts.gender === 'female' ? 'en-US-JennyNeural' : 'en-US-GuyNeural';
-  if (AZ_CAST[id]) return AZ_CAST[id];
-  const bucket = AZ_VOICES[opts.lang] || AZ_VOICES['en-US'];
-  const g = opts.gender === 'male' ? 'male' : 'female'; // unknown → female
-  const list = bucket[g] || bucket.female || bucket.male;
-  const seed = hashSeed(id + g);
-  return list[seed % list.length];
+const PACK_URL = new URL('../assets/voices/', import.meta.url);
+let _pack = null;   // Promise of { build, files: Set of names (first 16 characters) } or null
+function pack() {
+  _pack = _pack || fetch(new URL('index.json', PACK_URL), { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => (j && Array.isArray(j.files) ? { build: j.build || '', files: new Set(j.files) } : null))
+    .catch(() => null);
+  return _pack;
+}
+if (packPref && enabled && typeof fetch === 'function') pack();   // ready for the first line
+
+// SHA-256 as hex. crypto.subtle only exists on https and localhost, and the game is
+// also played on plain http in the home network.
+const SHA_K = [], SHA_H = [];
+for (let n = 2; SHA_K.length < 64; n++) {
+  let prime = true;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+  if (!prime) continue;
+  const frac = (x) => Math.floor((x - Math.floor(x)) * 4294967296);
+  if (SHA_H.length < 8) SHA_H.push(frac(Math.sqrt(n)));
+  SHA_K.push(frac(Math.cbrt(n)));
+}
+export function sha256Hex(text) {
+  const src = new TextEncoder().encode(text);
+  const len = ((src.length + 8) >> 6 << 6) + 64;
+  const buf = new Uint8Array(len);
+  buf.set(src); buf[src.length] = 0x80;
+  const view = new DataView(buf.buffer);
+  view.setUint32(len - 4, src.length * 8);
+  const h = SHA_H.slice(), w = new Uint32Array(64);
+  const rot = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let at = 0; at < len; at += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(at + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const a = w[i - 15], b = w[i - 2];
+      w[i] = w[i - 16] + w[i - 7] + (rot(a, 7) ^ rot(a, 18) ^ (a >>> 3)) + (rot(b, 17) ^ rot(b, 19) ^ (b >>> 10));
+    }
+    const v = h.slice();
+    for (let i = 0; i < 64; i++) {
+      const t1 = (v[7] + (rot(v[4], 6) ^ rot(v[4], 11) ^ rot(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + SHA_K[i] + w[i]) | 0;
+      const t2 = ((rot(v[0], 2) ^ rot(v[0], 13) ^ rot(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]))) | 0;
+      v.pop(); v.unshift((t1 + t2) | 0); v[4] = (v[4] + t1) | 0;
+    }
+    for (let i = 0; i < 8; i++) h[i] = (h[i] + v[i]) | 0;
+  }
+  return h.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
 
-// Returns true if it kicked off a cloud playback attempt (which may still
-// fall back to local on network failure). Returns false to signal "use local
-// straight away" (cloud off / disabled / unsupported).
-function speakCloud(spoken, opts, token) {
-  if (!cloudPref || cloudDisabledThisSession) return false;
-  if (typeof fetch !== 'function' || typeof Audio === 'undefined') return false;
-  const voice = azureVoiceFor(opts);
-  fetch('/tts', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: spoken, voice }),
-  }).then((r) => {
-    if (r.status === 503) { cloudDisabledThisSession = true; throw new Error('tts-unconfigured'); }
-    if (!r.ok) throw new Error('tts-' + r.status);
-    return r.blob();
-  }).then((blob) => {
-    if (token !== _speakToken) return;            // a newer line started
-    if (!enabled || !audioAllowsVoice()) return;  // muted in the meantime
-    const url = URL.createObjectURL(blob);
-    const a = new Audio(url);
-    a.volume = effectiveVoiceVolume() * (opts.whisper ? 0.75 : 1.0);
-    a.addEventListener('ended', () => URL.revokeObjectURL(url));
-    _cloudAudio = a;
-    a.play().catch(() => { /* autoplay/interrupt — ignore */ });
-  }).catch(() => {
-    // Network/credential failure → degrade gracefully to local speech.
-    if (token === _speakToken) speakLocal(spoken, opts);
-  });
-  return true;
+function playAudio(url, opts, token, onFail) {
+  const a = new Audio(url);
+  a.volume = effectiveVoiceVolume() * (opts.whisper ? 0.75 : 1.0);
+  _lineAudio = a;
+  a.addEventListener('error', () => { if (token === _speakToken) onFail(); }, { once: true });
+  // The music steps back while the line plays (AudioManager.duckForVoice).
+  a.addEventListener('playing', () => { if (_lineAudio === a) audio.duckForVoice(true); });
+  a.addEventListener('ended', () => { if (_lineAudio === a) audio.duckForVoice(false); });
+  a.play().catch(() => { /* autoplay/interrupt: ignore; a broken file fires 'error' */ });
+  return a;
+}
+
+async function speakRecorded(spoken, opts, token) {
+  const { voice } = castVoice(opts);
+  const stale = () => token !== _speakToken || !enabled || !audioAllowsVoice();
+  const local = () => { if (token === _speakToken) speakLocal(spoken, opts); };
+  try {
+    const p = await pack();
+    if (stale()) return;                          // a newer line started, or muted
+    const name = sha256Hex(voice + '\n' + spoken);
+    if (p?.files.has(name.slice(0, 16))) { playAudio(new URL(`${name}.mp3?v=${p.build}`, PACK_URL).href, opts, token, local); return; }
+    if (serverHasNoVoices) { local(); return; }
+    const r = await fetch('/tts', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: spoken, voice }),
+    });
+    if (r.status === 503) serverHasNoVoices = true;
+    if (r.status !== 200) { local(); return; }    // 204 = this server can't make one
+    const url = URL.createObjectURL(await r.blob());
+    if (stale()) { URL.revokeObjectURL(url); return; }
+    playAudio(url, opts, token, local).addEventListener('ended', () => URL.revokeObjectURL(url));
+  } catch { local(); }
 }
 
 function cancelSpeech() {
   try { window.speechSynthesis?.cancel(); } catch {}
-  try { if (_cloudAudio) { _cloudAudio.pause(); _cloudAudio = null; } } catch {}
+  try { if (_lineAudio) { _lineAudio.pause(); _lineAudio = null; } } catch {}
+  audio.duckForVoice(false);
 }
 
 // True if the dedicated TTS flag is on AND the AudioManager 'voice'
@@ -323,30 +329,36 @@ function hashSeed(s) {
 
 // ─── Public: speak one line ──────────────────────────────────────────────────
 // opts: { pitch, whisper, gender:'male'|'female', lang:'en-GB'|…, id:String }
-// Tries cloud neural TTS first (human voices); falls back to the on-device
-// Web Speech voices if the cloud endpoint is off/unreachable.
+// The recording first, the browser's own voices if there is none (see the top).
 export function speakLine(text, opts = {}) {
   if (!enabled) return;
   try {
     if (!audioAllowsVoice()) return;
     const spoken = cleanForSpeech(text);
     if (!spoken) return;
-    // scripts/tts/build-voice-pack.mjs collects every line this way.
-    if (window.__voiceTap) { window.__voiceTap({ voice: azureVoiceFor(opts), text: spoken, id: opts.id || '' }); return; }
+    opts = { ...opts, gender: castVoice(opts).gender };   // the cast knows better than the 3D model's name
+    // scripts/tts/build-voice-pack.mjs collects every line this way. `say` is the same
+    // line with what only the recording needs: the pauses of the stage cues and of
+    // paragraphs ("{}"), and the quote marks around a title.
+    if (window.__voiceTap) {
+      const written = String(window.StoryCues?.cued(text) ?? text).replace(/\{(pause|watch)[^}]*\}|\n\s*\n/g, ' {} ').replace(/\{\w[^}]*\}/g, ' ');
+      window.__voiceTap({ voice: castVoice(opts).voice, text: spoken, say: cleanForSpeech(written, true), id: opts.id || '' });
+      return;
+    }
 
     // New line → bump the token and stop anything still playing so rapid
     // line changes / skipping the typewriter don't stack overlapping speech.
     const token = ++_speakToken;
     cancelSpeech();
 
-    if (speakCloud(spoken, opts, token)) return; // cloud attempt in flight
+    if (packPref && typeof fetch === 'function' && typeof Audio !== 'undefined') { speakRecorded(spoken, opts, token); return; }
     speakLocal(spoken, opts);
   } catch {
     // Voice must never break dialogue.
   }
 }
 
-// On-device Web Speech fallback (and the path when cloud is disabled).
+// The browser's own voices.
 function speakLocal(spoken, opts = {}) {
   try {
     const synth = window.speechSynthesis;
@@ -394,6 +406,10 @@ function speakLocal(spoken, opts = {}) {
     // Follow the Voice slider (× master). Whisper lines a touch quieter.
     u.volume = effectiveVoiceVolume() * (opts.whisper ? 0.75 : 1.0);
 
+    u.onstart = () => audio.duckForVoice(true);
+    // A cancelled line ends after the next one has started: only the current one counts.
+    const token = _speakToken;
+    u.onend = u.onerror = () => { if (token === _speakToken) audio.duckForVoice(false); };
     synth.speak(u);
   } catch {
     // SpeechSynthesis must never break dialogue.

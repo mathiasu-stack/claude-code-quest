@@ -6,16 +6,20 @@
 // The lines are not guessed from the data files: a headless Chrome plays the
 // whole story in order through the game's own dialogue functions (once as Hero,
 // once as Heroine) and voice.js hands over each {voice, text} instead of
-// speaking it. Then build_voice_pack.py asks the Kokoro service for the missing
-// ones and deletes files no line uses any more.
+// speaking it. Then build_voice_pack.py records the new and the changed ones with
+// Kokoro, writes index.json (the game's list of what is recorded) and deletes files
+// no line uses any more.
 //
 //   node scripts/tts/build-voice-pack.mjs            # collect + build
+//   node scripts/tts/build-voice-pack.mjs --dry-run  # only say what it would record and delete
 //   node scripts/tts/build-voice-pack.mjs --list out.json   # only collect
 //   node scripts/tts/build-voice-pack.mjs --scenes   # only the story scenes; adds, deletes nothing
+//   node scripts/tts/build-voice-pack.mjs --rebuild  # record everything again
 //
-// Run it after changing dialogue, names, casting or VOICE_MAP (for VOICE_MAP
-// add --rebuild: the file name depends on voice name + text only).
-// Needs Kokoro on 127.0.0.1:8941 and playwright-core (see scripts/audit/world.mjs).
+// Run it after changing dialogue, names, the cast (play/audio/voiceCast.js), a voice
+// (VOICE_MAP in kokoro_server.py), a pronunciation (pronunciation.json) or a mood
+// (directions.json). It finds out by itself which lines that touches.
+// Needs the Kokoro venv in D:\AI\tts and playwright-core (see scripts/audit/world.mjs).
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -55,8 +59,15 @@ try {
   await page.evaluate(() => App.navigate('play'));
   await page.waitForFunction(() => !!window.__playApi?.worldState, null, { timeout: 120000 });
   await page.waitForTimeout(8000);
-  lines = await page.evaluate((scenesOnly) => {
+  lines = await page.evaluate(async (scenesOnly) => {
+    const { speakLine } = await import('/play/audio/voice.js');
     const T = window.__playApi.worldState().talk;
+    // The game remembers who waits with a scene for 250 ms, and this plays the whole
+    // story in less than a second: "But first: Sarah came to see you." was collected
+    // with an old name, and the true line had no recording. So the clock runs fast here.
+    const clock = performance.now;
+    let time = performance.now();
+    performance.now = () => (time += 300);
     const out = new Map();
     window.__voiceTap = (l) => { const k = l.voice + '\n' + l.text; if (!out.has(k)) out.set(k, l); };
     const dlg = () => document.querySelector('[data-typewriter]')?.closest('.dlg-card')?.parentElement;
@@ -153,6 +164,13 @@ try {
     for (const id of Object.keys(window.STORY_SCENES)) if (id !== 'mayaAgain') window.Story.markSceneSeen(id);
     for (const n of T.npcs()) { talk(n); talk(n); }
     T.setFloorNumber(1);
+    // Said outside a conversation: after the Plan Mode exercise at the whiteboard.
+    for (const gender of ['male', 'female']) speakLine('Now the plan is right. The contracts stay where they are.', { id: 'player', gender });
+    // Lines the story replaces by the time a player normally gets there; a save opened by
+    // the admin code or an old one can still show them.
+    for (const n of T.npcs()) if (n.id.startsWith('auto-')) speakLine(n.intro, { id: n.id });
+    for (const [id, l] of Object.entries(window.STORY_LINES)) for (const t of Object.values(l.nextHintByTier || {})) if (t) speakLine(t.text || t, { id });
+    performance.now = clock;
     return [...out.values()];
   }, scenesOnly);
 } finally { await browser.close(); server.close(); }
@@ -165,5 +183,5 @@ const list = listOnly || path.join(os.tmpdir(), 'ccq-voice-lines.json');
 fs.writeFileSync(list, JSON.stringify(lines, null, 1));
 if (listOnly) process.exit(0);
 const r = spawnSync(PY, ['-I', path.join(ROOT, 'scripts/tts/build_voice_pack.py'), list, path.join(ROOT, 'play/assets/voices'),
-  ...(args.includes('--rebuild') ? ['--rebuild'] : []), ...(scenesOnly ? ['--keep'] : [])], { stdio: 'inherit' });
+  ...args.filter((a) => a === '--rebuild' || a === '--dry-run'), ...(scenesOnly ? ['--keep'] : [])], { stdio: 'inherit' });
 process.exit(r.status ?? 1);
