@@ -162,7 +162,7 @@
   "outfit": "chestnut-brown tweed waistcoat over a cream striped shirt with rolled sleeves, a wristwatch"
  },
  "rena_vasquez": {
-  "name": "Rena Vasquez",
+  "name": "Rena Voss",
   "role": "Platform Engineer, InfoSec",
   "model": "western_female",
   "personality": "A cold auditor with a very dry joke under it; trust is earned three times in a row.",
@@ -349,7 +349,7 @@
   "outfit": "light turquoise hooded sweatshirt, a large white headset with a microphone"
  },
  "priya_patel": {
-  "name": "Priya Patel",
+  "name": "Nadia Patel",
   "role": "Support Ops Lead",
   "model": null,
   "personality": "Brisk and organised, lives for quick wins; tells you just enough and asks you not to worry about the rest.",
@@ -358,7 +358,7 @@
   "outfit": "sunflower-yellow blouse with small white dots and a tie at the neck, a slim silver bracelet"
  },
  "sam_okafor": {
-  "name": "Sam Okafor",
+  "name": "Dele Okafor",
   "role": "Knowledge Base Manager",
   "model": null,
   "personality": "Meticulous and soft-spoken; one wrong line in a help page keeps him awake, and he counts the commas.",

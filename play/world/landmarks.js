@@ -130,7 +130,8 @@ export function buildTowerModel() {
   }
   const roof = T + 4 * GAP; box(card, -18, 18, roof, roof + 0.03, -18, 18); box(card, -6, 6, roof + 0.03, roof + 0.10, -6, 6); box(brass(), 11, 13.6, T, roof + 0.12, -8.9, -6.3);
   const holder = new THREE.Group(); b.addTo(holder, 0, 3); for (const m of holder.children) { m.castShadow = true; m.userData.surfaceTrim = undefined; } g.add(holder);
-  for (let i = 0; i < 14; i++) { const t = i / 14 * 6.283 + 0.2, r = 1.22 + 0.16 * ((i * 7) % 3) / 2; add(g, new THREE.IcosahedronGeometry(0.075 + 0.02 * (i % 3), 1), tint(0x5f7f49), Math.cos(t) * r, 0.90, Math.sin(t) * r); }
+  const trees = new THREE.Group(); g.add(trees);
+  for (let i = 0; i < 14; i++) { const t = i / 14 * 6.283 + 0.2, r = 1.22 + 0.16 * ((i * 7) % 3) / 2; add(trees, new THREE.IcosahedronGeometry(0.075 + 0.02 * (i % 3), 1), tint(0x5f7f49), Math.cos(t) * r, 0.90, Math.sin(t) * r); }
   // two drafting lamps over it
   const shade = plainMaterial('draft_shade', { color: 0x23272e, roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide });
   const lamps = new THREE.Group(); g.add(lamps);
@@ -139,7 +140,7 @@ export function buildTowerModel() {
     add(lamps, new THREE.SphereGeometry(0.10, 12, 8), glow(0xffd9a0, 1), x, 2.96, z).castShadow = false;
     add(lamps, new THREE.BoxGeometry(0.02, 0.66, 0.02), shade, x, 3.47, z).castShadow = false;
   }
-  noWall(g);
+  fuse(trees); fuse(lamps); noWall(g);
   return g;
 }
 
@@ -157,7 +158,7 @@ export function buildBoardTable() {
     hoop(r, 0.028, y - 0.06, warm, ch).castShadow = false;
     for (let i = 0; i < 3; i++) { const t = i / 3 * 6.283; add(ch, new THREE.BoxGeometry(0.012, 3.8 - y, 0.012), metal, Math.cos(t) * r, (3.8 + y) / 2, Math.sin(t) * r).castShadow = false; }
   }
-  noWall(g);
+  fuse(ch); noWall(g);
   fadeWhenNear(ch, g, 4, 1.35);
   return g;
 }

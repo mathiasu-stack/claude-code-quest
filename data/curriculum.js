@@ -236,7 +236,7 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
     practicalTest: {
       id: 'ch01-test',
       scenarioType: 'slack', scenarioFrom: 'Maya Kedash', scenarioRole: 'CEO', scenarioAvatar: '👩‍💼',
-      scenario: 'Welcome aboard. The support team is drowning. I want you to set them up with Claude Code so they reply consistently and fast. First proof you can do this: make a folder called `kedash-support`, open Claude inside it, say hi, and let it write its first file.\n\nP.S. Linda has your badge. I know it\'s fast. We move fast when we\'re sure.',
+      scenario: 'Welcome aboard. The support team is drowning. I want you to set them up with Claude Code so they reply consistently and fast. First proof you can do this: make a folder called `kedash-support`, open Claude inside it, say hi, and let it write its first file.\n\nP.S. Linda has your badge. I know it\'s early. She likes to be early.',
       task: 'Make the folder `kedash-support` and a first `CLAUDE.md` inside it.',
       ownStart: true,
       steps: [
@@ -925,8 +925,8 @@ file you will touch.</code></pre>
     ],
     practicalTest: {
       id: 'ch06-test',
-      scenarioType: 'jira', scenarioFrom: 'Sam Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
-      scenario: 'KEDASH-CX-12 · Wrong answer in the help page\n\nOur help page `faq.md` says we accept credit cards only. We now also accept PayPal and ACH (US bank transfer). Get Claude to fix JUST that line. Everything else on the page must stay exactly as it is.\n\nReporter: D. Okonkwo (Northcliff Systems) · First reported: 4 cycles ago',
+      scenarioType: 'jira', scenarioFrom: 'Dele Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
+      scenario: 'KEDASH-CX-12 · Wrong answer in the help page\n\nOur help page `faq.md` says we accept credit cards only. We now also accept PayPal and ACH (US bank transfer). Get Claude to fix JUST that line. Everything else on the page must stay exactly as it is.\n\nReporter: D. Okonkwo (Northcliff Systems) · First reported: 6 cycles ago',
       task: 'Make a help page with the wrong line, keep a copy, and let Claude fix only that line.',
       steps: [
         'Make the page with the mistake in it. Ask Claude: `Create faq.md, a help page with six short questions and answers for our customers. One answer must be exactly: "We accept credit cards only." Then save an exact copy of it as faq-before.md.`',
@@ -1806,8 +1806,8 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
     ],
     practicalTest: {
       id: 'ch11-test',
-      scenarioType: 'email', scenarioFrom: 'Priya Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
-      scenario: 'From: priya.patel@kedashcorp.com\nSubject: Quick win: two slash commands\n\nTwo things. First, run `/init` in `kedash-support`, so Claude writes down what the folder is about. Then make a slash command of our own, `/ticket-summary`, so everyone sums up a ticket in the same way.\n\nBilling note: you\'re on the kedash-prime seat. Don\'t worry about what that means.',
+      scenarioType: 'email', scenarioFrom: 'Nadia Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
+      scenario: 'From: nadia.patel@kedashcorp.com\nSubject: Quick win: two slash commands\n\nTwo things. First, run `/init` in `kedash-support`, so Claude writes down what the folder is about. Then make a slash command of our own, `/ticket-summary`, so everyone sums up a ticket in the same way.\n\nOne more thing: your login here is called kedash-prime. It was somebody else\'s first. Don\'t rename it.',
       task: 'Run `/init`, then make your own slash command `/ticket-summary`.',
       steps: [
         'Type `/init` and press Enter. Claude looks at the folder and writes or improves `CLAUDE.md`. If it asks whether it may do that, say yes. If the folder is almost empty, Claude may say there is nothing to write about yet. That is fine.',
@@ -2179,8 +2179,8 @@ Skills: type /skills to see them</code></pre>
     ],
     practicalTest: {
       id: 'ch03-test',
-      scenarioType: 'email', scenarioFrom: 'Priya Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
-      scenario: 'From: priya.patel@kedashcorp.com\nSubject: Trim the CLAUDE.md\n\nClaude reads `CLAUDE.md` at the start of every session, so every extra line costs us. Cut ours down to what matters: what the folder is for, our voice, our rules, and where things are. 40 lines at most.\n\nThe rules: replies follow the files in `templates`, cancellations go to the channel #cx-escalations, and customers never hear about `internal-notes`.\n\nThese rules aren\'t mine, by the way. They\'re inherited. Treat them as scripture.',
+      scenarioType: 'email', scenarioFrom: 'Nadia Patel', scenarioRole: 'Support Ops Lead', scenarioAvatar: '👩‍💻',
+      scenario: 'From: nadia.patel@kedashcorp.com\nSubject: Trim the CLAUDE.md\n\nClaude reads `CLAUDE.md` at the start of every session, so every extra line costs us. Cut ours down to what matters: what the folder is for, our voice, our rules, and where things are. 40 lines at most.\n\nThe rules: replies follow the files in `templates`, cancellations go to the channel #cx-escalations, and customers never hear about `internal-notes`.\n\nThese rules aren\'t mine, by the way. They\'re inherited. Please copy them exactly.',
       task: 'Get `CLAUDE.md` down to 40 lines or fewer, with the four things in it.',
       steps: [
         'Ask Claude: `Rewrite the CLAUDE.md in this folder so it is short, 40 lines at most. Make it here if it is not there yet, and leave my personal CLAUDE.md alone. Keep the rules I already have. It needs: one line that says what this folder is for (customer support at Kedash), our voice (warm but technical), our rules (replies follow the files in templates, cancellations go to #cx-escalations, never mention internal-notes to customers), and a list of our folders with a few words each: faqs, templates, escalations, internal-notes.`',
@@ -2477,10 +2477,10 @@ contradicts another file. Don't change anything.</code></pre>
     practicalTest: {
       id: 'ch02-test',
       scenarioType: 'email', scenarioFrom: 'Dr. Elena Vasquez', scenarioRole: 'Chief Strategist', scenarioAvatar: '👩‍🏫',
-      scenario: 'From: elena.vasquez@kedashcorp.com\nSubject: A Business Brain for Support\n\nThe support team needs its own Business Brain: a folder `.business-brain` inside `kedash-support` with three short files. Our voice, our customers, our words. Then we see if it works: Claude drafts a customer reply that follows your voice and uses your words.\n\nFor the customers, use our flagship accounts: Northcliff Systems, Veldt & Harrow, Brightline Manufacturing. Names matter. Spell them exactly.',
+      scenario: 'From: elena.vasquez@kedashcorp.com\nSubject: A Business Brain for Support\n\nThe support team needs its own Business Brain: a folder `.business-brain` inside `kedash-support` with three short files. Our voice, our customers, our words. Then we see if it works: Claude drafts a customer reply that follows your voice and uses your words.\n\nFor the customers, use our flagship accounts, each with the person we talk to: Northcliff Systems (Dana Okonkwo), Veldt & Harrow (Tomás Reyes), Brightline Manufacturing (Yuki Ashida). Names matter. Spell them exactly.',
       task: 'Make the three Business Brain files.',
       steps: [
-        'Ask Claude: `Create a folder .business-brain with three short files, 4 to 6 lines each. brand-voice.md: our voice is warm, clear and technical, with no jargon and no blame. client-profiles.md: one line each for Northcliff Systems, Veldt & Harrow and Brightline Manufacturing, all mid-size companies. Say what each one does and how they like our replies. This is practice, so make those details up. glossary.md: what we mean by workspace, tenant and seat.`',
+        'Ask Claude: `Create a folder .business-brain with three short files, 4 to 6 lines each. brand-voice.md: our voice is warm, clear and technical, with no jargon and no blame. client-profiles.md: one line each for Northcliff Systems (contact Dana Okonkwo), Veldt & Harrow (contact Tomás Reyes) and Brightline Manufacturing (contact Yuki Ashida), all mid-size companies. Name the contact, say what the company does and how they like our replies. This is practice, so make those details up. glossary.md: what we mean by workspace, tenant and seat.`',
         'Read the three files. Change what you would say differently. Claude will follow what they say, not what you meant.',
       ],
       hint: 'A folder that starts with a dot can be hidden on your computer. Ask Claude to show you what is in it. Three files need no folders of their own yet, such as `brand/`. For daily use, add one line to CLAUDE.md that points to them. The command below names them itself.',
@@ -2738,8 +2738,8 @@ contradicts another file. Don't change anything.</code></pre>
     ],
     practicalTest: {
       id: 'ch04-test',
-      scenarioType: 'jira', scenarioFrom: 'Sam Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
-      scenario: 'KEDASH-CX-19 · Where does it belong?\n\nWe want Claude to remember seven things. For each one, tell me which memory layer it belongs in, and why, in one short line. The layers: **User** (your own CLAUDE.md, for everything you do), **Project** (the CLAUDE.md of this folder), **Business Brain**, or **Skill**.\n\n1. In this folder, replies follow the files in `templates`\n2. Our brand voice guide\n3. The steps to handle a disputed payment, every time one comes in\n4. In this folder, cancellations go to #cx-escalations\n5. Who our five biggest customers are and what bothers them\n6. You like short answers in British English, whatever you work on\n7. The steps to write the weekly customer update\n\nAbout item 5: those names are extremely important to the CEO. Personally.',
+      scenarioType: 'jira', scenarioFrom: 'Dele Okafor', scenarioRole: 'Knowledge Base Manager', scenarioAvatar: '🧑‍💼',
+      scenario: 'KEDASH-CX-19 · Where does it belong?\n\nWe want Claude to remember seven things. For each one, tell me which memory layer it belongs in, and why, in one short line. The layers: **User** (your own CLAUDE.md, for everything you do), **Project** (the CLAUDE.md of this folder), **Business Brain**, or **Skill**.\n\n1. In this folder, replies follow the files in `templates`\n2. Our brand voice guide\n3. The steps to handle a disputed payment, every time one comes in\n4. In this folder, cancellations go to #cx-escalations\n5. Who our six biggest customers are and what bothers them\n6. You like short answers in British English, whatever you work on\n7. The steps to write the weekly customer update\n\nAbout item 5: those names are extremely important to the CEO. Personally.',
       task: 'Sort the seven items into the four layers and save your list as `memory-layers.md`.',
       steps: [
         'Decide for yourself first. For each item, pick User, Project, Business Brain or Skill, and think of a short reason.',
@@ -3076,7 +3076,7 @@ decisions we made. Half a page at most.</code></pre>
     practicalTest: {
       id: 'ch07-test',
       scenarioType: 'slack', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'Hey, watching the support team\'s Claude usage. Sessions get bloated, by lunch they\'re at 80% context. Try it yourself in `kedash-support`: work a little, look at how full the session is with `/context`, clear it, and look again. Write down both numbers and what you will do from now on.\n\nBetween you and me: I\'ve been watching ONE person\'s usage for three years. Bloated sessions, 2am compactions. Don\'t end up like that. Learn this one properly.',
+      scenario: 'Hey, watching the support team\'s Claude usage. Sessions get bloated, by lunch they\'re at 80% context. Try it yourself in `kedash-support`: work a little, look at how full the session is with `/context`, clear it, and look again. Write down both numbers and what you will do from now on.\n\nOne more thing. I\'ve watched one login for three years. Long sessions, all night, never cleared. Do it better.',
       task: 'Measure a session before and after `/clear`, and save your notes as `session-notes.md`.',
       steps: [
         'Give the session some work. Ask Claude: `Read every file in this folder and tell me what each one is for.`',

@@ -34,7 +34,7 @@ export const NPC_CASTING = {
   folderman: { gltfAssetId: 'stan',             fallbackAssetId: 'western_male' },
   // Dr. Priya Engelhardt: own Gemini design, Tripo model, Mixamo rig (2026-12-24).
   'auto-ch10-l01': { gltfAssetId: 'priya_engelhardt', fallbackAssetId: 'western_female' },
-  // Rena Vasquez: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
+  // Rena Voss: own Gemini design, Tripo model, Mixamo rig (2026-12-23).
   'auto-ch15-l01': { gltfAssetId: 'rena',        fallbackAssetId: 'western_female' },
   // Ceremony stand-ins (FIN-06) — must visually match the originals.
   'fin-maya':  { gltfAssetId: 'maya',            fallbackAssetId: 'western_female' },
@@ -76,6 +76,7 @@ export const CAST_OVERRIDES = (() => {
 })();
 
 export function getCastingFor(id) {
+  id = String(id || '').replace(/^visit-/, '');   // a colleague who came to another room (story beats)
   if (CAST_OVERRIDES[id]) {
     return { gltfAssetId: CAST_OVERRIDES[id], fallbackAssetId: (NPC_CASTING[id] || {}).gltfAssetId || null };
   }

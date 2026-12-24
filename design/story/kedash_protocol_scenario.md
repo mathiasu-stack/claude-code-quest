@@ -19,19 +19,19 @@ All "Chapter N" references below are PLAY ORDER. Implementation IDs are always g
 |---|---|---|---|---|
 | 1 | `ch01` | Onboarding | Maya Kedash (CEO, Slack) / 3D assessor: Sarah Chen | 1 |
 | 2 | `ch05` | Effective Prompting | Jordan Kim (Head of Customer Support) | 1 |
-| 3 | `ch06` | Working with Files | Sam Okafor (Knowledge Base Manager) | 1 |
+| 3 | `ch06` | Working with Files | Dele Okafor (Knowledge Base Manager) | 1 |
 | 4 | `ch12` | Plan Mode | Jordan Kim | 1 |
-| 5 | `ch11` | Slash Commands & Workflow | Priya Patel (Support Ops Lead) | 2 |
-| 6 | `ch03` | CLAUDE.md & Context Management | Priya Patel | 2 |
+| 5 | `ch11` | Slash Commands & Workflow | Nadia Patel (Support Ops Lead) | 2 |
+| 6 | `ch03` | CLAUDE.md & Context Management | Nadia Patel | 2 |
 | 7 | `ch02` | Business Brain | Dr. Elena Vasquez (Chief Strategist) | 2 |
-| 8 | `ch04` | The Memory Framework | Sam Okafor | 2 |
+| 8 | `ch04` | The Memory Framework | Dele Okafor | 2 |
 | 9 | `ch07` | Token Efficiency & Sessions | Marcus Webb (IT Setup Lead) | 3 |
 | 10 | `ch08` | Skills: Foundations | Alex Rivera (Senior Support Agent) | 3 |
 | 11 | `ch09` | Skills: Methodology | Alex Rivera | 3 |
 | 12 | `ch10` | Choosing Your Model | Dr. Priya Engelhardt (Head of AI Operations) | 3 |
 | 13 | `ch13` | MCP Servers & Integrations | Marcus Webb | 4 |
 | 14 | `ch14` | Subagents & Delegation | Sam Okoye (Engineering Team Lead) | 4 |
-| 15 | `ch15` | Settings, Permissions & Hooks | Rena Vasquez (Platform Engineer, InfoSec) | 4 |
+| 15 | `ch15` | Settings, Permissions & Hooks | Rena Voss (Platform Engineer, InfoSec) | 4 |
 | 16 | `ch16` | Claude Code on NAS | Marcus Webb (Jira KEDASH-CX-99) | 4 |
 
 Hand-built 3D NPCs (Chapter 1 floor): Linda Park, Marcus Webb, Aisha Mehta, Kenji Tanaka,
@@ -39,7 +39,7 @@ Diana Foley, Sarah Chen (assessor), Ines (flavor). Chapter 7 / `ch02` Knowledge 
 Dr. Elena Vasquez, Raj Patel, Mei Chen, Noor Ali (assessor). All other mentors are
 generated NPCs, three of which already carry named-persona overrides in
 `data/npc_overrides.js` (`auto-ch10-l01` → Dr. Priya Engelhardt, `auto-ch14-l01` →
-Sam Okoye, `auto-ch15-l01` → Rena Vasquez).
+Sam Okoye, `auto-ch15-l01` → Rena Voss).
 
 Act structure = the four floors:
 - **ACT I — "ORIENTATION"** (Floor 1, Chapters 1–4)
@@ -266,7 +266,7 @@ Format: **true role · want · secret · arc · existing function preserved how*
   Maya never learned, and the thing the player must demonstrate.
 - **Preserved function:** `ch14` mentor + test sender, untouched.
 
-### Rena Vasquez — Platform Engineer, InfoSec (Floor 4, `auto-ch15-l01` override)
+### Rena Voss — Platform Engineer, InfoSec (Floor 4, `auto-ch15-l01` override)
 - **True role:** Real employee #5. The final gatekeeper. (No relation to Elena — a fact
   she is extremely tired of clarifying, and a running gag: the building's casting director
   had a surname budget.) Her chapter is the trial of trust: allow / ask / deny, made flesh.
@@ -287,8 +287,8 @@ Format: **true role · want · secret · arc · existing function preserved how*
 | Kenji Tanaka (ch01-l04) | Actor | Floor 1 micro-glitch: "You walk like the last— like a natural." |
 | Diana Foley (ch01-l05) | Actor | Her "this training has a shelf life" lesson doubles as cycle foreshadowing — zero text changes needed; it's already perfect. |
 | Raj Patel / Mei Chen / Noor Ali (ch02) | Actors | Library color; Noor gets one T3 line. |
-| Priya Patel (ch11/ch03 tests) | Email-only persona | Her emails are written by Maya (clue: identical sign-off idiom to Maya's ch01 Slack). Never appears in 3D — that's the clue. |
-| Sam Okafor (ch06/ch04 tests) | Email/Jira-only persona | Same: Maya-authored. His Jira tickets carry the predecessor reporter names (§6.2). |
+| Nadia Patel (ch11/ch03 tests) | Email-only persona | Her emails are written by Maya (clue: identical sign-off idiom to Maya's ch01 Slack). Never appears in 3D — that's the clue. |
+| Dele Okafor (ch06/ch04 tests) | Email/Jira-only persona | Same: Maya-authored. His Jira tickets carry the predecessor reporter names (§6.2). |
 | Alex Rivera (ch08/ch09 tests) | Slack-only persona | The most blatant ghost: "Senior Support Agent" on a support team of two. Marcus confirms at T4: "There is no Alex. There's a very good prompt named Alex." |
 | Background/procedural NPCs | Paid actors | The six-line loop, per act (§6.1). |
 | CEO wall portrait | Maya's eyes on the floor | Behavior notes §6.3. |
@@ -374,7 +374,7 @@ nice-to-have).
 
 ### CHAPTER 3 — Working with Files (`ch06`, Floor 1)
 
-**Surface beat.** Sam Okafor's Jira `KEDASH-CX-12`: fix one wrong line in `faq.md`.
+**Surface beat.** Dele Okafor's Jira `KEDASH-CX-12`: fix one wrong line in `faq.md`.
 Targeted edits, diffs, review discipline, test-driven prompting.
 
 **Conspiracy beat (T1).** The kedash-support ticket references a customer who doesn't
@@ -431,11 +431,11 @@ have clapped in *perfect unison*; from T2 onward the unison is canonically notic
 
 ### CHAPTER 5 — Slash Commands & Workflow (`ch11`, Floor 2)
 
-**Surface beat.** Priya Patel's "quick win": `/init`, `/help`, `/cost` et al. Power-user
+**Surface beat.** Nadia Patel's "quick win": `/init`, `/help`, `/cost` et al. Power-user
 controls; session hygiene.
 
 **Conspiracy beat (T2).** `/cost` exists because someone pays. Clue: the account the
-player bills to is a *single seat*, not a team plan. Also — Priya Patel signs emails with
+player bills to is a *single seat*, not a team plan. Also — Nadia Patel signs emails with
 the same idiom Maya used in Chapter 1 ("First proof you can do this:" / "Quick win —").
 Email-only personas share a ghostwriter.
 
@@ -522,7 +522,7 @@ stopped at 9:41 — the timestamp of Maya's last all-hands, per Cycle Report 01 
 
 ### CHAPTER 8 — The Memory Framework (`ch04`, Floor 2 — ACT II FINALE)
 
-**Surface beat.** Sam Okafor's architecture review: the five memory layers; what belongs
+**Surface beat.** Dele Okafor's architecture review: the five memory layers; what belongs
 where. The most "pure theory" test in the program.
 
 **Conspiracy beat (T2→T3).** The test's item 5 — "the list of our 5 biggest customers and
@@ -724,7 +724,7 @@ DONE column reading `CYCLE 01`…`CYCLE 03`, and one card in ACTIVE reading `CYC
 
 ### CHAPTER 15 — Settings, Permissions & Hooks (`ch15`, Floor 4 — THE TRIAL OF TRUST)
 
-**Surface beat.** Rena Vasquez: settings.json precedence, allow/ask/deny, the 27 hook
+**Surface beat.** Rena Voss: settings.json precedence, allow/ask/deny, the 27 hook
 events, status line, headless mode. The lockdown test.
 
 **Conspiracy beat (T5→T6 at pass).** Stated openly now: allow/ask/deny is Maya's trust
@@ -732,7 +732,7 @@ checklist made literal, and Rena administers it. Passing flags the player "trust
 the building's own configuration. T6: Maya is here. Has always been here.
 
 **Scripted lines.**
-- Rena Vasquez, lesson 1 (T5):
+- Rena Voss, lesson 1 (T5):
   > "Vasquez. No relation to the library Vasquez — the casting budget ran out of surnames,
   > yes, hilarious, moving on. Three settings files, strict precedence. Learn the
   > precedence. Everything that has ever gone wrong in this building was a precedence
@@ -1269,7 +1269,7 @@ greeting is heard only by a player below that tier. Data: `TEACHER_GREETINGS` an
 - `auto-ch14-test` (chapter test): "Anyone can hand out work. I look at what you hand out, and what you ask to get back. Quiz or hands-on test, your call."
 
 **Settings, Permissions & Hooks** (`ch15`)
-- `auto-ch15-l01` (Rena Vasquez and the Three settings.json Files): "Vasquez. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files."
+- `auto-ch15-l01` (Rena Voss and the Three settings.json Files): "Vasquez. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files."
 - `auto-ch15-l02` (Permissions: Allow, Ask, Deny): "Yes, ask me, no. Every rule in this room is one of those three. When they disagree, no wins."
 - `auto-ch15-l03` (Claude Code Hook Events): "I like a rule that says no by itself, at the very moment Claude reaches for the contracts folder. Come and see how it's made."
 - `auto-ch15-l04` (Status Line, Output Styles & Headless Mode): "Answers too long? Nothing useful at the bottom of the screen? Work that should run without a chat? Good. I have all three."

@@ -235,7 +235,7 @@ const AZ_CAST = {
 const AZ_CHILD_VOICE = 'en-US-AnaNeural';
 function azureVoiceFor(opts) {
   if (opts.child) return AZ_CHILD_VOICE;
-  const id = (opts.id || '').replace(/^fin-/, '');
+  const id = (opts.id || '').replace(/^(fin|visit)-/, '');
   // The player's own lines: not Marcus's voice, which the seed gave the hero.
   if (id === 'player') return opts.gender === 'female' ? 'en-US-JennyNeural' : 'en-US-GuyNeural';
   if (AZ_CAST[id]) return AZ_CAST[id];

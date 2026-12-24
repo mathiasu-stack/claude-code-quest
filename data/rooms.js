@@ -37,6 +37,7 @@ window.ROOMS = [
       { type: 'builder', fn: 'product_lab', pos: [-8.8, 0, -8.6], rotY: 1.5708 },
       // The player's own desk; what the Desk Shop sells stands on and around it.
       { type: 'builder', fn: 'player_desk', pos: [-5.3, 0, 10.35], rotY: 0 },
+      { type: 'builder', fn: 'readable_note', pos: [-8.2, 0, -0.6], rotY: 0.5, args: { doc: 'call_sheet', label: 'CALL SHEET', variant: 'paper' } },
       { type: 'builder', fn: 'readable_note', pos: [7.6, 0, 2.2], rotY: 0.4, args: { doc: 'cycle_report_01', label: 'CYCLE 01', variant: 'folder' } },
       { type: 'builder', fn: 'readable_note', pos: [1.5, 0, -10.3], rotY: -0.3, args: { doc: 'cycle_report_06', label: 'CYCLE 06', variant: 'paper' } },
       { type: 'builder', fn: 'plant', pos: [-10.2, 0, -10.2] },
@@ -130,6 +131,7 @@ window.ROOMS = [
     objects: [
       { type: 'builder', fn: 'lamp', pos: [-18.6, 0.822, 10.45], rotY: 0 },
       { type: 'builder', fn: 'cx_folder', pos: [-32.55, 0, -5], rotY: 1.5708 },
+      { type: 'builder', fn: 'readable_note', pos: [-25.4, 0.82, 10.35], rotY: 0.25, args: { doc: 'cut_letter', label: 'LETTER', variant: 'paper' } },
       { type: 'builder', fn: 'filing_cabinet', pos: [-32.55, 0, -6.6], rotY: 1.5708 },
       { type: 'builder', fn: 'filing_cabinet', pos: [-32.55, 0, -3.4], rotY: 1.5708 },
       { type: 'builder', fn: 'filing_cabinet', pos: [-32.55, 0, -1.8], rotY: 1.5708 },
@@ -287,6 +289,7 @@ window.ROOMS = [
       { type: 'decoration', id: 'kit_desk_exec', pos: [13, 0, -13.2], rotY: 3.1416, size: { width: 2, height: 0.8, depth: 0.8, stretch: true } },
       { type: 'decoration', id: 'monitor', pos: [13.3, 0.802, -13.05], rotY: 3.1416, size: { width: 0.6, height: 0.55, depth: 0.2 } },
       { type: 'decoration', id: 'kit_desk_exec', pos: [3.7, 0, -2.1], rotY: 0 },
+      { type: 'builder', fn: 'readable_note', pos: [4.2, 0.76, -1.95], rotY: 0.2, args: { doc: 'trainer_contract', label: 'CONTRACT', variant: 'paper' } },
       { type: 'decoration', id: 'kit_chair_office', pos: [3.7, 0, -1.36], rotY: 3.4916 },
       { type: 'decoration', id: 'monitor', pos: [3.7, 0.752, -2.27], rotY: 0, size: { width: 0.6, height: 0.55, depth: 0.2 } },
       { type: 'decoration', id: 'kit_desk_exec', pos: [3.7, 0, -2.9], rotY: 3.1416 },
@@ -415,6 +418,7 @@ window.ROOMS = [
     objects: [
       { type: 'builder', fn: 'tower_model', pos: [0, 0, 0] },
       { type: 'builder', fn: 'water_cooler', pos: [-1.5, 0, -6] },
+      { type: 'builder', fn: 'readable_note', pos: [-12.2, 0, 8.6], rotY: 0.3, args: { doc: 'usage_slip', label: 'USAGE', variant: 'paper' } },
       { type: 'builder', fn: 'readable_note', pos: [-11.6, 0, -14.2], rotY: 0.5, args: { doc: 'cycle_report_03', label: 'CYCLE 03', variant: 'folder' } },
       { type: 'builder', fn: 'readable_note', pos: [-12.2, 0, 12], rotY: -0.4, args: { doc: 'learnings_fragment_1', label: 'learnings.md', variant: 'paper' } },
       { type: 'builder', fn: 'readable_note', pos: [12, 0, 14], rotY: 0.7, args: { doc: 'client_profiles', label: 'CLIENTS', variant: 'folder' } },

@@ -952,6 +952,11 @@ function renderFeedback(result, test, wasAlreadyPassed, ch, levelBefore) {
   // only on a pass (Progress.save already ran in handleTestSubmit, so the
   // derived tier reflects this pass).
   if (result.passed) appendStoryMemo(feedbackEl, ch);
+  // Maya shows the player what they built (scene mayaScene): keep the pick.
+  if (result.passed && ch.id === 'ch17') {
+    const t = window.PRODUCT_TEMPLATES?.[parseInt(document.querySelector('input[name="product-template"]:checked')?.value || '0', 10)];
+    if (t) storyApi().setFlag(`product:${t.id}`);
+  }
 
   Lesson.injectCopyButtons(feedbackEl);
 

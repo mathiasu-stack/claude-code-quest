@@ -19,7 +19,7 @@ window.CURRICULUM.push(
         content: `<h2>A Recipe You Write Once</h2>
 <p>A <strong>skill</strong> is a prompt that you saved as a file. You give it a name, and from then on you start it with one short command. It is a recipe card for Claude.</p>
 <h3>Without a skill</h3>
-<p>Every Friday Priya types half a page: which file, which totals, which tone, how long. Some Fridays she forgets the tone, some Fridays the comparison with last week. So each report looks different.</p>
+<p>Every Friday Nadia types half a page: which file, which totals, which tone, how long. Some Fridays she forgets the tone, some Fridays the comparison with last week. So each report looks different.</p>
 <h3>With a skill</h3>
 <div class="term-shot" data-shot="ch08-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /weekly-report week 51
 
@@ -28,7 +28,7 @@ window.CURRICULUM.push(
 
 <span class="ts-ok">●</span> The report for week 51 is ready. 212 tickets, 9 more than last
 week. Most questions were about invoices.</div><div class="term-shot-cap">Simulated terminal. Run it yourself and you'll see the live version.</div></div>
-<p>The full instructions are in the file. The report has the same form each week, and a colleague can run it when Priya is on holiday.</p>
+<p>The full instructions are in the file. The report has the same form each week, and a colleague can run it when Nadia is on holiday.</p>
 <h3>Two ways to start a skill</h3>
 <ul>
   <li><strong>You:</strong> type <code>/</code> and its name.</li>
@@ -554,7 +554,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
     practicalTest: {
       id: 'ch09-test',
       scenarioType: 'slack', scenarioFrom: 'Alex Rivera', scenarioRole: 'Senior Support Agent', scenarioAvatar: '🧑‍💻',
-      scenario: 'Do it once by hand, then write the skill from what you really did. Take one billing question. Work through it with Claude the way YOU would: read the ticket, look at the account, write the reply, and ask a manager when it is about more than 500 dollars. Write those steps down. Then turn them into a skill called `billing-question`.\n\nWe test it on a ticket about 620 dollars. That one has to go to a manager.\n\nPS: whoever taught you to observe first and write the skill second, that method has a body count of one company. Use it better than she did.',
+      scenario: 'Do it once by hand, then write the skill from what you really did. Take one billing question. Work through it with Claude the way YOU would: read the ticket, look at the account, write the reply, and ask a manager when it is about more than 500 dollars. Write those steps down. Then turn them into a skill called `billing-question`.\n\nWe test it on a ticket about 620 dollars. That one has to go to a manager.\n\nPS: the person who invented this method used it on a whole company. Use it on one job.',
       task: 'Work one ticket by hand, write down the steps, and make the skill `billing-question` from them.',
       steps: [
         'By hand first. Ask Claude: `Help me answer this ticket step by step: Tom at Brightline Manufacturing was charged 80 dollars twice and wants one payment back. We check the account, look up the billing rules, and write a reply. Above 500 dollars we ask a manager first.`',
@@ -926,7 +926,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
     practicalTest: {
       id: 'ch10-test',
       scenarioType: 'email', scenarioFrom: 'Dr. Priya Engelhardt', scenarioRole: 'Head of AI Operations', scenarioAvatar: '👩‍🔬',
-      scenario: 'From: priya.engelhardt@kedashcorp.com\nSubject: Three tasks, three models\n\nThree tasks landed in your queue this morning:\n\n1. Sort 800 support tickets by topic, one word each.\n2. Our support handbook is 14 files that contradict each other. Turn them into one handbook that agrees with itself.\n3. Update one help page and the two links that point to it.\n\nPick Haiku, Sonnet or Opus for each, and tell me why: what it costs, and what the task needs. Say where prompt caching saves money. Then run a small job on Haiku, so I see that you can switch.\n\nBe honest. I have read six of these audits before yours, and I remember every one.',
+      scenario: 'From: priya.engelhardt@kedashcorp.com\nSubject: Three tasks, three models\n\nThree tasks landed in your queue this morning:\n\n1. Sort 800 support tickets by topic, one word each.\n2. Our support handbook is 14 files that contradict each other. Turn them into one handbook that agrees with itself.\n3. Update one help page and the two links that point to it.\n\nPick Haiku, Sonnet or Opus for each, and tell me why: what it costs, and what the task needs. Say where prompt caching saves money. Then run a small job on Haiku, so I see that you can switch.\n\nBe honest. I have read these audits before, and I remember every one.',
       task: 'Pick a model for each task, save your choices as `model-choices.md`, and run one job on Haiku.',
       steps: [
         'Decide for yourself first: which task is small and repeated, which one is hard, which one is everyday work?',
@@ -1273,7 +1273,7 @@ show me how to test it.</code></pre>
     practicalTest: {
       id: 'ch13-test',
       scenarioType: 'email', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'From: marcus.webb@kedashcorp.com\nSubject: Connect your first MCP server\n\nTime to connect Claude Code to something outside your computer. We start with a safe one: the official Claude Code help pages, at `code.claude.com`. Nothing to install and no account. Claude can only read there. Connect it, allow it, and let Claude look something up.\n\nA note on permission: allow this one server and nothing else. The LAST person to set up an MCP server in this building gave it the whole disk. We do not speak of it. (Rena speaks of it constantly.)',
+      scenario: 'From: marcus.webb@kedashcorp.com\nSubject: Connect your first MCP server\n\nTime to connect Claude Code to something outside your computer. We start with a safe one: the official Claude Code help pages, at `code.claude.com`. Nothing to install and no account. Claude can only read there. Connect it, allow it, and let Claude look something up.\n\nA note on permission: allow this one server and nothing else. Somebody in this building once connected a server with no limits at all. It worked very well. Rena still has the bill for the clean-up.',
       task: 'Connect the MCP server `claude-docs` to your folder, and let Claude use it.',
       ownStart: true,
       steps: [
@@ -1896,11 +1896,11 @@ claude stop ID         # stop one</code></pre>
     xpReward: 520,
     lessons: [
       {
-        id: 'ch15-l01', title: 'Rena Vasquez and the Three settings.json Files', xpReward: 130, videos: [],
+        id: 'ch15-l01', title: 'Rena Voss and the Three settings.json Files', xpReward: 130, videos: [],
         lastVerified: '2026-12-22',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>Where the Rules Are Written</h2>
-<p><em>Rena Vasquez from Platform Engineering slides a security badge across the table. "Welcome to the Guardrail Lab. In here we ask one question: what may Claude do, on which computer, and who said so?"</em></p>
+<p><em>Rena Voss from Platform Engineering slides a security badge across the table. "Welcome to the Guardrail Lab. In here we ask one question: what may Claude do, on which computer, and who said so?"</em></p>
 <p>CLAUDE.md contains wishes in plain language. <code>settings.json</code> contains switches. Claude reads the first and tries to follow it. The program itself obeys the second. So a rule that must hold belongs in the settings.</p>
 <h3>Three files</h3>
 <ol>
@@ -2098,8 +2098,8 @@ exit 0</code></pre>
     ],
     practicalTest: {
       id: 'ch15-test',
-      scenarioType: 'email', scenarioFrom: 'Rena Vasquez', scenarioRole: 'Platform Engineer, InfoSec', scenarioAvatar: '🛡️',
-      scenario: 'From: rena.vasquez@kedashcorp.com\nSubject: Guardrails first\n\nBefore more people use Claude in `kedash-support`, it needs guardrails. All in one file: `.claude/settings.json`. I want to see:\n\n1. At least three things Claude may do without asking (`allow`).\n2. At least two things it must ask about first (`ask`).\n3. A dangerous command, and the file `.env` where programs keep their passwords, both forbidden (`deny`).\n4. A hook, which is a small command that runs by itself. Ours runs after every edit (`PostToolUse`) and writes it to a log.\n\nThis is the part of the program where I decide whether you ever see floor M... whether you ever see a real password. Same thing. Real settings. No drawings of settings.',
+      scenarioType: 'email', scenarioFrom: 'Rena Voss', scenarioRole: 'Platform Engineer, InfoSec', scenarioAvatar: '🛡️',
+      scenario: 'From: rena.voss@kedashcorp.com\nSubject: Guardrails first\n\nBefore more people use Claude in `kedash-support`, it needs guardrails. All in one file: `.claude/settings.json`. I want to see:\n\n1. At least three things Claude may do without asking (`allow`).\n2. At least two things it must ask about first (`ask`).\n3. A dangerous command, and the file `.env` where programs keep their passwords, both forbidden (`deny`).\n4. A hook, which is a small command that runs by itself. Ours runs after every edit (`PostToolUse`) and writes it to a log.\n\nThis is where I decide how far your badge goes. Real settings. No drawings of settings.',
       task: 'Set up the guardrails in `.claude/settings.json`.',
       steps: [
         'Ask Claude: `Set up .claude/settings.json for this folder and keep the rules that are already in it. Allow: Read, Glob and Grep. Ask: Bash(git push *) and WebFetch. Deny: Bash(rm -rf *) and Read(./.env). Also add a PostToolUse hook for Edit and Write that adds a line with the date to edit-log.txt. It must work on my computer. Test it only inside this folder.` What the names mean: <span class="brief-note">Read, Glob and Grep: open a file, find files by name, search inside files. These only look.</span><span class="brief-note"><code>git push</code>: sends your files to a shared copy online, where others see them.</span><span class="brief-note">WebFetch: opens a web page.</span><span class="brief-note"><code>rm -rf</code>: deletes a folder with everything in it, for good.</span><span class="brief-note"><code>.env</code>: a file where programs keep passwords. You may not have one. The rule is there for the day you do.</span>',
@@ -2131,7 +2131,7 @@ exit 0</code></pre>
             '<code>.claude/settings.local.json</code>, only for you',
           ],
           correctIndexes: [0, 2, 4],
-          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files": one file for you everywhere, one for the team in this project, and one for you in this project.',
+          explanation: 'Lesson "Rena Voss and the Three settings.json Files": one file for you everywhere, one for the team in this project, and one for you in this project.',
         },
         {
           id: 'ch15-q01b', type: 'single',
@@ -2143,7 +2143,7 @@ exit 0</code></pre>
             'Sonnet, because the project beats your personal file',
           ],
           correctIndexes: [3],
-          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files": your personal file is only the starting point. To change it for yourself in this project, use <code>.claude/settings.local.json</code>.',
+          explanation: 'Lesson "Rena Voss and the Three settings.json Files": your personal file is only the starting point. To change it for yourself in this project, use <code>.claude/settings.local.json</code>.',
         },
         {
           id: 'ch15-q02', type: 'multi',
@@ -2156,7 +2156,7 @@ exit 0</code></pre>
             'The hooks that run by themselves',
           ],
           correctIndexes: [1, 2, 4],
-          explanation: 'Lesson "Rena Vasquez and the Three settings.json Files": permissions, the model and hooks go there. MCP servers belong in <code>.mcp.json</code>, and each skill has its own file.',
+          explanation: 'Lesson "Rena Voss and the Three settings.json Files": permissions, the model and hooks go there. MCP servers belong in <code>.mcp.json</code>, and each skill has its own file.',
         },
         {
           id: 'ch15-q03', type: 'multi',
@@ -2652,7 +2652,7 @@ our three competitors</code></pre>
     practicalTest: {
       id: 'ch16-test',
       scenarioType: 'jira', scenarioFrom: 'Marcus Webb', scenarioRole: 'IT Setup Lead', scenarioAvatar: '👨‍💻',
-      scenario: 'KEDASH-CX-99 · A job that runs without you\n\nI want `kedash-support` to do one small job every night with nobody at the keyboard. Write down the job, and write a runbook that someone else can follow: which computer runs it, how Claude signs in there, when it starts, and what a person still has to approve. Then run the job once, with one command and no conversation.\n\nYou do not need a second computer. If you have one (a home server, a cloud machine, an old laptop), put the folder there and run the command there. The answer names the system and the folder it ran in.\n\nWhen the job has run, come find me at the server room door. Bring your badge. There\'s a button that isn\'t on the panel.',
+      scenario: 'KEDASH-CX-99 · A job that runs without you\n\nI want `kedash-support` to do one small job every night with nobody at the keyboard. Write down the job, and write a runbook that someone else can follow: which computer runs it, how Claude signs in there, when it starts, and what a person still has to approve. Then run the job once, with one command and no conversation.\n\nYou do not need a second computer. If you have one (a home server, a cloud machine, an old laptop), put the folder there and run the command there. The answer names the system and the folder it ran in.\n\nWhen the job has run, come and find me by the server rack in this room. Bring your badge.',
       task: 'Write the job and the runbook, then run the job once without a conversation.',
       steps: [
         'Write the job. Ask Claude: `Create nightly-job.md with this job: look at the files in this folder and write a three-line note for the morning: what is here, what looks unfinished, and what to do first. Do not change any file.`',

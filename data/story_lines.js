@@ -44,33 +44,42 @@ window.STORY_LINES = {
   linda: {
     introAppendByTier: {
       T0: {
-        text: '"Your badge is ready — here. Oh, don\'t look so surprised. We print them when we\'re *confident*." {pause} "HR joke. We\'re famous for them."',
-        heroReply: '"Ha! Good one. …It is a joke, right?"',
+        text: '"Your badge is ready, too. It has been in this drawer for a while. {pause}Tea? The kettle just boiled."',
+        heroThought: 'For a while? I only just said yes.',
       },
     },
-    nextHintByTier: {
-      T0: '"Did I know your name before you said it? I\'m HR, sweetheart. Knowing names before people say them is the entire job."',
-    },
-    // After ch01 lesson is done — a brief catch-up, not a re-pitch.
+    // After the first lesson: a catch-up for each part of the story, never a re-pitch.
     doneIntroByTier: {
-      T0: '"Settling in, sweetheart? Don\'t forget — first lesson done, hundreds of small wins ahead. Drop by anytime you need the company line."',
-      T2: '"Three weeks in and not one of your colleagues has remembered to thank me for the badge. I keep score, you know."',
-      T6: '"You\'re showing me you\'re different. I like that. Don\'t change."',
-      T7: '"I printed your very first badge. I\'d like to reprint this one myself — \'VP of AI\' is a lot of letters, but I\'ll make them fit." {pause}{nod} "I knew the day the ink dried, sweetheart. Knowing is the entire job."',
+      T0: '"First lesson done. The kettle is on, if you need a minute. People forget to sit down on the first day."',
+      T1: '"Still finding your way? This floor is the confusing one, it gets easier. Here, take a pen. {offer}No, keep it."',
+      T2: '"Floor two now! Take a jumper, they keep it cold up there. And say hello to Ines when you pass. She comes in from school at half past three, and she asks about you."',
+      T3: '"You have been talking to Ines. Good. {nod}Biscuit? These are the nice ones."',
+      T4: '"You look tired. Sit down for five minutes, nobody will write it down. I made that rule myself."',
+      T5: '"So you know their names now. {lookdown}{pause:900}{back}I wrote to all six. The letters are in this drawer. Nobody ever told me to post them."',
+      T6: '"Rena signed your form. She does not do that for everybody. {pause}Eat something before you go on. I mean it."',
+      T7: {
+        text: '"There was an empty line under your name. Now there isn\'t. {nod}{pause}And the letters are in the post, all six. I walked to the box myself."',
+        heroReply: '"All six. Good."',
+      },
     },
   },
 
   kenji: {
     introByTier: {
       T0: {
-        text: '"Yo. Kenji. You walk like the last— like a natural. Like a natural. Anyway: interface." Now that you\'ve poked at it, let me actually walk you through the interface so you know what every part does.',
-        heroThought: 'Like the last what?',
+        text: '"Yo. Kenji. Nice badge. The ink is old." Anyway, the interface. You poked at it already, now I show you what every part does.',
+        heroThought: 'Old ink. I only started today.',
       },
     },
     doneIntroByTier: {
-      T0: '"You got the tour down. Cool. Cool cool cool." {tap}',
-      T3: '{tap}"You\'ve been asking the right questions. Most people don\'t. {pause}Or they ask once and stop."',
-      T7: '"You went all the way to the top. And you came back down to the IT bench to say hi to me." {pause}{nod} "Nobody who made it ever did that. That\'s how I knew it was finally gonna be you."',
+      T0: '"Yo. You know the parts now. {tap}The rest is looking."',
+      T2: '"Yo. You type less than you did. Looks better."',
+      T3: '"Yo. You stand like somebody who knows a secret. {pause}Don\'t tell me."',
+      T5: '"Yo. Same badge. Different walk."',
+      T7: {
+        text: '"Yo. You came back down. {nod}New badge. The ink is still wet."',
+        heroReply: '"You were the first one to look at it."',
+      },
     },
   },
 
@@ -82,51 +91,65 @@ window.STORY_LINES = {
       },
     },
     doneIntroByTier: {
-      T7: '"I told you never to mention the \'last one.\' I can finally say it: there was one. Six, actually. You\'re the one who stayed long enough to be the last." {pause}{nod} "Better than all of them. I can say that part out loud now too."',
+      T1: '"You passed. I checked twice. {pause}That is good news. I\'m only saying it badly."',
+      T2: '"You may get things wrong here and try again. I said it, and I meant it. Use it."',
+      T3: '"Ines told you about the people at the cooler. {lookdown}{pause}{back}I should have done that."',
+      T4: '"Seven phone calls. I would like yours to be the last one I have to make."',
+      T5: '"You have read the names. I phoned every one of them, and they all said yes. {pause}So did you."',
+      T6: '"One more chapter. Nobody has decided anything about you. I wanted you to know that before you go on."',
+      T7: {
+        text: '"You should have been told on the first day. I said so then, and I didn\'t say it loudly enough. {pause}I\'m sorry. And I\'m glad you picked up the phone."',
+        heroReply: '"So am I."',
+      },
     },
   },
 
   ines: {
+    // Her scenes (inesAnticipates, twist1, reunion) come first; these are for the talks in between.
+    // T2 plants the clap count. Twist 1 follows after chapter 8.
     introByTier: {
-      // Pre-TWIST 1 (T0-T1): the new MICRO-CUTSCENE plays once on first
-      // talk via pendingSceneFor → inesAnticipates. After it, this line
-      // is the regular T0-T1 intro.
       T0: {
-        text: '"You\'re the new one. {pause}You smell like the badge ink." {lookdown}',
-        heroThought: 'She\'s coloring a floor plan. It\'s the floor I\'m on, and every room has a person\'s name on it.',
+        text: '"I come at half past three, after school. Before that the lobby is boring. I asked."{lookdown}',
+        heroThought: 'She is coloring a floor plan. It\'s the floor I am on, and every room has a person\'s name in it.',
       },
-      // Pre-TWIST 1 (T2): plants the clap count. Once ch04-test passes,
-      // talking to her runs STORY_SCENES.twist1 instead of this intro;
-      // after the scene the tier is 3 and the idle line below wins.
+      T1: '"I can hold my breath for 41 seconds. The elevator only takes 38. {pause}I counted."',
       T2: {
-        text: '"Did you see your clapping party when you got promoted? I\'ve seen ten of those. They always clap eight times. Count next time. It\'s so weird."',
+        text: '"Did you see your clapping party when you got promoted? I\'ve seen a lot of those. They always clap eight times. {pause}Count next time."',
         sting: true,
-        heroThought: 'Eight claps. I didn\'t count. Now I know I\'m going to.',
+        heroThought: 'Eight claps. I didn\'t count. Next time I will.',
       },
-      T3: '"Conversation Bingo. Wanna play? You always win now, it\'s less fun. It\'s still pretty fun."',
-      // Post-pass idle swaps (COPY-04): the trial-of-trust pass (T6) and
-      // the epilogue (T7, verbatim §5.5).
-      T6: '"You keep going up and you keep coming back down. That\'s new. Nobody else came back down this many times." {spin} "I think you\'re almost done. Don\'t mess it up."',
+      T3: '"You came back. I write that down, who comes back."',
+      T5: '"We have long division now. It takes forever. {pause}My dad\'s meeting takes longer."',
+      T6: '"You keep going up, and you keep coming back down. {spin}The other ones didn\'t do that so many times. I counted."',
       T7: {
-        text: '"Mom\'s downstairs now. We\'re getting a real fish tank. With REAL fish, I checked."',
-        heroReply: '"Count them for me when they arrive. You\'re the best counter in this building."',
+        text: '"Mom is here when I come in now. And we\'re getting a real fish tank. With real fish, I checked."',
+        heroReply: '"How many fish?"',
       },
     },
   },
 
   aisha: {
-    introAppendByTier: {
-      // COPY-04: her one story duty — "the last person who sat here."
-      T2: {
-        text: '"Oh — and ignore the keybindings if they feel pre-worn. The last person who sat here had… preferences. Anyway! Not a thing. Forget I said it."',
-        sting: true,
-        heroThought: 'Pre-worn. Whose hands wore them in?',
-      },
-    },
+    // T2: her one clue, "whoever had it before you".
     doneIntroByTier: {
-      T0: '"You\'ve got the basics down. The fancy stuff is just more of the basics, stacked." {nod}',
-      T2: '"You\'re using shortcuts I haven\'t shown you yet. That\'s either talent or familiarity. I love talent."',
-      T7: '"The keybindings you inherited pre-worn? They\'re yours now — worn in by you. Leave them strange for whoever sits here next." {pause:900} "...if there\'s a next. Feels like maybe there doesn\'t have to be one anymore."',
+      T0: '"You\'ve got the basics down! The rest is the same thing, only bigger. Try it and see."',
+      T2: {
+        text: '"Oh, if some of the shortcuts on that desk do odd things, leave them, they\'re good. Whoever had it before you set them up. {pause}Try one and see!"',
+        sting: true,
+        heroThought: 'Before me. Nobody ever says who.',
+      },
+      T3: '"You use the odd shortcuts now! Everybody does, after a while. {pause}I\'d love to know whose they were."',
+      T5: '"I gave all of them their first session. Same chair, same first question. {pause}I was told not to ask where they went. So I didn\'t ask."',
+      T7: '"Those odd shortcuts on your desk? They\'re yours now. {nod}Change one, and see who notices!"',
+    },
+  },
+
+  diana: {
+    doneIntroByTier: {
+      T0: '"I have written down the date of your lesson. It expires. You will hear from me."',
+      T2: '"Form 12 asks who had your desk before you. {pause}Somebody left it empty. I have reported that."',
+      T3: '"I asked for a list of the staff. They told me there is one. {pause}That was on the third of March."',
+      T5: '"Six files, each with a last day in it, and nobody answered a single one. That is not how you close a file. I have said so in writing."',
+      T7: '"Every file has an answer in it now. I put them away this morning. {nod}Dated and signed."',
     },
   },
 
@@ -135,55 +158,60 @@ window.STORY_LINES = {
   maya: {
     introByTier: {
       T7: {
-        text: '"Inbox is at zero. I don\'t know what to do with my hands."',
-        heroReply: '"The lobby chairs spin really fast if you push hard. I have it on excellent authority."',
+        text: '"My inbox is empty. I don\'t know what to do with my hands."',
+        heroReply: '"Sit down. Ines will show you how the chairs work."',
       },
     },
   },
 
-  // The §5.5 epilogue arrival at the doors — intro lives in the play.js
-  // roster, so the hero's answer uses the entry-level tier-keyed channel.
+  // The new arrival at the doors, after the closing scene (epilogueArrival).
   newhire: {
-    heroReplyByTier: {
-      T7: '"It is. Welcome to Kedash Corp — everything here is real. As of this week."',
+    introByTier: {
+      T7: {
+        text: '"Dana Okonkwo told me to ask for you. She said I would get straight answers on the first day."',
+        heroReply: '"You will. Sit down, and ask me anything."',
+      },
     },
   },
 
   // ——— Knowledge Library (chapter 7 beats, Act II) ———
 
   elena: {
+    // The one slip of the tongue in the game: she calls the player by a predecessor's name.
     introByTier: {
-      // THE mentor glitch — she calls the player a predecessor's name,
-      // then corrects without blinking. Lesson lead-in preserved.
       T2: {
-        text: '"Welcome to the Business Brain, Dana— {pause:1200}kid. Welcome to the Business Brain, kid. Elena. Doctor, technically." Forget prompt-engineering tricks — the real lever is centralised context. That\'s what a Business Brain is.',
+        text: '"Welcome to the Business Brain, Dana. {pause:1200}Kid. Welcome to the Business Brain, kid. Elena. Doctor, technically." Forget clever prompts. What counts is one place where the company writes down what it knows, and Claude reads it. That\'s a Business Brain.',
         sting: true,
-        heroThought: 'Dana. She didn\'t even blink. I would have blinked.',
+        heroThought: 'Dana. She didn\'t even blink.',
       },
     },
     nextHintByTier: {
-      T2: '"Did I call you something? I teach the same chapter to a lot of bright young people. The names compost. The material keeps."',
+      T2: '"Did I call you something? I do that. The names go, the chapter stays."',
+      T3: '',
     },
     doneIntroByTier: {
-      T7: '"I called you Dana, that first day. I remember your real name now." {pause} "Everyone\'s, actually. The names stopped composting the moment you fixed what this place was doing to them."',
+      T2: '"Back again, kid? Splendid. A library with one reader is still a library. With none it is a cupboard."',
+      T3: '"So the child has told you about the people who walk. In here nobody is acting, kid. I could not learn six lines if you paid me twice."',
+      T5: '"Dana corrected me twice in one lesson, kid. She was right both times. I have kept the page."',
+      T7: '"Dana has written to me! Two pages, and beautifully spelled. {pause}I do know your name, by the way. I say kid because I enjoy it."',
     },
   },
 
   raj: {
     introAppendByTier: {
       T2: {
-        text: '"Folder structure outlives staff structure. You\'d be amazed what a company can lose and still have great folders."',
-        heroThought: 'What exactly did this company lose?',
+        text: '"Everything has its place in here. The shelves were already labelled when I came. Very neat work. I never found out whose."',
+        heroThought: 'Nobody here ever knows whose.',
       },
     },
   },
 
   noor: {
+    // T3-gated: only after TWIST 1 has been seen.
     postPassOnceByTier: {
-      // T3-gated: only fires after TWIST 1 has been seen.
       T3: {
-        text: '"Between us: this corner is the only place the actors don\'t bother performing in. Nobody performs for a librarian. That\'s why I asked to work here."',
-        heroReply: '"Noted. This just became my favorite corner."',
+        text: '"Thank you for coming back. The people with the six lines never come in here. I think they are glad to be quiet somewhere, and so am I."',
+        heroReply: '"Then I\'ll be quiet too."',
       },
     },
   },
@@ -193,8 +221,8 @@ window.STORY_LINES = {
   'auto-ch05-l01': {
     introByTier: {
       T1: {
-        text: '"Today is specificity. There\'s a brief coming your way that\'s a good example: \'warm-but-technical.\' Very specific. Almost like someone\'s describing a *person* they miss, ha. Anyway."',
-        heroThought: 'Who writes a brief that lonely?',
+        text: '"Today is about being specific. Your next task asks for a voice that is \'warm but technical\'. That\'s a good brief. So exact that I think somebody had one person in mind."',
+        heroThought: 'Who writes a brief like that?',
       },
     },
   },
@@ -202,15 +230,15 @@ window.STORY_LINES = {
   'auto-ch05-test': {
     introAppendByTier: {
       T1: {
-        text: '"The brief comes from Jordan, in Support. Jordan\'s great, by the way. You\'ll never meet her — she\'s remote. Everyone here is sort of remote, when you think about it. Don\'t think about it."',
-        heroThought: 'Don\'t think about it. …I\'m thinking about it.',
+        text: '"The task comes from Jordan, in Support. She works from home. I have never met her, but she answers everything within the hour."',
+        heroThought: 'Has anybody met her?',
       },
     },
   },
 
   'auto-ch06-l04': {
     introByTier: {
-      T1: '"Always read the diff. Files lie about how they got that way. There\'s an FAQ in your next ticket that\'s been wrong since before my time, and *nobody noticed?* In a support org? Files lie. Read the diff."',
+      T1: '"Always read what has changed. There\'s a help page in your next ticket that has been wrong for years. People opened it, saved it and closed it again, and nobody read it."',
     },
   },
 
@@ -225,7 +253,7 @@ window.STORY_LINES = {
 
   'auto-ch12-l03': {
     introByTier: {
-      T1: '"Rule of thumb: the bigger the blast radius, the more you plan. Upstairs— {pause}management feels strongly about people who execute before they\'re trusted to."',
+      T1: '"The more a job can break, the more you plan it. {pause}Your plans go upstairs, by the way. I don\'t know who reads them. Somebody does."',
     },
   },
 
@@ -245,43 +273,41 @@ window.STORY_LINES = {
 
   'auto-ch11-l01': {
     introAppendByTier: {
-      T2: '"Run /cost once a day. Money\'s real even when the org chart isn\'t— even when the org chart is *complicated*. We\'re a complicated org chart."',
+      T2: '"And run /cost once a day. Everybody here works on one and the same seat. I asked why. They told me to teach the command."',
     },
   },
 
   'auto-ch11-l04': {
     introAppendByTier: {
-      T2: '"One workspace, one seat, sixteen weeks of training. Somebody is *very* invested in your hygiene. Take the compliment."',
+      T2: '"You\'re the only name on my list, by the way. There has never been a second one on it."',
     },
   },
 
   'auto-ch03-l02': {
     introAppendByTier: {
-      T2: '"Context rots. Sessions forget. People too — a company can forget itself room by room and keep right on answering email. That\'s why we write things down. Write things down."',
+      T2: '"Write things down while you still remember them. I once worked with somebody who kept it all in her head. On the day she left, it left with her."',
     },
   },
 
   'auto-ch03-l04': {
     introAppendByTier: {
-      T2: '"A CLAUDE.md is how a team remembers. Ours is how a team *would* remember. If. Anyway — subjunctive case, don\'t worry about it. ~20 to 30 lines, ruthless."',
+      T2: '"Twenty to thirty lines is plenty. The oldest rules in this company hang in a frame in the lobby. There are three of them."',
     },
   },
 
   'auto-ch04-l01': {
     introAppendByTier: {
-      T2: '"User memory, project memory, business brain, skills, auto-memory. Five layers. People are a sixth layer, but people leave, so we don\'t count people. Management *specifically* told me not to count people."',
+      T2: '"There are five places to remember things. I asked if people were a sixth. They told me that people are not a place."',
     },
   },
 
   'auto-ch04-test': {
     postPassOnceByTier: {
-      // The TWIST 1 handoff. Keyed T2 deliberately: at the moment the
-      // pass lands the tier is still 2 (T3 requires the twist1 scene,
-      // which this line sends the player toward) — a T3 key would
-      // never fire at the handoff moment.
+      // Sends the player to TWIST 1. Keyed T2 on purpose: the tier only becomes
+      // 3 when that scene has been seen.
       T2: {
-        text: '"Floor 2, cleared. Hey — the kid in the lobby\'s been asking when you\'d be done. Kids. They notice things, right?"',
-        heroReply: '"Yeah — kids notice things. I should go say hi."',
+        text: '"That was floor two! Ines, the girl in the lobby, asked me when you would be done. She wrote the time down."',
+        heroReply: '"Then I won\'t keep her waiting."',
       },
     },
   },
@@ -290,13 +316,13 @@ window.STORY_LINES = {
 
   'auto-ch07-l02': {
     introAppendByTier: {
-      T3: '"Long sessions rot. You learn to feel it — answers get vaguer, the model starts agreeing with you too much. Companies do the exact same thing, for what it\'s worth."',
+      T3: '"You can hear it when a session gets too long. It starts to agree with everything you say. I have sat in meetings like that."',
     },
   },
 
   'auto-ch07-test': {
     introAppendByTier: {
-      T3: '"Marcus adds, quote: \'Between you and me — I\'ve been watching ONE person\'s usage for three years. Bloated sessions, 2am compactions. Don\'t end up like that. Learn this one properly.\'"',
+      T3: '"Marcus wrote the hands-on test. His note says: \'I have watched one login for three years. Long sessions, all night, never cleared. Do it better.\'"',
     },
     postPassOnceByTier: {
       T3: '"Note from Marcus: \'Good numbers. Better than hers, week one.\' …He didn\'t say whose."',
@@ -305,61 +331,59 @@ window.STORY_LINES = {
 
   'auto-ch08-l01': {
     introAppendByTier: {
-      T3: '"A skill is a person\'s competence with the person removed. Write enough of them and technically you never have to come to work again." {look:away}{pause} "Technically."',
+      T3: '"Write down everything you can do, and one day nobody has to phone you any more. {look:away}{pause}I\'m not sure that everybody likes that."',
     },
   },
 
   'auto-ch08-l03': {
     introAppendByTier: {
-      T3: '"Whoever wrote our house skills was *meticulous*. Four-part format, warm-but-technical, the sign-off. You\'re not inventing a voice this week. You\'re learning to forge one."',
+      T3: '"Read our house skills before you write your own. They all sound like the same person. Careful, friendly, a bit tired."',
     },
   },
 
   'auto-ch08-test': {
     introAppendByTier: {
-      T3: '"Alex asked me to pass this along: \'And before you ask around the floor for me — I\'m remote. Very remote. Focus on the skill.\'"',
+      T3: '"There\'s a note from Alex: \'I\'m remote, so don\'t look for me on this floor.\' He answers in two seconds, day and night. I\'ve never seen him."',
     },
   },
 
   'auto-ch09-l02': {
     introAppendByTier: {
-      T3: '"Observation before automation. You can\'t codify what you haven\'t watched yourself do. Someone here believes that *hard*. This whole floor is basically her observation run."',
+      T3: '"Watch yourself work before you write it down. Whoever planned this floor did that with everything. Even the coffee machine has a page."',
     },
   },
 
   'auto-ch09-test': {
     introAppendByTier: {
-      T3: '"PS from Alex: \'whoever taught you to observe-then-codify — that methodology has a body count of one company. Use it better than she did.\'"',
+      T3: '"And a PS from Alex: \'The person who invented this method used it on a whole company. Use it on one job.\'"',
     },
-    // The T4 "you're the seventh" reveal was promoted to a scripted scene —
-    // STORY_SCENES.seventh (data/story_scenes.js), triggered from play.js
-    // pendingSceneFor at this NPC. Saves that already saw the old dialogue
-    // form carry the postpass:auto-ch09-test:T4 flag and skip the scene.
   },
 
   'auto-ch10-l01': {
+    // About the lesson only. What the founder is looking for is said in TWIST 2, which
+    // plays at this NPC after ch10-test.
     introByTier: {
-      // Engelhardt tells the truth on her own schedule. After ch10-test
-      // passes, talking to this NPC runs STORY_SCENES.twist2 instead.
       T4: {
-        text: '"Sit. I\'m Engelhardt. I run AI Operations, which at this company is a redundant phrase. You\'ve earned the short version, so: the founder of this company automated her own job, then everyone else\'s, then disappeared into the result. She is looking for one person to hand it to. Not a genius. Not a hero. She needs someone who knows when to use Opus and when to use Haiku. That\'s the entire job description. This chapter is the job interview. Shall we?"',
-        heroReply: '"That\'s the calmest terrifying thing anyone has ever said to me. Let\'s begin."',
+        text: '"Sit. Dr. Engelhardt, AI Operations. Three models, three prices. Most people never touch the dial, and they pay for the largest one to correct a comma. You will choose. One job, one model, one reason."',
+        heroReply: '"Three models. Go on."',
       },
     },
     doneIntroByTier: {
-      T7: '"You knew when to spend Opus and when Haiku would do. That was the whole interview, and you passed it cheaply — exactly as instructed. The founder only ever wanted the one who\'d be boring on purpose. Congratulations, VP." {nod} "Now be boring for a very long time."',
+      T4: '"Choose the model. Write down the reason. The reason is the part I read."',
+      T5: '"Six audits before yours. One of the six used the largest model for every job. You did not. {pause}Floor 4 is open."',
+      T7: '"Seven audits. Yours is the only one without a remark in red. {nod}Keep it that way."',
     },
   },
 
   'auto-ch10-l04': {
     introAppendByTier: {
-      T4: '"Heroics are a failure of planning. The previous six were heroic. Be cheap, be right, be boring. Boring is what trust is made of."',
+      T4: '"Take the small engine unless you have a reason. Dr. Engelhardt will ask you for the reason. She doesn\'t ask twice."',
     },
   },
 
   'auto-ch10-test': {
     introAppendByTier: {
-      T4: '"Engelhardt\'s note on the email, in pen: \'Score honestly. I have read six of these audits before yours, and I remember every one.\'"',
+      T4: '"Dr. Engelhardt wrote on the form, in pen: \'Be honest. I have read these audits before, and I remember every one.\'"',
     },
   },
 
@@ -367,54 +391,53 @@ window.STORY_LINES = {
 
   'auto-ch13-l01': {
     introByTier: {
-      // Marcus-persona mentor — Floor 4, MCP. Verbatim §3 ch13.
-      T5: '"MCP is how Claude touches the world. Files, tickets, databases. Now — building trivia: every connector in this building terminates at one box. One. Marcus dusts it weekly. You\'ll meet it in week sixteen."',
+      T5: '"MCP is how Claude reaches things outside your folder: files, tickets, databases. Every cable for that runs along this ceiling. {pause}Ask Marcus where they end. I only teach the plug."',
     },
   },
 
   'auto-ch13-l04': {
     introByTier: {
       T5: {
-        text: '"Cycle 02 got this far. Tomás. Good engineer — wired an MCP straight into prod on day two of the floor, no allowlist, no ask-rules. Rena still does the breathing exercise when his name comes up. *Allowlists*, kid."',
-        heroThought: 'Cycle 02 was a person. They keep turning out to be people.',
+        text: '"We build a plug today, and we write down what it may touch. Somebody on this floor once skipped the second part. The plug worked very well. Clearing up took forty minutes."',
+        heroThought: 'Somebody. That has to be one of the six.',
       },
     },
   },
 
   'auto-ch14-l01': {
     introByTier: {
-      // Sam Okoye, the thesis chapter. Verbatim §3 ch14.
       T5: {
-        text: '"See the board? TODO, ACTIVE, DONE. Forty people used to live on this board. Then the founder discovered she could be all forty if she just *wrote everything down well enough.* She was right. That\'s the tragedy. Most failures come from being wrong. Hers came from being right."',
-        heroThought: 'Forty people. She wrote every one of them down.',
+        text: '"Sam Okoye. Three columns: to do, active, done. Forty people used to move cards on this board. {pause}Now there is one card in the middle, and I move it. Today you learn how to hand a card over."',
+        heroThought: 'Forty people, and one card.',
       },
     },
     doneIntroByTier: {
-      T7: '"Forty people lived on that board once; one woman wrote them all down and vanished into the result. You\'re the first who learned to delegate without disappearing into it. The hidden dependency isn\'t hidden anymore — it\'s you, and you keep showing up." {nod} "That\'s the whole thesis. Well done, VP."',
+      T5: '"You gave that card away, and you left it alone. Most people take it back after a minute. I counted."',
+      T7: '"I counted this morning. Eleven cards in to do, four active, two done. {nod}And they are not all hers any more."',
     },
   },
 
   'auto-ch14-l03': {
     introByTier: {
-      T5: '"Parallel dispatch only works when the tasks are truly independent. Hidden dependencies will burn you. This company WAS a hidden dependency — forty parallel teams, all secretly blocked on one woman\'s review. So yes: if you spawn subagents that secretly depend on each other, I will know. I\'ve seen it at scale."',
+      T5: '"Send out three helpers at once only if none of them waits for another. Forty people worked here once, and all forty were waiting for the same woman to say yes. It looked busy. It was a queue."',
     },
   },
 
   'auto-ch15-l01': {
     introByTier: {
-      // Rena Vasquez. Verbatim §3 ch15.
-      T5: '"Vasquez. No relation to the Business Brain Vasquez — the casting budget ran out of surnames, yes, hilarious, moving on. Three settings files, strict precedence. Learn the precedence. Everything that has ever gone wrong in this building was a precedence problem: what she allowed, what she should have asked about, what she never denied herself."',
+      T5: '"Voss. Three settings files, one order. Learn the order. Then tell me what Claude may do, what it must ask, and what it may never do. In the file. Not in your own words."',
     },
     doneIntroByTier: {
-      T7: '"Your precedence held. Allow, ask, deny — you wrote yours like it was the last one, and it was. Six candidates couldn\'t, and this building remembers every one of them. You were the seventh. You\'re the last." {pause} "The allowlist was worth it. It usually isn\'t. This time it was."',
+      T6: '"Allow: your list. Ask: your list. Deny: everything I would deny. Your file holds when I leave the room. I tested it."',
+      T7: '"Your file still holds. I check it every morning. {pause}One new rule: you may tell her no. Use it."',
     },
   },
 
   'auto-ch15-l02': {
     introByTier: {
       T5: {
-        text: '"Allow, ask, deny. People think it\'s about restricting the agent. It\'s not. It\'s a liturgy. You\'re writing down, in advance, exactly how far your trust goes — so that trust survives contact with 2am. She wrote six of these for six candidates. Yours is the seventh. Make it the last."',
-        heroReply: '"Then I\'ll write mine like it\'s the last one."',
+        text: '"Allow, ask, deny. You write it down now, while you\'re calm, because one day you\'ll be in a hurry. Somebody on this floor was in a hurry once. Once was enough."',
+        heroReply: '"Then I\'ll write it while I\'m calm."',
       },
     },
   },
@@ -437,33 +460,33 @@ window.STORY_LINES = {
 
   'auto-ch16-l01': {
     introByTier: {
-      // Marcus-persona mentor, capstone chapter. Verbatim §3 ch16.
-      T6: '"Why run Claude Code on a NAS? Because laptops sleep and people leave, and some work has to outlive both. She understood that before any of us. It\'s the only thing she over-understood."',
+      T6: '"Laptops sleep, and people go home. Some work has to be done anyway. So today I introduce you to a computer that stays on."',
     },
   },
 
   'auto-ch16-l05': {
     introByTier: {
       T6: {
-        text: '"Last lesson I\'ve got. When you write the CLAUDE.md for a machine nobody watches, write it like a letter to a stranger who\'ll find it in three years. Because that is *exactly* what it is. Trust me on this one. I found hers."',
-        heroReply: '"I read hers too. Let\'s write one nobody has to find."',
+        text: '"Write the note for a machine that nobody watches as if a stranger will find it. I came across one of those in this building. Whoever wrote it had thought of everything, except that somebody might read it."',
+        heroThought: 'I think I know whose note that was.',
       },
     },
     doneIntroByTier: {
-      T7: '"We wrote one nobody has to find — and somebody will, in three years, and it\'ll still be true. That\'s the job now." {pause} "Go on, VP. The NAS\'ll keep the lights on while you sleep. First time that\'s been true for anyone here."',
+      T7: '"Your note is still pinned up here. I asked a stranger to follow it. {nod}He got to the end."',
     },
   },
 
-  // ——— Reception IT bench (Marcus) — post-finale only ———
+  // ——— Marcus, in the IT room. He talks about the machine, never about himself. ———
   marcus: {
     doneIntroByTier: {
-      T7: '"That box in the corner I dust every week? It outlived everyone who said it wouldn\'t. So will the letter you wrote it in week sixteen." {nod} "VP of AI — and you still know the server by name. That\'s the part that actually matters, kid."',
-    },
-    // Said instead when the player has not done the optional chapter 16.
-    withoutServer: {
-      doneIntroByTier: {
-        T7: '"That box in the corner I dust every week? It outlived everyone who said it wouldn\'t." {nod} "VP of AI — and you still came back down to say hi. That\'s the part that actually matters, kid."',
-      },
+      T0: '"It runs. If it stops running, turn it off, turn it on, and then come and see me."',
+      T1: '"The login on your machine is called kedash-prime. It\'s older than you are here. It works. Don\'t rename it."',
+      T2: '"You\'re not the only one on that login. It signs in at night, too. {pause}You don\'t. I checked the log."',
+      T3: '"The kid told you. {nod}Good. The lobby printer prints that sheet with the six lines. I changed the ink on Monday."',
+      T4: '"I looked at your sessions. Short, and closed in the evening. The server has nothing to complain about."',
+      T5: '"Tomás had that chair. His server worked on the first try. It had no list of what it may touch. {pause}Yours gets a list."',
+      T6: '"There\'s room for a second login on the rack upstairs. I set it up on Tuesday. {pause}It has no name on it yet."',
+      T7: '"There are two people on that box now. {nod}It runs the same as before. It sounds better."',
     },
   },
 
@@ -520,7 +543,7 @@ const TEACHER_GREETINGS = {
   'auto-ch07-l04': 'Nobody finishes the yearly report in one sitting. Write half a page before you go home, and tomorrow you\'ll know exactly where you were.',
   'auto-ch07-test': 'I look at what you keep on the desk and what you clear away. Take the Quiz, or the hands-on test that Marcus wrote.',
   // Chapter 10, Skills: Foundations
-  'auto-ch08-l01': 'Every Friday Priya types the same half page, and some Fridays she forgets the tone. Let\'s write it down once and be done with it.',
+  'auto-ch08-l01': 'Every Friday Nadia types the same half page, and some Fridays she forgets the tone. Let\'s write it down once and be done with it.',
   'auto-ch08-l02': 'A cookbook on the shelf is no trouble at all. Ten cookbooks open on the desk, and you\'ll put fish in the cake.',
   'auto-ch08-l03': 'You need a folder, a text file, and a few clear sentences. That\'s all a first skill is, so there\'s no reason to be nervous.',
   'auto-ch08-l04': 'Asking Claude to remember something is a wish. I teach the other kind, the kind that happens every single time, like a door that shuts by itself.',
@@ -552,7 +575,7 @@ const TEACHER_GREETINGS = {
   'auto-ch14-l06': 'Claude is rewriting a page, and a customer needs one price on that same page changed now. Two pens, one sheet of paper. I know a way out.',
   'auto-ch14-test': 'Anyone can hand out work. I look at what you hand out, and what you ask to get back. Quiz or hands-on test, your call.',
   // Chapter 15, Settings, Permissions & Hooks
-  'auto-ch15-l01': 'Vasquez. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files.',
+  'auto-ch15-l01': 'Voss. In here we ask one question: what may Claude do, on which computer, and who said so? The answer is in three files.',
   'auto-ch15-l02': 'Yes, ask me, no. Every rule in this room is one of those three. When they disagree, no wins.',
   'auto-ch15-l03': 'I like a rule that says no by itself, at the very moment Claude reaches for the contracts folder. Come and see how it\'s made.',
   'auto-ch15-l04': 'Answers too long? Nothing useful at the bottom of the screen? Work that should run without a chat? Good. I have all three.',
@@ -590,9 +613,9 @@ window.STORY_HANDOFFS = {
     ['Right, I\'m happy with that.', 'Don\'t stop while you\'re warm: '],
     ['Lovely. Try it on a file of your own some time this week.', 'But first, '],
     ['And that was it. You can uncross your arms.', 'Whenever you like, '],
-    ['That makes one tick on my list and one on yours.', 'Your next stop: '],
+    ['That was my one lesson. I only have the one.', 'Your next stop: '],
     ['Keep that one. You\'ll need it sooner than you think.', 'After me, '],
-    ['Good work. I have nothing to add, and I looked.', 'So '],
+    ['Good work. I have nothing to add.', 'So '],
     ['There, that wasn\'t so bad.', 'Take a breath, then '],
   ],
   test: [

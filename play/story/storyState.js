@@ -115,6 +115,13 @@ export function setFlag(key) {
   }
 }
 
+export function clearFlag(key) {
+  if (_state.flags[key]) {
+    delete _state.flags[key];
+    save(_state);
+  }
+}
+
 export function reset() {
   _state = emptyState();
   try { localStorage.removeItem(STORY_KEY); } catch (e) { /* ignore */ }
@@ -125,7 +132,7 @@ const Story = {
   sceneSeen, markSceneSeen,
   collectibleRead, markCollectibleRead,
   epilogueSeen, markEpilogueSeen,
-  getFlag, setFlag,
+  getFlag, setFlag, clearFlag,
   reset,
 };
 

@@ -27,11 +27,14 @@ import { playUi, playKcCorrectTone, playKcIncorrectTone, playPpPing, playClearan
 import { Kit, LIT } from './stationKit.js';
 import { JOBS } from './stationJobs.js';
 import * as RIGS1 from './stationRigs1.js';
+import * as RIGS2 from './stationRigs2.js';
+import * as RIGS3 from './stationRigs3.js';
 
-const RIGS = { ...RIGS1 };
+const RIGS = { ...RIGS1, ...RIGS2, ...RIGS3 };
 const NEAR = 22;            // metres: further away a station is not drawn
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const rich = (s) => window.Practice.inline(s);
+// {{opus}} and the like: model names from data/facts.js
+const rich = (s) => window.Practice.inline(String(s).replace(/\{\{(opus|sonnet|haiku|fable)\}\}/g, (_, m) => window.FACTS[m].name));
 const SOUND = { pop: () => playUi('toggle'), pick: () => playUi('confirm'), slide: () => playUi('click'), go: () => playUi('toggle'), good: () => playPpPing(), bad: () => playKcIncorrectTone(), right: () => playKcCorrectTone(), done: () => playClearanceChime() };
 const sound = (n) => { try { SOUND[n]?.(); } catch {} };
 
@@ -159,14 +162,14 @@ class Stations {
     if (!window.PRACTICE || !window.Practice) return;
     this.cur = s; this.ctx.setLocked(true); sound('pick'); this.back = document.activeElement;
     this._mount(); this._stand(s); this.camFrom = null;
-    this.ctx.view.classList.add('st-open');
+    this.ctx.view.classList.add('st-open'); s.it.glow.visible = false;
     if (this.done(s.ch) && s.i >= s.job.steps.length) { this._doneCard(s, true); return; }
     await this._enter(s);
   }
   async _enter(s) {
     if (s.entered <= s.i) { s.entered = s.i + 1; const p = s.rig.enter?.[s.i]?.(s.k); if (p) { this._bar(s, ''); await p; } }
     if (this.cur !== s) return;
-    this.miss = 0; this.text = ''; this.tap = inputMode() === 'touch'; this._ask(s);
+    this.miss = 0; this.text = ''; this.tap = inputMode() === 'touch' || matchMedia('(pointer: coarse)').matches; this._ask(s);
   }
   // The player steps aside, so the room can be seen.
   _stand(s) {
@@ -258,7 +261,7 @@ class Stations {
     if (this.before && !this.busy) { s.k.restore(this.before); this.before = null; }
     if (this.done(s.ch) && s.i < s.job.steps.length && !this.busy) { s.i = 0; s.entered = 0; s.k.restore(s.start.filter((x) => x.m !== s.k.seal), 0).then(() => { if (this.cur !== s) this._finished(s); }); }
     this.cur = null; this.panel.hidden = true; this.ctx.view.classList.remove('st-open');
-    for (const m of this.hidden || []) m.visible = true; this.hidden = [];
+    for (const m of this.hidden || []) m.visible = true; this.hidden = []; s.it.glow.visible = true;
     const cam = this.ctx.camera(); if (cam?.view?.enabled) cam.clearViewOffset(); this.shift = 0;
     if (this.walk && this.walk.t < 1) { this.walk.t = 1; this._walk(0); } this.walk = null;
     this.ctx.setLocked(false); playUi('cancel'); this.back?.focus?.({ preventScroll: true });
@@ -318,7 +321,7 @@ class Stations {
   // Straight in front, as near as the whole station fits above the panel.
   _camera(dt) {
     const s = this.cur, cam = this.ctx.camera(), v = this.ctx.view, W = v.clientWidth, H = v.clientHeight, P = this.panel; if (!H) return;
-    const beside = P.offsetLeft > W * 0.3 && P.offsetWidth < W * 0.6;
+    const beside = !P.hidden && P.getBoundingClientRect().left - v.getBoundingClientRect().left > W * 0.36;
     const low = P.hidden || beside ? 0 : P.classList.contains('act') ? this.keep || P.offsetHeight + 20 : (this.keep = Math.min(H * 0.6, H - P.offsetTop));
     const free = Math.max(0.36, 1 - low / H), tan = Math.tan(cam.fov * Math.PI / 360), h = 2.75, w = (s.k.w || 2.6) + (W > H ? 1.5 : 0.15);
     const dist = Math.max(h / (2 * tan * free), w / (2 * tan * (W / H) * (beside ? 0.44 : 1)), 2.6), D = Math.min(dist, s.job.far || 5.2);

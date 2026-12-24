@@ -1,72 +1,275 @@
-// story_scenes.js — Kedash Protocol scripted scene data (SYS-03 data).
+// story_scenes.js — Kedash Protocol scripted scenes (SYS-03 data).
 //
 // Consumed by play/story/sceneRunner.js. Beats play in order inside the
-// standard dialogue card; `choices` are the player's bracketed responses
-// from the scenario script (clicking any choice advances), `action`
-// names a staging handler registered in play.js (registerSceneActions).
-// `replies` (same order as `choices`) is a sentence that opens the next beat
-// and answers what the player picked; the rest of the beat is the same.
+// standard dialogue card, at most two sentences each. Fields of a beat:
+//   choices   the player's answers; clicking any of them goes on
+//   replies   same order: a sentence that opens the next beat and answers the
+//             pick (said by the NEXT beat's speaker)
+//   flags     same order: a story flag kept in the save when the scene is
+//             finished ('dana:wrote'); one flag of the list replaces the others
+//   when      say the beat only if this holds (startStoryScene in play/play.js):
+//             'server' (chapter 16 passed), 'allPages' (all nine pages read),
+//             'made:chNN-test' (the hands-on test itself was passed),
+//             'flag:dana:wrote' (a remembered choice); '!' in front for not
+//   action    a staging handler registered in play.js (registerSceneActions)
+//   paper     a sheet shown on the card ('{product}' = the chapter 17 product);
+//             thought: true is the player thinking
+//   speaker   { name, role, portrait, as? }; `as`: whose face and voice it is
 // What the characters do is written as cues in curly brackets, see
-// story_lines.js ("STAGE CUES"); `paper` is a sheet shown on the card, and
-// `thought: true` is the player thinking.
-// `when` says a beat only if something is so: 'allPages' (all nine pages of the
-// case file read), 'server' (chapter 16 passed), '!' in front for not
-// (startStoryScene in play/play.js).
+// story_lines.js ("STAGE CUES").
 //
-// TWIST 1 copy comes from design/story/kedash_protocol_scenario.md
-// §4.1 — "Six Conversations". TWIST 2 is verbatim from §4.2 — "The
-// Customer Ledger" (the ledger itself opens in the document viewer via
-// the 'twist2_ledger' action; its text lives in story_docs.js).
-// The finale chain (marcusDoor / mayaScene / epilogueArrival /
-// finaleCeremony) is verbatim from §5.1–§5.5. The `replies` are from §6.5.
+// The master copy of every line is design/story/kedash_protocol_scenario.md §9.
+
+(function () {
+const YOU = { name: 'You', role: '', portrait: '💭' };
+const think = (text, more = {}) => ({ speaker: YOU, thought: true, text, ...more });
+const INES = { name: 'Ines', role: 'Visitor, age 9', portrait: '👧' };
+const MAYA = { name: 'Maya Kedash', role: 'CEO', portrait: '👩‍💼' };
+const LINDA = { name: 'Linda Park', role: 'HR Director', portrait: '👩‍💼' };
+const MARCUS = { name: 'Marcus Webb', role: 'IT Setup Lead', portrait: '👨‍🔧' };
+const SARAH = { name: 'Sarah Chen', role: 'Engineering Manager', portrait: '👩‍💼' };
+
+// ─── One beat at the end of every chapter ────────────────────────────────────
+// after: the test that opens it. npc: who says it. visit: they come to that
+// chapter's room (otherwise the player finds them where they always stand).
+// call: what the compass says. Chapters 8, 11, 12 and 17 have the big scenes,
+// which move the story tiers (pendingSceneFor in play.js).
+window.STORY_BEATS = [
+  { scene: 'beat01', after: 'ch01', npc: 'linda', call: 'Linda wants to see your badge' },
+  { scene: 'beat02', after: 'ch05', npc: 'diana', visit: true, call: 'Diana is looking for a chair' },
+  { scene: 'beat03', after: 'ch06', npc: 'marcus', visit: true, call: 'Marcus has an old ticket' },
+  { scene: 'beat04', after: 'ch12', npc: 'sarah', visit: true, call: 'Sarah came to see you' },
+  { scene: 'beat05', after: 'ch11', npc: 'kenji', visit: true, call: 'Kenji found something' },
+  { scene: 'beat06', after: 'ch03', npc: 'linda', visit: true, call: 'Linda is up here with a frame' },
+  { scene: 'beat07', after: 'ch02', npc: 'elena', call: 'Elena needs some names' },
+  { scene: 'beat09', after: 'ch07', npc: 'marcus', visit: true, call: 'Marcus has a chart' },
+  { scene: 'beat10', after: 'ch08', npc: 'aisha', visit: true, call: 'Aisha tried something' },
+  { scene: 'beat13', after: 'ch13', npc: 'marcus', visit: true, call: 'Marcus is following a cable' },
+  { scene: 'beat14', after: 'ch14', npc: 'auto-ch14-l01', call: 'Sam has your card' },
+  { scene: 'beat15', after: 'ch15', npc: 'auto-ch15-l01', call: 'Rena has a formal notice' },
+  { scene: 'beat16', after: 'ch16', npc: 'marcus', visit: true, call: 'Marcus is by the server rack' },
+];
 
 window.STORY_SCENES = {
 
-  // Pre-TWIST 1 micro-cutscene — plays the FIRST time the player talks
-  // to Ines, before ch04-test is passed. She predicts a small ambient
-  // action; we deliver it. Lighter than twist1 (no Bingo card yet), but
-  // plants the same seed: this child can see the pattern.
+  // The first ten minutes. The empty elevator is explained in `reunion`.
   inesAnticipates: {
     id: 'inesAnticipates',
     promptLabel: 'Talk — Ines is watching',
-    speaker: { name: 'Ines', role: 'Visitor, age 9', portrait: '👧' },
-    endLabel: '…okay.',
+    speaker: INES,
+    endLabel: 'Bye, Ines.',
     beats: [
       {
-        text: '"Hi. Are you new? I\'m waiting for my dad. He\'s in a meeting." {lookdown}{pause:900}{back} "Wanna see something?"',
-        choices: ['Sure.'],
+        text: '"Hi. Are you a real one?"',
+        choices: ['A real what?', 'I think so.'],
+        replies: ['That\'s what I\'m finding out.', 'The others say yes really fast.'],
       },
       {
-        text: '"The lady at the water cooler is going to laugh in a second. Not because anything\'s funny. Just because." {point:cooler}{pause} "Watch."',
+        text: '"I\'m Ines, I\'m nine. I come here after school and wait for my dad, he\'s in a big meeting."',
       },
       {
-        text: '{watch:cooler:2600}{turn:player} "See? My dad\'s meeting is taking forever. I have a lot of time to watch the office."',
-        action: 'inesAnticipates_laugh',
-        choices: ['Lucky guess.', '...how did you know that?'],
-        replies: ['Grown-ups always say that.', 'You asked how! Hardly anybody asks how.'],
+        text: '{point:elevator} "Look at the elevator. It\'s coming down now, and there\'s nobody in it."',
       },
       {
-        text: '"It\'s not a guess. It\'s just what happens here." {lookdown}{pause}{back} "You\'ll see more soon. The longer you stay, the more of it you see. Bye!" {wave}',
+        text: '{watch:elevator:4200}{turn:player} "See? Every day at half past three."',
+        action: 'ines_elevator',
+        choices: ['Who sends it down?', 'Maybe it is broken.'],
+        replies: ['I asked everybody. They all say it\'s the wiring.', 'It isn\'t. Marcus checked it twice.'],
+      },
+      {
+        text: '"I write the times down. It was only late once." {wave}',
       },
     ],
   },
 
+  // Chapter 1, Onboarding
+  beat01: {
+    id: 'beat01',
+    promptLabel: 'Talk — Linda wants to see your badge',
+    speaker: LINDA,
+    endLabel: 'Thank you, Linda.',
+    beats: [
+      {
+        text: '"Can I see your badge a second? I want to check that I printed it properly." {lookdown}',
+      },
+      {
+        text: '{back}"Your name is right, and the line under it is still empty. Good."',
+        choices: ['What goes on that line?', 'Why is that good?'],
+        replies: ['What you do here.', 'Because I\'m not supposed to guess.'],
+      },
+      {
+        text: '"I made it on the day Sarah phoned you. They told me to leave that line open."',
+      },
+      think('She phoned six weeks ago. I hadn\'t said yes yet.'),
+    ],
+  },
+
+  // Chapter 2, Effective Prompting
+  beat02: {
+    id: 'beat02',
+    promptLabel: 'Talk — Diana is looking for a chair',
+    speaker: { name: 'Diana Foley', role: 'Compliance Officer', portrait: '👩‍⚖️' },
+    endLabel: 'I\'ll look out for a chair.',
+    beats: [
+      {
+        text: '"Excuse me, is there a chair behind you? There\'s a nameplate for Jordan Kim, Head of Customer Support, and nothing to sit on."',
+        choices: ['Where is Jordan?', 'Did you report it?'],
+        replies: ['At home. She always works from home.', 'Four times. Each time somebody closed my report within a minute.'],
+      },
+      {
+        text: '"In a good prompt you say who the answer is for. I\'ve been here longer than you, and I couldn\'t say who this desk is for."',
+      },
+      {
+        text: '"I\'ll write it down once more. {pause:500}With the date."',
+      },
+      think('A whole support team writes to me. I haven\'t met one of them.'),
+    ],
+  },
+
+  // Chapter 3, Working with Files. First remembered choice.
+  beat03: {
+    id: 'beat03',
+    promptLabel: 'Talk — Marcus has an old ticket',
+    speaker: MARCUS,
+    endLabel: 'Good night, CX-12.',
+    beats: [
+      {
+        text: '"You can change one line now and leave the rest alone. Then this one is yours."',
+        paper: 'KEDASH-CX-12\nWrong answer in the help page\nReporter: Dana Okonkwo, Northcliff Systems\nFirst reported: 6 cycles ago\nStatus: OPEN',
+      },
+      {
+        text: '"The system warns me about it every morning. Everybody who had it rewrote the whole page, and then it broke again."',
+      },
+      {
+        text: '"One line fixes it. There\'s a box here for an answer to her, it\'s optional, so what do I put in?"',
+        choices: ['Write: "You were right. It\'s fixed."', 'Nothing. Just close it.'],
+        replies: ['Fine. It goes out tonight.', 'Closed. One warning less.'],
+        flags: ['dana:wrote', 'dana:closed'],
+      },
+      {
+        text: '"Her address still works, by the way. Somebody renews it every year."',
+      },
+      think('Who keeps paying for a customer\'s address?'),
+    ],
+  },
+
+  // Chapter 4, Plan Mode
+  beat04: {
+    id: 'beat04',
+    promptLabel: 'Talk — Sarah came to see you',
+    speaker: SARAH,
+    endLabel: 'Every word?',
+    beats: [
+      {
+        text: '"You look at the plan before you say yes. I wanted to show you one from somebody who didn\'t." {offer}',
+        paper: 'PLAN: clean up the old files\n1. List what is there  ✓\n2. Ask before deleting  ✓\n3. Keep a copy  ✓\n4. No time. Doing it now.\n\nC. Andrade',
+        choices: ['What happened at step four?', 'Where is he now?'],
+        replies: ['A deadline.', 'Not here.'],
+      },
+      {
+        text: '"Cole Andrade was careful for eleven weeks and then he wasn\'t. He got one mistake, that was the rule." {lookdown}',
+      },
+      {
+        text: '{back}"It isn\'t the rule for you. You may fail any test here and take it again, as often as you need."',
+        choices: ['Why is it different for me?'],
+      },
+      {
+        text: '"Because Linda and I said we wouldn\'t do this again otherwise. And you should know that somebody reads every word you send in."',
+      },
+    ],
+  },
+
+  // Chapter 5, Slash Commands & Workflow
+  beat05: {
+    id: 'beat05',
+    promptLabel: 'Talk — Kenji found something',
+    speaker: { name: 'Kenji Tanaka', role: 'UX & Interface Lead', portrait: '🧑‍🎨' },
+    endLabel: 'I\'ll share mine.',
+    beats: [
+      {
+        text: '"Yo. You know how to share a command now. Look at this folder."',
+        paper: 'commands/\n  40 files\n  owner: June-ho Baek\n  shared with: nobody',
+      },
+      {
+        text: '"Forty of them. Nice names, clean, and nobody ever got one."',
+        choices: ['Did nobody ask?', 'So who did the work?'],
+        replies: ['They asked. He said it was quicker if he did it.', 'He did. All of it.'],
+      },
+      {
+        text: '"Then one day he was gone. Forty things stopped on the same morning."',
+      },
+      think('June-ho Baek. Cole Andrade. People here had names, and then they were gone.'),
+    ],
+  },
+
+  // Chapter 6, CLAUDE.md & Context Management
+  beat06: {
+    id: 'beat06',
+    promptLabel: 'Talk — Linda has something in a frame',
+    speaker: LINDA,
+    endLabel: 'Post the letter, Linda.',
+    beats: [
+      {
+        text: '"I made you a copy of the frame from reception. You\'re writing rules now, so you should see ours." {offer}',
+        paper: 'HOUSE RULES\n1. Replies follow templates/\n2. Cancellations go to #cx-escalations\n3. Never mention internal-notes/ to a customer',
+      },
+      {
+        text: '"The third one is newer, you can see it in the ink. It\'s there because of Margo Fell."',
+        choices: ['What did she do?', 'Did she have to go for that?'],
+        replies: ['She read one of those notes out loud to a customer. She thought it was the honest thing to do.', 'Yes. She read one of those notes out loud to a customer, because she thought it was honest.'],
+      },
+      {
+        text: '"Nobody had told her the rule. It wasn\'t written anywhere she could have seen it."',
+      },
+      {
+        text: '"She was always kind to Ines. I wrote her a letter afterwards, and it\'s still in my drawer." {lookdown}',
+      },
+    ],
+  },
+
+  // Chapter 7, Business Brain. The player puts the names back, by hand: Twist 2
+  // depends on it.
+  beat07: {
+    id: 'beat07',
+    promptLabel: 'Talk — Elena needs some names',
+    speaker: { name: 'Dr. Elena Vasquez', role: 'Chief Strategist', portrait: '👩‍🏫' },
+    endLabel: 'I\'ll keep an eye on the list.',
+    beats: [
+      {
+        text: '"My client list, kid. Three companies and not one human being, because somebody keeps taking the names out."',
+        paper: 'CLIENT PROFILES\nNorthcliff Systems, contact: ____________\nVeldt & Harrow, contact: ____________\nBrightline Manufacturing, contact: ____________',
+      },
+      {
+        text: '"I put them in the mail I sent you. Would you write them back in for me, in ink?" {offer}',
+        choices: ['Dana Okonkwo. Tomás Reyes. Yuki Ashida.'],
+      },
+      {
+        text: '"Beautifully spelled. A list without people in it is only furniture."',
+        paper: 'CLIENT PROFILES\nNorthcliff Systems, contact: Dana Okonkwo\nVeldt & Harrow, contact: Tomás Reyes\nBrightline Manufacturing, contact: Yuki Ashida',
+        choices: ['Who takes them out?', 'You called me Dana.'],
+        replies: ['Somebody very tidy.', 'Did I? One teaches so many people, and the names run together.'],
+      },
+      {
+        text: '"Do leave them in this time, whatever anybody tells you."',
+      },
+      think('Dana Okonkwo. She was on ticket CX-12 as well.'),
+    ],
+  },
+
+  // Chapter 8, The Memory Framework: TWIST 1. Second remembered choice.
   twist1: {
     id: 'twist1',
     promptLabel: 'Talk — Ines has been counting',
-    speaker: { name: 'Ines', role: 'Visitor, age 9', portrait: '👧' },
-    endLabel: '…okay.',
+    speaker: INES,
+    endLabel: 'I\'ll find out.',
     beats: [
       {
-        text: '"You\'re back! You finished the second floor, right? You have the walk now. The \'I have badge access\' walk."',
-        choices: ['So… your dad\'s meeting still isn\'t done?'],
+        text: '"You finished the whole second floor. Do you want to see a game I made up?"',
+        choices: ['Show me.'],
       },
       {
-        text: '"…Can I show you a game I made up? It\'s called *Conversation Bingo.* It\'s really easy. You\'ll get it fast." {point:cooler}',
+        text: '{point:cooler}"It\'s called Conversation Bingo. Stan says \'Busy week\', then Arno asks about the Q3 numbers, and then Tania laughs."',
         action: 'twist1_point',
-      },
-      {
-        text: '"Okay: blue-folder guy is going to say \'Busy week. They say the new cohort starts soon.\' Then the tall one goes \'Did you see the Q3 numbers?\' and the other one does the laugh. {point:cooler}Watch. {pause}Waaaatch."',
       },
       {
         text: '{watch:cooler:7600}{turn:player} "Bingo."',
@@ -74,150 +277,484 @@ window.STORY_SCENES = {
         choices: ['How did you know that?'],
       },
       {
-        text: '"Because there are only six. Six conversations. I wrote them down ages ago — {offer}{pause:900}and they go in a loop, like the fish tank cleaner. Blue-folder guy does the loop nine times before lunch. On Fridays he does it ten times. I think Fridays he\'s paid more."',
+        text: '"There are only six, and then they start again. {offer}Stan does all six nine times before lunch."',
         paper: 'THE 6 CONVERSACIONS',
-        choices: ['Paid? They\'re… actors?'],
+        choices: ['They\'re… actors?'],
       },
       {
-        text: '"I mean, they\'re nice! Tania — the laugh one — she brings me stickers. But she\'s not an *accountant*. One time I asked her what accounting IS and she said \'it\'s basically vibes, sweetie.\'" {pause} "The people who teach you stuff are mostly real, I think. And IT Marcus is real, he fixed my Switch. But the walking-around people? They\'re the fish tank. They make the office look like an office."',
-        choices: ['Why would anyone do that?'],
+        text: '"Yes. Tania brings me stickers, but I asked her what accounting is and she didn\'t know."',
+        choices: ['And the people who teach me?'],
       },
       {
-        text: '{look:portrait}{pause:1200} "For you, dummy. It\'s all for whoever\'s doing the training. There\'s always exactly one of you, did you notice? One trainee, a zillion clappers." {turn:player}{pause} "Anyway you can\'t tell anyone I told you, because officially I am a child and I notice *nothing.*"',
-        choices: ['What about your dad? The big meeting?'],
+        text: '"They\'re real. They know their one lesson really well, and they\'re not allowed to talk about the people before you."',
       },
       {
-        text: '{lookdown}{pause:900} "The big meeting isn\'t done yet." {pause:900}{back}{spin} "The chairs still spin really fast though. Some things here are real. You kind of have to collect them."',
+        text: '"Linda works here, and Sarah, and Marcus, and three upstairs. {pause:500}I counted. It\'s a really big building for that."',
+        choices: ['Why would anybody do this?', 'Who is it all for?'],
+        replies: ['I don\'t know. I think it\'s about the big meeting.', 'For you. There\'s only ever one new person.'],
+      },
+      {
+        text: '"When you find out what the big meeting is about, will you come back down and tell me? Margo said she would, and then she was gone."',
+        choices: ['I promise.', 'I can\'t promise that.'],
+        replies: ['Okay. I\'m writing it down.', 'Okay. That\'s honest. I\'m writing it down.'],
+        flags: ['ines:promised', 'ines:honest'],
+      },
+      {
+        text: '{lookdown}"It still isn\'t done, by the way. I asked."',
       },
     ],
   },
 
-  // "You're the seventh" — the mid-game numbering reveal, promoted from a
-  // one-line postPass beat (data/story_lines.js 'auto-ch09-test') to a
-  // scripted scene. Trigger lives in play.js pendingSceneFor: the ch09
-  // assessor NPC, tier ≥ 4, scene not seen, and the legacy postpass flag
-  // not already burned (saves that saw the old dialogue form skip this).
-  // The speaker card is pinned to the live assessor NPC in startStoryScene.
-  seventh: {
-    id: 'seventh',
-    promptLabel: 'Talk — housekeeping, apparently',
-    speaker: { name: 'Colleague', role: 'Chapter Test Lead', portrait: '🧑‍💼' },
-    endLabel: '…Engelhardt. Floor 3.',
+  // Chapter 9, Token Efficiency & Sessions
+  beat09: {
+    id: 'beat09',
+    promptLabel: 'Talk — Marcus has a chart',
+    speaker: MARCUS,
+    endLabel: 'I\'ll keep mine low.',
     beats: [
       {
-        text: '"Passed. Right — you\'re far enough now, so, housekeeping: officially, this is the Kedash Corp Onboarding Curriculum."',
-        choices: ['Officially?'],
+        text: '"You know what a full session costs now. This is somebody who didn\'t look."',
+        paper: 'USAGE: Y. ASHIDA\nmodel: the biggest one, for everything\n\nmonth 1  ██████████████████\nmonth 2  ██████████\nmonth 3\nmonth 4',
       },
       {
-        text: '"Internally we call it the Program. One trainee per cycle."',
-        choices: ['One trainee per…?'],
+        text: '"File names, thank-you notes, all of it on the biggest model. The budget was for four months."',
+      },
+      {
+        text: '"A machine slows down before it stops. That line just stops."',
+        choices: ['Yuki Ashida is on Elena\'s client list.', 'Who stopped it?'],
+        replies: ['Is she. I only do the cables.', 'Not me. I only do the cables.'],
+      },
+      {
+        text: '"Keep your own line low. {pause:500}I like it when they keep going."',
+      },
+      think('A customer doesn\'t get a usage chart. People who work here do.'),
+    ],
+  },
+
+  // Chapter 10, Skills: Foundations
+  beat10: {
+    id: 'beat10',
+    promptLabel: 'Talk — Aisha tried something',
+    speaker: { name: 'Aisha Mehta', role: 'Senior Engineer', portrait: '👩‍💻' },
+    endLabel: 'Poor Alex.',
+    beats: [
+      {
+        text: '"Hey! You know what a skill is now, so look at this. I asked Alex Rivera what he had for lunch."',
+        paper: 'Hi Aisha,\n\nI can help with cancellations, billing and logins.\nYou find all three in your dashboard.\n\nBest wishes,\nAlex, Kedash Support',
+        choices: ['He didn\'t answer the question.', 'Greeting, answer, next step, sign-off.'],
+        replies: ['No! So I asked him three more, and he never does.', 'Exactly! Every single time, I tried four.'],
+      },
+      {
+        text: '"Alex isn\'t remote. Alex is a skill."',
+      },
+      {
+        text: '"Somebody wrote down how she answers people, gave it a name, and then she didn\'t have to answer any more."',
+      },
+      {
+        text: '"It\'s a really good skill, that\'s the sad bit. You can tell she liked them."',
+      },
+      think('Warm but technical. I have been learning one person\'s voice since chapter 2.'),
+    ],
+  },
+
+  // Chapter 11, Skills: Methodology. Flips nothing by itself; needs tier 4.
+  seventh: {
+    id: 'seventh',
+    promptLabel: 'Talk — Sarah has to tell you something',
+    speaker: SARAH,
+    endLabel: 'I\'ll ask her.',
+    beats: [
+      {
+        text: '"You\'ve come far enough that I may say this out loud. What you\'re in is called the Program: one trainee at a time, and then it starts again."',
+        choices: ['How often has it started again?'],
       },
       {
         text: '"You\'re the seventh."',
         action: 'seventh_sting',
       },
+      think('Six people before me. Cole Andrade. June-ho Baek. Margo Fell. I\'ve been reading their names since chapter 3.'),
       {
-        speaker: { name: 'You', role: '', portrait: '💭' },
-        thought: true,
-        text: 'The seventh. Six people sat in this chair before it was mine.',
+        text: '"I made all seven phone calls. I\'d like yours to be the last one."',
+        choices: ['Why me?', 'What happened to the other six?'],
+        replies: ['There is a reason. It isn\'t mine to give.', 'One mistake each. I drove every one of them to the station.'],
       },
       {
-        text: '"Questions? …Everyone has questions. Ask Engelhardt. Floor 3, Engine Bay. She\'s *real*, so she\'s allowed to answer."',
+        text: '"Dr. Engelhardt has the files, by the CH12 sign. Finish her chapter and she\'ll open them."',
       },
     ],
   },
 
+  // Chapter 12, Choosing Your Model: TWIST 2. Third remembered choice.
   twist2: {
     id: 'twist2',
     promptLabel: 'Talk — Engelhardt has your file',
-    speaker: { name: 'Dr. Priya Engelhardt', role: 'AI Operations', portrait: '👩‍🔬' },
-    endLabel: '…make them proud.',
+    speaker: { name: 'Dr. Priya Engelhardt', role: 'Head of AI Operations', portrait: '👩‍🔬' },
+    endLabel: 'I\'ll go up.',
     beats: [
       {
-        text: '"Your audit passed. Haiku for the tickets, Sonnet— {wave}you know what you did, that\'s the point. You\'re cleared for Floor 4. Before you go up, one piece of intellectual hygiene. You keep a business brain. Week seven. Elena\'s chapter. Client profiles — the flagship accounts. Name them for me."',
-        choices: ['Northcliff Systems… Veldt & Harrow… Brightline Manufacturing…'],
+        text: '"You passed. You choose the model by the job and the price, and one of the six before you never did."',
       },
       {
-        // Opens kedash-support/business-brain/client-profiles.md in the
-        // document viewer (SYS-05) — the player's own Chapter 7
-        // artifact, now annotated in a second handwriting.
-        text: '"Mm. Open the file."',
+        text: '"Elena says you corrected her client list. Which names did you write?"',
+        choices: ['Dana Okonkwo, Tomás Reyes, Yuki Ashida.'],
+      },
+      {
+        text: '"Correct. Open the file."',
+        choices: ['Open client-profiles.md'],
+      },
+      {
+        // The document viewer (SYS-05) lies over this card; the line describes it.
+        text: '"The first three names are in your hand. The other three are in mine."',
         action: 'twist2_ledger',
       },
       {
-        text: '"Dana Okonkwo. {pause:500}Tomás Reyes. {pause:500}Yuki Ashida. {pause:500}Cole Andrade. {pause:500}June-ho Baek. {pause:500}Margo Fell." {pause:1200} "Not customers. Candidates. Cycles one through six. When a cycle ends, the candidate becomes a customer profile — pain points and all — and the next candidate practices on them without knowing it. You\'ve been writing support replies to your predecessors since week three. Ticket CX-12? Dana filed that wording herself, on her way out. She thought the next person deserved one true thing in the pile."',
-        choices: ['That\'s monstrous.', 'That\'s… actually good curriculum design.'],
-        replies: ['Monstrous. Good. Keep hold of that word.', 'Good design. Fine. Don\'t stop at that word.'],
+        text: '"They are not customers. {pause:600}They are cycles one to six, and they sat where you sit."',
       },
       {
-        text: '"It\'s both. Most load-bearing things are. Here is what I want you to take upstairs: six capable people failed this program, and the program *kept their failures and threw away their names* — until you wrote the names back in, by hand, as homework. She doesn\'t keep them out of cruelty. She keeps them because she cannot let herself forget what each one cost." {pause} "Elena calls every candidate Dana at least once. She thinks I haven\'t noticed. I notice everything; it\'s my whole personality."',
-        choices: ['Who is \'she\'?'],
+        text: '"When a cycle ended, the person was filed as a client and the next one practised on them. We kept the mistakes and removed the names."',
+        choices: ['That\'s monstrous.', 'That\'s… actually good teaching.'],
+        replies: ['Yes. I signed all six files.', 'It is. I signed all six files, and it is still wrong.'],
+        flags: ['twist2:monstrous', 'twist2:design'],
       },
       {
-        text: '"The person whose seat you\'ve been billing tokens to since week five. The person reading every word you submit. The person in the painting, obviously — honestly, the painting is not subtle." {turn:away}{pause} "Floor 4 examines trust. Floors one through three examined competence. Different muscle. The girl in the lobby — on your way up, ask yourself who clears a nine-year-old into a secure building, every day, for three years. {back}Dismissed, Cycle 07. Make the predecessors proud. They\'re in your files; they\'ll know."',
+        when: 'flag:dana:wrote',
+        text: '"Dana filed CX-12 on her last day. You are the first of us who answered her."',
+      },
+      {
+        when: 'flag:dana:closed',
+        text: '"Dana filed CX-12 on her last day. You closed it without an answer, and the five before you did not notice it was a person."',
+      },
+      {
+        text: '"One woman built this company, automated her own work, and then everybody else\'s. She is looking for one person to share it with."',
+        choices: ['Who is she?', 'And that\'s me?'],
+        replies: ['Her name is on your offer.', 'That is not decided. I count, she asks.'],
+      },
+      {
+        text: '"Floors one to three show whether you are able. Floor four shows whether you can be trusted, and it is open."',
       },
     ],
   },
 
-  // ─── FINALE (§5) ────────────────────────────────────────────────────────
+  // Chapter 13, MCP Servers & Integrations
+  beat13: {
+    id: 'beat13',
+    promptLabel: 'Talk — Marcus is following a cable',
+    speaker: MARCUS,
+    endLabel: 'Not on the panel.',
+    beats: [
+      {
+        text: '"Tomás Reyes connected a server from this room. No limits on it, because it was only the test copy."',
+      },
+      {
+        text: '"It did exactly what it was allowed to do. That took forty minutes to clean up."',
+      },
+      {
+        text: '"Follow that cable. Every cable in this building ends at one box, and the box isn\'t on this floor."',
+        choices: ['This is the top floor.', 'Which floor is it on?'],
+        replies: ['That\'s what the panel says.', 'One that isn\'t on the panel.'],
+      },
+      {
+        text: '"I dust it on Mondays. {pause:600}That\'s all I\'m allowed to tell you."',
+      },
+      think('A floor that isn\'t on the panel. And an elevator that comes down empty every day.'),
+    ],
+  },
+
+  // Chapter 14, Subagents & Delegation
+  beat14: {
+    id: 'beat14',
+    promptLabel: 'Talk — Sam has your card',
+    speaker: { name: 'Sam Okoye', role: 'Engineering Team Lead', portrait: '👨‍💼' },
+    endLabel: 'I\'ll try.',
+    beats: [
+      {
+        text: '"This is your card, CYCLE 07. It has moved further to the right than the other six ever did."',
+      },
+      {
+        text: '"Forty people had cards on this board once. She handed their work to helpers, one card at a time, until there was one card left."',
+        paper: '15:30  LOBBY\nowner: M.\n\nMon  handed to Linda\nTue  handed to Linda\nWed  handed to Linda\nThu  handed to Linda\nFri  handed to Linda',
+        choices: ['What is at half past three?', 'Does Linda mind?'],
+        replies: ['It\'s not my card, so I never asked.', 'She never says no. That\'s not the same thing.'],
+      },
+      {
+        text: '"You can send a helper to read, to check, to sort. You can\'t send one to this."',
+      },
+      {
+        text: '"If you ever meet the owner, give the card back." {offer}',
+      },
+    ],
+  },
+
+  // Chapter 15, Settings, Permissions & Hooks
+  beat15: {
+    id: 'beat15',
+    promptLabel: 'Talk — Rena has a formal notice',
+    speaker: { name: 'Rena Voss', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧' },
+    endLabel: 'One more chapter.',
+    beats: [
+      {
+        when: 'made:ch15-test',
+        text: '"I read your settings file. .env is under deny, and it stays there when you are in a hurry."',
+      },
+      {
+        when: '!made:ch15-test',
+        text: '"You passed. You know what belongs under deny, and that it stays there when you are in a hurry."',
+      },
+      {
+        text: '"Cole knew the rule. He switched it off. I am allowed to say no to you, and I am not saying it."',
+      },
+      {
+        text: '"This is a formal notice. {lookdown}\'The owner of this building has changed your access. She thanks you for your patience.\'"',
+        choices: ['She is in the building?', 'Who is she?'],
+        replies: ['Yes.', 'Maya Kedash.'],
+      },
+      {
+        text: '{back}"She is upstairs. She has been upstairs the whole time."',
+      },
+      {
+        text: '"There is one more chapter, and one you may skip. Build something of your own, then ask Marcus."',
+      },
+      think('She\'s upstairs. I\'m not sure I want what she is offering. I want to ask her why.'),
+    ],
+  },
+
+  // Chapter 16, optional: only between chapter 16 and chapter 17
+  beat16: {
+    id: 'beat16',
+    promptLabel: 'Talk — Marcus is by the server rack',
+    speaker: MARCUS,
+    endLabel: 'One more, then.',
+    beats: [
+      {
+        text: '"This one was optional, and you did it. So now you can make a job run with nobody in the room."',
+      },
+      {
+        text: '"One person here did that before you. She did it with every job there was, and then there was nobody in the room."',
+      },
+      {
+        text: '"There\'s a button for you in the elevator. It isn\'t lit yet."',
+        choices: ['What does it need?', 'Where does it go?'],
+        replies: ['Something you built yourself.', 'Up. It needs something you built yourself.'],
+      },
+      {
+        text: '"Something small, for a person who really needs it. That\'s the last chapter."',
+      },
+    ],
+  },
+
+  // ─── THE ENDING ─────────────────────────────────────────────────────────
 
   marcusDoor: {
     id: 'marcusDoor',
     promptLabel: 'Talk — Marcus has been waiting',
-    speaker: { name: 'Marcus Webb', role: 'IT Setup Lead', portrait: '👨‍🔧' },
-    endLabel: '…go meet the real one.',
+    speaker: MARCUS,
+    endLabel: 'I\'ll sit down.',
     beats: [
       {
-        text: '"Smoke test\'s green. I watched it come up from the rack side — three years I\'ve dusted that box, and tonight it has *two* users on it." {lookdown}{pause:900}{back} "That badge was printed before you said yes. Linda hates that story. But here\'s the part nobody tells: the printer needs the permission tier *at print time.* Yours was printed at tier seven. She decided before you walked in — the rest of this was her trying to find a reason to be wrong."',
-        choices: ['Why are you telling me this?'],
+        text: '"You built something, and somebody can use it. That was the last thing on the list."',
       },
       {
-        text: '"Because six times I\'ve ridden that elevator down with somebody who almost made it, and I\'m superstitious now. Go to the elevator. Below the \'1\' there\'s a blank slot — there\'s always been a blank slot, you\'ve stood next to it for sixteen weeks. It\'s lit now. Press it. And hey— {lookdown}{pause:1500}{back}she\'s not what the building makes her look like. The building is what she\'s *afraid* she is. Go meet the real one."',
+        text: '"Show me your badge. That empty line, Linda left it open on all seven."',
+        choices: ['What goes on it?', 'What went on the other six?'],
+        replies: ['Not up to me. Not up to Linda.', 'Nothing. They\'re in her drawer.'],
+      },
+      {
+        text: '"Nothing is decided up there. She\'ll ask you something, and nobody has ever got far enough to say no."',
+      },
+      {
+        text: '"The blank button at the bottom of the panel is lit now. It goes up."',
+        choices: ['Aren\'t you coming?'],
+      },
+      {
+        text: '{lookdown}{pause:900}"I dust that room every Monday, and there\'s one chair for visitors with no dent in it. {back}Sit down in it."',
       },
     ],
   },
 
+  // Floor M. The last beat is the real question (fourth remembered choice):
+  // startStoryScene sends the answer to mayaYes or mayaNo.
   mayaScene: {
     id: 'mayaScene',
-    promptLabel: 'Talk — she rehearsed this',
-    speaker: { name: 'Maya Kedash', role: 'CEO', portrait: '👩‍💼' },
-    endLabel: 'Then let\'s go downstairs.',
+    promptLabel: 'Talk — Maya Kedash',
+    speaker: MAYA,
     beats: [
       {
-        text: '"Don\'t say \'you\'re real.\' Everyone leads with \'you\'re real\' and I never have a good answer." {point:monitors}{pause}{back} "Maya Kedash. You know that. I know you. That\'s been the asymmetry and I\'m sorry for it — sit down, Cycle 07. You\'ve earned the chair and I\'ve rehearsed this six times, so one of us will be fine."',
-        choices: ['You\'ve been watching the whole time.'],
+        text: '"I had a sentence ready for this, and now I don\'t like it. {pause:700}I\'m Maya."',
       },
       {
-        text: '"Every submission. Every diff. Every time you ran /cost without being told." {look:monitors}{pause:900}{back} "I built this company on one trick: write it down well enough and you never need to be in the room. It worked. It worked so well that one day I looked up and I was the only one left in *any* room. Customers happy. Dashboards green. And every single thread of it terminating in me. I am the single point of failure of my own life. So — the training program. You want to know what it really is."',
-        choices: ['It\'s a succession plan.', 'It\'s a trust checklist.'],
-        replies: ['That\'s what it turns into, if it works.', 'Yes. You\'re the first one to call it by its name.'],
+        text: '"Please, sit. I\'ve read every answer you sent in, so I know you and you don\'t know me, and I\'m sorry about that."',
+        choices: ['You watched me the whole time.', 'I came up to ask you why.'],
+        replies: ['Yes. It\'s what I do instead of talking to people.', 'Good. I would like to try to answer that.'],
       },
       {
-        text: '"It\'s my trust checklist. Sixteen weeks, in the exact order I learned it the hard way." {nod} "Can you write context down — CLAUDE.md, the brain, the memory layers — so the company lives outside one skull. Can you stay lean when no one\'s metering you. Can you turn your own competence into skills someone else could run. Can you tell Opus-work from Haiku-work, because that\'s just *judgment* wearing a price tag. Can you delegate — really delegate, dispatch and trust the summaries. And the last one, the one I failed: can you write your own allow, ask, deny — and then *honor it.* Rena says yours would have stopped Cycle 04. Rena does not say things like that."',
-        choices: ['Why the actors? Why the whole staged office?'],
+        text: '{look:monitors}"I wrote everything down so well that nobody needed me in the room. {pause:700}{back}Then there was nobody in the room."',
       },
       {
-        text: '"Because the skills only matter under one condition: believing you\'re part of something. I couldn\'t offer a real team — I\'d automated it away. So I rented the *feeling* of one and hoped it taught the same lessons. That was the wrongest thing I did, and I knew it, and Linda has a drawer of letters that prove I knew it." {lookdown}{pause:1100} "There is exactly one person in that building who never read a script. She\'s nine. She tells everyone her father works on the third floor, because I asked her to lie about which parent." {back}{pause:1500} "The big meeting is done, by the way. I\'m going downstairs after this. She doesn\'t know yet, so look surprised."',
-        choices: ['The job. Say it plainly.'],
+        text: '"So I made a list of what I would have to see before I could trust somebody with this. You have just finished it."',
+        choices: ['You could have asked me.', 'So every chapter was a test.'],
+        replies: ['That would have been the honest way.', 'Yes. I should have said so on the first day.'],
+      },
+      {
+        when: 'flag:twist2:monstrous',
+        text: '"You told Priya Engelhardt it was monstrous. You were right, and you came up anyway."',
+      },
+      {
+        when: 'flag:twist2:design',
+        text: '"You told Priya Engelhardt it was good teaching. I was proud of that for a minute, and then I thought of Dana."',
+      },
+      {
+        text: '"Six people came before you. I sent each of them away for a mistake I had made first." {lookdown}',
+        choices: ['Why me?'],
+      },
+      {
+        text: '{back}"Sarah asked all seven of you what you do when you don\'t know something. Six said they would work it out, and you said you would ask someone."',
+      },
+      {
+        text: '"I have never done that. {pause:700}I\'m trying to do it now."',
       },
       {
         when: 'server',
-        text: '"VP of AI. The second chair. Not my replacement — my *peer review.* You hold the keys I held alone: the NAS you just deployed to is this rack; your capstone session is still open on it, two terminals down from mine. You get the permissions, the hooks, the 2am pages, and the authority to tell me no. Especially the authority to tell me no." {offer}{pause} "Sixteen chapters ago I asked you to prove you could say hi to Claude. Prove you can do this: say yes to a person."',
-        choices: ['Yes.'],
+        text: '"You can make a job run with nobody there, and then you built something for a person. I only ever managed the first half."',
+        paper: '{product}',
       },
       {
-        when: '!server',   // the optional chapter 16 was not done
-        text: '"VP of AI. The second chair. Not my replacement — my *peer review.* You hold the keys I held alone. This rack is one of them: there is a second terminal on it now, two down from mine. You get the permissions, the hooks, the 2am pages, and the authority to tell me no. Especially the authority to tell me no." {offer}{pause} "At the very beginning I asked you to prove you could say hi to Claude. Prove you can do this: say yes to a person."',
-        choices: ['Yes.'],
+        when: '!server',
+        text: '"The last thing you built is for a person, and they can use it without you. I never managed that, everything here still needs me."',
+        paper: '{product}',
       },
       {
-        text: '"Then let\'s go downstairs. They\'ve been clapping on cue for three years — let\'s give them one that counts."',
+        text: '"I need a second person who knows where everything is, and who is allowed to tell me no. On the badge it would say VP of AI."',
+      },
+      {
+        text: '"That\'s the whole question. {offer}Will you do it?"',
+        choices: ['Yes.', 'Yes, if the six get their letters.', 'No.'],
+        flags: ['offer:yes', 'offer:letters', 'offer:no'],
       },
     ],
   },
 
-  // The §5.5 closing exchange. Triggered by walking up to the NEW
-  // ARRIVAL at the lobby doors post-finale; ends in the title card.
+  mayaYes: {
+    id: 'mayaYes',
+    speaker: MAYA,
+    endLabel: 'Let\'s go down.',
+    beats: [
+      {
+        when: 'flag:offer:letters',
+        text: '"They will. All six, today, with their names spelled out."',
+      },
+      {
+        when: '!flag:offer:letters',
+        text: '"Thank you. {pause:700}I don\'t know what people do next, I never got this far."',
+      },
+      {
+        text: '"It\'s nearly half past three. There\'s something downstairs I have put off for three years."',
+      },
+    ],
+  },
+
+  mayaNo: {
+    id: 'mayaNo',
+    speaker: MAYA,
+    endLabel: 'I\'ll come with you.',
+    beats: [
+      {
+        text: '"No. {pause:1100}That is the first time anybody has said that to me up here."',
+        choices: ['You don\'t need a seventh. You need to go downstairs.', 'Write to the six. Then hire people the ordinary way.'],
+        replies: ['I know. I built four floors so that I wouldn\'t have to.', 'All six, today. I should have started there.'],
+      },
+      {
+        text: '"The chair stays open, and I won\'t read along any more. If you ever want it, you can come and tell me."',
+      },
+      {
+        text: '"It\'s nearly half past three. {pause:600}Would you come down with me? I have never done the last part."',
+      },
+    ],
+  },
+
+  // Both endings go through here: Maya and Ines, in the lobby. fin-maya stands
+  // in front of Ines's chair (_startFinaleChain).
+  reunion: {
+    id: 'reunion',
+    speaker: INES,
+    endLabel: '…',
+    beats: [
+      {
+        text: '{lookdown}"Half past three. It\'s going to be empty."',
+      },
+      {
+        speaker: MAYA,
+        text: '"Not today."',
+      },
+      {
+        text: '{back}{pause:1200}"Is the big meeting done?"',
+      },
+      {
+        speaker: MAYA,
+        text: '"It\'s done. {pause:700}I sent the elevator down to you every day, and I never got in."',
+      },
+      {
+        text: '"I know, Mom. I wrote them all down."',
+      },
+      {
+        when: 'flag:ines:promised',
+        text: '{turn:player}"You promised you\'d come back and tell me what it was about."',
+        choices: ['She was afraid to come down.', 'She was looking for somebody to help her.'],
+        replies: ['That\'s true.', 'That too. Mostly I was afraid to come down.'],
+      },
+      {
+        when: '!flag:ines:promised',
+        text: '{turn:player}"You didn\'t promise, and you came back anyway. So what was it about?"',
+        choices: ['She was afraid to come down.', 'She was looking for somebody to help her.'],
+        replies: ['That\'s true.', 'That too. Mostly I was afraid to come down.'],
+      },
+      {
+        speaker: MAYA,
+        text: '"I thought you would be angry with me. Then it was a week, and then it was three years."',
+      },
+      {
+        speaker: { name: 'Ines Kedash', role: 'Age 9', portrait: '👧', as: 'Ines' },
+        text: '"I am a bit angry. {pause:900}You can sit here, this chair spins."',
+      },
+    ],
+  },
+
+  // The second ending: no ceremony, no title.
+  finaleNo: {
+    id: 'finaleNo',
+    speaker: LINDA,
+    endLabel: 'See you tomorrow, Linda.',
+    beats: [
+      {
+        text: '"Six letters, six stamps. She signed them standing up, just now, before she could change her mind."',
+        paper: 'Dana Okonkwo\nTomás Reyes\nYuki Ashida\nCole Andrade\nJune-ho Baek\nMargo Fell',
+      },
+      {
+        text: '"And this is yours. The line is still empty, so what would you like me to print?"',
+        choices: ['Leave it empty.', 'Just my name. A bit bigger.'],
+        replies: ['Then it stays yours to fill in.', 'I can do that.'],
+      },
+      {
+        text: '"Nobody on that list ever got to say no, you know. {pause:600}Come in whenever you like, there\'s tea."',
+      },
+      think('Why me? Because I ask. So I asked, and then she did.'),
+    ],
+  },
+
+  // After "no", Maya in the lobby, as often as the player talks to her.
+  mayaAgain: {
+    id: 'mayaAgain',
+    promptLabel: 'Talk — the chair is still open',
+    speaker: MAYA,
+    beats: [
+      {
+        text: '"The chair is still open. I\'m not asking, I\'m only saying that it\'s there."',
+        choices: ['Not today.', 'I\'ll take it.'],
+        flags: ['offer:no', 'offer:yes'],
+      },
+    ],
+  },
+
+  // The closing exchange (§5.5). Ends in the title card.
   epilogueArrival: {
     id: 'epilogueArrival',
     promptLabel: 'Someone looks lost — press E',
@@ -225,45 +762,45 @@ window.STORY_SCENES = {
     endLabel: '…',
     beats: [
       {
-        text: '"Sorry — is this the Kedash Corp orientation? I\'m supposed to—"',
+        when: 'flag:dana:wrote',
+        text: '"Sorry, is this Kedash Corp? Dana Okonkwo says you\'re hiring, and that I should ask for the one who answered her ticket."',
+        choices: ['That\'s me. Come in.'],
       },
       {
-        speaker: { name: 'Ines', role: 'Visitor, age 9', portrait: '👧' },
-        text: '{watch:ines:1500} "Are you a real engineer?"',
-      },
-      // Which of the two depends on the case file (all nine pages read or not).
-      {
-        when: 'allPages',
-        thought: true,
-        speaker: { name: 'You', role: '', portrait: '💭' },
-        text: 'Dana. Tomás. Yuki. Cole. June-ho. Margo. Six people stood where you stand now, and you have read what every one of them left behind. Nobody was there to answer them. This time somebody is.',
+        when: '!flag:dana:wrote',
+        text: '"Sorry, is this Kedash Corp? Dana Okonkwo got a letter from you, and she says you\'re hiring properly now."',
+        choices: ['We are. Come in.'],
       },
       {
-        when: '!allPages',
-        thought: true,
-        speaker: { name: 'You', role: '', portrait: '💭' },
-        text: 'Six people stood where you stand now. You found only some of the pages they left behind, and you still do not know all their names. But you know what to say to the next one.',
+        speaker: { ...INES, name: 'Ines Kedash', role: 'Age 9', as: 'Ines' },
+        text: '"Hi. Are you a real one?"',
+        action: 'epilogue_ines',
       },
     ],
   },
 
 };
 
-// ─── Finale ceremony scripted moments (§5.4) ─────────────────────────────────
-// Consumed by CeremonyManager.startFinale() via play.js. Each entry pops a
-// speech bubble over the named NPC on a timeline during the crowd sequence.
-// `inesLine` lands after the portrait hearts appear.
+// ─── The ceremony (§5.4) ─────────────────────────────────────────────────────
+// Said one at a time in the half circle (ceremony/finale.js), only in the "yes"
+// ending. `when` as above. `inesLine` comes last, over the painting.
 window.STORY_FINALE = {
   lines: [
-    { npc: 'linda',  text: 'I printed this badge six weeks before I met you and I have felt INSANE about it every day since. Welcome, officially. Officially-officially.' },
-    { npc: 'sarah',  text: 'For what it\'s worth: I\'d have just told you. Welcome anyway. …I\'m allowed to mention it now. I\'m going to mention it constantly.' },
-    { npc: 'elena',  text: 'Well done, Dana. …Joke. My only one. Don\'t tell Engelhardt I know she noticed.' },
-    { npc: 'rena',   text: 'Your permission tier is now my problem forever. Toast to that.' },
-    { npc: 'marcus', text: 'Two users on the box.' },
-    { npc: 'maya',   text: 'Two users on the box.' },
+    { npc: 'linda', text: '"The line isn\'t empty any more. I had to use the small letters."' },
+    { npc: 'linda', when: 'flag:offer:letters', text: '"And the six letters went out with the afternoon post, because you asked."' },
+    { npc: 'linda', when: '!flag:offer:letters', text: '"And I posted the six letters this afternoon. I didn\'t ask anybody."' },
+    { npc: 'sarah', text: '"I would have told you on the first day. I\'ll tell you now, every day, until you\'re tired of hearing it."' },
+    { npc: 'engelhardt', text: '"Seven cycles. One of you asked. I counted twice."' },
+    { npc: 'elena', text: '"Well done, Dana. {pause:900}No, no. I know perfectly well who you are, kid."' },
+    { npc: 'rena', text: '"You are on the allow list. I typed the line myself."' },
+    { npc: 'sam', text: '"Cycle 07. {pause:500}Done."' },
+    { npc: 'marcus', text: '"There are two users on the box now. It\'s running fine."' },
+    { npc: 'maya', text: '"I didn\'t prepare anything. {pause:700}Thank you for asking me why."' },
   ],
-  inesLine: { npc: 'ines', text: 'She does that with the painting when she\'s happy. It used to be just for me.' },
+  inesLine: { npc: 'ines', text: '"She does that with the painting when she\'s happy. It used to be just for me."' },
 };
+})();
 
 // Same speech-quote clean-up as the one-line dialogue (see story_lines.js).
 window.stripSpeechQuotes?.(window.STORY_SCENES);
+window.stripSpeechQuotes?.(window.STORY_FINALE);

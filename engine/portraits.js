@@ -28,12 +28,12 @@
     noor:             { name: 'Noor Ali',             npcs: ['noor'] },
     priya_engelhardt: { name: 'Dr. Priya Engelhardt', npcs: ['auto-ch10-l01'] },
     sam_okoye:        { name: 'Sam Okoye',            npcs: ['auto-ch14-l01'] },
-    rena_vasquez:     { name: 'Rena Vasquez',         npcs: ['auto-ch15-l01', 'fin-rena'] },
+    rena_vasquez:     { name: 'Rena Voss',         npcs: ['auto-ch15-l01', 'fin-rena'] },
     // People who only send test briefs on the 2D pages: no 3D character.
     jordan_kim:       { name: 'Jordan Kim',           npcs: [] },
     alex_rivera:      { name: 'Alex Rivera',          npcs: [] },
-    priya_patel:      { name: 'Priya Patel',          npcs: [] },
-    sam_okafor:       { name: 'Sam Okafor',           npcs: [] },
+    priya_patel:      { name: 'Nadia Patel',          npcs: [] },
+    sam_okafor:       { name: 'Dele Okafor',           npcs: [] },
   };
   // Everybody else shares a 3D model, and one portrait per model: pool_<model>.
   const POOL = ['western_male', 'western_female', 'african_male', 'african_female', 'easian_male',

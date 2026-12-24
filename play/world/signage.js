@@ -209,11 +209,11 @@ export function roundel(room, size = 1.1) {
 export function floorMarks(scene, floor, y0) {
   const b = new Batch();
   for (const room of roomsOf(floor)) {
-    const [sx, sz] = QUARTERS[room.slot], paint = paintFor(room.color), y = 0.012;
+    const [sx, sz] = QUARTERS[room.slot], paint = paintFor(room.color), y = 0.012, from = floor === 4 ? 5.6 : 1.1;   // floor 4: outside the boardroom
     const span = (s, a, c) => [Math.min(s * a, s * c), Math.max(s * a, s * c)];
     // a 22 cm band just inside the brass strip of the path, along both open sides
-    b.plane(paint, ...span(sx, 1.1, 17.7), ...span(sz, 1.1, 1.32), y, 1);
-    b.plane(paint, ...span(sx, 1.1, 1.32), ...span(sz, 1.32, 17.7), y, 1);
+    b.plane(paint, ...span(sx, from, 17.7), ...span(sz, 1.1, 1.32), y, 1);
+    b.plane(paint, ...span(sx, 1.1, 1.32), ...span(sz, Math.max(1.32, from), 17.7), y, 1);
     for (const s of entranceSpots(room.slot, floor)) {
       const m = roundel(room);
       // on the stone path under the board, and it reads for whoever walks in

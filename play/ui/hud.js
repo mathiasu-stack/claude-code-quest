@@ -58,7 +58,7 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
   .play-view .play-compass2 { top: 194px; white-space: nowrap; }
   .play-view:has(.play-compass2.visible) .play-kdq-badge { top: 230px; }
   .play-view:has(.play-compass2.visible) .play-toast.play-toast { top: 236px; }
-  .play-view:has(.play-compass2.visible) .play-toast.play-promotion-toast { top: 204px; }
+  .play-view:has(.play-compass2.visible) .play-toast.play-promotion-toast { top: 236px; }
   .play-view .play-normalcy { top: 148px; right: 12px; }
   .play-view .play-kdq-badge { top: 198px; right: 12px; }
   .play-view .play-promotion-toast { top: 204px; }
@@ -96,12 +96,13 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 .play-view.play-busy .play-interact-btn.visible, .play-view.play-busy .play-help { display: none !important; }
 /* The speaker stands in the upper half: only the lower half is darkened. */
 .play-view .play-dialogue { background: linear-gradient(to top, rgba(10,18,35,0.62), rgba(10,18,35,0.18) 48%, rgba(10,18,35,0) 72%); }
-.play-view.play-busy:has(.play-dialogue.visible) .play-compass2 { display: none; }
+/* Neither arrow stays up in a conversation: people's speech bubbles stand where they are. */
+.play-view.play-busy:has(.play-dialogue.visible) .play-compass, .play-view.play-busy:has(.play-dialogue.visible) .play-compass2 { display: none; }
 /* A hint that arrives during a conversation keeps clear of the speaker's face. */
 .play-view.play-busy:has(.play-dialogue.visible) .play-toast.play-toast-hint { top: 72px; left: 16px; transform: none; max-width: min(300px, 30vw); border-radius: 12px; text-align: left; }
 @media (max-width: 700px) {
   .play-view.play-busy:has(.play-dialogue.visible) .play-toast.play-toast-hint { top: 8px; left: 12px; right: 12px; width: auto; max-width: none; }
-  .play-view.play-busy:has(.play-dialogue.visible) .play-normalcy, .play-view.play-busy:has(.play-dialogue.visible) .play-kdq-badge { display: none; }
+  .play-view.play-busy:has(.play-dialogue.visible) .play-normalcy, .play-view.play-busy:has(.play-dialogue.visible) .play-badge-hud, .play-view.play-busy:has(.play-dialogue.visible) .play-kdq-badge { display: none; }
 }
 /* Jump belongs to the same kit as Talk and the joystick. */
 .play-view .play-jump-btn { background: rgba(26,39,68,0.88); color: #f0cd7a; border-color: rgba(201,164,76,0.95); }
@@ -115,7 +116,11 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 
 .play-view .link-btn { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
 
+/* A camera of its own for a moment ({watch:cooler}): no labels, no card. */
+.play-view.play-shot > :not(canvas):not(#play-fade):not(.play-canvas-wrap) { visibility: hidden !important; }
+
 /* A sheet of paper a character shows (scene beats with \`paper\`). */
+.play-view .dlg-paper.dlg-sheet { transform: none; white-space: pre-wrap; max-height: 34vh; overflow: auto; color: #263238; font: 500 14px/1.5 Consolas, "Courier New", monospace; }
 .play-view .dlg-paper { display: inline-block; margin: 0 0 12px; padding: 12px 20px; background: #fdfbf2; color: #c2410c; border: 1px solid #e5dcc3; box-shadow: 0 3px 10px rgba(0,0,0,0.18); transform: rotate(-2deg); font: 700 19px/1.3 "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive; }
 
 .play-controls-page { position: absolute; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(10,18,35,0.6); }

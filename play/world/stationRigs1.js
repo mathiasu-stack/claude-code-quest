@@ -102,7 +102,7 @@ export function ch01(k) {
   const lab = k.card({ t: 'kedash-support', bg: '#d8a84a', fg: '#3b2608', size: 0.7 }, 0.46, 0.1, 0, 0.24, 0.014, { on: cover });
   const slip = k.card({ lines: [['For Linda, by Friday:', NAVY], ['1  Refund list to Finance', '#333'], ['2  Call Mrs. Novak', '#333']], align: 'left', size: 0.2, top: '#c9a44c' }, 0.52, 0.42, 0, 0.98, 0.14, { s: 0 });
   const glass = k.part((b) => { b.add(new THREE.TorusGeometry(0.1, 0.016, 8, 24), C.gold, 0, 0, 0); b.rod(C.oakD, 0.07, -0.07, 0, 0.19, -0.19, 0, 0.018); }, 0.4, 1.0, 0.33, { s: 0 });
-  const ticks = [0, 1].map((i) => k.card({ t: '✓', bg: '#dff0e0', fg: GREEN, size: 0.9 }, 0.075, 0.075, 1.09, 1.03 - i * 0.075, 0.2, { s: 0 }));
+  const ticks = [0, 1].map((i) => k.card({ t: '✓', bg: '#dff0e0', fg: GREEN, size: 0.9 }, 0.075, 0.075, 1.09, 1.1 - i * 0.085, 0.2, { s: 0 }));
   const wake = async () => { k.snd('good'); for (const l of lids) k.to(l, { y: 0.2, sy: 0.12 }, 0.35, { ease: 'back' }); eyes.forEach((e) => k.light(e, LIT.blue)); k.light(bulb, LIT.gold); await k.to(head, { y: 1.3 }, 0.18); await k.to(head, { y: 1.24 }, 0.2); };
   const sleep = async () => { eyes.forEach((e) => k.light(e, 0)); k.light(bulb, 0); await Promise.all(lids.map((l) => k.to(l, { y: 0.05, sy: 1 }, 0.3))); };
   k.say('(asleep)');
@@ -114,11 +114,11 @@ export function ch01(k) {
         k.say('Reading handover.txt ...'); k.snd('pick'); await k.to(notes[0], { x: 0, y: 1.22, z: 0.36, rx: 0, rz: 0 }, 0.6, { hop: 0.12 });
         for (let i = 0; i < 2; i++) { await k.to(head, { rx: 0.1 }, 0.14); await k.to(head, { rx: 0 }, 0.14); }
         k.to(notes[0], { x: -0.98, y: 1.11, z: -0.05, rx: -0.12, rz: 0.06 }, 0.6, { hop: 0.12 });
-        slip.scale.setScalar(0.5); k.snd('slide'); await k.to(slip, { s: 1, x: 0.82, y: 1.05, z: 0.13 }, 0.6, { hop: 0.1, ease: 'out' }); k.say('Two things are due by Friday.', 'good');
+        slip.scale.setScalar(0.5); k.snd('slide'); await k.to(slip, { s: 1, x: 0.82, y: 1.11, z: 0.13 }, 0.6, { hop: 0.1, ease: 'out' }); k.say('Two things are due by Friday.', 'good');
       },
       async () => {
         k.say('Compare it with the note itself.'); k.show(glass, 0.2); k.to(notes[0], { x: 0.22, y: 1.05, z: 0.2, rx: 0, rz: 0 }, 0.5, { hop: 0.1 }); await k.wait(0.5);
-        for (let i = 0; i < 2; i++) { await k.to(glass, { x: 0.22, y: 1.1 - i * 0.07 }, 0.3); await k.to(glass, { x: 0.82, y: 1.05 - i * 0.075 }, 0.3); k.snd('pick'); await k.show(ticks[i], 0.2); }
+        for (let i = 0; i < 2; i++) { await k.to(glass, { x: 0.22, y: 1.1 - i * 0.07 }, 0.3); await k.to(glass, { x: 0.82, y: 1.12 - i * 0.085 }, 0.3); k.snd('pick'); await k.show(ticks[i], 0.2); }
         k.hide(glass); k.light(k.ready, LIT.green); k.burst(0.8, 1.2, 0.3); k.say('Both points are in the note. Off to Linda.', 'good');
       },
     ],
@@ -132,7 +132,7 @@ export function ch01(k) {
         else if (why.miss === 1) { k.write(slip, { lines: [['Everything in the notes', NAVY], ['Coffee, keys, plants, refunds, parking, Novak, printer, lunch, badge, cake, coffee again, windows ...', '#555']] }); k.snd('slide'); await k.to(slip, { s: 1, x: 0.7, y: 1.08, z: 0.3 }, 0.5); await k.to(slip, { sy: 1.9, y: 1.25 }, 0.9); k.say('Here is everything. It is a lot.', 'bad'); }
         else { for (const x of [-0.2, 0.2, -0.2, 0]) await k.to(head, { ry: x * 2 }, 0.22); k.say('Which notes? I am looking around ...', 'bad'); }
       } else {
-        k.snd('slide'); await k.to(slip, { x: 1.6, y: 1.5, rz: -0.4 }, 0.5, { ease: 'in' }); await k.wait(0.3); k.write(slip, { stamp: why.opt === 2 ? 'REALLY?' : 'WHO SAYS SO?' }); k.snd('bad'); await k.to(slip, { x: 0.82, y: 1.05, rz: 0.08 }, 0.5); k.say(why.opt === 2 ? 'Am I sure? Yes! (I always say yes.)' : 'Linda sent it back with a question.', 'bad');
+        k.snd('slide'); await k.to(slip, { x: 1.6, y: 1.5, rz: -0.4 }, 0.5, { ease: 'in' }); await k.wait(0.3); k.write(slip, { stamp: why.opt === 2 ? 'REALLY?' : 'WHO SAYS SO?' }); k.snd('bad'); await k.to(slip, { x: 0.82, y: 1.11, rz: 0.08 }, 0.5); k.say(why.opt === 2 ? 'Am I sure? Yes! (I always say yes.)' : 'Linda sent it back with a question.', 'bad');
       }
     },
   };
@@ -160,9 +160,9 @@ export function ch05(k) {
       async () => { await Promise.all(env.map((e) => k.hide(e))); },
       async () => {   // a new page: the contact page
         tiles.forEach((t, i) => { k.light(bulbs[i], 0); k.to(t, { y: 0.9, z: 0.2, rx: -1.2 }, 0.3); }); k.hide(lock);
-        k.write(tiles[2], '('); k.write(tiles[2], { t: 'NEW TIME' }); k.write(tiles[1], { t: 'PAGE' }); k.write(tiles[0], { t: 'WHERE' });
+        k.write(tiles[1], { t: 'NEW TIME' }); k.write(tiles[2], { t: 'LIMIT' });
         [['contact.html', { bg: '#1f3157', fg: '#fff' }], ['Open 9:00 to 17:00', { fg: RED }], ['Phone: 555-0100', { bg: '#ece4cd', fg: NAVY }], ['Kedash Support', { fg: NAVY, bg: '#f7f1e0' }]].forEach(([t, o], i) => { const o2 = [L[0], L[2], L[1], L[3]][i]; k.write(o2, { t, bold: true, ...o }); k.to(o2, { y: LY[i] }, 0.3); });
-        k.hide(tiles[1]); k.say('A new page is on the board: the opening hours.');
+        k.hide(tiles[3]); k.say('A new page is on the board: the opening hours.');
       }],
     good: [
       async () => { k.say('Two jobs. One after the other.'); k.snd('slide'); await Promise.all([k.to(env[0], { x: -1.0, y: 1.02, rz: 0 }, 0.5), k.to(env[1], { x: -0.42, y: 1.02, rz: 0 }, 0.5)]); await k.shake(env[0], 2, 0.05); k.say('First the reminder. The party waits.', 'good'); await k.to(env[1], { y: 0.92, s: 0.6 }, 0.3); },
@@ -173,7 +173,7 @@ export function ch05(k) {
         await k.shake(lock, 2, 0.2); k.light(k.ready, LIT.gold); k.say('Amount first. The legal line is word for word.', 'good');
       },
       async () => {
-        for (const i of [0, 2, 3]) await slotIn(i);
+        for (const i of [0, 1, 2]) await slotIn(i);
         k.to(lock, { s: 1, y: LY[2] }, 0.3); k.snd('pick'); await k.flip(L[2], { t: 'Open 9:00 to 18:00', bg: '#dff0e0', fg: GREEN }, 0.5); await k.shake(lock, 2, 0.2);
         k.light(k.ready, LIT.green); k.burst(0.8, 1.4, 0.2); k.say('One line changed. The phone number did not.', 'good');
       },
@@ -186,8 +186,8 @@ export function ch05(k) {
         else { for (const [j, l] of L.entries()) k.flip(l, { bg: ['#fbd9e4', '#ffe9a8', '#cfeee9', '#e4d8f7'][j], font: 'hand' }, 0.4); await k.wait(0.5); k.snd('bad'); k.say('Much nicer! And the hours are still wrong.', 'bad'); }
         return;
       }
-      const got = page ? why.got : [why.got[0], false, why.got[1], why.got[2]], miss = page ? why.miss : [0, 2, 3][why.miss];
-      await have({ got, miss });
+      const miss = page || why.miss < 2 ? why.miss : 3;   // the contact page has no WHY slot
+      await have(why);
       if (miss === 0) { k.say('Which page? I took the lunch menu.', 'bad'); for (const l of L) k.by(l, { rz: 0.06 }, 0.2); await k.flip(L[0], { t: 'Lunch menu, Monday' }, 0.4); }
       else if (miss === 3) { const v = page ? L[3] : L[1]; k.snd('bad'); await k.flip(v, page ? { t: 'Pay when you like :)', fg: RED } : { t: 'Phone: 555-0199 (?)', fg: RED }, 0.4); await k.shake(v, 3, 0.05); k.say(page ? 'I rewrote the legal line too. Nobody said no.' : 'I also "tidied" the phone number.', 'bad'); }
       else if (page && miss === 2) { k.to(L[2], { y: LY[1] }, 0.4); await k.to(L[1], { y: LY[2] }, 0.4); k.say('Moved. But why? I had to guess about the rest.', 'bad'); }

@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { makeLightCone } from './lightCone.js';
 
 const SPEAKERS = ['ines', 'marcus', 'sarah', 'fin-maya', 'linda', 'fin-elena', 'fin-rena'];   // left to right
-const CROWD = ['kenji', 'diana', 'aisha', 'partner', 'tania', 'folderman'];
+const CROWD = ['fin-engelhardt', 'fin-sam', 'kenji', 'diana', 'aisha', 'partner', 'tania', 'folderman'];
 const R1 = 2.75, R2 = 4.0, STEP = THREE.MathUtils.degToRad(25);
 const ease = (t) => t * t * (3 - 2 * t);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -79,7 +79,7 @@ export class Finale {
       m.userData._lastPos = { x: px, z: pz };
       this.clap.push({ id, m, rate: 7 + Math.random() * 4.5, off: Math.random() * 6, w: 0, late: Math.random() * 0.9 });
     };
-    const front = SPEAKERS.filter((id) => api.find(id)), back = CROWD.filter((id) => api.find(id)).slice(0, api.low ? 4 : 6);
+    const front = SPEAKERS.filter((id) => api.find(id)), back = CROWD.filter((id) => api.find(id)).slice(0, api.low ? 5 : 8);
     front.forEach((id, i) => put(id, (i - (front.length - 1) / 2) * STEP, R1));
     back.forEach((id, i) => put(id, (i - (back.length - 1) / 2) * STEP, R2));
     // Anyone else standing where the scene plays steps out of it.

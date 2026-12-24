@@ -196,7 +196,8 @@ export class Kit {
       b.box(0x0d1526, 0, top - 0.42, zb + 0.045, w - 0.24, 0.3, 0.04); b.box(C.gold, 0, top - 0.42, zb + 0.035, w - 0.2, 0.34, 0.03);
       if (counter) {
         b.box(C.oak, 0, counter - 0.025, 0.03, w - 0.06, 0.05, D - 0.1); b.box(C.oakD, 0, counter - 0.09, 0.02, w - 0.16, 0.08, D - 0.16);
-        for (const s of [-1, 1]) b.box(C.oakD, s * (w / 2 - 0.12), counter / 2, 0.02, 0.1, counter - 0.1, D - 0.2);
+        b.box(C.oakD, 0, counter / 2 + 0.02, 0, w - 0.14, counter - 0.18, D - 0.22);
+        for (let i = -1; i <= 1; i++) { const pw = (w - 0.4) / 3; b.box(C.gold, i * (pw + 0.06), counter / 2 + 0.01, D / 2 - 0.11, pw, counter - 0.36, 0.006); b.box(0x835533, i * (pw + 0.06), counter / 2 + 0.01, D / 2 - 0.105, pw - 0.03, counter - 0.39, 0.01); }
       }
     });
     this.card({ t: title, bg: C.oakD, fg: '#f6e3b4', font: 'serif', size: 0.72, pad: 0.02 }, Math.min(w - 0.75, 1.75), 0.2, 0, top - 0.1, zb + 0.072, { glow: 0.35 });

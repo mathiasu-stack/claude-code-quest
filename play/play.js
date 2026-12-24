@@ -244,7 +244,7 @@ const NPCS = [
     name: 'Dr. Elena Vasquez', role: 'Chief Strategist', portrait: '👩‍🏫',
     chapterId: 'ch02', lessonId: 'ch02-l01', kind: 'lesson',
     look: { skin: 0xfdd9b5, hair: 0xc0c0c0, hairStyle: 'long', shirt: 0xdba9e0, pants: 0x1a237e, glasses: true, prop: 'book', face: 'sharp', expression: 'smug', accent: 0x6a1b9a, gesture: 'reading' },
-    intro: "Welcome to the Business Brain corner, kid. Elena. Doctor, technically. Forget prompt-engineering tricks — the real lever is centralised context. That's what a Business Brain is.",
+    intro: "Welcome to the Business Brain, kid. Elena. Doctor, technically. Forget clever prompts. What counts is one place where the company writes down what it knows, and Claude reads it. That's a Business Brain.",
     nextHint: "Raj is right beside me. He'll show you how to actually structure one.",
   },
   {
@@ -453,37 +453,37 @@ const PEOPLE_POOL = [
   { first: 'Huda',   last: 'Mahmoud',   rig: 'hijab_female' },
   { first: 'Layla',  last: 'Al-Rashid', rig: 'hijab_female' },
   // South Asian male
-  { first: 'Rohan',  last: 'Mehta',     rig: 'sasian_male' },
+  { first: 'Rohan',  last: 'Kapoor',     rig: 'sasian_male' },
   { first: 'Nikhil', last: 'Singh',     rig: 'sasian_male' },
-  { first: 'Vikram', last: 'Patel',     rig: 'sasian_male' },
+  { first: 'Vikram', last: 'Reddy',     rig: 'sasian_male' },
   { first: 'Arjun',  last: 'Rao',       rig: 'sasian_male' },
   // South Asian female
-  { first: 'Kavya',  last: 'Mehta',     rig: 'sasian_female' },
+  { first: 'Kavya',  last: 'Kapoor',     rig: 'sasian_female' },
   { first: 'Uma',    last: 'Singh',     rig: 'sasian_female' },
-  { first: 'Anjali', last: 'Patel',     rig: 'sasian_female' },
+  { first: 'Anjali', last: 'Reddy',     rig: 'sasian_female' },
   { first: 'Diya',   last: 'Rao',       rig: 'sasian_female' },
   // East Asian male
-  { first: 'Jin',     last: 'Chen',     rig: 'easian_male' },
-  { first: 'Hiroshi', last: 'Tanaka',   rig: 'easian_male' },
+  { first: 'Jin',     last: 'Zhao',     rig: 'easian_male' },
+  { first: 'Hiroshi', last: 'Mori',   rig: 'easian_male' },
   { first: 'Daichi',  last: 'Nakamura', rig: 'easian_male' },
   { first: 'Wei',     last: 'Wong',     rig: 'easian_male' },
   { first: 'Liang',   last: 'Liu',      rig: 'easian_male' },
   // East Asian female
   { first: 'Aiko',  last: 'Nakamura', rig: 'easian_female' },
   { first: 'Xiu',   last: 'Liu',      rig: 'easian_female' },
-  { first: 'Yuki',  last: 'Tanaka',   rig: 'easian_female' },
-  { first: 'Lin',   last: 'Chen',     rig: 'easian_female' },
-  { first: 'Nari',  last: 'Park',     rig: 'easian_female' },
+  { first: 'Emi',   last: 'Mori',   rig: 'easian_female' },
+  { first: 'Lin',   last: 'Zhao',     rig: 'easian_female' },
+  { first: 'Nari',  last: 'Choi',     rig: 'easian_female' },
   // African male
   { first: 'Kojo',  last: 'Mensah',   rig: 'african_male' },
   { first: 'Femi',  last: 'Adeyemi',  rig: 'african_male' },
-  { first: 'Ade',   last: 'Okoye',    rig: 'african_male' },
+  { first: 'Ade',   last: 'Balogun',    rig: 'african_male' },
   { first: 'Tunde', last: 'Asante',   rig: 'african_male' },
   { first: 'Kwame', last: 'Diallo',   rig: 'african_male' },
   // African female
   { first: 'Zara',    last: 'Mensah',  rig: 'african_female' },
   { first: 'Ayo',     last: 'Adeyemi', rig: 'african_female' },
-  { first: 'Imani',   last: 'Okoye',   rig: 'african_female' },
+  { first: 'Imani',   last: 'Balogun',   rig: 'african_female' },
   { first: 'Adaeze',  last: 'Asante',  rig: 'african_female' },
   { first: 'Aminata', last: 'Diallo',  rig: 'african_female' },
   // Western male
@@ -522,11 +522,11 @@ const PEOPLE_POOL = [
   { first: 'Pooja', last: 'Joshi', rig: 'sasian_female' },
   { first: 'Minh', last: 'Tran', rig: 'easian_male' },
   { first: 'Haruto', last: 'Sato', rig: 'easian_male' },
-  { first: 'Joon', last: 'Kim', rig: 'easian_male' },
+  { first: 'Joon', last: 'Han', rig: 'easian_male' },
   { first: 'Bao', last: 'Lin', rig: 'easian_male' },
   { first: 'Hana', last: 'Sato', rig: 'easian_female' },
   { first: 'Linh', last: 'Tran', rig: 'easian_female' },
-  { first: 'Soo-ah', last: 'Kim', rig: 'easian_female' },
+  { first: 'Soo-ah', last: 'Han', rig: 'easian_female' },
   { first: 'Jia', last: 'Lin', rig: 'easian_female' },
   { first: 'Kofi', last: 'Boateng', rig: 'african_male' },
   { first: 'Jabari', last: 'Otieno', rig: 'african_male' },
@@ -618,8 +618,8 @@ function personFor(chapterIdx, slot) {
 // No `rig`: the model comes from npcCasting.js (Rena, Priya).
 const STORY_MENTORS = {
   'ch10-l01': { first: 'Dr. Priya', last: 'Engelhardt', role: 'Head of AI Operations', portrait: '👩‍🔬' },
-  'ch14-l01': { first: 'Sam', last: 'Okoye', rig: 'african_male', role: 'Head of Engineering', portrait: '👨‍💼' },
-  'ch15-l01': { first: 'Rena', last: 'Vasquez', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧' },
+  'ch14-l01': { first: 'Sam', last: 'Okoye', rig: 'african_male', role: 'Engineering Team Lead', portrait: '👨‍💼' },
+  'ch15-l01': { first: 'Rena', last: 'Voss', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧' },
 };
 
 function generateChapterNPCs(chapterIdx) {
@@ -1795,7 +1795,7 @@ function buildBadgePrinter(x, z, rotY) {
   cctx.font = '600 17px monospace';
   cctx.textAlign = 'center';
   cctx.fillText('LAST JOB: 1 BADGE', 128, 27);
-  cctx.fillText('— 6 DAYS AGO', 128, 50);
+  cctx.fillText('6 WEEKS AGO', 128, 50);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(
@@ -2527,15 +2527,19 @@ function registerReadableNotes() {
 // time it's unlocked AND the player is on its floor (so the location is
 // reachable). Phrased as overheard chatter naming the doc + where it is.
 const READABLE_HINTS = {
-  cycle_report_01:    '💬 Diana: “Has anyone seen the Cycle 01 folder? Pretty sure it’s still out in Reception.”',
-  cycle_report_06:    '💬 Linda: “That old Cycle 06 report turned up by the front desk. Someone ought to file it, sweetheart.”',
-  cycle_report_02:    '💬 Raj: “The Cycle 02 file? Last I saw, it was in the Knowledge Library, gathering dust.”',
-  cycle_report_03:    '💬 Priya: “I’ve been hunting for Cycle 03 all week — think I left it lying around Floor 3.”',
-  cycle_report_04:    '💬 Rena: “Cycle 04’s report is up here on Floor 4. …That one’s a hard read. Fair warning.”',
-  cycle_report_05:    '💬 Marcus: “Cycle 05 file’s kicking around Floor 4 somewhere. Mind the coffee stains.”',
-  learnings_fragment_1: '💬 Sam: “There’s a torn page of someone’s learnings.md floating around Floor 3. Worth a read.”',
-  learnings_fragment_2: '💬 Maya: “The last page of learnings.md is up in the loft. I kept it for you.”',
-  client_profiles:    '💬 Engelhardt: “The client ledger is out on Floor 3. You’re cleared for it now. Read it.”',
+  cut_letter:         '📄 Somebody left a letter on the cabinet in the File Workshop.',
+  trainer_contract:   '📄 There is a sheet of paper on one of the desks on this floor.',
+  call_sheet:         '📄 A sheet of paper is lying near the water cooler.',
+  usage_slip:         '📄 Somebody dropped a sheet with numbers on this floor.',
+  cycle_report_01:    '📄 A folder is lying by the sofas in reception. The label says CYCLE 01.',
+  cycle_report_06:    '📄 There is a report by the front desk. The label says CYCLE 06.',
+  cycle_report_02:    '📄 There is a report between the shelves in the Knowledge Library. The label says CYCLE 02.',
+  cycle_report_03:    '📄 A folder is lying on this floor. The label says CYCLE 03.',
+  cycle_report_04:    '📄 A folder is lying on this floor. The label says CYCLE 04.',
+  cycle_report_05:    '📄 There is a report on this floor. The label says CYCLE 05.',
+  learnings_fragment_1: '📄 A torn page is lying on this floor. It says learnings.md at the top.',
+  learnings_fragment_2: '📄 The last page of learnings.md is up here, in the loft.',
+  client_profiles:    '📄 The client file is still lying on this floor. You are allowed to read it now.',
 };
 let _hintToastActive = false;
 function showHintToast(text) {
@@ -4379,7 +4383,7 @@ function applyInesBehavior(mesh, nowMs, dt) {
 // the finale, reception after — FIN-03/FIN-07), then the chapter map.
 function floorForNpcDef(d) {
   if (Number.isFinite(d.floor)) return d.floor;
-  if (d.id === 'maya') return Story.sceneSeen('finale') ? 1 : FLOOR_M_INDEX;
+  if (d.id === 'maya') return storyEnded() ? 1 : FLOOR_M_INDEX;
   return floorForChapterId(d.chapterId) || 1;
 }
 
@@ -4441,7 +4445,7 @@ function spawnNPC(npcDef) {
       // Optional identity overrides — let chapter-mentor NPCs adopt a
       // named persona instead of the procedurally-generated identity.
       // Used to introduce Dr. Priya Engelhardt (ch10), Sam Okoye (ch14),
-      // and Rena Vasquez (ch15) at their chapters' lesson-1 slot.
+      // and Rena Voss (ch15) at their chapters' lesson-1 slot.
       name: editorOverride.name || npcDef.name,
       role: editorOverride.role || npcDef.role,
       portrait: editorOverride.portrait || npcDef.portrait,
@@ -4644,7 +4648,7 @@ function spawnNPCsForFloor(f) { npcDefsForFloor(f).forEach(spawnNPC); }
 function floorRigs(f) {
   if (!gltfAssetLoader) return [];
   const ids = npcDefsForFloor(f).map((n) => resolveAssetForCharacter(n.id, gltfAssetLoader));
-  if (f === FLOOR_M_INDEX) ids.push('maya', 'elena', 'rena');   // the ceremony that follows wears these
+  if (f === FLOOR_M_INDEX) ids.push('maya', 'elena', 'rena', 'priya_engelhardt', 'african_male');   // the ceremony that follows wears these
   return [...new Set(ids.filter(Boolean))];
 }
 
@@ -4652,7 +4656,7 @@ function npcDefsForFloor(f) {
   const defs = [];
   const onThisFloor = (npcDef) => floorForNpcDef(npcDef) === f;
   for (const n of NPCS) {
-    if (n.epilogueOnly && !Story.sceneSeen('finale')) continue;
+    if (n.epilogueOnly && !storyEnded()) continue;
     if (onThisFloor(n)) defs.push(n);
   }
   const curriculum = window.CURRICULUM || [];
@@ -5253,15 +5257,27 @@ function showIntro() {
   const card = overlay?.querySelector('.intro-card');
   if (!card) return;
   const playerName = getProgress()?.playerName || 'New Hire';
+  // Two cards: how it began (the question the whole story answers), then how to play.
   card.innerHTML = `
+    <div data-intro-story>
+      <div class="intro-eyebrow">SIX WEEKS AGO</div>
+      <h2 id="intro-title">The phone call</h2>
+      <p>A woman rang about a job you never applied for. She asked you one question: “What do you do when you don't know something?”</p>
+      <p>“I ask someone,” you said. The line went quiet. Then she gave you the job.</p>
+      <p>The offer was signed by Maya Kedash. You looked her up: nobody has seen her for three years.</p>
+      <p><strong>Why you?</strong></p>
+      <button class="btn-primary intro-next">Go in</button>
+    </div>
+    <div data-intro-play hidden>
     <div class="intro-eyebrow">DAY 1 AT KEDASH CORP</div>
-    <h2 id="intro-title">Welcome, <span class="intro-name"></span>.</h2>
-    <p>You've just been hired. In this office you learn to work with Claude Code: each colleague teaches one short lesson, then sends you to the next.</p>
+    <h2>Welcome, <span class="intro-name"></span>.</h2>
+    <p>The job is to learn to work with Claude Code. Each colleague teaches you one short lesson, then sends you to the next.</p>
     <p data-keys></p>
     <p><strong>Start with Linda</strong>, straight ahead of you. The arrow at the top of the screen always points to the next person.</p>
     <p class="intro-need">Unofficial training game, not affiliated with or endorsed by Anthropic. Lessons and quizzes work on any device. The hands-on tests need a computer, Claude Code installed, and a paid Claude plan or API credit.
       <button type="button" class="link-btn" data-about hidden>About and what you need</button></p>
-    <button class="btn-primary intro-btn">Let's go</button>`;
+    <button class="btn-primary intro-btn">Let's go</button>
+    </div>`;
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-labelledby', 'intro-title');
   card.querySelector('.intro-name').textContent = playerName;
@@ -5277,7 +5293,14 @@ function showIntro() {
     inputLocked = false;
     localStorage.setItem('ccq_play_intro_seen', '1');
   };
-  go.focus({ preventScroll: true });
+  const next = card.querySelector('.intro-next');
+  next.onclick = () => {
+    card.querySelector('[data-intro-story]').hidden = true;
+    card.querySelector('[data-intro-play]').hidden = false;
+    card.querySelector('[data-intro-play] h2').id = 'intro-title';
+    go.focus({ preventScroll: true });
+  };
+  next.focus({ preventScroll: true });
 }
 
 // How to walk and talk, for the input this player is using.
@@ -5441,6 +5464,8 @@ function storyNudge(npc) {
   if (npc.kind !== 'test') return '';
   if (pendingSceneFor({ id: 'ines' }) === 'twist1') return ' But first, drop by the lobby on floor 1: Ines, the kid, has been asking for you.';
   if (pendingSceneFor({ id: 'auto-ch10-l01' }) === 'twist2') return ' But first, Dr. Engelhardt, by the CH12 sign, wants a word with you.';
+  const beat = storyBeats()[0];
+  if (beat) return ` But first: ${beat.call}.`;
   const side = npc.chapterId === 'ch15' && getSideRef();
   if (side) return ` And if you like: chapter ${indexForChapterId(side.chapterId) + 1}, by the next sign, is optional. It is about a computer that is always on.`;
   return '';
@@ -5676,6 +5701,8 @@ function resolveByTier(map, tier) {
 function storyLinesFor(npcId) {
   const lines = (window.STORY_LINES && window.STORY_LINES[npcId]) || null;
   // Lines that talk about the optional chapter have another form without it.
+  // So does somebody whose colleague said no to Maya.
+  if (lines?.afterNo && Story.sceneSeen('finaleNo') && !Story.sceneSeen('finale')) return { ...lines, ...lines.afterNo };
   return lines?.withoutServer && !isTestDone('ch16-test') ? { ...lines, ...lines.withoutServer } : lines;
 }
 
@@ -5686,7 +5713,7 @@ function storyLinesFor(npcId) {
 function ambientLineForSlot(slot) {
   const SA = window.STORY_AMBIENT;
   if (!SA?.setForTier) return 'Busy week.';
-  const set = SA.setForTier(Story.getTier());
+  const set = SA.setForTier(storyEnded() ? 7 : Story.getTier());
   if (slot === 0) return set[0];
   return set[1 + ((slot - 1) % (set.length - 1))];
 }
@@ -5695,6 +5722,84 @@ function ambientLineForSlot(slot) {
 // State-based trigger check: returns a scene id when talking to this NPC
 // should play a scripted scene INSTEAD of the regular dialogue. Aborting
 // the scene leaves the trigger true, so it re-offers on the next talk.
+// Either ending: the ceremony ('finale'), or the player said no ('finaleNo').
+const storyEnded = () => Story.sceneSeen('finale') || Story.sceneSeen('finaleNo');
+
+// The short scene at the end of a chapter (STORY_BEATS in data/story_scenes.js).
+// Only the one after the newest chapter waits: whoever walks past it, or loads an
+// old save, never has a row of them to catch up on. "You're the seventh" is one
+// of the big scenes, but Sarah comes up for it like for the others.
+let _beats = [], _beatsAt = -1e9;
+function storyBeats() {
+  const now = performance.now();
+  if (now - _beatsAt > 250 || now < _beatsAt) {
+    _beatsAt = now;
+    const p = getProgress(), cleared = (ch) => !!p && window.Progress.isTestCleared(p, `${ch}-test`);
+    let last = -1;
+    (window.CURRICULUM || []).forEach((c, i) => { if (!c.sideQuest && cleared(c.id)) last = i; });
+    _beats = storyEnded() ? [] : (window.STORY_BEATS || []).filter(b => cleared(b.after)
+      && (_isSide(b.after) ? !cleared(CAPSTONE_ID) : indexForChapterId(b.after) === last));
+    if (Story.getTier() >= 4 && !storyEnded() && !Story.getFlag('postpass:auto-ch09-test:T4')) {
+      _beats.unshift({ scene: 'seventh', after: 'ch09', npc: 'sarah', visit: true, call: 'Sarah has to tell you something' });
+    }
+  }
+  return _beats.filter(b => !Story.sceneSeen(b.scene));
+}
+
+// Whoever comes to a chapter's room for such a scene. On floor 1 the colleague
+// walks over and later goes home; upstairs it is a second figure of the same
+// person ('visit-kenji'). They arrive and leave while the player is not close.
+function syncVisitors() {
+  if (!scene || !player || isSceneActive() || ceremony?.isActive()) return;
+  const want = new Map(storyBeats().filter(b => b.visit).map(b => [b.npc, { b, floor: floorForChapterId(b.after) || 1 }]));
+  const away = (m) => (m.userData.floor || 1) !== currentFloor || Math.hypot(m.position.x - player.position.x, m.position.z - player.position.z) > 7;
+  for (const m of [...npcMeshes]) {
+    const v = m.userData._visit;
+    if (!v || !away(m)) continue;
+    const w = want.get(v.id);
+    if (w && w.b.scene === v.scene) continue;
+    if (v.home) { m.position.set(v.home.x, m.position.y, v.home.z); m.rotation.y = v.home.ry; delete m.userData._visit; continue; }
+    scene.remove(m);
+    npcMeshes.splice(npcMeshes.indexOf(m), 1);
+  }
+  for (const [id, { b, floor }] of want) {
+    if (!loadedFloors.has(floor) || npcMeshes.some(m => m.userData._visit?.scene === b.scene)) continue;
+    const at = visitSpot(b.after, floor);
+    if (!at) continue;
+    if (floor === 1) {
+      const m = _findNpcMesh(id);
+      if (!m || m.userData._visit || !away(m)) continue;
+      m.userData._visit = { id, scene: b.scene, home: { x: m.position.x, z: m.position.z, ry: m.rotation.y } };
+      m.position.set(at.x, m.position.y, at.z); m.rotation.y = at.face;
+    } else {
+      const { name, role, portrait, look } = NPCS.find(n => n.id === id) || {};
+      if (!name) continue;
+      spawnNPC({ id: `visit-${id}`, floor, kind: 'flavor', pos: [at.x, at.z], face: at.face, name, role, portrait, look,
+        intro: 'That was all I came for. Go on, they are waiting for you.', nextHint: '' });
+      const m = _findNpcMesh(`visit-${id}`);
+      if (m) m.userData._visit = { id, scene: b.scene };
+    }
+  }
+}
+
+// A free spot about three metres in front of the chapter's test lead.
+function visitSpot(chId, floor) {
+  const lead = npcMeshes.find(m => m.userData?.npc?.testId === `${chId}-test` && (m.userData.floor || 1) === floor);
+  if (!lead) return null;
+  const yaw = lead.rotation.y, lx = lead.position.x, lz = lead.position.z;
+  const tx = lx + Math.sin(yaw) * 3.6, tz = lz + Math.cos(yaw) * 3.6;
+  const solids = colliders.filter(c => (c.floor || 1) === floor);
+  let best = null;
+  for (let dx = -4; dx <= 4; dx += 0.5) for (let dz = -4; dz <= 4; dz += 0.5) {
+    const x = tx + dx, z = tz + dz;
+    if (solids.some(c => Math.hypot(Math.max(c.minX - x, 0, x - c.maxX), Math.max(c.minZ - z, 0, z - c.maxZ)) < 0.55)) continue;
+    if (npcMeshes.some(m => (m.userData.floor || 1) === floor && Math.hypot(m.position.x - x, m.position.z - z) < 1.7)) continue;
+    const score = Math.hypot(dx, dz) + (Math.hypot(x - player.position.x, z - player.position.z) < 1.2 ? 3 : 0);
+    if (!best || score < best.score) best = { x, z, score, face: Math.atan2(lx - x, lz - z) };
+  }
+  return best;
+}
+
 function pendingSceneFor(npc) {
   if (!npc || !window.STORY_SCENES) return null;
   if (npc.id === 'ines' && !Story.sceneSeen('twist1')) {
@@ -5710,15 +5815,9 @@ function pendingSceneFor(npc) {
     const progress = getProgress();
     if (window.Progress?.isTestCleared?.(progress, 'ch10-test')) return 'twist2';
   }
-  // "You're the seventh" — the numbering reveal at the ch09 assessor,
-  // promoted from a postPass dialogue line to a scripted scene. The legacy
-  // flag guard skips saves that already saw the old dialogue form
-  // (postpass:<npcId>:<tierKey> was burned when that line rendered).
-  // Tier ≥ 4 implies ch09-test passed (deriveTier) — same gate as before.
-  if (npc.id === 'auto-ch09-test' && !Story.sceneSeen('seventh')
-      && !Story.getFlag('postpass:auto-ch09-test:T4')) {
-    if (Story.getTier() >= 4) return 'seventh';
-  }
+  // The scene at the end of a chapter, wherever its speaker stands.
+  const beat = storyBeats().find(b => b.npc === npc.id.replace(/^visit-/, ''));
+  if (beat) return beat.scene;
   // FINALE chain (§5): Marcus at the elevator once the capstone is
   // passed → lights the M button; Maya on floor M; the new arrival in
   // the post-finale lobby closes the loop.
@@ -5731,39 +5830,55 @@ function pendingSceneFor(npc) {
   }
   // Until the ending has been seen: somebody who left in the middle of it can ask her again.
   if (npc.id === 'maya' && !Story.sceneSeen('finale')) {
-    return 'mayaScene';
+    return Story.sceneSeen('finaleNo') ? 'mayaAgain' : 'mayaScene';
   }
-  if (npc.id === 'newhire' && Story.sceneSeen('finale') && !Story.sceneSeen('epilogueArrival')) {
+  if (npc.id === 'newhire' && storyEnded() && !Story.sceneSeen('epilogueArrival')) {
     return 'epilogueArrival';
   }
   return null;
 }
 
-function startStoryScene(sceneId, npc) {
+// `when` of a line: 'server', 'allPages', 'made:chNN-test', 'flag:<name>', '!' in front for not.
+function storyHolds(when) {
+  if (!when) return true;
+  if (when[0] === '!') return !storyHolds(when.slice(1));
+  if (when === 'server') return isTestDone('ch16-test');
+  if (when === 'allPages') return window.Progress.caseFileCount(getProgress()) >= window.Progress.CASE_FILE_TOTAL;
+  if (when.startsWith('made:')) return !!window.Progress.isTestPassed(getProgress(), when.slice(5));
+  if (when.startsWith('flag:')) return Story.getFlag(when.slice(5));
+  return false;
+}
+// What the player built in chapter 17 (ui/test.js keeps the pick), or ''.
+function productName() {
+  const all = window.PRODUCT_TEMPLATES || [];
+  const built = getProgress()?.productsBuilt || [];
+  return (all.find(t => Story.getFlag(`product:${t.id}`)) || all.find(t => t.id === built[built.length - 1]))?.name || '';
+}
+
+// onDone: runs when the scene is over, finished or closed.
+function startStoryScene(sceneId, npc, onDone) {
   let def = window.STORY_SCENES?.[sceneId];
   if (!def) return false;
   // Beats with `when` are said only if it is so (data/story_scenes.js).
-  const holds = { allPages: () => window.Progress.caseFileCount(getProgress()) >= window.Progress.CASE_FILE_TOTAL, server: () => isTestDone('ch16-test') };
-  const ok = (w) => (w[0] === '!' ? !holds[w.slice(1)]?.() : !!holds[w]?.());
-  if (def.beats.some(b => b.when)) def = { ...def, beats: def.beats.filter(b => !b.when || ok(b.when)) };
-  // 'seventh' plays at whichever NPC is the ch09 assessor — pin the scene's
-  // speaker card to the live NPC so name/role match the character on screen.
-  if (sceneId === 'seventh' && npc) {
-    def.speaker = {
-      name: npc.name,
-      role: npc.role || 'Chapter Test Lead',
-      portrait: def.speaker?.portrait || '🧑‍💼',
-    };
-  }
+  const product = productName();
+  def = { ...def, beats: def.beats.filter(b => storyHolds(b.when)).map(b => (b.paper === '{product}'
+    ? { ...b, paper: product && `MY PRODUCT\n${product}` } : b)) };
+  const next = (id) => { if (!startStoryScene(id, npc)) onDone?.(); };
   return runScene(def, {
     pitch: blipPitchForNpc(npc?.id || sceneId),
-    onComplete: () => {
+    onAbort: onDone,
+    onComplete: (picks) => {
+      // What the player chose, kept in the save; a second answer replaces the first.
+      for (const { flag, of } of picks) { for (const f of of) if (f !== flag) Story.clearFlag(f); Story.setFlag(flag); }
       // sceneSeen flips the derived tier (twist1 → T3) — ambient lines
       // pick the new act set on the next floor reload (SYS-04 rule).
       Story.markSceneSeen(sceneId);
-      // FIN-05 → FIN-06: Maya's "let's go downstairs" rides the player
-      // to floor 1 and chains straight into the finale ceremony.
-      if (sceneId === 'mayaScene') _startFinaleChain();
+      onDone?.();
+      // Maya's question: the answer is another short scene, then both ways lead
+      // down to the lobby (FIN-05 → FIN-06).
+      if (sceneId === 'mayaScene') next(Story.getFlag('offer:no') ? 'mayaNo' : 'mayaYes');
+      if (sceneId === 'mayaYes' || sceneId === 'mayaNo') _startFinaleChain(sceneId === 'mayaYes');
+      if (sceneId === 'mayaAgain' && Story.getFlag('offer:yes')) _startFinaleChain(true, true);
       // FIN-08: the closing exchange ends in the title card.
       if (sceneId === 'epilogueArrival') _playEpilogueTitleCard();
     },
@@ -5783,6 +5898,13 @@ const FINALE_BUBBLE_ALIAS = {
   elena: ['fin-elena', 'elena'],
   rena:  ['fin-rena', 'auto-ch15-l01'],
   maya:  ['fin-maya', 'maya'],
+  engelhardt: ['fin-engelhardt'],
+  sam:   ['fin-sam'],
+};
+const FINALE_CAST = ['fin-elena', 'fin-rena', 'fin-maya', 'fin-engelhardt', 'fin-sam'];
+const STORY_MENTORS_CAST = (lessonId) => {
+  const { first, last, role, portrait, rig } = STORY_MENTORS[lessonId];
+  return { name: `${first} ${last}`, role, portrait, look: { _gltfAsset: rig } };
 };
 const _finaleId = (id) => (FINALE_BUBBLE_ALIAS[id] || [id]).find((x) => _findNpcMesh(x)?.visible) || id;
 
@@ -5823,22 +5945,26 @@ function finaleStage() {
   };
 }
 
-function _spawnFinaleCast() {
-  if (_findNpcMesh('fin-maya')) return;
+// `ids`: who. Maya alone comes down for the reunion, the others for the ceremony.
+function _spawnFinaleCast(ids) {
   const temps = [
     { id: 'fin-elena', floor: 1, pos: [-3.4, -4.6], face: 1.0, kind: 'flavor',
       name: 'Dr. Elena Vasquez', role: 'Chief Strategist', portrait: '👩‍🏫',
       look: { skin: 0xfdd9b5, hair: 0xc0c0c0, hairStyle: 'long', shirt: 0xdba9e0, pants: 0x1a237e, glasses: true, prop: 'book', face: 'sharp', expression: 'smug', accent: 0x6a1b9a },
       intro: 'Came down for this. Obviously.', nextHint: '' },
     { id: 'fin-rena', floor: 1, pos: [-1.6, -2.4], face: 1.5, kind: 'flavor',
-      name: 'Rena Vasquez', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧',
+      name: 'Rena Voss', role: 'Platform Engineer, InfoSec', portrait: '👩‍🔧',
       look: { skin: 0xf1c27d, hair: 0x1a1a1a, hairStyle: 'ponytail', shirt: 0x455a64, pants: 0x263238, glasses: true, prop: 'tablet', face: 'sharp', expression: 'focused', accent: 0x00897b },
       intro: 'I left the dashboards unattended for this. Enjoy it.', nextHint: '' },
     { id: 'fin-maya', floor: 1, pos: [6.6, -7.2], face: Math.PI / 2, kind: 'flavor',
       name: 'Maya Kedash', role: 'CEO', portrait: '👩‍💼',
       look: { skin: 0xfdd9b5, hair: 0x3a2a1a, hairStyle: 'bun', shirt: 0x8d6e63, pants: 0x263238, glasses: false, prop: 'mug', face: 'sharp', expression: 'kind', accent: 0xc9a44c },
       intro: 'Told you I was right behind you.', nextHint: '' },
-  ];
+    { id: 'fin-engelhardt', floor: 1, pos: [-5.0, -3.4], face: 1.2, kind: 'flavor', ...STORY_MENTORS_CAST('ch10-l01'),
+      intro: 'I closed the file.', nextHint: '' },
+    { id: 'fin-sam', floor: 1, pos: [-5.2, -5.4], face: 1.0, kind: 'flavor', ...STORY_MENTORS_CAST('ch14-l01'),
+      intro: 'I brought your card down.', nextHint: '' },
+  ].filter(t => ids.includes(t.id) && !_findNpcMesh(t.id));
   for (const t of temps) spawnNPC(t);
   // The ceremony pauses the world's own updates: settle the new figures into
   // their standing pose now, or they wait through it in the rig's T-pose.
@@ -5846,7 +5972,7 @@ function _spawnFinaleCast() {
 }
 
 function _removeFinaleCast() {
-  for (const id of ['fin-elena', 'fin-rena', 'fin-maya']) {
+  for (const id of FINALE_CAST) {
     const m = _findNpcMesh(id);
     if (!m) continue;
     scene.remove(m);
@@ -5860,34 +5986,69 @@ function _removeFinaleCast() {
 // requestFloorChange resolves before its inner ride timeout (1600ms for
 // M-rides) flips the floor, so the ceremony is staged on a padded delay.
 let _finaleComing = false;
-async function _startFinaleChain() {
-  // Land in the lobby at a central vantage facing north (toward the cast +
-  // portrait), so the ceremony reveal frames the crowd — not the short east
-  // window wall the chase camera would otherwise back into. Consumed by
+// yes: the ceremony follows; no: Linda and the letters (scene `finaleNo`).
+// `here`: the player said yes later, to Maya in the lobby: no ride, no reunion.
+async function _startFinaleChain(yes = true, here = false) {
+  if (here) { _finaleComing = true; document.getElementById('play-fade')?.classList.add('opaque'); inputLocked = true; }
+  // Land two steps from Ines's chair, looking at her. Consumed by
   // spawnPlayerOnFloor inside the ride below (under the fade, so no teleport).
-  _spawnOverride = { x: 1.0, z: 2.5, yaw: Math.PI };
+  _spawnOverride = here ? null : { x: 1.1, z: -1.9, yaw: 2.75 };
   _finaleComing = true;   // stay in the dark until everybody is in place
   // The whole crowd should be there: their models are nearly always here
   // already, and the ceremony waits a few seconds for one that is not.
-  const cast = ['fin-elena', 'fin-rena', 'fin-maya'].map((id) => gltfAssetLoader && resolveAssetForCharacter(id, gltfAssetLoader));
+  const cast = FINALE_CAST.map((id) => gltfAssetLoader && resolveAssetForCharacter(id, gltfAssetLoader));
   const crowd = Promise.all([...new Set([...cast, ...floorRigs(1)])].filter(Boolean).map((id) => gltfAssetLoader.request(id, PRIO.NEAR)));
-  await requestFloorChange(1);
+  if (!here) await requestFloorChange(1);
   setTimeout(async () => {
     await Promise.race([crowd, new Promise((r) => setTimeout(r, 8000))]);
     if (!scene) return;
     _finaleComing = false;
     if (!ceremony) { document.getElementById('play-fade')?.classList.remove('opaque'); inputLocked = false; return; }
-    _spawnFinaleCast();
-    ceremony.startFinale(finaleStage(), {
-      script: window.STORY_FINALE,
-      onDone: () => {
-        Story.markSceneSeen('finale');   // → tier T7, and the title "VP of AI" (scoring.js)
-        try { window.App?.refreshSidebar?.(); } catch {}
-        applyEpilogueState();
-      },
-    });
-    try { audio.playCelebration(); } catch {}
-  }, 1900);
+    if (here) { _startCeremony(); return; }
+    // Maya and Ines first, alone with the player.
+    _spawnFinaleCast(['fin-maya']);
+    const maya = _findNpcMesh('fin-maya'), kid = _findNpcMesh('ines');
+    if (maya && kid) {
+      maya.position.set(kid.position.x + 1.15, maya.position.y, kid.position.z + 0.75);
+      maya.rotation.y = Math.atan2(kid.position.x - maya.position.x, kid.position.z - maya.position.z);
+    }
+    document.getElementById('play-fade')?.classList.remove('opaque');
+    if (!startStoryScene('reunion', kid?.userData.npc, () => (yes ? _startCeremony() : _endWithNo()))) _startCeremony();
+  }, here ? 700 : 1900);
+}
+
+function _startCeremony() {
+  _spawnFinaleCast(FINALE_CAST);
+  const { lines, inesLine } = window.STORY_FINALE;
+  ceremony.startFinale(finaleStage(), {
+    script: { lines: lines.filter(l => storyHolds(l.when)), inesLine },
+    onDone: () => {
+      Story.markSceneSeen('finale');   // → tier T7, and the title "VP of AI" (scoring.js)
+      try { window.App?.refreshSidebar?.(); } catch {}
+      applyEpilogueState();
+    },
+  });
+  try { audio.playCelebration(); } catch {}
+}
+
+// The ending without a title: Linda, the six letters, and the name of the game.
+function _endWithNo() {
+  const linda = _findNpcMesh('linda'), maya = _findNpcMesh('fin-maya');
+  // She came round her desk for this.
+  const home = linda && { x: linda.position.x, z: linda.position.z, ry: linda.rotation.y };
+  if (linda && player) {
+    const back = player.rotation.y + Math.PI;
+    linda.position.x = player.position.x + Math.sin(back - 0.5) * 1.5;
+    linda.position.z = player.position.z + Math.cos(back - 0.5) * 1.5;
+    linda.rotation.y = Math.atan2(player.position.x - linda.position.x, player.position.z - linda.position.z);
+  }
+  if (!startStoryScene('finaleNo', linda?.userData.npc, () => {
+    Story.markSceneSeen('finaleNo');
+    if (home) { linda.position.x = home.x; linda.position.z = home.z; linda.rotation.y = home.ry; }
+    if (maya) maya.visible = false;
+    applyEpilogueState();
+    _playEpilogueTitleCard();
+  })) applyEpilogueState();
 }
 
 // FIN-07 — the permanent post-finale world. Idempotent; also called at
@@ -5949,17 +6110,18 @@ function skipTypewriter() {
 }
 
 // The staff only have a handful of lines, on purpose (story_ambient.js). The
-// third time one of them gives the same answer the player notices, so that it
-// reads as a clue. Once per person, and not after TWIST 1 (tier 3), which
-// explains it.
+// third time one of them gives the same answer the player notices, and misreads
+// it at first (story_ambient.js). Once per person and list, and not after TWIST 1
+// (tier 3), which explains it.
 const _heardFrom = new Map();   // npc id → { text, n }
 function echoThoughtFor(npc, text) {
-  const thoughts = window.STORY_AMBIENT?.echoThoughts;
-  if (!thoughts || !text || Story.getTier() >= 3) return null;
+  const tier = Story.getTier(), later = tier >= 2;
+  const thoughts = later ? window.STORY_AMBIENT?.echoThoughtsLater : window.STORY_AMBIENT?.echoThoughts;
+  if (!thoughts || !text || tier >= 3) return null;
   const last = _heardFrom.get(npc.id);
   const n = last?.text === text ? last.n + 1 : 1;
   _heardFrom.set(npc.id, { text, n });
-  const flag = `echo:${npc.id}`;
+  const flag = `echo${later ? '2' : ''}:${npc.id}`;
   if (n < 3 || Story.getFlag(flag)) return null;
   Story.setFlag(flag);
   return thoughts[npc.id] || thoughts.other;
@@ -6012,7 +6174,7 @@ function openDialogue(npc) {
     // maya). Reset any sting/hero beat carried from the lower-tier line we're
     // replacing so it can't fire against the generic text.
     if (isFlavor && npc.id !== 'newhire' && tier >= 7 && (!introOv || introOv.key !== 'T7')) {
-      introText = genericFlavorPostFinaleLine(npc);
+      introText = npc.ambientSlot != null ? ambientLineForSlot(npc.ambientSlot) : genericFlavorPostFinaleLine(npc);
       stingArmed = false;
       heroBeat = null;
     }
@@ -6049,6 +6211,8 @@ function openDialogue(npc) {
     // already varies per character.
     if (done && !postPassActive) {
       const doneOv = resolveByTier(story?.doneIntroByTier, tier);
+      // The player's answer belongs to the line it was written for: it goes with it.
+      if (doneOv || tier >= 7 || introText === npc.intro) { heroBeat = null; stingArmed = false; }
       if (doneOv) {
         introText = normLine(doneOv.value);
       } else if (tier >= 7) {
@@ -6193,16 +6357,16 @@ function getLessonTitle(npc) {
 // ~80 generated NPCs don't all say the same sentence. Named-cast lines in
 // story_lines.js override this for arc-specific resonance.
 const _POSTFINALE_LESSON = [
-  (lt, n) => `"VP of AI — and to think we started with “${lt}”. {pause}{nod}You kept every small thing we practised. That was the whole trick." — ${n}`,
-  (lt, n) => `"People keep saying you changed this place. I just remember teaching you “${lt}” and watching it land. Proud of you, genuinely." — ${n}`,
-  (lt, n) => `"Look at that badge. “${lt}” was one brick in it, and you laid every brick yourself." — ${n}`,
-  (lt, n) => `"Most folks forget “${lt}” the week after. You built on it. That's why you're up there and we're down here, cheering." — ${n}`,
-  (lt, n) => `"We worked through “${lt}” when you were brand new. Different building now. Same you, though — good to see you back down here." — ${n}`,
+  (lt, n) => `"I taught you “${lt}”. One lesson, that\'s all I have. {nod}I\'m glad it was in there somewhere." — ${n}`,
+  (lt, n) => `"We weren\'t allowed to talk about the trainees before you. Now we are. So: “${lt}” went well, with you." — ${n}`,
+  (lt, n) => `"VP of AI! I\'m putting that on my next offer: taught “${lt}” to the VP of AI." — ${n}`,
+  (lt, n) => `"I was only booked for “${lt}”. I asked if I could stay, and they said yes." — ${n}`,
+  (lt, n) => `"Do you still do “${lt}” the way I showed you? {pause}Better? Then show me." — ${n}`,
 ];
 const _POSTFINALE_TEST = [
-  (ct, n) => `"I signed off your chapter test for “${ct}”. Didn't realise I was signing off a future VP of AI. {shake}{pause}Earned, every bit." — ${n}`,
-  (ct, n) => `"You passed “${ct}” clean, and never coasted after. That's the whole difference. Congratulations — truly." — ${n}`,
-  (ct, n) => `"The test for “${ct}” was just one gate. You walked through all of them. Go on — you've earned the spin chair." — ${n}`,
+  (ct, n) => `"I passed you in “${ct}”. I would do it again, and I would still read every line." — ${n}`,
+  (ct, n) => `"I have kept your test for “${ct}”. {nod}It still holds up." — ${n}`,
+  (ct, n) => `"I wrote \'passed\' under “${ct}” and went home. Nobody had told me what it was for." — ${n}`,
 ];
 function _idHash(s) {
   let h = 0;
@@ -6222,11 +6386,11 @@ function postFinaleLineFor(npc) {
 // Generic post-finale line for FLAVOR / background NPCs (no lesson to name) —
 // warm ambient reactions to the building having quietly become real.
 const _POSTFINALE_FLAVOR = [
-  (n) => `"You\'re the one who runs the place now, aren\'t you? And you still stop to say hi to people like me. ...Huh." — ${n}`,
-  (n) => `"They fixed the coffee this week. The actual coffee. Things change around here now, apparently. Congratulations, by the way — we all heard." — ${n}`,
-  (n) => `"VP of AI, walking the floor like a regular person. Place feels different lately. Lighter. Real, almost." — ${n}`,
-  (n) => `"I don\'t know exactly what you did up there. But it\'s been calmer since — like the building finally exhaled. Whatever it was: thanks." — ${n}`,
-  (n) => `"Heard it was you. The whole floor did. {nod}Good. It should\'ve been someone who came back down to talk to us." — ${n}`,
+  (n) => `"I heard. Congratulations! I\'m still allowed to walk here, am I?" — ${n}`,
+  (n) => `"The coffee is good on every floor now. Somebody noticed." — ${n}`,
+  (n) => `"So you said yes. {nod}Good." — ${n}`,
+  (n) => `"People stop now when they talk to you. I had to get used to that." — ${n}`,
+  (n) => `"She said good morning to me. With my name. I had to sit down." — ${n}`,
 ];
 function genericFlavorPostFinaleLine(npc) {
   const first = firstName(npc.name || 'A colleague') || 'A colleague';
@@ -6364,7 +6528,7 @@ function checkLevelUp() {
   if (!scene || !player || !ceremony || inputLocked || _promotionHeld || ceremony.isActive() || isRoomEditorActive()) return false;
   if (isSceneActive() || document.querySelector('.lesson-overlay.visible') || sessionStorage.getItem('ccq_promotion_for')) return false;
   // Between the last test and the ending the next title is Maya's to give.
-  if (isTestDone('ch17-test') && !Story.sceneSeen('finale')) return false;
+  if (isTestDone('ch17-test') && !storyEnded()) return false;
   if (!ceremony.titleRose()) return false;
   _startPromotion((o) => ceremony.startPromotion(o));
   return true;
@@ -6819,7 +6983,7 @@ function storyCalls() {
   const p = getProgress(), out = [];
   if (!p || !window.STORY_SCENES) return out;
   const call = (npc, floor, text) => out.push({ npc, floor, text });
-  if (Story.sceneSeen('finale')) {
+  if (storyEnded()) {
     if (pendingSceneFor({ id: 'newhire' })) call('newhire', 1, 'Somebody new in reception');
     if (!Story.collectibleRead('learnings_fragment_2')) out.push({ doc: 'learnings_fragment_2', floor: FLOOR_M_INDEX, text: 'One more page to find' });
     // Whoever has the other eight should have the last one when the story closes.
@@ -6828,14 +6992,14 @@ function storyCalls() {
   }
   const ines = pendingSceneFor({ id: 'ines' });
   if (ines === 'twist1') call('ines', 1, 'Ines is asking for you');
-  // Hello first: from the third lesson on, when the lobby is no longer new.
-  else if (ines && (p.completedLessons || []).length >= 2) call('ines', 1, 'Ines wants to show you something');
-  if (pendingSceneFor({ id: 'auto-ch09-test' })) {
-    const who = npcForStep({ testId: 'ch09-test' });
-    call('auto-ch09-test', floorForChapterId('ch09') || 3, `${who ? who.name.replace(/^(Dr\.? \S+|\S+).*$/, '$1') : 'Somebody'} has something to tell you`);
+  for (const b of storyBeats()) {
+    const floor = floorForChapterId(b.after) || 1;
+    call(b.visit && floor > 1 ? `visit-${b.npc}` : b.npc, floor, b.call);
   }
+  // Hello first: from the third lesson on, when the lobby is no longer new.
+  if (ines && ines !== 'twist1' && (p.completedLessons || []).length >= 2) call('ines', 1, 'Ines wants to show you something');
   if (pendingSceneFor({ id: 'auto-ch10-l01' })) call('auto-ch10-l01', 3, 'Dr. Engelhardt is asking for you');
-  if (pendingSceneFor({ id: 'marcus' })) call('marcus', 1, 'Marcus is waiting for you');
+  if (pendingSceneFor({ id: 'marcus' }) === 'marcusDoor') call('marcus', 1, 'Marcus is waiting for you');
   else if (Story.sceneSeen('marcusDoor')) call('maya', FLOOR_M_INDEX, 'Maya Kedash is waiting for you');
   return out;
 }
@@ -6863,7 +7027,7 @@ function sideTarget() {
   const ref = getSideRef();
   if (!ref) return null;
   const begun = (window.CURRICULUM.find(c => c.id === ref.chapterId).lessons || []).some(l => isLessonDone(l.id));
-  if (!begun && !Story.sceneSeen('finale')) return null;
+  if (!begun && !storyEnded()) return null;
   const t = resolveObjectiveTarget(ref);
   return t && { ...t, side: true, text: 'Optional chapter' };
 }
@@ -7066,7 +7230,7 @@ function _normalcySegments(t) {
   if (t >= 7) return 4; // resolution — restored
   if (t >= 6) return 1;
   if (t >= 4) return 2;
-  if (t >= 2) return 3;
+  if (t >= 3) return 3;   // nothing shows before Ines's game (TWIST 1)
   return 4;
 }
 
@@ -7696,6 +7860,7 @@ function update(dt) {
       playerDesk?.sync();
       garden?.syncExtras?.();
       stations?.sync();
+      syncVisitors();
     } catch { /* story/progress not ready yet — retried next second */ }
   }
   // Update audio listener position so PannerNode sources track the camera.
@@ -8026,7 +8191,7 @@ function startRigs() {
   const near = isLowGraphics() ? 4 : 7;   // a phone starts with fewer people around
   const yaw = saved ? (saved.rot ?? Math.PI) : LOBBY_SPAWN.yaw;
   if (floor === 1) for (const n of NPCS) {
-    if (floorForNpcDef(n) !== 1 || (n.epilogueOnly && !Story.sceneSeen('finale'))) continue;
+    if (floorForNpcDef(n) !== 1 || (n.epilogueOnly && !storyEnded())) continue;
     const dx = n.pos[0] - at.x, dz = n.pos[1] - at.z;
     const ahead = dx * Math.sin(yaw) + dz * Math.cos(yaw) > -1.5;   // whoever stands behind the camera can follow
     if (ahead && Math.hypot(dx, dz) < near) ids.push(resolveAssetForCharacter(n.id, gltfAssetLoader));
@@ -8106,7 +8271,7 @@ export async function start(host) {
   // FIN-07: post-finale sessions get the epilogue lobby (Maya's chair
   // beside Ines's). Maya + the new arrival already spawned correctly via
   // floorForNpcDef / epilogueOnly; this only adds the cosmetic chair.
-  if (Story.sceneSeen('finale')) applyEpilogueState();
+  if (storyEnded()) applyEpilogueState();
   syncCaseFile();
   // Expose a tiny NPC mutation API for the in-game editor (Phase 2).
   // Editor uses these to spawn / despawn / list characters without a
@@ -8238,14 +8403,18 @@ export async function start(host) {
     framed: () => !!dlgCam?.active,
     npcs: () => npcMeshes.filter(m => (m.userData.floor || 1) === currentFloor),
     mark: stageMark, calm: reducedMotion,
+    // TWIST 1's proof gets a camera of its own, on the faces at the water cooler.
+    stand: (name) => (name === 'cooler' ? new THREE.Vector3(-10.3, floorBaseY(1) + 1.75, 0.6) : null),
+    cinema: (on) => container?.classList.toggle('play-shot', on),
     tap: () => { for (let i = 0; i < 4; i++) setTimeout(() => { try { playUi('hover'); } catch {} }, 60 + i * 210); },
   });
   // Scripted scene runner (SYS-03) — shares the dialogue card chrome.
   initSceneRunner({
     getDialogueEl: () => dialogueEl,
     setSpeaker: (sp) => {
-      _currentVoiceProfile = voiceProfileByName(sp?.name);
-      const mesh = npcMeshes.find(m => m.userData?.npc?.name === sp?.name && m.visible && (m.userData.floor || 1) === currentFloor) || null;
+      const who = sp?.as || sp?.name;   // Ines Kedash is Ines
+      _currentVoiceProfile = voiceProfileByName(who);
+      const mesh = npcMeshes.find(m => m.userData?.npc?.name === who && m.visible && (m.userData.floor || 1) === currentFloor) || null;
       stage?.speak(mesh);
       dlgCam?.focus(mesh);   // 'You' and voices off keep the shot they answer
     },
@@ -8257,9 +8426,9 @@ export async function start(host) {
     // the player). Without one the beat's emoji stays.
     showPortrait: (el, sp) => {
       if (!sp?.name) return;
-      const you = sp.name === 'You';
-      const mesh = you ? player : npcMeshes.find(m => m.userData?.npc?.name === sp.name);
-      applyPortraitImage(el, mesh, you ? 'hero' : `name:${sp.name}`, portraitFileByName(sp.name));
+      const you = sp.name === 'You', who = sp.as || sp.name;
+      const mesh = you ? player : npcMeshes.find(m => m.userData?.npc?.name === who);
+      applyPortraitImage(el, mesh, you ? 'hero' : `name:${who}`, portraitFileByName(who));
     },
     clearPortrait: () => clearBust(dialogueEl),
   });
@@ -8276,13 +8445,17 @@ export async function start(host) {
     finale_painting: () => ceremony?.finale?.showPainting(),
     // Where people turn and point is written into the lines themselves
     // (staging.js); these handlers do what a line cannot.
-    // Pre-twist1 micro-cutscene: the laugh Ines predicted, while the camera
-    // looks at the water cooler ({watch:cooler} in the same beat).
-    inesAnticipates_laugh: () => {
-      setTimeout(() => {
-        const tn = npcMeshes.find(m => m.userData?.npc?.id === 'tania');
-        if (tn) showSpeechBubble(tn, 'Ha! Ha ha. Haaaa.', { holdMs: 1800, fadeMs: 500 });
-      }, 700);
+    // The elevator Ines predicted comes down empty ({watch:elevator} in the same beat).
+    ines_elevator: () => { elevatorRef?.comeDown?.(reducedMotion() ? 1 : 3000); },
+    // The last line of the game: Ines stands next to whoever just came in.
+    epilogue_ines: () => {
+      const kid = _findNpcMesh('ines'), nh = _findNpcMesh('newhire');
+      if (!kid || !nh || !player) return;
+      const a = Math.atan2(player.position.x - nh.position.x, player.position.z - nh.position.z) + 0.75;
+      kid.userData._visit = { id: 'ines', scene: 'epilogueArrival', home: { x: kid.position.x, z: kid.position.z, ry: kid.rotation.y } };
+      kid.position.set(nh.position.x + Math.sin(a) * 0.95, kid.position.y, nh.position.z + Math.cos(a) * 0.95);
+      kid.rotation.y = Math.atan2(nh.position.x - kid.position.x, nh.position.z - kid.position.z);
+      dlgCam?.focus(kid, true);
     },
     // TWIST 1 staging — every actor lookup is guarded: the scene plays
     // fine (dialogue only) if any stage actor is missing.
@@ -8309,14 +8482,14 @@ export async function start(host) {
     // client-profiles.md slides over the dialogue card. The delay lets
     // the line land first; the doc viewer never touches scene state.
     twist2_ledger: () => {
-      setTimeout(() => {
+      setTimeout(() => {   // the player has just pressed "Open client-profiles.md"
         const doc = window.STORY_DOCS?.client_profiles;
         if (doc) {
           openDocument({ title: doc.title, body: doc.body || '' });
           Story.markCollectibleRead?.('client_profiles');
           recordDoc('client_profiles');
         }
-      }, 1100);
+      }, 150);
     },
   });
   // Re-apply floor visibility now that NPCs (incl. liveAgents extras)
@@ -8467,6 +8640,7 @@ function stageMark(name) {
   if (name === 'cooler') return new THREE.Vector3(-9.0, y + 1.5, -3.0);        // the pair standing at it
   if (name === 'portrait') return ceoPortraitGroup ? ceoPortraitGroup.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(-6.3, y + 2.4, -10.7);
   if (name === 'monitors') return new THREE.Vector3((player?.position.x || 0) - 1, y + 2, -11.5);   // floor M's north wall
+  if (name === 'elevator') return new THREE.Vector3(12.0, y + 1.25, -7.6);
   const m = _findNpcMesh(name);
   return m ? new THREE.Vector3(m.position.x, m.position.y + 1.4, m.position.z) : null;
 }

@@ -6,7 +6,8 @@
 // play.js stays narrative-agnostic).
 //
 // Scope is deliberately small (production plan risk R-2):
-//   - linear beat list, no branching trees
+//   - linear beat list, no branching trees (`flags` on a beat, one per choice,
+//     are handed to onComplete: play.js keeps them and may start another scene)
 //   - a beat's `choices` array renders buttons; clicking ANY of them
 //     advances to the same next beat (single-choice = flavor response)
 //   - `action` is a STRING naming a handler registered by play.js via
@@ -44,7 +45,7 @@ export function isSceneActive() {
 export function runScene(def, { pitch = 1.0, onComplete, onAbort } = {}) {
   if (!ctx || !def || !Array.isArray(def.beats) || !def.beats.length) return false;
   if (active) return false;        // one scene at a time
-  active = { def, idx: 0, pitch, onComplete, onAbort };
+  active = { def, idx: 0, pitch, onComplete, onAbort, picks: [] };
   ctx.setInputLocked(true);
   ctx.playUi('confirm');
   _renderBeat();
@@ -81,12 +82,15 @@ export function abortScene() {
 
 function _next(choice = 0) {
   if (!active) return;
+  // Remembered only when the scene is finished: onComplete gets the flags picked.
+  const { flags } = active.def.beats[active.idx];
+  if (flags?.[choice]) active.picks.push({ flag: flags[choice], of: flags });
   if (active.idx >= active.def.beats.length - 1) {
     // Final beat completed — THIS is the only path that resolves the scene.
-    const onComplete = active.onComplete;
+    const { onComplete, picks } = active;
     _teardown();
     ctx.playUi('confirm');
-    if (onComplete) { try { onComplete(); } catch (e) { console.warn('[scene] onComplete failed', e); } }
+    if (onComplete) { try { onComplete(picks); } catch (e) { console.warn('[scene] onComplete failed', e); } }
     return;
   }
   // What the player picked is answered at the start of the next beat.
@@ -140,7 +144,7 @@ function _renderBeat() {
         </div>
       </div>
       <div class="dlg-body${beat.thought ? ' dlg-thought' : ''}" data-typewriter></div>
-      ${beat.paper ? `<div class="dlg-paper">${_esc(beat.paper)}</div>` : ''}
+      ${beat.paper ? `<div class="dlg-paper${/\n/.test(beat.paper) ? ' dlg-sheet' : ''}">${_esc(beat.paper)}</div>` : ''}
       <div class="dlg-actions">${buttonsHtml}</div>
     </div>
   `;

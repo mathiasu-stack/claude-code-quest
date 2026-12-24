@@ -216,6 +216,18 @@ export function buildElevator(scene, opts = {}) {
     paintIndicator(floorIdx);
   };
 
+  // The empty ride Ines shows (story): the car comes down from the top by itself.
+  out.comeDown = (ms = 3200, fromFloor = 3) => {
+    const t0 = performance.now(), top = (fromFloor - 1) * FLOOR_HEIGHT;
+    const step = () => {
+      const p = Math.min(1, (performance.now() - t0) / ms);
+      cab.position.y = top * (1 - p * p * (3 - 2 * p));
+      paintIndicator(Math.max(1, Math.round(cab.position.y / FLOOR_HEIGHT) + 1));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    step();
+  };
+
   // Manual override (used by ceremonyManager later).
   out.summon = (targetFloor) => {
     targetY = Math.max(0, Math.min(FLOOR_COUNT - 1, targetFloor - 1)) * FLOOR_HEIGHT;

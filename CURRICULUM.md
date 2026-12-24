@@ -43,7 +43,7 @@
 - 4. Reviewing Changes Before Accepting  _60 XP_
 
 **Practical test:** Paste your prompt and the resulting diff.
-  - From: Sam Okafor (Knowledge Base Manager) via jira
+  - From: Dele Okafor (Knowledge Base Manager) via jira
   - Pass threshold: 70% · min length: 200 chars · 350 XP
   - Chapter-bonus XP: 240
 
@@ -71,7 +71,7 @@
 - 4. Session Hygiene  _70 XP_
 
 **Practical test:** Paste short snippets of `/init`, `/help`, and one other slash command's output.
-  - From: Priya Patel (Support Ops Lead) via email
+  - From: Nadia Patel (Support Ops Lead) via email
   - Pass threshold: 70% · min length: 200 chars · 400 XP
   - Chapter-bonus XP: 280
 
@@ -85,7 +85,7 @@
 - 4. CLAUDE.md as a Team Document  _75 XP_
 
 **Practical test:** Paste the final lean CLAUDE.md after trimming /init's draft.
-  - From: Priya Patel (Support Ops Lead) via email
+  - From: Nadia Patel (Support Ops Lead) via email
   - Pass threshold: 70% · min length: 200 chars · 425 XP
   - Chapter-bonus XP: 300
 
@@ -110,7 +110,7 @@
 - 2. What Belongs Where  _85 XP_
 
 **Practical test:** For each of the 7 items, name the memory layer (User / Project / Business Brain / Skill) and give a one-line reason.
-  - From: Sam Okafor (Knowledge Base Manager) via jira
+  - From: Dele Okafor (Knowledge Base Manager) via jira
   - Pass threshold: 70% · min length: 250 chars · 475 XP
   - Chapter-bonus XP: 340
 

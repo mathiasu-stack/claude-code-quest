@@ -31,7 +31,8 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), qI = new THREE.Quaternion();
 
-// deps: { player(), camera(), npcs(), agents(), mark(name) -> Vector3 | null, calm(), tap() }
+// deps: { player(), camera(), npcs(), agents(), mark(name) -> Vector3 | null, calm(), tap(),
+//         stand(name) -> Vector3 | null (where the camera itself goes for {watch:name}), cinema(on) }
 export function createStage(deps) {
   let who = null;            // the mesh that is speaking
   let homes = new Map();     // mesh -> facing before the conversation
@@ -127,6 +128,13 @@ export function createStage(deps) {
     const total = move * 2 + shot.hold;
     const w = Math.min(1, shot.t / move, Math.max(0, (total - shot.t) / move));
     const e = w * w * (3 - 2 * w);
+    if (shot.stand) {
+      // A shot of its own: cut there and back, nothing else on the picture.
+      if (shot.t < total) {
+        cam.position.copy(shot.stand); cam.lookAt(shot.at); cam.fov = cam.aspect < 0.8 ? 62 : 46; cam.updateProjectionMatrix();
+      } else endShot();
+      return;
+    }
     if (deps.framed?.()) {
       // A conversation shot (ui/dialogueCamera.js) sets the camera every frame: start from that.
       const to = q1.setFromRotationMatrix(new THREE.Matrix4().lookAt(cam.position, shot.at, UP));
@@ -139,7 +147,15 @@ export function createStage(deps) {
     cam.updateProjectionMatrix();
     if (shot.t >= total) shot = null;
   }
+  function endShot() {
+    const cam = deps.camera(), s = shot;
+    shot = null;
+    if (!s?.stand) return;
+    deps.cinema?.(false);
+    if (cam) { cam.position.copy(s.pos); cam.quaternion.copy(s.from); cam.fov = s.fov; cam.updateProjectionMatrix(); }
+  }
   function cutShot() {
+    if (shot?.stand) { endShot(); return; }
     const cam = deps.camera();
     if (shot && cam && !deps.framed?.()) { cam.quaternion.copy(shot.from); cam.fov = shot.fov; cam.updateProjectionMatrix(); }
     shot = null;
@@ -169,6 +185,12 @@ export function createStage(deps) {
         if (!cam || !m) return 0;
         cutShot();
         const from = cam.quaternion.clone();
+        const stand = deps.stand?.(a);
+        if (stand) {
+          shot = { stand, at: m.clone(), from, pos: cam.position.clone(), fov: cam.fov, t: 0, hold: hold / 1000 };
+          deps.cinema?.(true);
+          return hold + (deps.calm() ? 0 : 700);
+        }
         const look = new THREE.Matrix4().lookAt(cam.position, m, UP);
         const far = cam.position.distanceTo(m);
         shot = { from, at: m.clone(), to: new THREE.Quaternion().setFromRotationMatrix(look), t: 0, hold: hold / 1000, fov: cam.fov,

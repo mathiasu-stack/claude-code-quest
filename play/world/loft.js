@@ -121,7 +121,7 @@ function lampsAndPools(group) {
 }
 
 const FURNITURE = [   // [model, x, z, turn, collider half sizes or null]
-  ['kit_chair_office', 2.8, -9.62, Math.PI + 0.25, null], ['kit_chair_office', 4.62, -9.55, Math.PI - 0.5, null],
+  ['kit_chair_office', 2.8, -9.62, Math.PI + 0.25, [0.28, 0.28]], ['kit_chair_office', 4.62, -9.55, Math.PI - 0.5, [0.28, 0.28]],
   ['kit_armchair', 9.75, -5.0, -2.2, [0.5, 0.5]], ['kit_lamp_floor', 10.45, -4.35, Math.PI, null],
   ['kit_shelving', 8.55, -4.0, Math.PI, [0.8, 0.22]], ['kit_coffee_station', 10.72, -10.1, -Math.PI / 2, [0.27, 0.72]],
   ['kit_palm', 0.2, -10.75, 0.4, [0.25, 0.25]], ['kit_armchair', 0.2, -8.95, 0.75, [0.5, 0.5]],
