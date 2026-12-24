@@ -24,5 +24,15 @@ THREE.Object3D.prototype.updateMatrix = function () {
   this._stillParent = this.parent;
   full.call(this);
 };
+// Whole pieces that need no look at all: `_asleep` on a direct child of the scene, for
+// everything on a floor nobody is on (matrixWorldAutoUpdate does not stop three.js
+// from walking through the children).
+export function letSleep(scene) {
+  scene.updateMatrixWorld = function (force) {
+    if (force) { THREE.Object3D.prototype.updateMatrixWorld.call(this, true); return; }
+    for (const c of this.children) if (!c._asleep) c.updateMatrixWorld(false);
+  };
+}
+
 // Bones move all the time, and the check would only cost.
 THREE.Bone.prototype.updateMatrix = full;

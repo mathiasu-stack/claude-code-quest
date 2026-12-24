@@ -5,7 +5,7 @@ import {
   isLowGraphics, wantsAntialias, effectivePixelRatio, noteFrame, noteLoadHitch, holdSampler, shadowsFrozen, isAutoDowngraded, setGraphicsMode, resetSampler, probeHardware,
 } from './lighting/quality.js';
 import { PostFxPipeline } from './postfx/composer.js';
-import './world/stillMatrices.js';
+import { letSleep } from './world/stillMatrices.js';
 import { Batcher } from './world/batch.js';
 import { DustMotes } from './lighting/dust-motes.js';
 import { buildSkyEnvTexture, disposeEnv } from './lighting/envProbe.js';
@@ -2674,6 +2674,7 @@ async function _buildWorld(left) {
   // (no prompt, no E) in every game (playtest, 2026-12-22).
   clearInteractables();
   scene = new THREE.Scene();
+  letSleep(scene);
   // Skydome replaces the previous flat scene.background. Fog still set
   // per zone by LightingManager / SkyDome together so geometry doesn't
   // pop into existence at the boundary.
@@ -3394,7 +3395,7 @@ function showOnlyFloor() {
   });
   _shownFloor = currentFloor;
   // Whole pieces of the other floors: not even their places are worked out.
-  for (const o of scene.children) if (o.userData.floor !== undefined && !o.userData.crossFloor && !o.isLight) o.matrixWorldAutoUpdate = o.userData.floor === currentFloor;
+  for (const o of scene.children) if (o.userData.floor !== undefined && !o.userData.crossFloor && !o.isLight) o._asleep = o.userData.floor !== currentFloor;
   if (isLowGraphics() && currentFloor !== FLOOR_M_INDEX) smallLamps(false);
 }
 
@@ -4674,6 +4675,14 @@ function warmShaders(what, target = scene) {
     look();
   });
 }
+// One picture per frame to the graphics card, however many bodies arrive together.
+let _uploads = Promise.resolve();
+function uploadPicture(t) {
+  return (_uploads = _uploads.then(() => {
+    try { renderer?.initTexture(t); } catch { /* the first use tries again */ }
+    return new Promise((r) => setTimeout(r, 16));
+  }));
+}
 async function rigArrived(id) {
   const target = scene, gltf = gltfAssetLoader?.getResolved(id);
   if (!target || !renderer) return;
@@ -4681,9 +4690,9 @@ async function rigArrived(id) {
   if (gltf) {
     try {
       noteLoadHitch();
-      const maps = new Set(), rest = pacer(() => scene !== target);
+      const maps = new Set();
       gltf.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) if (m.map) maps.add(m.map); });
-      for (const t of maps) { renderer.initTexture(t); if (!await rest()) return; }
+      for (const t of maps) { await uploadPicture(t); if (scene !== target || !renderer) return; }
       const ready = warmShaders(gltf.scene, target);
       await Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]);
     } catch (e) { console.warn('[play] rig warm-up skipped:', e); }
@@ -8564,7 +8573,7 @@ function loop(frameAt) {
   // Separate question from the spike report above: not "was this frame slow"
   // but "is this machine consistently unable to keep up". Judged by the time
   // between frames, because a slow graphics card does not show in ours.
-  if (noteFrame(frameAt || _t0)) graphicsTurnedDown();
+  if (noteFrame(frameAt || _t0, _t1 - _t0)) graphicsTurnedDown();
 }
 
 // ─── Cross-view hints ────────────────────────────────────────────────────────

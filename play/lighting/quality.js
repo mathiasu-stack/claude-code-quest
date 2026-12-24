@@ -171,6 +171,8 @@ export function probeHardware() {
 //     of frames, so a card at one frame a second is found out as fast as one at
 //     twenty. When one long frame fills most of a window, the next window has to
 //     agree: a single spike weighs nothing
+//   • when our own logic (not the drawing) takes a good part of the time, the processor
+//     is the slow one: fewer pixels would only blur the picture, so those steps are skipped
 //   • one step down at a time, then a pause to see whether that was enough; far
 //     too slow goes to Low at once. It never steps up by itself: a tier that
 //     flickers is more distracting than either tier
@@ -179,10 +181,11 @@ const WINDOW_MS = 3000;
 const SETTLE_MS = 2000;     // after a step
 const BAD_MS = 40;          // slower than 25 fps. 30 fps is fine: a phone's battery saver
 const AWFUL_MS = 110;
+const OWN_MS = 8;           // our logic takes 1 to 3 ms a frame on a normal processor, 20 on one 8 times slower
 const PAUSE_MS = 10000;     // nobody draws this slowly: the machine slept
 
 let _last = 0, _from = 0, _quietUntil = 0, _played = 0, _hold = 0;
-let _count = 0, _worst = 0, _doubt = false;
+let _count = 0, _worst = 0, _own = 0, _doubt = false;
 let _hidden = false;
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { _hidden = true; });
 
@@ -192,22 +195,29 @@ export function noteLoadHitch(nowMs = performance.now()) { _quietUntil = Math.ma
 // While a floor is being built behind the loading card (nested calls count).
 export function holdSampler(on) { _hold = Math.max(0, _hold + (on ? 1 : -1)); _last = 0; if (!on) noteLoadHitch(performance.now() + 750); }
 
-// Called once a frame with the time the frame started. Returns the stage it went
+// Called once a frame with the time the frame started and what the game's own logic
+// took in it (ms, without drawing). Returns the stage it went
 // down to, on the frame of the verdict, and 0 on every other frame.
-export function noteFrame(nowMs) {
+export function noteFrame(nowMs, ownMs = 0) {
   const gap = nowMs - _last, first = !_last;
   _last = nowMs;
   if (_stage > lowStage() || getGraphicsMode() !== 'auto') return 0;
   if (!_from) _from = nowMs + WARMUP_MS;
   if (_hidden || document.hidden) { _hidden = document.hidden; return 0; }
   if (first || _hold || gap > PAUSE_MS || nowMs < _from || nowMs - gap < _quietUntil) return 0;
-  _count++; _played += gap; _worst = Math.max(_worst, gap);
+  _count++; _own += ownMs; _played += gap; _worst = Math.max(_worst, gap);
   if (_played < WINDOW_MS || _count < 2) return 0;
-  const avg = _played / _count, spike = _worst > _played / 2;
-  _count = _played = _worst = 0;
+  const avg = _played / _count, spike = _worst > _played / 2, processor = _own > _count * OWN_MS;
+  _count = _played = _worst = _own = 0;
   if (avg <= BAD_MS) { _doubt = false; return 0; }
   if (spike && !_doubt) { _doubt = true; return 0; }
   _doubt = false;
+  if (processor) {
+    if (_autoLow) return 0;
+    setStage(isMobile() || _stage >= 2 || avg > AWFUL_MS ? lowStage() : 2);
+    _from = nowMs + SETTLE_MS;
+    return _stage;
+  }
   const was = effectivePixelRatio();
   setStage(avg > AWFUL_MS && !_autoLow ? (isMobile() ? _stage + 2 : 3) : _stage + 1);
   // Skip notches this screen never had (one pixel per CSS pixel).
@@ -219,7 +229,7 @@ export function noteFrame(nowMs) {
 // Let a fresh session re-measure (stop() calls this). What was already turned
 // down stays down: the room would only stutter again.
 export function resetSampler() {
-  _last = _from = _quietUntil = _played = _hold = _count = _worst = 0;
+  _last = _from = _quietUntil = _played = _hold = _count = _worst = _own = 0;
   _doubt = false;
   _mode = null;
 }
