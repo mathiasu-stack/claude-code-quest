@@ -32,6 +32,9 @@ const DIR = new URL('../assets/film/', import.meta.url).href;
 const UPRIGHT = new Set(['phone', 'phone_heroine', 'hero', 'heroine', 'tower', 'desk']);
 // The phone lies low in the picture: higher until it is picked up, or the lower bar hides it.
 const UP = ['translateY(-7%)', 'translateY(-7%)', 'none', 'none', 'none'];
+// Wide phones cut the foot of the picture off as well: there it stands on its foot at first.
+const LOW = { transform: 'translateY(-1%)', objectPosition: '50% 100%' }, MID = { transform: 'none', objectPosition: '50% 35%' };
+const UP_WIDE = [LOW, LOW, MID, MID, MID];
 const STALL = 2000;                            // ms a clip may stand still before its picture takes over
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -156,7 +159,7 @@ class Film {
     if (i) k.push({ opacity: 1, offset: i / len });
     k.push({ opacity: 1, offset: 1 - o / len }, { opacity: o ? 0 : 1 });
     this.anims.push(d.animate(k, { delay, duration }));
-    if (move && !this.calm) this.anims.push(mover.animate(move.map((transform) => ({ transform })), { delay, duration, easing: ease, fill: 'both' }));
+    if (move && !this.calm) this.anims.push(mover.animate(move.map((m) => (typeof m === 'string' ? { transform: m } : m)), { delay, duration, easing: ease, fill: 'both' }));
     this.nodes.push(d);
     return d;
   }
@@ -164,6 +167,7 @@ class Film {
   // A clip is fetched whole (so the server needs no Range and no video type) while the first
   // card is on. It lies over its still: up to 2 s late it joins where it should be by then; later,
   // refused or frozen, and the still simply goes on.
+  up() { return innerWidth / innerHeight > 1.95 ? UP_WIDE : UP; }
   newClip() {
     const v = document.createElement('video');
     v.muted = v.playsInline = true; v.preload = 'auto'; v.style.visibility = 'hidden'; v.disablePictureInPicture = true;
@@ -276,10 +280,10 @@ class Film {
     this.layer('film-c film-words', big('Six weeks ago'), 0.4, 2.0, { fade: [0.4, 0.4] });
     this.cue(0.4, () => { this.say.textContent = 'Six weeks ago. A phone rings.'; });
     // 1  the phone
-    this.paint(this.ringing, CLIP, b(2) - CLIP, this.tall ? ['scale(1)', 'scale(1.08)'] : ['translateY(-7%)', 'translateY(-7%)'], { fade: [0.5, 0] });
+    this.paint(this.ringing, CLIP, b(2) - CLIP, this.up().slice(0, 2), { fade: [0.5, 0] });
     // 2  the call
     this.paint(this.character, b(2), b(3), ['scale(1)', 'scale(1.1)'], { fade: [0, 0] });
-    this.clip(`call_${this.character}`, CLIP, b(5) - CLIP, [0.5, 0], !this.tall && UP);
+    this.clip(`call_${this.character}`, CLIP, b(5) - CLIP, [0.5, 0], this.up());
     this.sub(lines[0] || '', LINE1, 3.1, { who: 'The voice on the phone' });
     this.sub('“I ask someone.”', 9.25, 1.7, { cls: 'you' });
     this.sub(lines[1] || '', LINE2, 1.9, { who: 'The voice on the phone' });
