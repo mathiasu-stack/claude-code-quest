@@ -20,7 +20,7 @@ import {
 } from './audio/procedural.js';
 import { mountAudioSettings, unmountAudioSettings } from './audio/settings.js';
 import { startAmbience, stopAmbience, tickAmbience, applyStoryTierAudio } from './audio/ambience.js';
-import { speakLine, stopVoice, setVoiceEnabled, isVoiceEnabled } from './audio/voice.js';
+import { speakLine, setVoiceEnabled, isVoiceEnabled } from './audio/voice.js';
 import { attachFace, updateFace, setExpression } from './characters/face.js';
 import { attachCartoonFace, updateCartoonFace, setCartoonExpression } from './characters/cartoonFace.js';
 import { attachFlatFace, updateFlatFace, setFlatExpression, talkPulse } from './characters/flatFace.js';
@@ -6062,7 +6062,7 @@ function _stepDeliverer(ref) {
 }
 
 // If `npc` is ahead of the current objective, returns redirect copy; else null.
-// "Go talk to X first" lines: 700 variants, none recorded. They stay silent rather
+// "Go talk to X first" lines: thousands of variants, few recorded. The others stay silent rather
 // than fall back to the browser's own voice.
 const _gateLines = new Set();
 function computeAheadGate(npc) {
@@ -6095,7 +6095,7 @@ function computeAheadGate(npc) {
   const s = npc.id || '';
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   const text = variants[Math.abs(h) % variants.length];
-  _gateLines.add(text);   // never spoken: no recording exists (owner, 2026-12-25)
+  _gateLines.add(text);   // its recording or nothing (owner, 2026-12-25)
   return { text, whoName };
 }
 
@@ -7096,8 +7096,7 @@ function startTypewriter(el, text, pitch = 1.0, onDone = null) {
   const speak = () => {
     if (spoken) return;
     spoken = true;
-    if (silent) { try { stopVoice(); } catch {} return; }
-    try { speakLine(text, { pitch, gender: vp.gender, lang: vp.lang, id: vp.id, child: vp.child }); } catch {}
+    try { speakLine(text, { pitch, gender: vp.gender, lang: vp.lang, id: vp.id, child: vp.child, recordedOnly: silent }); } catch {}
   };
   announceSpeech(el.closest('.dlg-card')?.querySelector('.dlg-name')?.textContent.trim(), text);
   // The story copy marks *emphasis*; show it as italics instead of raw

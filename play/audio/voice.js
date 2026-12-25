@@ -271,12 +271,14 @@ function playAudio(url, opts, token, onFail) {
 async function speakRecorded(spoken, opts, token) {
   const { voice } = castVoice(opts);
   const stale = () => token !== _speakToken || !enabled || !audioAllowsVoice();
-  const local = () => { if (token === _speakToken) speakLocal(spoken, opts); };
+  // recordedOnly: this line has its recording or stays silent (no voice service, no browser voice).
+  const local = () => { if (token === _speakToken && !opts.recordedOnly) speakLocal(spoken, opts); };
   try {
     const p = await pack();
     if (stale()) return;                          // a newer line started, or muted
     const name = sha256Hex(voice + '\n' + spoken);
     if (p?.files.has(name.slice(0, 16))) { playAudio(new URL(`${name}.mp3?v=${p.build}`, PACK_URL).href, opts, token, local); return; }
+    if (opts.recordedOnly) return;
     if (serverHasNoVoices) { local(); return; }
     const r = await fetch('/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -360,7 +362,7 @@ export function speakLine(text, opts = {}) {
     cancelSpeech();
 
     if (packPref && typeof fetch === 'function' && typeof Audio !== 'undefined') { speakRecorded(spoken, opts, token); return; }
-    speakLocal(spoken, opts);
+    if (!opts.recordedOnly) speakLocal(spoken, opts);
   } catch {
     // Voice must never break dialogue.
   }

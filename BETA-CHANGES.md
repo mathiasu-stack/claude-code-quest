@@ -171,5 +171,5 @@ Proof: `D:\AI\game\beta\cycle-08\garden\`. Tested in phone emulation only.
   Maya's two phone lines are recorded. Maya, not Sarah, now made the hiring calls (six lines changed).
 - **Before selling**: confirm Google's terms allow Gemini video in a paid game; `offline_server.ps1` needs
   `.mp4` in its type list; the piano sample licence (see Sound above).
-- **"Go talk to X first" lines are silent** (owner, 2026-12-25): none of the 727 variants is recorded, and they
-  used to fall back to the browser's robot voice. The text still shows.
+- **"Go talk to X first" lines never use a fallback voice** (owner, 2026-12-25): 184 of them have a recording and
+  play it; the other 3,563 variants stay silent instead of using the browser's robot voice. The text still shows.
