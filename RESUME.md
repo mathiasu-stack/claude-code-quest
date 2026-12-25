@@ -8,7 +8,14 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
-## OPENING FILM (beta, 2026-12-25)
+## BETA MERGED INTO MAIN (2026-12-25)
+
+Owner asked for the merge. `main` was fast-forwarded to `beta`; the old main is the local tag `main-before-beta-2026-12-25`.
+What changed and why: `BETA-CHANGES.md`. Full audit before the merge: only the 213 accepted hero/heroine findings.
+`save_server.py` changed too, so every running server (PC port 8932, the NAS) needs a restart after it gets this code.
+Still to do: NAS `git pull` and restart, offline zip rebuild, `.mp4` in `offline_server.ps1`, a room-editor check, a real phone and Safari.
+
+## OPENING FILM (2026-12-25)
 
 45 seconds between "Begin training" and the first day, once per save; again from the title page ("Watch the intro").
 `play/cinematic/intro.js` (clock, paintings, captions, sound), `play/cinematic/stage.js` (shots in the real office), music `THEMES.film`.
