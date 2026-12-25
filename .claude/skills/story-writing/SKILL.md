@@ -32,8 +32,10 @@ description: Write or change Claude Code Quest's story, quests, NPC dialogue, am
    data files and the cast, and spoilers ahead of the tier.
 6. Record the new lines: `node scripts/tts/build-voice-pack.mjs --dry-run`, then without it. A changed letter is a
    new recording; without one the browser's voice reads that line. A new speaker needs a row in
-   `play/audio/voiceCast.js` (never rely on the 3D model's name) and in `VOICE_MAP`; a new name or term
-   a row in `scripts/tts/pronunciation.json`; a quiet or urgent line one in `scripts/tts/directions.json`.
+   `play/audio/voiceCast.js` (never rely on the 3D model's name) and in `scripts/tts/qwen_cast.json`, then
+   `qwen_voices.py <voice>`; a new name or term a row in `scripts/tts/pronunciation.json` (`qwen`); a line with a
+   mood one in `scripts/tts/directions.json` (keyed on how the line starts: change it with the text). The engine is
+   Qwen3-TTS with locked voices; free the graphics card first. Details: `scripts/tts/README.md`.
 7. Check in the game at the right story tier, then commit through the **release** skill.
 
 The opening film: captions and timing in `play/cinematic/intro.js`, office shots in `play/cinematic/stage.js`, its two

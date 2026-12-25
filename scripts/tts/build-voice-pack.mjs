@@ -6,8 +6,8 @@
 // The lines are not guessed from the data files: a headless Chrome plays the
 // whole story in order through the game's own dialogue functions (once as Hero,
 // once as Heroine) and voice.js hands over each {voice, text} instead of
-// speaking it. Then build_voice_pack.py records the new and the changed ones with
-// Kokoro, writes index.json (the game's list of what is recorded) and deletes files
+// speaking it. Then build_voice_pack_qwen.py records the new and the changed ones with
+// Qwen3-TTS (locked reference voices with moods), writes index.json (the game's list of what is recorded) and deletes files
 // no line uses any more.
 //
 //   node scripts/tts/build-voice-pack.mjs            # collect + build
@@ -15,11 +15,12 @@
 //   node scripts/tts/build-voice-pack.mjs --list out.json   # only collect
 //   node scripts/tts/build-voice-pack.mjs --scenes   # only the story scenes; adds, deletes nothing
 //   node scripts/tts/build-voice-pack.mjs --rebuild  # record everything again
+//   node scripts/tts/build-voice-pack.mjs --engine kokoro   # the older engine: the whole pack, never a mix
 //
 // Run it after changing dialogue, names, the cast (play/audio/voiceCast.js), a voice
-// (VOICE_MAP in kokoro_server.py), a pronunciation (pronunciation.json) or a mood
-// (directions.json). It finds out by itself which lines that touches.
-// Needs the Kokoro venv in D:\AI\tts and playwright-core (see scripts/audit/world.mjs).
+// (qwen_cast.json + qwen_voices.py), a pronunciation (pronunciation.json) or a mood
+// (directions.json). It finds out by itself which lines that touches. See README.md here.
+// Needs the Qwen3-TTS folder in D:\AI\tts\qwen3-tts and playwright-core (see scripts/audit/world.mjs).
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,7 +34,8 @@ const args = process.argv.slice(2);
 const scenesOnly = args.includes('--scenes');
 const listOnly = args.includes('--list') ? args[args.indexOf('--list') + 1] : null;
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const PY = process.env.TTS_PYTHON || 'D:/AI/tts/venv/Scripts/python.exe';
+const KOKORO = args[args.indexOf('--engine') + 1] === 'kokoro' && args.includes('--engine');
+const PY = process.env.TTS_PYTHON || (KOKORO ? 'D:/AI/tts/venv/Scripts/python.exe' : 'D:/AI/tts/qwen3-tts/venv/Scripts/python.exe');
 const { chromium } = createRequire(path.join(process.env.PLAYWRIGHT_CORE || 'D:/AI/tools/playwright', 'package.json'))('playwright-core');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -182,6 +184,6 @@ if (lines.length < (scenesOnly ? 100 : 300)) { console.error('too few lines, not
 const list = listOnly || path.join(os.tmpdir(), 'ccq-voice-lines.json');
 fs.writeFileSync(list, JSON.stringify(lines, null, 1));
 if (listOnly) process.exit(0);
-const r = spawnSync(PY, ['-I', path.join(ROOT, 'scripts/tts/build_voice_pack.py'), list, path.join(ROOT, 'play/assets/voices'),
+const r = spawnSync(PY, ['-I', path.join(ROOT, 'scripts/tts', KOKORO ? 'build_voice_pack.py' : 'build_voice_pack_qwen.py'), list, path.join(ROOT, 'play/assets/voices'),
   ...args.filter((a) => a === '--rebuild' || a === '--dry-run'), ...(scenesOnly ? ['--keep'] : [])], { stdio: 'inherit' });
 process.exit(r.status ?? 1);
