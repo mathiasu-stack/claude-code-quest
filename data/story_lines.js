@@ -93,14 +93,14 @@ window.STORY_LINES = {
       T2: '"You may get things wrong here and try again. I said it, and I meant it. Use it."',
       T3: '"Ines told you about the people at the cooler. {lookdown}{pause}{back}I should have done that."',
       T4: '"You know now, and you came in anyway. {pause}The door is open. It was open for all of them, and I never said it."',
-      T5: '"You have read the names. I phoned every one of them, and they all said yes. {pause}So did you."',
+      T5: '"You have read the names. Every one of them got that phone call, and they all said yes. {pause}So did you."',
       T6: '"One more chapter. Nobody has decided anything about you. I wanted you to know that before you go on."',
       T7: {
         text: '"I told you again this morning, didn\'t I? I\'ll stop one day. {pause}I\'m glad you picked up the phone."',
         heroReply: '"So am I."',
       },
     },
-    afterNo: { doneIntroByTier: { T0: '"You said no. I phoned seven people, and you are the first one who got to choose. {nod}I\'m glad."' } },
+    afterNo: { doneIntroByTier: { T0: '"You said no. Seven people got that phone call, and you are the first one who got to choose. {nod}I\'m glad."' } },
   },
 
   ines: {

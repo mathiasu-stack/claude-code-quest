@@ -1525,11 +1525,11 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `doneIntroByTier.T2`: You may get things wrong here and try again. I said it, and I meant it. Use it.
 - `doneIntroByTier.T3`: Ines told you about the people at the cooler. I should have done that.
 - `doneIntroByTier.T4`: You know now, and you came in anyway. The door is open. It was open for all of them, and I never said it.
-- `doneIntroByTier.T5`: You have read the names. I phoned every one of them, and they all said yes. So did you.
+- `doneIntroByTier.T5`: You have read the names. Every one of them got that phone call, and they all said yes. So did you.
 - `doneIntroByTier.T6`: One more chapter. Nobody has decided anything about you. I wanted you to know that before you go on.
 - `doneIntroByTier.T7.text`: I told you again this morning, didn't I? I'll stop one day. I'm glad you picked up the phone.
 - `doneIntroByTier.T7.heroReply`: So am I.
-- `afterNo.doneIntroByTier.T0`: You said no. I phoned seven people, and you are the first one who got to choose. I'm glad.
+- `afterNo.doneIntroByTier.T0`: You said no. Seven people got that phone call, and you are the first one who got to choose. I'm glad.
 
 **ines**
 - `introByTier.T1`: I can hold my breath for 41 seconds. The elevator only takes 38. I counted.
@@ -1805,7 +1805,7 @@ Each ask tagged **[MUST]** / **[NICE]**. IDs referenced from the beats above.
 **Play-order names.** "Chapter N" = play order. Story copy never counts weeks for the player. It says "chapters" or nothing.
 
 **The office (S4). Three kinds of people, always the same answer:**
-1. **Seven real staff:** Linda (HR), Sarah (recruiter / engineering manager), Marcus (IT), Jordan (support, works from home), Dr. Engelhardt, Sam, Rena.
+1. **Seven real staff:** Linda (HR), Sarah (engineering manager; meets every trainee at the front door, and drove six of them to the station), Marcus (IT), Jordan (support, works from home), Dr. Engelhardt, Sam, Rena.
 2. **The teachers** (everybody who teaches a lesson or runs a chapter test, incl. Kenji, Aisha, Diana, Elena, Raj, Mei, Noor) are **real trainers on a contract**. They really know the one lesson they teach. They are not acting. They were told: one lesson each, don't talk about the trainees before. Most are new each cycle; Elena, Kenji, Aisha, Diana and Noor have come back every time. "One lesson each. That's as far as Maya trusts anybody."
 3. **The people who walk around** (Stan, Arno, Tania, corridor staff) are **paid actors with six lines**.
 Alex Rivera is not a person: he is a skill Maya wrote, named Alex. Nadia Patel and Dele Okafor only ever send mail: Maya writes it.
@@ -1817,9 +1817,9 @@ On screen Ines says it in Twist 1. Nobody calls the teachers actors or "mostly r
 
 **Failing (S3).** Cycles 1 to 6 were sent home for one mistake each. After Margo, Linda and Sarah refused to run a seventh cycle on that rule. So: **the seventh may fail and try again, as often as needed.** Sarah says it at the end of chapter 4. That is the rule the player has been playing under.
 
-**Nothing was decided beforehand.** "She decided before you walked in" is cut. The badge was printed six weeks ago, on the day of Sarah's phone call, before the player signed. **The line under the name is empty** (all seven were). Rena could have said no. At the end Maya asks and the player answers.
+**Nothing was decided beforehand.** "She decided before you walked in" is cut. The badge was printed six weeks ago, on the day of the phone call, before the player signed. **The line under the name is empty** (all seven were). Rena could have said no. At the end Maya asks and the player answers.
 
-**Why me? (S6)** Sarah phoned about a job the player never applied for. She asked one question: "What do you do when you don't know something?" The player said "I ask someone." Six others said they would work it out themselves. That is why. It is planted on the opening card and answered at the end; nobody else explains it.
+**Why me? (S6)** Maya phoned herself, all seven times, about a job the player never applied for (owner, 2026-12-25; it was Sarah before). She did not give her name. She asked one question: "What do you do when you don't know something?" The player said "I ask someone." Six others said they would work it out themselves. That is why. It is planted in the opening film and answered at the end; nobody else explains it.
 
 ### 8.2 The six predecessors
 | Cycle | Name, cover company | Mistake | Sent home | Clue before Twist 2 |
@@ -1850,6 +1850,7 @@ Two endings: **yes** (ceremony) and **no** (no ceremony, no title; Maya goes dow
 - The loop / actors: Ines in Twist 1 ONLY. Before it nothing says "I keep the floor looking right", "that's normal, offices repeat" or similar. Echo thoughts may notice and misread. The normalcy gauge stays full until Twist 1 (I do the code).
 - "You're the seventh": **Sarah**, end of ch11. Before it: "the last one", singular names on papers, never a count of six.
 - The founder looking for one person: Engelhardt in Twist 2 ONLY. Her greeting before (`auto-ch10-l01`) is about the lesson.
+- Who phoned: Maya herself, in `mayaScene` (floor M) ONLY. Before it everybody says "that phone call", without a name: a name would give away that she is alive and near.
 - Maya alive and upstairs: Rena, end of ch15. Engelhardt no longer mentions the painting or the nine-year-old.
 - Ines's mother: the reunion. Sam's ch14 beat may show a card "half past three, lobby" without explaining it.
 
@@ -1908,9 +1909,9 @@ Compass and memo: Linda wants to see your badge
    - "What goes on that line?" -> What you do here.
    - "Why is that good?" -> Because I'm not supposed to guess.
 
-3. **Linda Park**: "I made it on the day Sarah phoned you. They told me to leave that line open."
+3. **Linda Park**: "I made it on the day you got that phone call. They told me to leave that line open."
 
-4. **You (thought)**: She phoned six weeks ago. I hadn't said yes yet.
+4. **You (thought)**: That call was six weeks ago. I hadn't said yes yet.
 
 Ends with: Thank you, Linda.
 
@@ -2095,7 +2096,7 @@ Ends with: Poor Alex.
 
 3. **You (thought)**: Cole Andrade, June-ho Baek, Margo Fell. I've been reading their names since chapter 4.
 
-4. **Sarah Chen**: "I made all seven phone calls. I'd like yours to be the last one."
+4. **Sarah Chen**: "I walked all seven of you through that door. I'd like you to be the last one."
    - "Why me?" -> There is a reason. It isn't mine to give.
    - "What happened to the other six?" -> One mistake each. I drove every one of them to the station.
 
@@ -2250,7 +2251,7 @@ Ends with: I'll sit down.
 7. **Maya Kedash**: {look:board}"Six people came before you. {back}I lost each of them over a mistake I had made first." {lookdown}
    - "Why me?"
 
-8. **Maya Kedash**: {back}"Sarah asked all seven of you what you do when you don't know something. Six said they would work it out, and you said you would ask someone."
+8. **Maya Kedash**: {back}"I phoned all seven of you, and I asked what you do when you don't know something. Six said they would work it out, and you said you would ask someone."
 
 9. **Maya Kedash**: "I have never done that. {pause:700}I'm trying to do it now."
 

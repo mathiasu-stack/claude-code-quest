@@ -33,7 +33,7 @@ export class FilmStage {
     this.face = (api.painting()?.children || []).filter((o) => o.visible && !o.isLight);
     for (const o of this.face) o.visible = false;
     this.shots = [
-      ['lobby', 0, 1.25], ['claps', 2, 3], ['desk', 3, 3.5], ['board', 3.5, 4], ['promo', 4, 4.5], ['ines', 6, 7], ['door', 7, 9],
+      ['lobby', 0, 1.25], ['claps', 2, 3], ['desk', 3, 3.5], ['board', 3.5, 4], ['promo', 4, 4.5], ['garden', 4.5, 5], ['ines', 6, 7], ['door', 7, 9],
     ].map(([id, from, to]) => ({ id, from: from * BAR, len: (to - from) * BAR }));
   }
   // Everybody on the floor now: { id, m }. Who is new gets their post written down.
@@ -98,14 +98,14 @@ export class FilmStage {
   set_claps() {
     this.only(...CROWD.map((c) => c[0]));
     const n = this.tall ? 0.72 : 1;                          // closer together for an upright phone
-    for (const [id, x, z] of CROWD) { const m = this.put(id, x * n, z, Math.atan2(-x * n, 8.6 - z)); if (m) this.clap.push({ id, m, rate: 2 * Math.PI / CLAP, off: 0, w: 0, late: 0 }); }
+    for (const [id, x, z] of CROWD) { const m = this.put(id, x * n, z, Math.atan2(-x * n, 8.6 - z)); if (m) this.clap.push({ id, m, rate: 2 * Math.PI / CLAP, off: 0, w: 1, late: 0 }); }
   }
   run_claps(t, len, dt) {
     this.look(t / len, V(0.35, 1.5, this.tall ? 10.2 : 9.0), V(-0.2, 1.48, this.tall ? 9.7 : 8.5), V(0, 1.28, 5), V(0, 1.28, 5), 46, 1.35);
-    this.applaud(t < 0.3 + CLAP * 8 ? 1 : 0, t, dt);
+    this.applaud(t < CLAP * 7.2 ? 1 : 0, t, dt);           // the cut is on the first clap, and they stop dead
   }
   // The hands are the ending's (finale.js); there everybody claps in their own time, here nobody does.
-  applaud(on, t, dt) { const o = { applause: on, t: 9, time: Math.max(0, t - 0.3) }; for (const c of this.clap) Finale.prototype.applaud.call(o, c, dt); }
+  applaud(on, t, dt) { const o = { applause: on, t: 9, time: t }; for (const c of this.clap) Finale.prototype.applaud.call(o, c, dt); }
 
   set_desk() {
     this.only();
@@ -120,10 +120,10 @@ export class FilmStage {
     const s = this.api.station('ch01'), g = s?.g; if (!g) return;
     if (t > 0.55 && !this.lit) { this.lit = true; s.k.light(s.k.ready, LIT.green); s.k.burst(0, 1.2, 0.3, LIT.green); }
     const w = (x, y, z) => { const p = g.localToWorld(V(x, y, z)); p.y -= this.api.floorY(); return p; };
-    this.look(t / len, w(0.75, 1.65, 3.5), w(0.3, 1.5, 2.6), w(0, 1.4, 0), w(0, 1.35, 0), 48, 1.3);
+    this.look(t / len, w(0.8, 1.65, 3.9), w(0.35, 1.55, 3.1), w(0, 1.46, 0), w(0, 1.46, 0), 48, 1.3);
   }
   set_board() { this.only(); }
-  run_board(t, len) { this.look(t / len, V(-6.7, 1.75, -5.2), V(-7.7, 1.75, -5.8), V(-10.8, this.tall ? 1.6 : 1.75, -6), V(-10.8, this.tall ? 1.6 : 1.75, -6), 46, 1.75); }
+  run_board(t, len) { this.look(t / len, V(-6.1, 1.75, -5.0), V(-7.1, 1.7, -5.7), V(-10.8, 1.55, -6), V(-10.8, 1.55, -6), 46, 1.75); }
 
   set_promo() {
     this.only('tania', 'aisha', 'partner', 'kenji', 'folderman');
@@ -133,7 +133,7 @@ export class FilmStage {
   }
   run_promo(t, len, dt) {
     this.look(t / len, V(0.9, 1.05, 8.5), V(-0.5, 1.2, 8.3), V(0, 1.32, 6.1), V(0, 1.36, 6.1), 46, 1.25);
-    this.applaud(1, t + 0.3, dt);
+    this.applaud(1, t, dt);
     if (!this.api.calm) this.api.dance(t + 1.42);
     this.fall(dt);
   }
@@ -150,6 +150,23 @@ export class FilmStage {
     const o = this._o ||= new THREE.Object3D(), y = this.api.floorY();
     this.fly?.forEach((b, i) => { b.y -= b.v * dt; b.s += dt * 4; o.position.set(b.x + Math.sin(b.s) * 0.06, y + Math.max(0.02, b.y), b.z); o.rotation.set(b.s, b.s * 0.6, 0); o.updateMatrix(); this.bits.setMatrixAt(i, o.matrix); });
     this.bits.instanceMatrix.needsUpdate = true;
+  }
+
+  // Sprout waits among the beds, hears you, turns round and hops. If its models are not
+  // there in time, intro.js shows a picture of the same.
+  garden() { return this.api.garden()?.loaded ? this.api.garden().stage : null; }
+  set_garden() {
+    this.only(); this.hopped = false;
+    if (this.bits) this.api.scene().remove(this.bits);
+    const s = this.garden()?.sprout; if (s) { s.yaw = s.yawTo = 0.6; s.hop = 0; }
+  }
+  run_garden(t, len, dt) {
+    const g = this.garden(), s = g?.sprout; if (!s) return;
+    this.look(t / len, V(-0.35, 1.15, 23.5), V(-0.75, 1.1, 23.9), V(-2.7, 0.95, 27), V(-2.7, 0.95, 27), 42, 1.15);
+    const c = this.api.camera().position;
+    if (t > 0.1) s.yawTo = Math.atan2(c.x - s.g.position.x, c.z - s.g.position.z);
+    if (t > 0.75 && !this.hopped && !this.api.calm) { this.hopped = true; s.hop = 1; }
+    g.update(dt, false);
   }
 
   // She stands in front of the elevator and looks at whoever is looking.
@@ -179,13 +196,16 @@ export class FilmStage {
   // ── Called by intro.js ─────────────────────────────────────────────────────
   // While the paintings are on: each shot once, unseen, a few frames apart.
   warm() {
-    if (++this.at % 12 || this.warmed >= this.shots.length) return;
-    const s = this.shots[this.warmed++];
+    if (++this.at % 12) return;
+    if (this.at === 12 && !this.api.low) this.api.garden()?.prepare?.().catch(() => {});
+    const s = this.shots.find((q) => !q.warm && (q.id !== 'garden' || this.garden()));
+    if (!s) return;
+    s.warm = true; this.warmed++;
     this.begin(s.id);
     this['run_' + s.id](0, s.len, 0);
     try { this.api.draw(); } catch {}
   }
-  open() { this.tick(0, 0); }
+  open() { this.warmed = 99; this.tick(0, 0); }
   tick(dt, t) {
     if (this.closed) return;
     let s = this.shots[0];
@@ -203,6 +223,7 @@ export class FilmStage {
     const p = api.player(); if (p) { p.position.copy(this.me.p); p.rotation.y = this.me.ry; p.visible = true; p.userData.gltfChar?.setHop?.(null); }
     if (this.used) { const s = this.used; this.shot = null; s.k.quick(true); s.k.restore(this.before, 0); s.k.quick(false); }
     for (const o of this.face) o.visible = true;
+    try { this.garden()?.home(); } catch {}
     if (this.bits) { api.scene()?.remove(this.bits); this.bits.geometry.dispose(); this.bits.material.dispose(); this.bits.dispose(); }
     api.view()?.classList.remove('play-cinema');
     this.unhide?.();

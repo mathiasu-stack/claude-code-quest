@@ -324,8 +324,9 @@ class Garden {
   }
 
   _begin() { this._mountPanel(); return this._grow().catch((e) => console.warn('[garden]', e)); }
-  // For scripts/audit/world-probe.js: everything in place, without walking there.
-  async showAll() { await (this._grown ||= this._begin()); await (this._models ||= this._load());
+  // Everything in place, without walking there: the opening film, scripts/audit/world-probe.js.
+  async prepare() { await (this._grown ||= this._begin()); await (this._models ||= this._load()); }
+  async showAll() { await this.prepare();
     // Merged meshes span the whole garden: tag them like surfaces.js does, or the audit takes every prop inside their box for wall-hung.
     this.root.updateMatrixWorld(true); const s = new THREE.Vector3();
     for (const m of this.root.children) if (m.isMesh) { new THREE.Box3().setFromObject(m).getSize(s); if (Math.min(s.x, s.z) > 4) m.userData.surfaceTrim = true; }

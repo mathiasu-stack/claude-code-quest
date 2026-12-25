@@ -29,7 +29,7 @@ import { getLookForNpc } from './characters/npcLooks.js';
 import { buildPlayerLook } from './characters/playerLook.js';
 import { applyIdle } from './characters/idleAnimations.js';
 import { unmountCustomization } from './characters/customization.js';
-import { playerRigId } from './characters/lookLadder.js';
+import { playerRigId, playerCharacter, LOOK_LADDER } from './characters/lookLadder.js';
 import { getAssetLoader } from './characters/assetLoader.js';
 import { makeGltfCharacter } from './characters/gltfCharacter.js';
 import { tickCharacters, manageShadows } from './characters/lod.js';
@@ -890,7 +890,10 @@ function getProgress() { return window.App?.progress; }
 // The player's rig: Hero or Heroine (chosen once at the start), in the look of
 // their level (lookLadder.js). Only installed models count.
 function currentPlayerRig() {
-  return playerRigId(getProgress(), (id) => !!getAssetLoader().entryFor(id)?.available);
+  // The film is about the first day: the first clothes, also when it is watched again later.
+  const there = (id) => !!getAssetLoader().entryFor(id)?.available, first = LOOK_LADDER[playerCharacter(getProgress())][0];
+  if (currentFilm()?.replay && there(first)) return first;
+  return playerRigId(getProgress(), there);
 }
 function isLessonDone(id) { return id && window.Progress.isLessonComplete(getProgress(), id); }
 function isTestDone(id) { return id && window.Progress.isTestCleared(getProgress(), id); }
@@ -5655,6 +5658,7 @@ function filmStageApi() {
   return {
     ...finaleStage(),
     station: (ch) => stations?.list.find((s) => s.ch === ch),
+    garden: () => garden,
     draw: () => (postfx ? postfx.render() : renderer?.render(scene, camera)),
     // Where the game's own camera stands behind the player, and the point it looks at.
     followPose: () => {

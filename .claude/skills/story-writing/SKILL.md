@@ -38,6 +38,6 @@ description: Write or change Claude Code Quest's story, quests, NPC dialogue, am
 
 The opening film: captions and timing in `play/cinematic/intro.js`, office shots in `play/cinematic/stage.js`, its two
 spoken lines in `openingCall` (`data/story_scenes.js`), master copy in the scenario's "Opening film". It must not show
-Maya's face or floor M, or say who Ines is. Never hide a light in a shot: every shader is compiled again (5 s).
+Maya's face or floor M, or say who Ines is. The caller is Maya: only `mayaScene` says so, before it write "that phone call". Never hide a light in a shot: every shader is compiled again (5 s).
 
 There is no audit for story data: the continuity check and reading it in the game are the only checks.

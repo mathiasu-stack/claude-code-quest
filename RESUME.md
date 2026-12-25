@@ -8,6 +8,20 @@ I'm resuming work on **Claude Code Quest** at `/volume1/projects/claude-code-que
 
 Read `CLAUDE.md` first (it has full stack + deploy details). Key context the previous session built up that you should treat as live state:
 
+## OPENING FILM (beta, 2026-12-25)
+
+45 seconds between "Begin training" and the first day, once per save; again from the title page ("Watch the intro").
+`play/cinematic/intro.js` (clock, paintings, captions, sound), `play/cinematic/stage.js` (shots in the real office), music `THEMES.film`.
+Owner decided: Maya is the voice on the phone, Ines appears, 45 s.
+
+- The office loads behind the paintings; the second half waits for it. Seen flag `ccq_film_seen` (Reset clears it).
+- Paintings: `play/assets/film/<phone|hero|heroine|tower|desk>.webp` and `_portrait.webp` (upright phones). Swap: put the PNGs in
+  `D:\AI\game\beta\cinematic\paintings\final\`, run `bash D:/AI/game/beta/cinematic/install-paintings.sh`.
+- `floor2-4.webp` are pictures taken in the game (live floors would mean loading three floors at the start); `garden.webp` is the
+  spare for the live garden shot.
+- Canon changed: Maya made all seven phone calls herself (scenario 8.1, 8.5). She says so on floor M; before that nobody names the caller.
+  Changed lines still to be recorded: `D:\AI\game\beta\cinematic\lines-to-record.md`.
+
 ## NOOR 3D MODEL (2026-12-24)
 
 Noor Ali has her own model (Gemini design, Tripo, Mixamo), uncommitted, waiting for the owner's verdict. Work folder and settings:

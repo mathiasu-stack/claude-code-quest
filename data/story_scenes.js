@@ -55,7 +55,8 @@ window.STORY_SCENES = {
 
   // The two lines of the phone call in the opening film (play/cinematic/intro.js). Nobody
   // starts this scene: it stands here so that the voice pack records it. Heard, never
-  // named: on the picture she is "the voice on the phone".
+  // named: on the picture she is "the voice on the phone". It was Maya: she says so in
+  // `mayaScene` and nobody does before.
   openingCall: {
     id: 'openingCall',
     speaker: MAYA,
@@ -111,9 +112,9 @@ window.STORY_SCENES = {
         replies: ['What you do here.', 'Because I\'m not supposed to guess.'],
       },
       {
-        text: '"I made it on the day Sarah phoned you. They told me to leave that line open."',
+        text: '"I made it on the day you got that phone call. They told me to leave that line open."',
       },
-      think('She phoned six weeks ago. I hadn\'t said yes yet.'),
+      think('That call was six weeks ago. I hadn\'t said yes yet.'),
     ],
   },
 
@@ -388,7 +389,7 @@ window.STORY_SCENES = {
       },
       think('Cole Andrade, June-ho Baek, Margo Fell. I\'ve been reading their names since chapter 4.'),
       {
-        text: '"I made all seven phone calls. I\'d like yours to be the last one."',
+        text: '"I walked all seven of you through that door. I\'d like you to be the last one."',
         choices: ['Why me?', 'What happened to the other six?'],
         replies: ['There is a reason. It isn\'t mine to give.', 'One mistake each. I drove every one of them to the station.'],
       },
@@ -645,7 +646,7 @@ window.STORY_SCENES = {
         choices: ['Why me?'],
       },
       {
-        text: '{back}"Sarah asked all seven of you what you do when you don\'t know something. Six said they would work it out, and you said you would ask someone."',
+        text: '{back}"I phoned all seven of you, and I asked what you do when you don\'t know something. Six said they would work it out, and you said you would ask someone."',
       },
       {
         text: '"I have never done that. {pause:700}I\'m trying to do it now."',
