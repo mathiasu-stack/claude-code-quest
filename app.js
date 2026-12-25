@@ -489,18 +489,20 @@ const App = {
             ${needName ? '<input type="text" id="name-input" class="modal-input" placeholder="Your first name" aria-label="Your first name" maxlength="40" aria-describedby="name-hint"><p class="modal-hint" id="name-hint" role="alert" hidden>Please type your first name.</p>' : ''}
             ${needChar ? `
             <p class="char-pick-title" id="char-pick-title">Who are you playing? <span class="char-pick-note">You choose once; your look changes as you level up.</span></p>
+            <!-- The first look of each (play/characters/lookLadder.js): what they wear in the lobby. -->
             <div class="char-pick" role="group" aria-labelledby="char-pick-title">
               <button type="button" class="char-card" aria-pressed="false" data-char="hero">
-                <img src="play/assets/portraits/hero.webp" alt="" width="489" height="768"><span>Hero</span></button>
+                <img src="play/assets/portraits/hero_hoodie.webp" alt="" width="583" height="768"><span>Hero</span></button>
               <button type="button" class="char-card" aria-pressed="false" data-char="heroine">
-                <img src="play/assets/portraits/heroine_base.webp" alt="" width="486" height="768"><span>Heroine</span></button>
+                <img src="play/assets/portraits/heroine_casual.webp" alt="" width="487" height="768"><span>Heroine</span></button>
             </div>` : ''}
             <button class="btn-primary modal-btn" id="start-btn">Continue →</button>
+            ${needName && Landing.keptSave() ? '<p class="welcome-undo"><button type="button" class="link-btn" id="welcome-undo-btn">Bring back my old save</button></p>' : ''}
           </div>
           ${showDoor ? `<section class="welcome-door" aria-labelledby="door-title">
             <h3 id="door-title">Before you start</h3>
-            ${narrow ? `<p class="door-short"><strong>Unofficial training game, not affiliated with or endorsed by Anthropic.</strong> Lessons and quizzes work on any device. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit. By quizzes alone you can finish the story, but that does not show you can use the tool.</p>
-            <details class="door-more"><summary>Read more</summary>${doorFactsHtml()}</details>` : doorFactsHtml()}
+            ${narrow ? `<p class="door-short">Lessons and quizzes work on any device. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit. By quizzes alone you can finish the story, but that does not show you can use the tool.</p>
+            <details class="door-more"><summary>Read more</summary>${doorFactsHtml(false)}</details>` : doorFactsHtml(false)}
           </section>` : ''}
         </div>
     `, {
@@ -511,6 +513,7 @@ const App = {
 
     const input = overlay.querySelector('#name-input');
     const btn = overlay.querySelector('#start-btn');
+    overlay.querySelector('#welcome-undo-btn')?.addEventListener('click', () => { close({ restoreFocus: false }); this.showUndoReset(); });
     let chosen = needChar ? '' : this.progress.playerCharacter;
     overlay.querySelectorAll('.char-card').forEach(card => {
       card.addEventListener('click', () => {
@@ -664,6 +667,7 @@ const App = {
       play: () => this._ensureName(() => this.navigate('play')),
       dashboard: () => this._ensureName(() => this.navigate('dashboard')),
       about: () => this.showAbout(),
+      undo: () => this.showUndoReset(),
     });
   },
 
@@ -748,7 +752,7 @@ const App = {
             <p>You've just been hired. The reception floor is buzzing: this is where everyone at Kedash learns to work with Claude Code.</p>
             <p>Walk around with <strong>WASD</strong> (or the on-screen joystick on mobile). Approach a colleague and press <strong>E</strong> (or tap <strong>Talk</strong>) to learn what they teach. Each colleague will point you to the next.</p>
             <p><strong>Start with Linda</strong> at the reception desk, at the far end of the lobby past the gold K. The compass at the top of the screen always points to your next colleague.</p>
-            <p class="intro-unofficial">Unofficial training game, not affiliated with or endorsed by Anthropic. Hands-on tests need a computer, Claude Code and a paid Claude plan or API credit. Quizzes need none of that, but they only show that you know how it works, not that you have done it. More under About on the dashboard.</p>
+            <p class="intro-unofficial">Lessons and quizzes work on any device. The hands-on tests need a computer with Claude Code. More under About on the dashboard.</p>
             <button class="btn-primary intro-btn">Got it, let's go →</button>
           </div>
         </div>
@@ -770,7 +774,7 @@ const App = {
         const started = play.start(host);
         setTimeout(() => card.remove(), 400);
         return started;
-      }, err => {
+      }).catch(err => {
         console.error('[app] the 3D office did not load:', err);
         if (!host.isConnected) return;
         host.innerHTML = `
@@ -840,7 +844,7 @@ const App = {
         </button>
         ${CURRICULUM.filter(ch => !Progress.isSideQuestChapter(ch)).map(navChapter).join('')}
         ${CURRICULUM.some(ch => Progress.isSideQuestChapter(ch)) ? `
-          <div class="nav-side-quest-header">Side quest (optional)</div>
+          <div class="nav-side-quest-header">Optional chapter</div>
           ${CURRICULUM.filter(ch => Progress.isSideQuestChapter(ch)).map(navChapter).join('')}
         ` : ''}
       </nav>
@@ -1016,7 +1020,7 @@ const App = {
         <div class="modal-logo" aria-hidden="true">${Icons.svg('warning')}</div>
         <h2 id="reset-title">Reset all progress?</h2>
         <p id="reset-desc">This removes <strong>everything</strong>: PP, completed lessons, test results, story progress, purchases. You start again as a new hire.</p>
-        <p>The game keeps one copy of your save in this browser. “Bring back my old save” in the menu puts it back. To keep it for longer, or for another computer, download it as well:</p>
+        <p>The game keeps one copy of your save in this browser. “Bring back my old save”, on the title page and in the menu, puts it back. To keep it for longer, or for another computer, download it as well:</p>
         <button type="button" class="btn-secondary modal-cancel-btn" id="reset-export-btn">Download a backup</button>
         <input type="text" id="reset-confirm-input" class="modal-input" placeholder="Type RESET to confirm" aria-label="Type RESET to confirm" autocomplete="off">
         <button class="modal-danger-btn" id="reset-confirm-btn" disabled>Reset everything</button>
@@ -1147,7 +1151,8 @@ function escHtml(str) {
 // ── What a new player must know before starting ────────────────────────────
 // Shown in the welcome window and under "About and requirements". Counts and
 // reading time come from the curriculum, so they stay right when it changes.
-function doorFactsHtml() {
+// The title page has just said that the game is unofficial: `legal` = false leaves it out.
+function doorFactsHtml(legal = true) {
   const lessons = CURRICULUM.flatMap(ch => ch.lessons);
   const words = lessons.reduce((n, l) => n + String(l.content || '').replace(/<[^>]+>/g, ' ').split(/\s+/).length, 0);
   const hours = Math.max(1, Math.round(words / 200 / 60 * 2) / 2);
@@ -1155,14 +1160,14 @@ function doorFactsHtml() {
     <dl class="door-facts">
       <div><dt>What this is</dt>
         <dd>A story game that teaches you to use Claude Code, a tool that does computer work when you ask it in plain words. You read short lessons, take quizzes and do real tasks.</dd></div>
-      <div><dt>Unofficial</dt>
-        <dd>This is an <strong>unofficial training game</strong>. It is <strong>not affiliated with or endorsed by Anthropic</strong>. “Claude” and “Claude Code” are Anthropic's names and products.</dd></div>
+      ${legal ? `<div><dt>Unofficial</dt>
+        <dd>This is an <strong>unofficial training game</strong>. It is <strong>not affiliated with or endorsed by Anthropic</strong>. “Claude” and “Claude Code” are Anthropic's names and products.</dd></div>` : ''}
       <div><dt>What the hands-on tests need</dt>
         <dd>A computer with a terminal (a window where you type commands; Windows, Mac and Linux all have one), Claude Code installed on it, and a <strong>paid Claude plan or API credit</strong>. You pay Anthropic for that, separately from this game. Chapter 1 shows you how to install it.</dd></div>
       <div><dt>On a phone</dt>
         <dd>Lessons and quizzes work. Hands-on tests do not: they need a computer. You can finish the story by quizzes alone.</dd></div>
       <div><dt>What a pass means</dt>
-        <dd>A <strong>Quiz</strong> shows that you know how something works. It does not show that you can do it. A <strong>Hands-on test</strong> shows that you did it once, on your own computer: “checked by the game” if the game ran it, “self-reported” if you pasted the answer. The titles, up to VP of AI, are part of the story. They are not a certificate.</dd></div>
+        <dd>A <strong>Quiz</strong> shows that you know how something works. It does not show that you can do it. A <strong>Hands-on test</strong> shows that you did it once, on your own computer: “checked by the game” if the game ran it, “self-reported” if you pasted the answer. The titles, up to the top title, are part of the story. They are not a certificate.</dd></div>
       <div><dt>How long it takes</dt>
         <dd>${CURRICULUM.length} chapters and ${lessons.length} lessons: about ${hours} hours of reading, and 3 to 4 hours of practice and quizzes. The hands-on tests come on top. Our estimate is 30 to 60 minutes for each one, so 8 to 15 hours for all of them.</dd></div>
       <div><dt>The free alternative</dt>

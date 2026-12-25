@@ -4,6 +4,7 @@
 //   Quiz, no extras    550  1751  3390  4827  6362  8255  10445  13135  14305
 //   Quiz and extras    750  2141  3990  5597  7292  9390  11935  14775  15975
 //   verified, extras   950  2795  5170  7375  9740 12580  15985  19785  21465
+// (2026-12-25: 55 PP less from chapter 4 on, and the Quiz rounded to 5 PP.)
 // (points after that chapter; extras = garden, practice, right first answers,
 // pages; without the optional chapter 16.) The points alone would let the last
 // row run ahead, so a title also waits for its chapter: 1, 3, 5 ... 15.
@@ -116,8 +117,20 @@ function getPassSummary(progress = window.App?.progress) {
   return { passed: all.length, verified, pasted, quiz, text, quizOnly: all.length > 0 && quiz === all.length };
 }
 
+// The Playbook board in the lobby, in the words the board itself uses: a square is
+// filled by a passed hands-on test. The final chapter has no square, so a player can
+// have one more pasted run than squares; the sentence says so.
+function getPlaybookSummary(progress = window.App?.progress) {
+  const P = window.Progress;
+  const squares = (window.CURRICULUM || []).filter(c => !c.capstone);
+  const filled = progress && P ? squares.filter(c => P.playbookPieceState(progress, c.id) !== 'none').length : 0;
+  const last = (window.CURRICULUM || []).find(c => c.capstone);
+  const extra = last && progress && P && !['none', 'quiz'].includes(P.chapterProof(last, progress)) ? ' The final chapter has no square.' : '';
+  return { filled, all: squares.length, text: `Playbook board: ${filled} of ${squares.length} squares filled by hands-on tests.${extra}` };
+}
+
 function formatXP(xp) {
   return xp.toLocaleString() + ' PP';
 }
 
-window.Scoring = { LEVELS, getLevel, getLevelLabel, getLevelIndex, getTitle, getTitleProof, getPassSummary, formatXP };
+window.Scoring = { LEVELS, finaleSeen, getLevel, getLevelLabel, getLevelIndex, getTitle, getTitleProof, getPassSummary, getPlaybookSummary, formatXP };

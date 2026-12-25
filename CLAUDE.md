@@ -103,17 +103,32 @@ Each file exposes its API on `window` (e.g. `window.Progress`, `window.CURRICULU
 
 ## Evaluation criteria types
 
+A practical ("Hands-on") test is graded only on what a real run printed. The player makes something in
+their practice folder and runs the command from `practicalTest.evidence.prompt`
+(`claude -p "…" --output-format json`). The run prints the player's files and what Claude made with
+them, each between a line `=== name ===` and a line `=== end ===`, and `engine/evaluator.js` judges
+those parts. Claude is never asked whether the work is good.
+
 | type | value | passes when |
 |------|-------|-------------|
-| `keyword` | string or string[] | any keyword found (case-insensitive) |
-| `regex` | pattern string | regex matches |
-| `length` | number | submission.length >= value |
-| `structure` | `"numbered-steps"` / `"question-mark"` / `"code-block"` | structural pattern detected |
-| `nonce` | (none — code comes from `progress.testNonces[testId]`) | submission contains the current per-test verification code (case-insensitive); code is minted when the test view opens and rotated on pass |
-| `artifact` | `{ kind }` (skill, agent, settings, hook, mcp, cron, product, headless-run, skill-md, …) | the paste contains a well-formed artifact of that kind |
-| `evidence` | the test's `evidence` block | built by `ui/test.js` from `practicalTest.evidence` and marked `required` |
+| `evidence` | the test's `evidence` block | the paste holds a complete, successful run result with this attempt's code in it, believable numbers and a session not used for another test. `ui/test.js` adds this one itself: do not write it in `criteria[]` |
+| `part` | `{ part, re?, not?, min?, minChars?, maxWords?, maxLines?, less?, kind? }` | the printed part `part` is there (`'*'` = everything Claude said) and meets every rule given: each `re` matches (at least `min` times), no `not` matches, the lengths fit, `less: [a, b]` = the number after word a is lower than the one after b, `kind` = an artifact kind (`checkArtifact`) |
+| `diff` | `{ from, to, max }` | between those two printed files 1 to `max` lines went out and 1 to `max` came in |
 
-Any criterion with `required: true` gates the pass regardless of score. **Every practical test declares `evidence`** (`{ accept: ['headless-run'|'skill-md'], prompt, modelIncludes?, minSubagents?, mustMention? }`): a pass needs a real `claude -p … --output-format json` result whose `result` repeats this attempt's verification code, or a SKILL.md. Audit `evaluator::5.x` checks that keyword salad fails every test and valid evidence passes it.
+- **Every `part`, `diff` and `evidence` is a must**: one miss fails the test whatever the score. All tests
+  use only these, so a pass is always 100 % and a failed try shows "4 of 5 checks right", no score.
+  (`keyword`, `regex`, `length`, `structure`, `nonce` and `artifact` still work in the evaluator, but no test uses them.)
+- `evidence` = `{ accept: ['headless-run'], prompt, modelIncludes?, minSubagents? }`. `{nonce}` in the prompt is
+  the attempt's code (`progress.testNonces[testId]`): made when the test opens, replaced after a failed run,
+  cleared on a pass.
+- `slots: { name: [value per version] }` changes details per attempt: the code picks the version, and
+  `{name}` is filled in everywhere in the test (`Evaluator.fillTest`). A failed try keeps its version, unless
+  the test has `freshOnFail`.
+- **Pasted = "self-reported"** and pays 60 % of the points (rounded to 5 PP), like the Quiz. A run made by the
+  local server (`POST /verify-run`) = "checked by the game" and pays all; it can upgrade an earlier pass.
+- The local servers read `data/verify_prompts.json` (prompt, flags, slots, the `part` rules they can check).
+  **After changing a test's command, slots or criteria run `node scripts/build-verify-prompts.cjs`**, and keep
+  the good and bad answers in `scripts/audit/fixtures/test-runs.cjs` in step. Audit `evaluator::5.x` checks both.
 
 ## Progression model
 

@@ -41,20 +41,20 @@ window.CURRICULUM.push({
 <h3>How the result reaches you</h3>
 <p>Use what you have. The easiest way is a file in the folder. An email to yourself or a Telegram message is the next step. WhatsApp is the hard one, because it needs a business access and more setup. Leave it for later.</p>
 <h3>What you have proved, and what not</h3>
-<p>With the kit you have a tested plan and one working part: the skill that you tried on a real sample. You don't show that it already runs every day. That last mile, with a clock, a login and a few bad mornings, comes after the course.</p>
-<div class="callout"><strong>Common mistake.</strong> Starting too big. "An assistant for my whole life" will never be finished. "Tells me on Sunday which bills are due" is finished today. You can always add a second job.</div>
+<p>You have a plan that you wrote with Claude Code's help, and one working part: the skill that you tried on a real sample. You don't show that it already runs every day. That last mile, with a clock, a login and a few bad mornings, comes after the course.</p>
+<div class="callout"><strong>Common mistake.</strong> Starting too big. "An assistant for my whole life" will never be finished. "Tells me on Sunday which bills are due" can have a first version today. You can always add a second job.</div>
 <p><strong>When not to build something:</strong> if the job comes up twice a year. Then just ask Claude when you need it.</p>
 <p>Kedash Corp gave you practice files and invented customers. This one is yours. Take it with you when you leave.</p>`,
       check: {
-        question: 'Your build kit is ready: the written plan, a skill and a scheduled `claude -p` line. What have you proved?',
+        question: 'You wrote the plan with Claude Code\'s help, and you tried its skill on one real sample. What have you proved?',
         options: [
-          'That the product already runs in production',
+          'That the product is finished and in daily use',
           'That it will run without any more setup',
-          'That you have a tested plan and one working part',
+          'That you have a plan, and that its first part works',
           'That it needs WhatsApp to reach people',
         ],
         correctIndex: 2,
-        explanation: 'The kit is the blueprint and the wiring. Putting it into daily use is the last mile, and that part is yours.',
+        explanation: 'This is a first version. One sample went well, and that is worth something. That it runs every day, with real people, you can only show later.',
       },
     },
     {

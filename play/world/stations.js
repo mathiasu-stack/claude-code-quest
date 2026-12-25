@@ -4,7 +4,7 @@
 // exactly that, in the room, for better or worse. A wrong message is acted out
 // too, then everything goes back and the player tries again.
 //
-//   stationJobs.js    what the player does (steps from data/practice*.js)
+//   stationJobs.js    what the player does (own cases, played like data/practice*.js)
 //   stationRigs*.js   how the room acts it out
 //   stationKit.js     parts, movement, the shared body
 // Judged by window.Practice.check, like the practice terminal in a lesson.
@@ -33,7 +33,8 @@ import * as RIGS3 from './stationRigs3.js';
 const RIGS = { ...RIGS1, ...RIGS2, ...RIGS3 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // {{opus}} and the like: model names from data/facts.js
-const rich = (s) => window.Practice.inline(String(s).replace(/\{\{(opus|sonnet|haiku|fable)\}\}/g, (_, m) => window.FACTS[m].name));
+const names = (s) => String(s).replace(/\{\{(opus|sonnet|haiku|fable)\}\}/g, (_, m) => window.FACTS[m].name);
+const rich = (s) => window.Practice.inline(names(s));
 const SOUND = { pop: () => playUi('toggle'), pick: () => playUi('confirm'), slide: () => playUi('click'), go: () => playUi('toggle'), good: () => playPpPing(), bad: () => playKcIncorrectTone(), right: () => playKcCorrectTone(), done: () => playClearanceChime() };
 const sound = (n) => { try { SOUND[n]?.(); } catch {} };
 
@@ -177,8 +178,9 @@ class Stations {
 
   // ── Playing ───────────────────────────────────────────────────────────────
   _step(s) {
-    const own = s.job.steps[s.i], [id, n] = own.from.split(':');
-    return { ...window.PRACTICE[id].steps[+n], ...own };
+    // How it is played comes from the practice, what it says only from the job.
+    const own = s.job.steps[s.i], [id, n] = own.from.split(':'), { kind, at, shell, menu } = window.PRACTICE[id].steps[+n];
+    return { kind, at, shell, menu, ...own };
   }
   async open(s) {
     if (this.cur || this.ctx.locked()) return;
@@ -227,7 +229,7 @@ class Stations {
       const T = P.querySelector('textarea'); T.value = this.text; this.chosen = []; const grow = () => { T.style.height = 'auto'; T.style.height = `${Math.min(110, T.scrollHeight + 3)}px`; }; T.addEventListener('input', () => { grow(); if (!T.value) { this.chosen = []; P.querySelectorAll('.st-piece').forEach((b) => b.setAttribute('aria-pressed', 'false')); } }); grow(); this.grow = grow;
       if (!this.tap) this._focus('textarea');
     }
-    announceGuide(`${s.job.name}, step ${s.i + 1} of ${n}. ${[].concat(st.say).join(' ').replace(/[`*]/g, '')}`);
+    announceGuide(`${s.job.name}, step ${s.i + 1} of ${n}. ${names([].concat(st.say).join(' ')).replace(/[`*]/g, '')}`);
   }
   _bar(s, said) { const P = this._panel(true); P.innerHTML = `<div class="st-said">${said ? `“${esc(said)}”` : '…'}</div><button type="button" class="st-btn second" data-a="skip">Skip</button>`; this._focus('.st-btn'); }
 
@@ -319,7 +321,7 @@ class Stations {
     else if (a === 'skip') s.k.quick(true);
     else if (this.busy) return;
     else if (a === 'send') { const t = T.value.trim(); if (t) this._answer(t, t); else T.focus(); }
-    else if (a === 'opt') this._answer(+v, this._step(s).options[+v].t.replace(/`/g, ''));
+    else if (a === 'opt') this._answer(+v, names(this._step(s).options[+v].t).replace(/`/g, ''));
     else if (a === 'tap') { this.text = T.value; this.tap = true; this._ask(s); this._focus('.st-piece'); }
     else if (a === 'piece') { const at = this.chosen.indexOf(+v); if (at >= 0) this.chosen.splice(at, 1); else this.chosen.push(+v); const st = this._step(s); T.value = this.chosen.map((i) => st.pieces[i]).join(' '); P.querySelectorAll('.st-piece').forEach((b, i) => b.setAttribute('aria-pressed', String(this.chosen.includes(i)))); this.grow(); }
     else if (a === 'next') this._enter(s);

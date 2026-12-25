@@ -5,12 +5,22 @@
 //
 //   Landing.early()                  draw it now, from the saved progress
 //   Landing.render(progress, level)  draw it, or keep what is there if it is right
-//   Landing.ready({ play, dashboard, about })   what the buttons do
+//   Landing.ready({ play, dashboard, about, undo })   what the buttons do
+//   Landing.keptSave()               is there an older save worth bringing back?
 window.Landing = (() => {
   const LEVEL_KEY = 'ccq_landing_level';   // the title needs every chapter to work out: kept from last time
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-  const IDS = { play: 'landing-play-btn', dashboard: 'landing-dashboard-btn', about: 'landing-about-btn' };
+  const IDS = { play: 'landing-play-btn', dashboard: 'landing-dashboard-btn', about: 'landing-about-btn', undo: 'landing-undo-btn' };
   let shown = '', actions = null, waiting = null;
+
+  // The copy that a reset or an import made first (COPY_KEY in app.js). After it was
+  // brought back, the copy is the empty save it replaced: nothing to offer then.
+  function keptSave() {
+    try {
+      const old = JSON.parse(JSON.parse(localStorage.getItem('ccqbackup')).data.keys.ccq_progress);
+      return old.totalXP > 0 || old.completedLessons?.length > 0;
+    } catch { return false; }
+  }
 
   function content(progress, level) {
     const name = progress?.playerName;
@@ -34,6 +44,7 @@ window.Landing = (() => {
               View dashboard
             </button>
           </div>
+          ${keptSave() ? '<p class="landing-undo"><span>The game kept a copy of your old save. </span><button type="button" class="landing-about-btn" id="landing-undo-btn">Bring back my old save</button></p>' : ''}
           <p class="landing-unofficial">Unofficial training game. Not affiliated with or endorsed by Anthropic.
             <button type="button" class="landing-about-btn" id="landing-about-btn">About and what you need</button></p>
           ${returning ? `
@@ -60,7 +71,7 @@ window.Landing = (() => {
       <div class="landing-view">
         <div class="landing-art" aria-hidden="true">
           <img class="landing-room" src="ui/title/lobby.webp" srcset="ui/title/lobby-900.webp 900w, ui/title/lobby.webp 1344w" sizes="100vw" alt="" width="1344" height="768">
-          <img class="landing-cast" src="ui/title/cast.webp" srcset="ui/title/cast-1000.webp 1000w, ui/title/cast.webp 1500w" sizes="(max-width: 768px) and (orientation: portrait) 80vw, min(66vw, 158vh)" alt="" width="1500" height="840">
+          <img class="landing-cast" src="ui/title/cast.webp" srcset="ui/title/cast-1000.webp 1000w, ui/title/cast.webp 1500w" sizes="(max-width: 768px) and (orientation: portrait) 100vw, min(60vw, 158vh)" alt="" width="1500" height="840">
           <div class="landing-shade"></div>
         </div>
         <div class="landing-content"></div>
@@ -99,5 +110,5 @@ window.Landing = (() => {
     actions[first]();
   }
 
-  return { early, render, ready };
+  return { early, render, ready, keptSave };
 })();

@@ -8,7 +8,8 @@
 //
 //   focus(mesh)   somebody speaks: find a shot of them (null: stay where we are)
 //   tick(dt)      every frame while the conversation holds the controls
-//   release()     the conversation is over
+//   release(pose) the conversation is over; pose: where the follow camera belongs now
+//   openArc(...)  where there is room to film the player from (promotion ceremony)
 //   before(), after(dt)   around the follow camera's own work, for the way back
 //   cancel()      back to the follow camera at once
 //
@@ -54,7 +55,7 @@ export function createDialogueCamera(deps) {
   let home = null;            // where the follow camera was: { p, q, fov }
   let back = 0;               // > 0 while gliding back
   let fov = 60, frame = null; // smoothed framing
-  let hid = false;
+  let hid = false, hidFrom = 0.42;   // hidFrom: how close the lens may come before the player steps out of the picture
   let still = null;           // less motion: the one picture of this shot
   let tags = [];               // name tags put away for the shot: the card says who it is
   const line = new THREE.Ray();
@@ -112,6 +113,7 @@ export function createDialogueCamera(deps) {
     const gap = Math.hypot(P.x - S.x, P.z - S.z);
     const { solids, walls } = surroundings(mesh);
     const others = deps.people().filter((m) => m !== mesh && m.visible && Math.hypot(m.position.x - S.x, m.position.z - S.z) < 4);
+    const behindThem = deps.people().filter((m) => m !== mesh && m.visible && Math.hypot(m.position.x - S.x, m.position.z - S.z) < 9);
     const chest = new THREE.Vector3(S.x, head.y - 0.55, S.z);
     const list = [];
     const add = (deg, r, base) => { for (const s of deg ? [1, -1] : [1]) list.push({ a: THREE.MathUtils.degToRad(deg) * s, r, base }); };
@@ -135,6 +137,16 @@ export function createDialogueCamera(deps) {
         const q = segDist(o.position.x, o.position.z, C.x, C.z, S.x, S.z);
         if (q.t < 0.9 && q.d < BODY_R + 0.05) score += 20;
         if (Math.hypot(o.position.x - C.x, o.position.z - C.z) < 0.45) score += 25;
+      }
+      // Nobody right behind the speaker either: two heads on one body.
+      for (const o of behindThem) {
+        const dS = Math.hypot(S.x - C.x, S.z - C.z), dO = Math.hypot(o.position.x - C.x, o.position.z - C.z);
+        const off = Math.abs(wrap(Math.atan2(o.position.x - C.x, o.position.z - C.z) - Math.atan2(S.x - C.x, S.z - C.z)));
+        // Beside the lens: a head as large as the speaker's at the edge.
+        if (dO < Math.min(1.3, dS)) { if (off < 0.75) score += 3.5; continue; }
+        if (dO < dS) continue;
+        const need = 0.3 / dS + 0.32 / dO;
+        if (off < need) score += 5 + 3 * (1 - off / need);
       }
       c.score = score;
     }
@@ -212,7 +224,7 @@ export function createDialogueCamera(deps) {
   // The player fades out of the way when the lens passes through them.
   function clearLens(cam) {
     const pl = deps.player();
-    const close = !!pl && Math.hypot(cam.position.x - pl.position.x, cam.position.z - pl.position.z) < 0.42
+    const close = !!pl && Math.hypot(cam.position.x - pl.position.x, cam.position.z - pl.position.z) < hidFrom
       && cam.position.y - pl.position.y < 2.1;
     if (close && pl.visible) { pl.visible = false; hid = true; }
     else if (!close && hid) { pl.visible = true; hid = false; }
@@ -274,7 +286,7 @@ export function createDialogueCamera(deps) {
           const s = solve(at, 1);
           still = { f, q: s.q.clone(), fov: s.fov };
         }
-        t = 1;
+        t = 1; hidFrom = 1.3;
         show(cam, at, still.q, still.fov); clearLens(cam);
         return;
       }
@@ -288,16 +300,58 @@ export function createDialogueCamera(deps) {
       const e = ease(t);
       const p = from.p.clone().lerp(at, e);
       show(cam, p, from.q.clone().slerp(s.q, e), from.fov + (s.fov - from.fov) * e);
+      hidFrom = e > 0.6 ? 1.3 : 0.42;   // a shoulder this near is a blob of hair at the edge
       clearLens(cam);
     },
-    release() {
+    release(pose = null) {
       if (!who) return;
       who = null; frame = null;
+      if (pose && home) { home.p.copy(pose.p); home.q.copy(pose.q); home.fov = pose.fov; }
       showTags();
       const cam = deps.camera();
       if (!cam || !home) return;
       from = { p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov };
       back = deps.calm() ? 0.001 : BACK;
+    },
+    // A piece of a circle round `mesh` from which it can be filmed with nothing in
+    // the way: { yaw, half, r, h }. `face`: where the lens would like to be (the
+    // front), `inside(x, z)`: still the same room, so never through an open door.
+    openArc(mesh, face, inside) {
+      headOf(mesh, head);
+      const S = mesh.position, eyes = head.clone(), knees = new THREE.Vector3(S.x, S.y + 0.6, S.z);
+      const solids = solidsNear(eyes, 5), others = deps.people().filter((m) => m !== mesh && m.visible);
+      const walls = deps.walls().filter((o) => o.material?.blending !== THREE.AdditiveBlending).map((o) => {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        return { o, box: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld) };
+      });
+      const N = 32, C = new THREE.Vector3();
+      let best = null;
+      for (const [r, h, cost] of [[4.4, 2.0, 0], [3.6, 1.9, 0.5], [2.9, 1.8, 1.2], [2.2, 1.7, 2.4]]) {
+        const bad = [];
+        for (let i = 0; i < N; i++) {
+          const a = i / N * Math.PI * 2;
+          C.set(S.x + Math.sin(a) * r, S.y + h, S.z + Math.cos(a) * r);
+          const past = C.clone().addScaledVector(v.subVectors(C, eyes).setY(0).normalize(), 0.35);
+          let n = 0;
+          if (!inside(past.x, past.z) || blocked(walls, eyes, past) || solids.some((s) => s.box.distanceToPoint(C) < 0.15 && s.box.getSize(v).length() < 6)) n = 10;
+          else {
+            if (blocked(solids, C, eyes)) n += 4;
+            if (blocked(solids, C, knees)) n += 1.5;
+            for (const o of others) {
+              const q = segDist(o.position.x, o.position.z, C.x, C.z, S.x, S.z);
+              if (Math.hypot(o.position.x - C.x, o.position.z - C.z) < 0.7) n += 4;
+              else if (q.t < 0.9 && q.d < 0.45) n += 3;
+            }
+          }
+          bad.push(n);
+        }
+        for (const half of [4, 2, 1]) for (let i = 0; i < N; i++) {
+          let score = cost + (4 - half) * 0.35 + Math.abs(wrap(i / N * Math.PI * 2 - face)) * 0.8;
+          for (let k = -half; k <= half; k++) score += bad[(i + k + N) % N];
+          if (!best || score < best.score) best = { score, yaw: i / N * Math.PI * 2, half: (half - 0.5) / N * Math.PI * 2, r, h };
+        }
+      }
+      return best;
     },
     // The follow camera eases from where IT was, not from the shot.
     before() { if (back > 0 && home) deps.camera().position.copy(home.p); },
@@ -307,6 +361,7 @@ export function createDialogueCamera(deps) {
       if (following) { home.p.copy(cam.position); home.q.copy(cam.quaternion); }
       back = Math.max(0, back - dt);
       const e = ease(1 - back / BACK);
+      hidFrom = e < 0.25 ? 1.3 : 0.42;
       if (back === 0) { show(cam, home.p, home.q, home.fov); home = null; }
       else show(cam, from.p.clone().lerp(home.p, e), from.q.clone().slerp(home.q, e), from.fov + (home.fov - from.fov) * e);
       clearLens(cam);

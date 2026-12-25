@@ -5,7 +5,7 @@ const ACHIEVEMENTS = [
   { id: 'first-try', icon: '⚡', label: 'Nailed It', description: 'Pass a Hands-on test on your first try.' },
   { id: 'quiz-first', icon: '📝', label: 'Read the Question', description: 'Pass a chapter Quiz on your first try.' },
   { id: 'perfectionist', icon: '💎', label: 'Perfectionist', description: 'Score 100% on a chapter test.' },
-  { id: 'chapter-clear', icon: '📚', label: 'Module Complete', description: 'Finish all lessons and the test of a chapter.' },
+  { id: 'chapter-clear', icon: '📚', label: 'Chapter complete', description: 'Finish all lessons and the test of a chapter.' },
   { id: 'practice-chapter', icon: '⌨️', label: 'Hands on the Keys', description: 'Do every practice of one chapter in the simulated terminal.' },
   { id: 'verified-run', icon: '🛡️', label: 'Seen to Work', description: 'Pass a Hands-on test that the game ran itself.' },
   { id: 'garden-5', icon: '🌷', label: 'Green Thumb', description: 'Do five jobs in the Prompt Garden.' },

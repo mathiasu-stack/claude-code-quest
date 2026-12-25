@@ -34,7 +34,9 @@ function renderDashboard() {
         </div>
         <div class="hero-play">
           <button class="btn-primary play-cta-btn" id="play-cta-btn">${Icons.svg('door')} Play in 3D</button>
-          <span class="play-cta-sub">${storyTier >= 1
+          <span class="play-cta-sub">${Scoring.finaleSeen()
+            ? 'The case is closed, but the office stays open. Drop in on your colleagues, the Prompt Garden or the Product Lab.'
+            : storyTier >= 1
             ? 'Something is off at Kedash Corp. Your colleagues are choosing their words carefully…'
             : 'Walk around the office, meet your colleagues, learn lessons in person.'}</span>
         </div>
@@ -58,8 +60,8 @@ function renderDashboard() {
 
       ${CURRICULUM.some(ch => Progress.isSideQuestChapter(ch)) ? `
         <h2 class="section-title side-quest-title">
-          <span class="side-quest-icon">${Icons.svg('star')}</span> Side quest
-          <span class="side-quest-tag">Optional, for a computer that is always on. It opens after chapter 15. You get PP, a trophy, a plant for the garden and “Remote Ops” behind your title.</span>
+          <span class="side-quest-icon">${Icons.svg('star')}</span> Optional chapter
+          <span class="side-quest-tag">For a computer that is always on. It opens after chapter 15. You get PP, a trophy, a plant for the garden and “Remote Ops” behind your title.</span>
         </h2>
         <div class="chapter-grid side-quest-grid" role="list">
           ${CURRICULUM.filter(ch => Progress.isSideQuestChapter(ch))

@@ -65,6 +65,8 @@ function injectStylesOnce() {
       letter-spacing: 0.22em;
       padding-left: 0.22em;
       text-align: center;
+      line-height: 1.7;
+      white-space: pre-line;
     }
     .ccq-titlecard-rule {
       width: clamp(120px, 22vw, 280px);

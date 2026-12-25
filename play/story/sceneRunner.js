@@ -21,7 +21,9 @@
 // Beat shape: { speaker?: {name, role, portrait}, text, choices?: [..],
 //               replies?: [..] (one per choice, opens the NEXT beat's text),
 //               action?: 'handlerName', thought?: true (italic, the player
-//               thinking), paper?: 'text on a sheet shown on the card' }
+//               thinking), paper?: 'text on a sheet shown on the card',
+//               first?: 'handlerName' (runs before the line; the beat waits for the
+//               promise it returns, with no card on screen: a page to read) }
 // Scene shape: { id, promptLabel?, speaker: {..}, beats: [..], endLabel? }
 // What characters do during a line is written into the text as cues, see
 // staging.js and the top of data/story_lines.js.
@@ -60,13 +62,13 @@ export function runScene(def, { pitch = 1.0, onComplete, onAbort } = {}) {
 const MIN_BEAT_MS = 600;
 const tooSoon = () => performance.now() - active.shownAt < MIN_BEAT_MS;
 export function advanceScene() {
-  if (!active) return;
+  if (!active || active.waiting) return;
   if (ctx.skipTypewriter()) return;              // reveal first
   chooseScene(0);
 }
 
 export function chooseScene(i) {
-  if (!active || tooSoon()) return;
+  if (!active || active.waiting || tooSoon()) return;
   ctx.getDialogueEl()?.querySelector(`.dlg-choice[data-choice="${i}"]`)?.click();
 }
 
@@ -116,6 +118,15 @@ function _renderBeat() {
   active.shownAt = performance.now();
   const { def, idx, pitch } = active;
   const beat = def.beats[idx];
+  if (beat.first && actions[beat.first] && active.readAt !== idx) {
+    const scene = active, el = ctx.getDialogueEl();
+    scene.readAt = idx; scene.waiting = true;
+    ctx.clearPortrait?.();
+    if (el) { el.classList.remove('visible'); el.innerHTML = ''; }
+    const go = () => { if (active === scene) { scene.waiting = false; _renderBeat(); } };
+    Promise.resolve().then(actions[beat.first]).then(go, (e) => { console.warn(`[scene] "${beat.first}" failed`, e); go(); });
+    return;
+  }
   const sp = beat.speaker || def.speaker || { name: '???', role: '', portrait: '💬' };
   const isLast = idx >= def.beats.length - 1;
 

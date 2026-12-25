@@ -418,9 +418,9 @@ window.STORY_SCENES = {
         choices: ['Open client-profiles.md'],
       },
       {
-        // The document viewer (SYS-05) lies over this card; the line describes it.
+        // The document viewer (SYS-05) comes first; the line is said when it is closed.
         text: '"The first three names are in your hand. The other three are in mine."',
-        action: 'twist2_ledger',
+        first: 'twist2_ledger',
       },
       {
         text: '"They are not customers. {pause:600}They are cycles one to six, and they sat where you sit."',
@@ -567,7 +567,7 @@ window.STORY_SCENES = {
     beats: [
       {
         when: 'made:ch17-test',
-        text: '"You built something, and somebody can use it. That was the last thing on the list."',
+        text: '"You planned something small for one person, and you tried it out. That was the last thing on the list."',
       },
       {
         when: '!made:ch17-test',
@@ -640,12 +640,12 @@ window.STORY_SCENES = {
       },
       {
         when: 'server & made:ch17-test',
-        text: '"You can make a job run with nobody there, and then you built something for a person. I only ever managed the first half."',
+        text: '"You can make a job run with nobody there, and then you planned something for a person. I only ever managed the first half."',
         paper: '{product}',
       },
       {
         when: '!server & made:ch17-test',
-        text: '"The last thing you built is for a person, and they can use it without you. I never managed that: the work runs without me, and nobody else knows how."',
+        text: '"The last thing you made is a plan that another person can follow, and its first part works. I never managed that: the work runs without me, and nobody else knows how."',
         paper: '{product}',
       },
       {

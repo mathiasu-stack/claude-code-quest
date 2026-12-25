@@ -1128,12 +1128,12 @@ window.PRACTICE = window.PRACTICE || {};
 
   P['ch17-l01'] = {
     title: 'Pick something one person really needs',
-    takeaway: 'A first product is small: one person, one result, one moment. It is finished when it also works without you.',
+    takeaway: 'A first product is small: one person, one result, one moment. Start with a plan and a first part that works.',
     steps: [
       {
         kind: 'choice', at: 'claude',
-        say: 'You have all the pieces. Now you build your first real product. Three ideas are on the table.',
-        ask: 'Which one do you build first?',
+        say: 'You have all the pieces. Now you plan your first product, and Claude Code helps you with the first part of it. Three ideas are on the table.',
+        ask: 'Which one do you plan first?',
         options: [
           { t: 'A Monday list for Linda: whose birthday is this week?', ok: true, say: 'One real person, one clear result, every week. You will know by Tuesday if it helps.' },
           { t: 'An assistant that does everything for everybody', say: 'Where would you start, and when would it be finished? Pick one thing for one person.' },

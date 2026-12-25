@@ -171,7 +171,7 @@ function namePlate(name) {
   return new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.11), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4 }));
 }
 
-// ctx: scene, position, rotY, progress(), view(), locked(), setLocked(on), addCollider(box), toast(text), busy(), sound(name)
+// ctx: scene, position, rotY, progress(), view(), locked(), setLocked(on), addCollider(box), toast(text), busy(), sound(name), away() metres, inLobby()
 export function buildPlayerDesk(ctx) {
   const root = new THREE.Group();
   root.position.set(ctx.position[0], 0, ctx.position[2]); root.rotation.y = ctx.rotY || 0; root.userData.floor = 1;
@@ -205,12 +205,15 @@ export function buildPlayerDesk(ctx) {
       if (!reducedMotion()) { m.scale.setScalar(0.01); popping.push({ m, t: -0.35 * popping.length }); }
       if (SOLID[id]) ctx.addCollider(box(id));
     }
-    // Said once: the desk is there, and there is something to spend.
+    // Said once: points can be spent, and where. At the desk itself, or, for somebody who
+    // never comes by, in reception after the first chapter.
     const p = ctx.progress();
-    if (!ctx.busy() && !(p?.ownedItems || []).length && (p?.completedLessons || []).length >= 2 && !ctx.flag('own_desk_hint')) {
-      ctx.setFlag('own_desk_hint');
-      ctx.toast(`This desk by the garden door is yours, ${p.playerName || 'New Hire'}. You have ${window.Progress.getSpendablePP(p)} PP to spend on it.`);
-    }
+    if (ctx.busy() || (p?.ownedItems || []).length || (p?.completedLessons || []).length < 2 || ctx.flag('desk_shop_hint')) return;
+    const here = ctx.away() < 5, pp = window.Progress.getSpendablePP(p).toLocaleString('en-US');
+    if (!here && !ctx.inLobby()) return;
+    ctx.setFlag('desk_shop_hint');
+    ctx.toast(here ? `This desk is yours, ${p.playerName || 'New Hire'}. You have ${pp} PP to spend on it in the Desk Shop.`
+      : `You have ${pp} PP to spend. The Desk Shop is at your own desk, here in reception by the garden door.`);
   }
 
   function open() {

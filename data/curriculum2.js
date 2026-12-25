@@ -2396,7 +2396,7 @@ exit 0</code></pre>
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>A Computer That Never Goes Home</h2>
 <div class="callout"><strong>Two ways through this chapter.</strong> <strong>Lessons 7 and 8</strong> need no second computer and no server: your phone, or Anthropic's computers, do the work. Take those first. <strong>Lessons 2 to 6</strong> build a server of your own. For them you need a second computer that is always on, and a free afternoon.</div>
-<p>This chapter is a side quest. It is the most technical part of the course, and you can do your job without it. But it answers a question that comes sooner or later: <strong>what happens when I close my laptop?</strong> Answer: Claude stops too.</p>
+<p>This is the optional chapter. It is the most technical part of the course, and you can do your job without it. But it answers a question that comes sooner or later: <strong>what happens when I close my laptop?</strong> Answer: Claude stops too.</p>
 <p>A <strong>remote box</strong> is a second computer that is always on. It stands somewhere else, and you use it through the network. Claude Code runs <em>there</em>.</p>
 <h3>What that gives you</h3>
 <ul>

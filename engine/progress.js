@@ -253,14 +253,17 @@ function repair() {
   try { window.App.refreshSidebar?.(); } catch { /* the page may be mid-render */ }
 }
 
+// How this person likes the game to look, sound and handle. A reset keeps these;
+// every other `ccq_` key belongs to the player who leaves (story, intro seen,
+// explained corners, garden, practice, chosen test modes, …), so a key added
+// later is cleared without anybody having to remember it here.
+const PREFERENCE_KEYS = ['ccq_audio_prefs', 'ccq_voice_enabled', 'ccq_voice_recorded', 'ccq_graphics',
+  'ccq_motion', 'ccq_controls', 'ccq_look'];
+
 function resetProgress() {
-  localStorage.removeItem(STORAGE_KEY);
-  // Story flags (Kedash Protocol) derive from progress — a fresh start
-  // must also clear scene-seen / collectible / post-pass state.
-  localStorage.removeItem('ccq_story');
-  // Nor may a new game stay quiet because an old one already had its promotions.
-  localStorage.removeItem('ccq_promotion_fired');
-  localStorage.removeItem('ccq_promotion_last_title');
+  const all = [];
+  for (let i = 0; i < localStorage.length; i++) all.push(localStorage.key(i));
+  for (const k of all) if (k && k.startsWith('ccq_') && !PREFERENCE_KEYS.includes(k)) localStorage.removeItem(k);
   if (window.Story) window.Story.reset();
 }
 
@@ -465,12 +468,12 @@ function chapterPoints(ch) {
 // A VERIFIED run (the game started Claude Code itself) pays the test in full. A
 // pasted answer (SELF-REPORTED) and the Quiz pay 60 %: the game did not see the
 // run. A later verified run adds what is missing, once. Saves from before
-// testPaid existed were paid in full, and keep it.
+// testPaid existed were paid in full, and keep it. Rounded to 5 PP, like every reward.
 const UNVERIFIED_RATE = 0.6;
 
 function testPay(ch, verified) {
   const full = (ch.practicalTest?.xpReward || 0) + (ch.xpReward || 0);
-  return verified ? full : Math.round(full * UNVERIFIED_RATE);
+  return verified ? full : Math.round(full * UNVERIFIED_RATE / 5) * 5;
 }
 
 function testPaid(progress, ch) {

@@ -536,7 +536,7 @@ export function buildServerTower() {
 }
 
 // Whiteboard — drawn with marker text on canvas.
-export function buildWhiteboard(text = 'Q4 GOALS\n• Ship 16 chapters\n• Hire 3\n• Coffee') {
+export function buildWhiteboard(text = 'Q4 GOALS\n• Ship 17 chapters\n• Hire 3\n• Coffee') {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 512;
   const ctx = c.getContext('2d');

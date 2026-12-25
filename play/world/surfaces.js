@@ -700,7 +700,9 @@ function buildZones(scene, b, zones, theme, wallH, y0, floor) {
     } else if (z.kind === 'column') {
       const own = new Batch();
       const c = COLUMN_W / 2, col = (mat, r, ya, yb, turn) => own.box(mat, z.x0 - r, z.x0 + r, ya, yb, z.z0 - r, z.z0 + r, ws, turn);
-      col(panel, c, 0, wallH); col(trim, COLUMN_FOOT, 0, SKIRT_H, true); col(trim, c + 0.02, PANEL_TOP, PANEL_TOP + 0.045, true);
+      // The foot stays when the column fades: its shadow on the floor needs an owner.
+      b.box(trim, z.x0 - COLUMN_FOOT, z.x0 + COLUMN_FOOT, 0, SKIRT_H, z.z0 - COLUMN_FOOT, z.z0 + COLUMN_FOOT, ws, true);
+      col(panel, c, SKIRT_H, wallH); col(trim, c + 0.02, PANEL_TOP, PANEL_TOP + 0.045, true);
       col(brass(), c + 0.008, PANEL_TOP + 0.045, PANEL_TOP + 0.057); col(trim, c + 0.03, wallH - 0.30, wallH, true); col(brass(), c + 0.034, wallH - 0.315, wallH - 0.30);
       for (const s of [-1, 1]) {   // corner battens and two wall lamps (glowing boxes, not lights)
         for (const q of [-1, 1]) own.box(trim, z.x0 + s * c - 0.035, z.x0 + s * c + 0.035, SKIRT_H, wallH - 0.31, z.z0 + q * c - 0.035, z.z0 + q * c + 0.035, ws);
@@ -732,12 +734,12 @@ export function fadeColumns(camera, player, floor, dt) {
     if (c.floor !== floor) continue;
     const t = ((c.x - cx) * dx + (c.z - cz) * dz) / len2, k = Math.max(0, Math.min(1, t));
     const off = Math.hypot(cx + dx * k - c.x, cz + dz * k - c.z);
-    const want = t < 1 && off < 0.75 ? 0.14 : 1;
+    const want = t < 1 && off < 0.75 ? 0 : 1;   // a ghost of it cut the player in two
     if (c.opacity === want) continue;
     // Right at the column there is no time to fade: a fast turn ended inside it.
     c.opacity += (want - c.opacity) * (want < 1 && Math.hypot(cx - c.x, cz - c.z) < 1.2 ? 1 : 1 - Math.exp(-dt * 12));
     if (Math.abs(c.opacity - want) < 0.01) c.opacity = want;
-    for (const m of c.mats) m.opacity = c.opacity;
+    for (const m of c.mats) { m.opacity = c.opacity; m.visible = c.opacity > 0; }
   }
 }
 

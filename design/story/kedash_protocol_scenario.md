@@ -1291,7 +1291,7 @@ greeting is heard only by a player below that tier. Data: `TEACHER_GREETINGS` an
 - `auto-ch16-l08` (Recurring Work: /loop, /goal and /schedule): "Again and again, until it's done, or at eight o'clock sharp? Those are three different wishes, and there's a command for each."
 - `auto-ch16-test` (chapter test): "Work that nobody watches has to be set up better than work you're sitting next to. Quiz or hands-on test, and take your time over it."
 
-**Hand-offs.** The game finishes the sentence with the next person and lesson. Taken in play order.
+**Hand-offs.** The game finishes the sentence with the next person and lesson. Taken in play order; none comes back on the same floor.
 
 **After a lesson**
 - "Nicely done, you've got it. Next, go and see … for …"
@@ -1305,6 +1305,15 @@ greeting is heard only by a player below that tier. Data: `TEACHER_GREETINGS` an
 - "Keep that one. You'll need it sooner than you think. After me, go and see … for …"
 - "Good work. I have nothing to add, and I looked. So go and see … for …"
 - "There, that wasn't so bad. Take a breath, then go and see … for …"
+- "You had that faster than I did, back when I learned it. Now go and see … for …"
+- "Good. Tell one person about it today, and it will stay with you. For now, go and see … for …"
+- "That's how it works, and that's all there is to it. Next, go and see … for …"
+- "I could see it click just now. While it's fresh, go and see … for …"
+- "Well, you clearly don't need me any more. From here, go and see … for …"
+- "You asked the right questions, even the ones you didn't say out loud. When you're ready, go and see … for …"
+- "That's it from me, and I even finished on time. Your next stop: go and see … for …"
+- "Fine work. I'd let you near my own files. After this, go and see … for …"
+- "One more thing you can do on your own now. So go and see … for …"
 
 **After a passed chapter test**
 - "That's a pass. Well earned. Next, go and see … for …"
@@ -1312,6 +1321,9 @@ greeting is heard only by a player below that tier. Data: `TEACHER_GREETINGS` an
 - "You passed, and I don't give those away. Now go and see … for …"
 - "Passed. You may look a little pleased with yourself. After that, go and see … for …"
 - "That's the chapter done, signed and stamped. When you're ready, go and see … for …"
+- "You passed. I looked twice, and it was still right. From here, go and see … for …"
+- "Passed, and nobody helped you with it. I was watching. Next, go and see … for …"
+- "That's a yes from me. Now go and see … for …"
 
 **Noticing the repetition (T0–T2).** The third time a staff member (or Ines) gives the same answer, the player
 thinks one of these, once per person. It may sound odd but never says why; TWIST 1 does that.
@@ -1428,7 +1440,7 @@ turned Maya down; cues like {pause} are acted out and not printed.
 - `introAppendByTier.T3`: You can hear it when a session gets too long. It starts to agree with everything you say. I have sat in meetings like that.
 
 **auto-ch07-test**
-- `introAppendByTier.T3`: Marcus wrote the hands-on test. His note says: 'I have watched one login for three years. Long sessions, all night, never cleared. Do it better.'
+- `introAppendByTier.T3`: His note says: 'I have watched one login for three years. Long sessions, all night, never cleared. Do it better.'
 
 **auto-ch08-l01**
 - `introAppendByTier.T3`: Write down everything you can do, and one day nobody has to phone you any more. I'm not sure that everybody likes that.
@@ -2199,7 +2211,7 @@ Ends with: One more, then.
 
 ### marcusDoor (after chapter 17; Marcus Webb)
 
-1. **Marcus Webb** [when made:ch17-test]: "You built something, and somebody can use it. That was the last thing on the list."
+1. **Marcus Webb** [when made:ch17-test]: "You planned something small for one person, and you tried it out. That was the last thing on the list."
 
 2. **Marcus Webb** [when !made:ch17-test]: "You know how to build something that somebody can use. That was the last thing on the list."
 
@@ -2242,10 +2254,10 @@ Ends with: I'll sit down.
 
 9. **Maya Kedash**: "I have never done that. {pause:700}I'm trying to do it now."
 
-10. **Maya Kedash** [when server & made:ch17-test]: "You can make a job run with nobody there, and then you built something for a person. I only ever managed the first half."
+10. **Maya Kedash** [when server & made:ch17-test]: "You can make a job run with nobody there, and then you planned something for a person. I only ever managed the first half."
    - paper: {product}
 
-11. **Maya Kedash** [when !server & made:ch17-test]: "The last thing you built is for a person, and they can use it without you. I never managed that: the work runs without me, and nobody else knows how."
+11. **Maya Kedash** [when !server & made:ch17-test]: "The last thing you made is a plan that another person can follow, and its first part works. I never managed that: the work runs without me, and nobody else knows how."
    - paper: {product}
 
 12. **Maya Kedash** [when !made:ch17-test]: "You know how to make something that other people can use without you. I never learned to let go of mine."

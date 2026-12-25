@@ -11,6 +11,7 @@
 // mutate totalXP — see engine/progress.js for the spendable-PP math.
 // ─────────────────────────────────────────────────────────────────────────
 
+// Cheapest first: the shop shows them in this order.
 const SHOP_ITEMS = [
   { id: 'mug',        icon: 'mug', name: 'Coffee mug',                 cost: 50,
     desc: 'A standard-issue Kedash navy ceramic. Holds warm liquids.' },
@@ -26,10 +27,10 @@ const SHOP_ITEMS = [
     desc: 'Squeeze during meetings. HR-approved.' },
   { id: 'plaque_eoc', icon: 'plaque', name: 'Employee of the Cycle plaque', cost: 400,
     desc: 'Engraved with your name. Reflective enough to fix your hair.' },
-  { id: 'wristrest',  icon: 'wristrest', name: 'Ergonomic wristrest',        cost: 500,
-    desc: 'Lumbar… for your wrists. Cleared by occupational health.' },
   { id: 'sprout_hat', icon: 'strawhat', name: 'Straw hat for Sprout',    cost: 450, place: 'garden',
     desc: 'For the garden robot. It was told to wear it, so it does.' },
+  { id: 'wristrest',  icon: 'wristrest', name: 'Ergonomic wristrest',        cost: 500,
+    desc: 'Lumbar… for your wrists. Cleared by occupational health.' },
   { id: 'lamp',       icon: 'lamp', name: 'Green desk lamp',           cost: 600,
     desc: 'Old brass, new bulb. For the late chapters.' },
   { id: 'clock',      icon: 'clock', name: 'Carriage clock',           cost: 700,

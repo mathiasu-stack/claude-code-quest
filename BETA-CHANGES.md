@@ -125,3 +125,29 @@ Reports: `D:\AI\game\beta\audio\music-options.md`, `voice-options.md`. Nobody ha
   without a further 4.5 GB model) and ACE-Step music in `D:\AI\music\ace-step\out\` (six tracks; licence file
   missing on the publisher's page: recheck before shipping).
 
+
+## Cycle 7 (last): the whole game in one run (critic's score 6/10, 50 issues, 0 blocking)
+Review: `D:\AI\game\beta\cycle-07\review.md`, `ledger.md`, `playlog.md`. Fix proof: `cycle-07\fix\A` to `E`.
+The game finished from start to two endings with no error, failed request or missing voice file.
+
+- **Invisible colleagues**: a far colleague whose model was not loaded was rebuilt without a body every frame and
+  blocked everyone after them. Fixed; whoever holds the objective or a scene gets a body first.
+- **Stuck loading card, dead E key**: entering the office twice while it loaded caused both. One office at a time now.
+- **Reset Progress** really starts a new player (phone call, first-day card). Sound, graphics, motion, keys and
+  camera settings survive.
+- **Stations**: all 16 have their own case; the audit fails if one copies a lesson. Capstone: "The key keeper".
+- **Playbook board**: legend and count under the board; the end card uses the same count.
+- **Cameras**: floor M arrival shows Maya; the camera returns behind the player after a talk; promotions stay inside
+  the room; the ending shows the right speaker and hides bystanders.
+- **Labels**: scene prompts clear when the scene ends; lift says "1 to 4, and M"; hints fire in their own room;
+  "Optional chapter 16" everywhere; test page status, rounding of points (to 5), title painting, hero cards.
+- **Wording**: 17 chapters on the whiteboard, plain-word capstone catalog, no "you built a finished product",
+  goodbyes do not repeat within a floor. 78 lines re-recorded (not listened to).
+- **Decisions you can reverse**: chapter 4 lesson 5 pays 65 (was 120); promotion camera swings instead of circling;
+  player hidden in close-ups; the lift's blank button appears only after Marcus mentions it; chapter 17 has no
+  board square (explained on the plate).
+- **Not fixed**: Linda's orange skin texture; ragged hair edges on automatic Low and phones; Marcus's small room
+  ends with a side-on camera; lesson window clips the "Level" chip at 1366; mirrored text sometimes behind the
+  promotion banner.
+- **Not checked by anyone**: chapter 16, the Prompt Garden, the third ending, a real phone, a real `claude` run of
+  the tests, sound by ear, the downloaded game.

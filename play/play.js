@@ -1251,6 +1251,15 @@ function makeLabelPlane(text, fg, bg, w = 2.0, h = 0.5) {
 // reads on any wall or floor (white letters alone measured 1.1 to 1). Used by
 // spawnNPC; the CEO portrait plaque, player tier badge, and other
 // pill-style HUD labels keep makeLabelSprite.
+// The name and title on cards and tags. Ines has her full name from the reunion on
+// (the last line of that scene says it first); voices and portraits keep going by npc.name.
+const shownAs = (npc) => (npc?.id === 'ines' && Story.sceneSeen('reunion') ? { name: 'Ines Kedash', role: 'Age 9' } : { name: npc.name, role: npc.role });
+function nameInes() {
+  const n = _findNpcMesh('ines'), old = n?.children.find(c => c.isSprite && c.userData.fontPx);
+  if (!old) return;
+  const tag = makeNpcNameTag(`${n.userData.npc.portrait} ${shownAs(n.userData.npc).name}`);
+  old.material.map?.dispose(); old.material.map = tag.material.map; old.userData.fontPx = tag.userData.fontPx;
+}
 function makeNpcNameTag(text) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 96;
@@ -2334,7 +2343,10 @@ function registerRoomBuilders() {
       view: () => container.closest('.play-view') || container,
       locked: () => inputLocked, setLocked: (v) => { inputLocked = !!v; if (v) { keys = {}; jumpRequested = false; } },
       addCollider: (c) => addColliderAABB(c.minX, c.maxX, c.minZ, c.maxZ, 1),
-      toast: showHintToast, busy: () => inputLocked || _hintToastActive, sound: playUi,
+      toast: showHintToast, busy: () => inputLocked || _hintToastActive || !_settledIn(), sound: playUi,
+      // For its one hint: how far away the player is, and whether they are in reception with a chapter behind them.
+      away: () => (currentFloor === 1 && player ? Math.hypot(player.position.x - pos[0], player.position.z - pos[2]) : Infinity),
+      inLobby: () => currentFloor === 1 && currentZoneIndex() === 0 && isTestDone('ch01-test'),
       flag: (k) => !!Story.getFlag?.(k), setFlag: (k) => Story.setFlag?.(k),
     });
     playerDesk.register();
@@ -2600,6 +2612,8 @@ const READABLE_HINTS = {
   client_profiles:    '📄 The client file is still lying on this floor. You are allowed to read it now.',
 };
 let _hintToastActive = false;
+// Hints about places wait until the player has been back for a moment, so a reload does not open with one.
+const _settledIn = () => player && !inputLocked && performance.now() - _playStartMs > 8000;
 // One at a time, long enough to read, and never on top of a promotion (ui/hints.js).
 function showHintToast(text) { showHint(text); }
 
@@ -2619,7 +2633,9 @@ function tickReadableNotes() {
     const show = unlocked && onFloor;
     note.group.visible = show;
     if (note._glow) note._glow.visible = show;
-    if (show && !firedThisTick && !_hintToastActive) {
+    // Downstairs only in the room it lies in; upstairs a floor is one room.
+    const hereToo = onFloor && player && (currentFloor !== 1 || !note._at || zoneIndexAt(note._at[1], note._at[0]) === zoneIndexAt(player.position.z));
+    if (show && hereToo && !firedThisTick && !_hintToastActive && _settledIn()) {
       const flag = `notehint:${note.docId}`;
       if (!Story.getFlag?.(flag) && READABLE_HINTS[note.docId] && !storyEnded()) {   // the closing line stays the last note
         Story.setFlag?.(flag);
@@ -2638,17 +2654,17 @@ function openPlaybookInventory(pieces) {
   const own = pieces.filter(p => p.state === 'self-reported').length;
   const rows = pieces.map((p) => {
     const missing = !p.done && isTestDone(`${p.chId}-test`);   // passed with the Quiz
-    return `${p.state === 'verified' ? '✅' : p.done ? '☑' : '⬜'}  Chapter ${indexForChapterId(p.chId) + 1}: ${p.what}${missing ? ' (chapter passed, file still to make)' : p.state === 'self-reported' ? ' (self-reported)' : ''}${_isSide(p.chId) && !p.done ? ' (optional)' : ''}`;
+    return `${p.state === 'verified' ? '✅' : p.done ? '☑' : '⬜'}  ${_isSide(p.chId) ? sideName(p.chId) : `Chapter ${indexForChapterId(p.chId) + 1}`}: ${p.what}${missing ? ' (chapter passed, file still to make)' : p.state === 'self-reported' ? ' (self-reported)' : ''}`;
   }).join('\n');
   const body =
     `${done} of ${all} files made${bonus ? ', and the optional one' : ''}${done ? ` (${[done + bonus - own && `${done + bonus - own} verified`, own && `${own} self-reported`].filter(Boolean).join(', ')})` : ''}\n\n` +
-    `This board fills up as you learn. In each chapter's hands-on test you make one small file ` +
+    `This board fills up as you learn. One square is one chapter's hands-on test: there you make one small file ` +
     `that tells Claude Code how you like to work. Together they are your Playbook. ` +
     `The files are on your own computer, so you can keep using them in your real work.\n\n` +
     rows +
     (own ? `\n\nA self-reported piece has a dashed outline: you pasted the answer, the game did not see the run. In the downloaded game, let the game run that hands-on test itself and the piece turns solid gold.` : '') +
     (done < all
-      ? `\n\nTo add a file, take the hands-on test at the end of its chapter. When you pass, it goes on this board by itself. The Quiz also finishes a chapter, but adds no file.`
+      ? `\n\nTo add a file, take the hands-on test at the end of its chapter. When you pass, it goes on this board by itself. The Quiz also finishes a chapter, but its square stays dark. The final chapter has no square: what you make there goes on the bench beside this board.`
       : `\n\nComplete. Every file here is one you made and used at least once.`);
   try { openDocument({ title: 'Your Playbook', body }); } catch {}
 }
@@ -3626,6 +3642,11 @@ function registerStaticColliders() {
   // The Prompt Garden's hedges, beds and furniture (world/gardenLayout.js).
   for (const c of playerDesk?.colliders() || []) addColliderAABB(c.minX, c.maxX, c.minZ, c.maxZ, 1);
   for (const c of garden?.colliders() || []) addColliderAABB(c.minX, c.maxX, c.minZ, c.maxZ, 1);
+  {   // The Product Lab bench: the player walked into the middle of it.
+    const e = window.ROOM_BY_ID?.('reception')?.objects?.find(o => o.fn === 'product_lab');
+    const across = e && Math.abs(Math.sin(e.rotY || 0)) > 0.7, hx = across ? 0.42 : 0.82, hz = across ? 0.82 : 0.42;
+    if (e) addColliderAABB(e.pos[0] - hx, e.pos[0] + hx, e.pos[2] - hz, e.pos[2] + hz, 1);
+  }
   for (const c of stations?.colliders() || []) addColliderAABB(c.minX, c.maxX, c.minZ, c.maxZ, c.floor);
 
   // ─── Walls built in code (not in window.ROOMS) ──────────────────
@@ -4605,7 +4626,7 @@ function spawnNPC(npcDef) {
   // Name-only tag (no pill background). Smaller than the old pill tag
   // because there's no fill to compete with; the dark stroke around
   // the white text keeps it legible without a backdrop.
-  const tag = makeNpcNameTag(`${npcDef.portrait} ${npcDef.name}`);
+  const tag = makeNpcNameTag(`${npcDef.portrait} ${shownAs(npcDef).name}`);
   tag.position.set(0, nameTagHeight(mesh), 0);
   mesh.userData._isNameTag = true;
   mesh.add(tag);
@@ -4683,6 +4704,20 @@ function uploadPicture(t) {
     return new Promise((r) => setTimeout(r, 16));
   }));
 }
+// The model somebody wears: the one written on them (chapter colleagues), else by id.
+// Every question about it goes through here. Asked by id alone, a colleague whose own
+// model was still missing counted as ready, was rebuilt without a body on every frame,
+// and nobody after them in the line ever appeared (beta W48).
+function rigOf(npc) {
+  return npc ? npc.look?._gltfAsset || resolveAssetForCharacter(npc.id, getAssetLoader()) : null;
+}
+// Whoever the player is sent to: the next step and the people with a scene to play.
+function awaitedNpcIds() {
+  const ids = [];
+  try { for (const c of storyCalls()) if (c.npc) ids.push(c.npc); } catch {}
+  try { const goal = getObjectiveRef(), n = goal && npcForStep(goal); if (n) ids.push(n.id); } catch {}
+  return ids;
+}
 async function rigArrived(id) {
   const target = scene, gltf = gltfAssetLoader?.getResolved(id);
   if (!target || !renderer) return;
@@ -4716,8 +4751,11 @@ let _moreUpgrades = false;
 function upgradeProceduralNpcs() {
   if (!scene || !gltfAssetLoader) return;
   let swapped = 0;
-  for (let i = npcMeshes.length - 1; i >= 0; i--) {
-    const mesh = npcMeshes[i];
+  // First whoever the player is sent to, then the nearest.
+  const awaited = awaitedNpcIds(), at = player?.position;
+  const rank = (m) => (awaited.includes(m.userData?.npc?.id) ? -1 : at ? at.distanceToSquared(m.position) : 0);
+  const line = npcMeshes.filter((m) => m.userData && !m.userData.gltfChar).map((m) => [rank(m), m]).sort((a, b) => a[0] - b[0]);
+  for (const [, mesh] of line) {
     const ud = mesh.userData || {};
     if (ud.rigPending && !gltfAssetLoader.isPending(ud.rigPending) && !gltfAssetLoader.getResolved(ud.rigPending)) {
       // Its model can't be loaded: the plain stand-in after all.
@@ -4729,13 +4767,13 @@ function upgradeProceduralNpcs() {
     // liveAgents.upgradeAmbients() below handles them.
     if (ud.gltfChar || !ud._isNpc || !ud.npc || ud._noUpgrade) continue;
     if (swapped) { _moreUpgrades = true; break; }   // one body per frame: building one takes some ms
-    const assetId = resolveAssetForCharacter(ud.npc.id, gltfAssetLoader);
+    const assetId = rigOf(ud.npc);
     if (!assetId || !gltfAssetLoader.getResolved(assetId)) continue;
     const pos = mesh.position.clone();
     const rotY = mesh.rotation.y;
     const visible = mesh.visible;
     scene.remove(mesh);
-    npcMeshes.splice(i, 1);
+    npcMeshes.splice(npcMeshes.indexOf(mesh), 1);
     if (interactionTarget === mesh) interactionTarget = null;
     try {
       spawnNPC(ud.npc);
@@ -4752,6 +4790,7 @@ function upgradeProceduralNpcs() {
     fresh.position.copy(pos);
     fresh.rotation.y = rotY;
     fresh.visible = visible;
+    if (!fresh.userData.gltfChar) fresh.userData._noUpgrade = true;   // its model is unusable: once is enough
     markLate(fresh);
     swapped += 1;
   }
@@ -4781,7 +4820,7 @@ function spawnNPCsForFloor(f) { npcDefsForFloor(f).forEach(spawnNPC); }
 // The models worn on floor `f`.
 function floorRigs(f) {
   if (!gltfAssetLoader) return [];
-  const ids = npcDefsForFloor(f).map((n) => resolveAssetForCharacter(n.id, gltfAssetLoader));
+  const ids = npcDefsForFloor(f).map(rigOf);
   if (f === FLOOR_M_INDEX) ids.push('maya', 'elena', 'rena', 'priya_engelhardt', 'african_male');   // the ceremony that follows wears these
   return [...new Set(ids.filter(Boolean))];
 }
@@ -4816,7 +4855,9 @@ async function _restoreSavedFloor() {
   if (saved && Number.isFinite(saved.floor)) savedFloor = saved.floor;
   savedFloor = Math.max(1, Math.min(FLOOR_M_INDEX, savedFloor | 0));
   if (savedFloor === currentFloor) return;
+  const target = scene;
   if (savedFloor > 1) await loadFloor(savedFloor);
+  if (scene !== target) return;   // the player left the 3D view meanwhile
   currentFloor = savedFloor;
   try { window.__playCurrentFloor = currentFloor; } catch {}   // the room editor reads this
   if (player) player.position.y = floorBaseY(currentFloor);
@@ -5567,6 +5608,34 @@ function setupInput() {
   words();
 }
 
+function npcPrompt(npc) {
+  const scenePrompt = window.STORY_SCENES?.[pendingSceneFor(npc)]?.promptLabel;
+  const storyPrompt = storyLinesFor(npc.id)?.promptLabel;
+  const own = (typeof scenePrompt === 'string' && scenePrompt)
+    || (typeof storyPrompt === 'string' && storyPrompt)
+    || `Talk to ${firstName(npc.name)}`;
+  return /press E/i.test(own) ? own : `${own.replace(/^Talk — /, '')}: press E`;
+}
+// The person or thing the line was about is out of reach (a lift ride, the ending).
+function dropPrompt() {
+  interactionTarget = null;
+  promptEl?.classList.remove('visible');
+  document.getElementById('play-interact-btn')?.classList.remove('visible');
+}
+
+// The strip with the keys: one minute of play in all, then it goes (Settings has the keys).
+const HELP_DONE = 'ccq_keys_help_done';
+let _helpSeconds = 0;
+function tickHelp() {
+  const help = document.querySelector('.play-view .play-help:not(.done)');
+  if (!help || inputMode() === 'touch') return;
+  let done = false;
+  try { done = localStorage.getItem(HELP_DONE) === '1'; } catch {}
+  if (!done && ++_helpSeconds < 60) return;
+  help.classList.add('done');
+  try { localStorage.setItem(HELP_DONE, '1'); } catch {}
+}
+
 // The line under the player: "Talk to Linda: press E", or "tap Talk" on touch.
 let _promptRaw = '';
 function showPrompt(raw = _promptRaw) {
@@ -5605,7 +5674,7 @@ function showIntro() {
     <p>The job is to learn to work with Claude Code. Each colleague teaches you one short lesson, then sends you to the next.</p>
     <p data-keys></p>
     <p><strong>Start with Linda</strong>, straight ahead of you. The arrow at the top of the screen always points to the next person.</p>
-    <p class="intro-need">Unofficial training game, not affiliated with or endorsed by Anthropic. Lessons and quizzes work on any device. The hands-on tests need a computer, Claude Code installed, and a paid Claude plan or API credit. Quizzes show that you know how it works; only the hands-on tests show that you have done it.
+    <p class="intro-need">Lessons and quizzes work on any device. The hands-on tests need a computer with Claude Code.
       <button type="button" class="link-btn" data-about hidden>About and what you need</button></p>
     <button class="btn-primary intro-btn">Let's go</button>
     </div>`;
@@ -5654,7 +5723,7 @@ function queueNpcHandoff(delay = 350) {
   if (!sessionStorage.getItem('ccq_next_stop')) return;
   _handoffTimer = setTimeout(() => {
     if (!scene || !player) return;   // left the play view
-    if (inputLocked || _promotionHeld || ceremony?.isActive?.() || isRoomEditorActive()) { queueNpcHandoff(500); return; }
+    if (inputLocked || _promotionHeld || ceremony?.isActive?.() || isRoomEditorActive() || document.querySelector('.play-promotion-toast')) { queueNpcHandoff(500); return; }
     if (checkLevelUp()) { queueNpcHandoff(500); return; }   // a new title first
     let pending = null;
     try { pending = JSON.parse(sessionStorage.getItem('ccq_next_stop')); } catch {}
@@ -5774,8 +5843,8 @@ function handoffLine(npc) {
 }
 
 // [praise, lead-in] for a generated teacher (STORY_HANDOFFS in data/story_lines.js),
-// by place in play order: always the same for one person, never the same as the
-// neighbour's.
+// by place in play order: always the same for one person, never the same twice on
+// one floor.
 function handoffWords(npc) {
   const own = storyLinesFor(npc.id)?.handoff;
   if (own) return own;
@@ -5783,8 +5852,10 @@ function handoffWords(npc) {
   const isTest = npc.kind === 'test';
   const pool = window.STORY_HANDOFFS?.[isTest ? 'test' : 'lesson'];
   if (!pool?.length) return [isTest ? 'That\'s a pass. Well earned.' : 'Nicely done, you\'ve got it.', 'Next, '];
+  // People with words of their own don't use one up: the pool is as long as the
+  // fullest floor, so nothing comes back on the same floor.
   const n = isTest ? chapters.findIndex((c) => c.id === npc.chapterId)
-    : chapters.flatMap((c) => c.lessons).findIndex((l) => l.id === npc.lessonId);
+    : chapters.flatMap((c) => c.lessons).filter((l) => l.id === npc.lessonId || (!NPCS.some((x) => x.lessonId === l.id) && !storyLinesFor(`auto-${l.id}`)?.handoff)).findIndex((l) => l.id === npc.lessonId);
   return pool[Math.max(0, n) % pool.length];
 }
 
@@ -6207,6 +6278,8 @@ function startStoryScene(sceneId, npc, onDone) {
       // sceneSeen flips the derived tier (twist1 → T3) — ambient lines
       // pick the new act set on the next floor reload (SYS-04 rule).
       Story.markSceneSeen(sceneId);
+      if (sceneId === 'marcusDoor') updateBadgeHud();   // floor M is open
+      if (sceneId === 'reunion') nameInes();
       onDone?.();
       // Maya's question: the answer is another short scene, then both ways lead
       // down to the lobby (FIN-05 → FIN-06).
@@ -6275,7 +6348,7 @@ function finaleStage() {
       const beats = lines.map(({ npc, text, action }) => {
         const n = _findNpcMesh(_finaleId(npc))?.userData?.npc || NPCS.find(x => x.id === npc)
           || (FINALE_MENTORS[npc] ? STORY_MENTORS_CAST(FINALE_MENTORS[npc]) : { name: npc, role: '', portrait: '' });
-        return { speaker: { name: n.name, role: n.role, portrait: n.portrait }, text, action };
+        return { speaker: { ...shownAs(n), portrait: n.portrait, as: n.name }, text, action };
       });
       if (!runScene({ id: 'finale', endLabel: 'Continue →', beats }, { pitch: 1, onComplete: () => done(false), onAbort: () => done(true) })) done(false);
     },
@@ -6331,7 +6404,8 @@ async function _startFinaleChain(yes = true, here = false) {
   if (here) { _finaleComing = true; document.getElementById('play-fade')?.classList.add('opaque'); inputLocked = true; }
   // Land two steps from Ines's chair, looking at her. Consumed by
   // spawnPlayerOnFloor inside the ride below (under the fade, so no teleport).
-  _spawnOverride = here ? null : { x: 1.1, z: -1.9, yaw: 2.75 };
+  // Clear of the round benches: 1.1, -1.9 was the end of one.
+  _spawnOverride = here ? null : { x: 1.5, z: -2.85, yaw: 2.38 };
   _finaleComing = true;   // stay in the dark until everybody is in place
   // The whole crowd should be there: their models are nearly always here
   // already, and the ceremony waits a few seconds for one that is not.
@@ -6351,8 +6425,13 @@ async function _startFinaleChain(yes = true, here = false) {
       maya.position.set(kid.position.x + 1.15, maya.position.y, kid.position.z + 0.75);
       maya.rotation.y = Math.atan2(kid.position.x - maya.position.x, kid.position.z - maya.position.z);
     }
+    // Nobody else close by: Stan stood behind Maya with his folder sticking out of her.
+    const away = npcMeshes.filter((m) => m !== maya && m !== kid && m.visible && (m.userData.floor || 1) === 1
+      && [maya, kid, player].some((q) => q && Math.hypot(m.position.x - q.position.x, m.position.z - q.position.z) < 3.4));
+    for (const m of away) m.visible = false;
+    const back = () => { for (const m of away) m.visible = true; };
     document.getElementById('play-fade')?.classList.remove('opaque');
-    if (!startStoryScene('reunion', kid?.userData.npc, () => (yes ? _startCeremony() : _endWithNo()))) _startCeremony();
+    if (!startStoryScene('reunion', kid?.userData.npc, () => { back(); if (yes) _startCeremony(); else _endWithNo(); })) { back(); _startCeremony(); }
   }, here ? 700 : 1900);
 }
 
@@ -6376,9 +6455,11 @@ function _endWithNo() {
   // She came round her desk for this.
   const home = linda && { x: linda.position.x, z: linda.position.z, ry: linda.rotation.y };
   if (linda && player) {
-    const back = player.rotation.y + Math.PI;
-    linda.position.x = player.position.x + Math.sin(back - 0.5) * 1.5;
-    linda.position.z = player.position.z + Math.cos(back - 0.5) * 1.5;
+    // Behind the player, where the floor is free: not between the plants of the round benches.
+    const back = player.rotation.y + Math.PI, spot = (a) => [player.position.x + Math.sin(back + a) * 1.5, player.position.z + Math.cos(back + a) * 1.5];
+    const free = ([x, z]) => !colliders.some((c) => (c.floor || 1) === 1 && x > c.minX - 0.35 && x < c.maxX + 0.35 && z > c.minZ - 0.35 && z < c.maxZ + 0.35)
+      && !npcMeshes.some((m) => m !== linda && m.visible && (m.userData.floor || 1) === 1 && Math.hypot(m.position.x - x, m.position.z - z) < 0.8);
+    [linda.position.x, linda.position.z] = [-0.5, 0.5, -1, 1, -1.5, 1.5].map(spot).find(free) || spot(-0.5);
     linda.rotation.y = Math.atan2(player.position.x - linda.position.x, player.position.z - linda.position.z);
   }
   if (!startStoryScene('finaleNo', linda?.userData.npc, () => {
@@ -6396,6 +6477,7 @@ function _endWithNo() {
 let epilogueChairAdded = false;
 function applyEpilogueState() {
   _musicEnding = false;
+  dropPrompt();
   _removeFinaleCast();
   // Maya resolves to floor 1 now (finale seen) — respawn near reception.
   const oldMaya = _findNpcMesh('maya');
@@ -6430,8 +6512,8 @@ function _playEpilogueTitleCard() {
   setTimeout(() => {
     showTitleCard({
       text: 'THE KEDASH PROTOCOL',
-      subtext: window.Scoring?.getPassSummary?.().text || undefined,   // what was practised, and what was only read
-      holdMs: 4200,
+      subtext: [window.Scoring?.getPassSummary?.().text, window.Scoring?.getPlaybookSummary?.().text].filter(Boolean).join('\n') || undefined,   // what was practised, what was only read, and the board in the lobby
+      holdMs: 7000,
       onDone: () => {
         if (fade) fade.classList.remove('opaque');
         inputLocked = false;
@@ -6619,8 +6701,8 @@ function openDialogue(npc) {
       <div class="dlg-header">
         <div class="dlg-portrait">${window.Icons.svg('person')}</div>
         <div class="dlg-who">
-          <div class="dlg-name">${speaker.name}</div>
-          <div class="dlg-role">${speaker.role}</div>
+          <div class="dlg-name">${shownAs(speaker).name}</div>
+          <div class="dlg-role">${shownAs(speaker).role}</div>
         </div>
       </div>
       ${statusLine}
@@ -6837,7 +6919,7 @@ function showHeroBeat() {
 function closeDialogue() {
   if (currentTypewriter) { currentTypewriter.cancel(); currentTypewriter = null; }
   stage?.end();
-  dlgCam?.release();
+  dlgCam?.release(viewAfterTalk());
   dialogueHeroBeat = null;
   dialogueEl.classList.remove('visible');
   clearBust(dialogueEl);
@@ -6857,10 +6939,13 @@ let _promotionHeld = false;   // the hand-off waits for it (queueNpcHandoff)
 function _startPromotion(run) {
   _promotionHeld = true;
   const old = playerRigShown;
-  Promise.race([refreshPlayerRig(), new Promise(r => setTimeout(r, 4000))]).catch(() => {}).then(() => setTimeout(() => {
+  const go = () => {
+    // A conversation that opened meanwhile goes first; the banner waits behind it.
+    if (scene && (isSceneActive() || dialogueEl?.classList.contains('visible'))) { setTimeout(go, 400); return; }
     _promotionHeld = false;
     if (scene && ceremony && !ceremony.isActive()) run({ newLook: old !== playerRigShown });
-  }, 400));
+  };
+  Promise.race([refreshPlayerRig(), new Promise(r => setTimeout(r, 4000))]).catch(() => {}).then(() => setTimeout(go, 400));
 }
 // A title reached without passing a test (a lesson, the garden, a page): held
 // until the player is back in the room with free hands, then it gets its moment.
@@ -7312,7 +7397,10 @@ function capstoneMissing(short = false) {
 }
 function capstoneBench() {
   const e = window.ROOM_BY_ID?.('reception')?.objects?.find(o => o.fn === 'product_lab');
-  return e ? { x: e.pos[0], z: e.pos[2], floor: 1, found: true } : null;
+  if (!e) return null;
+  // The way leads to the spot in front of it, not into the table.
+  const s = Math.sin(e.rotY || 0), c = Math.cos(e.rotY || 0);
+  return { x: e.pos[0] + s * 1.15, z: e.pos[2] + c * 1.15, floor: 1, found: true };
 }
 
 // Who has something to say that is not a lesson, the most urgent first. The
@@ -7358,6 +7446,7 @@ const storyObjective = () => storyTarget(storyCalls()[0]);
 
 // The optional chapter (chapter 16): its next step, once chapter 15 has opened it.
 const _isSide = (chapterId) => !!(window.CURRICULUM || []).find(c => c.id === chapterId)?.sideQuest;
+const sideName = (chapterId) => `Optional chapter ${indexForChapterId(chapterId) + 1}`;   // the one name for it in the office
 function getSideRef() {
   const p = getProgress(), ch = (window.CURRICULUM || []).find(c => c.sideQuest);
   return p && ch && window.Progress.isChapterUnlocked(p, ch.id) ? _nextStepIn(ch) : null;
@@ -7369,7 +7458,7 @@ function sideTarget() {
   const begun = (window.CURRICULUM.find(c => c.id === ref.chapterId).lessons || []).some(l => isLessonDone(l.id));
   if (!begun && !storyEnded()) return null;
   const t = resolveObjectiveTarget(ref);
-  return t && { ...t, side: true, text: 'Optional chapter' };
+  return t && { ...t, side: true, text: sideName(ref.chapterId) };
 }
 
 function _nextStepIn(ch) {
@@ -7620,7 +7709,7 @@ function mountHudInfo() {
     'Your badge: the floors you may visit. Pass every chapter on a floor to open the next.');
   hudInfo(document.getElementById('play-tier-badge'), 'pp', () => {
     const p = getProgress();
-    return `Your level. Lessons and tests earn Performance Points (PP). You have ${(p?.totalXP || 0).toLocaleString('en-US')}.`;
+    return `Your level. Lessons and tests earn Performance Points (PP). You have ${(p?.totalXP || 0).toLocaleString('en-US')}. Spend them in the Desk Shop, at your own desk in reception. Your level stays.`;
   });
 }
 let _stoodSince = 0;
@@ -7660,30 +7749,200 @@ function lookAtElevator(dt) {
   }
 }
 
+// Behind the player, inside the walls and under the ceiling. dt Infinity: there at once.
+function followCamera(dt) {
+  // Under Maya's low ceiling the camera walks at head height: from above, whoever
+  // stands across the room was cut off at the knees.
+  const camH = currentFloor === FLOOR_M_INDEX ? 2.15 : 4.2;
+  const pitchCos = Math.cos(cameraPitch);
+  const pitchSin = Math.sin(cameraPitch);
+  const floorY = floorBaseY(currentFloor);
+
+  // The look target — the point the camera frames (the character's upper
+  // body). The occlusion ray starts HERE, not at camera height.
+  const lookX = player.position.x;
+  const lookY = player.position.y + 1.2;
+  const lookZ = player.position.z;
+
+  // Where the camera WANTS to sit at the full requested distance (the
+  // complete 3D orbit position, accounting for pitch). The previous
+  // occlusion ray was horizontal at a fixed 4.2 m height — but the walls
+  // are only 3.8 m tall, so that ray sailed clean over every wall top and
+  // never registered a hit, letting the camera punch straight through.
+  // Casting from the look target toward this true camera position hits
+  // walls at the correct height at any pitch.
+  const horizFull = cameraDist * pitchCos;
+  const desiredX = lookX - Math.sin(cameraYaw) * horizFull;
+  const desiredZ = lookZ - Math.cos(cameraYaw) * horizFull;
+  const desiredY = floorY + camH + cameraDist * pitchSin
+    + Math.max(0, player.position.y - floorY) * 0.3;
+
+  let ceilCap = floorY + 14;
+  if (cameraWalls.length) {
+    _camRayOrigin.set(player.position.x, player.position.y + 1.0, player.position.z);
+    _camRayDir.set(0, 1, 0);
+    _camRay.set(_camRayOrigin, _camRayDir);
+    _camRay.near = 0.2;
+    _camRay.far = 30;
+    const upHits = _camRay.intersectObjects(visibleCameraWalls(), false);
+    if (upHits.length) ceilCap = Math.min(ceilCap, upHits[0].point.y - 0.4);
+  }
+  // Wall-occlusion clamp. Aim at the height the camera will REALLY sit
+  // (capped under the ceiling): aiming at the uncapped 4.2 m+ spot let the
+  // ray clear a 3.8 m wall right behind the player (the IT room's front
+  // wall, ch01 replay 2026-12-21), then the cap lowered the camera behind it.
+  const rayY = Math.max(floorY + 0.4, Math.min(ceilCap, desiredY));
+  let effDist = cameraDist;
+  if (cameraWalls.length) {
+    _camRayOrigin.set(lookX, lookY, lookZ);
+    _camRayDir.set(desiredX - lookX, rayY - lookY, desiredZ - lookZ);
+    const fullLen = _camRayDir.length() || 1e-3;
+    _camRayDir.multiplyScalar(1 / fullLen);
+    _camRay.set(_camRayOrigin, _camRayDir);
+    _camRay.near = 0.2;
+    _camRay.far = fullLen;
+    const hits = _camRay.intersectObjects(visibleCameraWalls(), false);
+    if (hits.length) {
+      // Pull the camera to just inside the nearest wall. Convert the hit
+      // distance along the ray back into an orbit distance (the ray's
+      // full length corresponds to the full cameraDist).
+      const hitDist = Math.max(0, hits[0].distance - 0.35);
+      // A wall may pull the camera closer than the zoom minimum: with the
+      // player backed against a wall (Marcus stands 1.3 m from the IT
+      // room's front wall) a 2.5 m floor put the camera behind it.
+      effDist = Math.max(CAM_WALL_MIN, cameraDist * (hitDist / fullLen));
+    }
+  }
+
+  // Snap IN instantly (so we never render a frame with the camera behind
+  // a wall), ease OUT smoothly when the wall clears.
+  if (effDist < _camSmoothDist) _camSmoothDist = effDist;
+  else _camSmoothDist += (effDist - _camSmoothDist) * (1 - Math.exp(-dt * 5));
+
+  // Orbit: horizontal distance shrinks with pitch (the camera arcs over
+  // the target instead of just sliding up). cos(pitch) only — sin(pitch)
+  // alone would let the camera "fall" inside the target at high pitch.
+  const horizDist = _camSmoothDist * pitchCos;
+  const targetCamX = lookX - Math.sin(cameraYaw) * horizDist;
+  const targetCamZ = lookZ - Math.cos(cameraYaw) * horizDist;
+  // Light position lerp for smooth following; the distance smoothing
+  // above already handles the snap-in, so this can stay gentle.
+  const camLerp = 1 - Math.exp(-dt * 10);
+  camera.position.x += (targetCamX - camera.position.x) * camLerp;
+  camera.position.z += (targetCamZ - camera.position.z) * camLerp;
+  // Camera height = floor baseline + camH (constant ride height when
+  // pitch=0) + pitched vertical offset + a small jump bob. Held at the
+  // current floor's baseline so it doesn't leak across floors.
+  const rawCamY = floorY + camH + _camSmoothDist * pitchSin
+    + Math.max(0, player.position.y - floorY) * 0.3;
+  // Ceiling clamp: the room ceilings are single-sided planes (normal
+  // points DOWN into the room), so the moment the camera rises above one
+  // it sees the invisible backface and the sky shows through. camH alone
+  // (4.2) already exceeds the 3.8 m interior ceilings, and the wall
+  // occlusion only shrinks the orbit distance, never this vertical
+  // offset — so probe straight up from the player and cap the camera
+  // just below whatever ceiling is overhead. Open exterior (no hit) and
+  // the 12 m atrium are handled automatically (their ceiling, if any,
+  // is far above), so this only bites in the low-ceilinged rooms.
+  // Clamp so extreme pitches don't push the camera below the floor or
+  // above the local ceiling.
+  camera.position.y = Math.max(floorY + 0.4, Math.min(ceilCap, rawCamY));
+  // The easing cuts the corner of the orbit: in a fast turn the camera went
+  // through a wall's end for a frame or two (floor 2, out of the elevator,
+  // playtest 2026-12-23). While it lags, look from the player to where it IS.
+  if (cameraWalls.length && Math.hypot(targetCamX - camera.position.x, targetCamZ - camera.position.z) > 0.12) {
+    _camRayOrigin.set(lookX, lookY, lookZ);
+    _camRayDir.subVectors(camera.position, _camRayOrigin);
+    const len = _camRayDir.length() || 1e-3;
+    _camRay.set(_camRayOrigin, _camRayDir.multiplyScalar(1 / len));
+    _camRay.near = 0.2;
+    _camRay.far = len + 0.25;
+    const hit = _camRay.intersectObjects(visibleCameraWalls(), false)[0];
+    if (hit) camera.position.copy(_camRayOrigin).addScaledVector(_camRayDir, Math.max(0.6, hit.distance - 0.35));
+  }
+  camera.lookAt(lookX, player.position.y + (currentFloor === FLOOR_M_INDEX ? 1.3 : 1.0), lookZ);
+}
+// Where the follow camera belongs when a conversation ends: behind the player, who
+// faces the person they talked to. The view from before stays when it is close to
+// that; a wall right behind turns it as far as it needs to.
+function viewAfterTalk() {
+  const who = dlgCam?.speaker;
+  if (!who || !player || !camera) return null;
+  const dx = who.position.x - player.position.x, dz = who.position.z - player.position.z;
+  const behind = Math.hypot(dx, dz) < 4.5 ? Math.atan2(dx, dz) : player.rotation.y, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const was = wrap(cameraYaw - behind), walls = visibleCameraWalls(), y = player.position.y + 1.2;
+  let best = null;
+  for (const off of [...(Math.abs(was) < 0.6 ? [was] : []), 0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, ...(camera.aspect < 0.8 ? [] : [1.3, -1.3])]) {
+    const yaw = behind + off;
+    // Three rays: one alone slips through a door, and the view was from the corridor.
+    let room = cameraDist;
+    for (const side of walls.length ? [0, 0.25, -0.25] : []) {
+      _camRay.set(_camRayOrigin.set(player.position.x, y, player.position.z), _camRayDir.set(-Math.sin(yaw + side), 0.35, -Math.cos(yaw + side)).normalize());
+      _camRay.near = 0.2; _camRay.far = cameraDist;
+      room = Math.min(room, _camRay.intersectObjects(walls, false)[0]?.distance ?? cameraDist);
+    }
+    if (room >= cameraDist * 0.7) { best = { yaw }; break; }
+    const good = room - Math.abs(off) * 1.8;
+    if (!best || good > best.good) best = { yaw, good };
+  }
+  cameraYaw = wrap(best.yaw);
+  const p = camera.position.clone(), q = camera.quaternion.clone();
+  followCamera(Infinity);
+  const pose = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: 60 };
+  camera.position.copy(p); camera.quaternion.copy(q);
+  return pose;
+}
+// Is (x, z) in the same room as the player? The lobby's doors stand open.
+function inPlayersRoom(x, z) {
+  if (currentFloor !== 1) return true;
+  const lobby = (a, b) => Math.abs(a) < 10.6 && Math.abs(b) < 10.6, p = player.position;
+  if (lobby(p.x, p.z) !== lobby(x, z)) return false;
+  return lobby(x, z) || zoneIndexAt(z, x) === zoneIndexAt(p.z, p.x);
+}
+// The promotion: a slow swing in front of the player, from a side that is free
+// (the full circle went through the garden door and filmed the outside wall).
+let _promo = null;
+const _promoAt = new THREE.Vector3(), _promoTo = new THREE.Vector3(), _promoM = new THREE.Matrix4(), _promoQ = new THREE.Quaternion();
+function promotionCamera(dt) {
+  if (!_promo) {
+    if (dlgCam?.busy) dlgCam.cancel();
+    const arc = dlgCam?.openArc(player, player.rotation.y, inPlayersRoom);
+    if (!arc) return;
+    const off = [_objRing, _ring2].filter(o => o?.visible);
+    for (const o of off) o.visible = false;
+    _promo = { ...arc, t: 0, p: camera.position.clone(), q: camera.quaternion.clone(), off };
+  }
+  // Less motion: one still picture from the same place.
+  const calm = reducedMotion();
+  const s = _promo, e0 = calm ? 1 : Math.min(1, (s.t += dt) / 1.1), e = e0 * e0 * (3 - 2 * e0), a = s.yaw + (calm ? 0 : Math.sin(s.t * 0.55) * s.half), y = floorBaseY(currentFloor);
+  _promoAt.set(player.position.x + Math.sin(a) * s.r, y + s.h, player.position.z + Math.cos(a) * s.r);
+  _promoQ.setFromRotationMatrix(_promoM.lookAt(_promoAt, _promoTo.set(player.position.x, y + 1.05, player.position.z), camera.up));
+  camera.position.lerpVectors(s.p, _promoAt, e);
+  camera.quaternion.slerpQuaternions(s.q, _promoQ, e);
+}
+function endPromotionCamera() {
+  if (!_promo) return;
+  for (const o of _promo.off) o.visible = true;
+  _promo = null;
+}
+function tickGroundShade(dt) {
+  if (groundShade?.scene !== scene) groundShade = new ContactShadows(scene);
+  groundShade.update(dt, { boxes: colliders, stamp: _collidersVersion, floor: currentFloor, baseY: floorBaseY(currentFloor), people: [player, ...npcMeshes, ...(liveAgents?.ambient || []).map((a) => a.mesh)] });
+}
+
 const _playerHeadPos = new THREE.Vector3(), _npcHeadPos = new THREE.Vector3();
 function update(dt) {
   // Dance animation
   if (performance.now() < danceUntil) {
     if (dlgCam?.busy) dlgCam.cancel();
-    if (reducedMotion()) {           // no dance, and the camera stays where it is
+    if (reducedMotion()) {           // no dance, and a still camera
       player.userData.gltfChar?.setMotion?.('idle'); player.userData.gltfChar?.update?.(dt);
+      stage?.tick(dt); promotionCamera(dt); tickGroundShade(dt);
       return;
     }
     applyDance(performance.now() * 0.001);
-    // camera circle around dancing player
-    const angle = (performance.now() * 0.001) * 1.2;
-    // Stay on this floor, under its ceiling and inside the room.
-    const baseY = floorBaseY(currentFloor);
-    _camRayOrigin.set(player.position.x, baseY + 1.4, player.position.z);
-    _camRayDir.set(Math.sin(angle) * 6, 1.6, Math.cos(angle) * 6);
-    const full = _camRayDir.length();
-    _camRayDir.normalize();
-    _camRay.set(_camRayOrigin, _camRayDir);
-    _camRay.far = full;
-    const wallHit = _camRay.intersectObjects(visibleCameraWalls(), false)[0];
-    const camDist = wallHit ? Math.max(1.2, wallHit.distance - 0.3) : full;
-    camera.position.copy(_camRayOrigin).addScaledVector(_camRayDir, camDist);
-    camera.lookAt(player.position.x, baseY + 1.0, player.position.z);
+    promotionCamera(dt);
+    stage?.tick(dt); tickGroundShade(dt);
     return;
   }
 
@@ -7715,14 +7974,18 @@ function update(dt) {
     }
     if (dlgCam?.speaker) turnTo(player, dlgCam.speaker.position, dt);
     dlgCam?.tick(dt);
-    // People keep breathing behind a conversation, the welcome card or a lesson.
-    if (!ceremony?.isActive?.() || ceremony.inFinale()) stage?.tick(dt);
+    // People keep breathing behind a conversation, the welcome card or a lesson, and
+    // whoever was walking comes to a stand.
+    stage?.tick(dt);
+    if (ceremony?.isActive?.() && !ceremony.inFinale()) promotionCamera(dt);
+    tickGroundShade(dt);   // the picture may show somebody who has just been moved
     ceremony?.tickFinale?.(dt);
     // The player is locked during this beat, so it never showed from below.
     if (performance.now() < curtainUntil) lookAtElevator(dt);
     return;
   }
 
+  endPromotionCamera();
   dlgCam?.before();   // on the way back from a conversation: the follow camera carries on from its own place
 
   // Edit-mode fly: Space ascends, C descends. Gravity + ground-snap
@@ -7993,119 +8256,11 @@ function update(dt) {
   // Camera position = player.pos − camFwd * camDist
   //   camFwd = (sin(yaw), 0, cos(yaw))
   tickView(dt, len > 0.05);
-  const camH = 4.2;
-  const pitchCos = Math.cos(cameraPitch);
-  const pitchSin = Math.sin(cameraPitch);
-  const floorY = floorBaseY(currentFloor);
-
-  // The look target — the point the camera frames (the character's upper
-  // body). The occlusion ray starts HERE, not at camera height.
-  const lookX = player.position.x;
-  const lookY = player.position.y + 1.2;
-  const lookZ = player.position.z;
-
-  // Where the camera WANTS to sit at the full requested distance (the
-  // complete 3D orbit position, accounting for pitch). The previous
-  // occlusion ray was horizontal at a fixed 4.2 m height — but the walls
-  // are only 3.8 m tall, so that ray sailed clean over every wall top and
-  // never registered a hit, letting the camera punch straight through.
-  // Casting from the look target toward this true camera position hits
-  // walls at the correct height at any pitch.
-  const horizFull = cameraDist * pitchCos;
-  const desiredX = lookX - Math.sin(cameraYaw) * horizFull;
-  const desiredZ = lookZ - Math.cos(cameraYaw) * horizFull;
-  const desiredY = floorY + camH + cameraDist * pitchSin
-    + Math.max(0, player.position.y - floorY) * 0.3;
-
-  let ceilCap = floorY + 14;
-  if (cameraWalls.length) {
-    _camRayOrigin.set(player.position.x, player.position.y + 1.0, player.position.z);
-    _camRayDir.set(0, 1, 0);
-    _camRay.set(_camRayOrigin, _camRayDir);
-    _camRay.near = 0.2;
-    _camRay.far = 30;
-    const upHits = _camRay.intersectObjects(visibleCameraWalls(), false);
-    if (upHits.length) ceilCap = Math.min(ceilCap, upHits[0].point.y - 0.4);
-  }
-  // Wall-occlusion clamp. Aim at the height the camera will REALLY sit
-  // (capped under the ceiling): aiming at the uncapped 4.2 m+ spot let the
-  // ray clear a 3.8 m wall right behind the player (the IT room's front
-  // wall, ch01 replay 2026-12-21), then the cap lowered the camera behind it.
-  const rayY = Math.max(floorY + 0.4, Math.min(ceilCap, desiredY));
-  let effDist = cameraDist;
-  if (cameraWalls.length) {
-    _camRayOrigin.set(lookX, lookY, lookZ);
-    _camRayDir.set(desiredX - lookX, rayY - lookY, desiredZ - lookZ);
-    const fullLen = _camRayDir.length() || 1e-3;
-    _camRayDir.multiplyScalar(1 / fullLen);
-    _camRay.set(_camRayOrigin, _camRayDir);
-    _camRay.near = 0.2;
-    _camRay.far = fullLen;
-    const hits = _camRay.intersectObjects(visibleCameraWalls(), false);
-    if (hits.length) {
-      // Pull the camera to just inside the nearest wall. Convert the hit
-      // distance along the ray back into an orbit distance (the ray's
-      // full length corresponds to the full cameraDist).
-      const hitDist = Math.max(0, hits[0].distance - 0.35);
-      // A wall may pull the camera closer than the zoom minimum: with the
-      // player backed against a wall (Marcus stands 1.3 m from the IT
-      // room's front wall) a 2.5 m floor put the camera behind it.
-      effDist = Math.max(CAM_WALL_MIN, cameraDist * (hitDist / fullLen));
-    }
-  }
-
-  // Snap IN instantly (so we never render a frame with the camera behind
-  // a wall), ease OUT smoothly when the wall clears.
-  if (effDist < _camSmoothDist) _camSmoothDist = effDist;
-  else _camSmoothDist += (effDist - _camSmoothDist) * (1 - Math.exp(-dt * 5));
-
-  // Orbit: horizontal distance shrinks with pitch (the camera arcs over
-  // the target instead of just sliding up). cos(pitch) only — sin(pitch)
-  // alone would let the camera "fall" inside the target at high pitch.
-  const horizDist = _camSmoothDist * pitchCos;
-  const targetCamX = lookX - Math.sin(cameraYaw) * horizDist;
-  const targetCamZ = lookZ - Math.cos(cameraYaw) * horizDist;
-  // Light position lerp for smooth following; the distance smoothing
-  // above already handles the snap-in, so this can stay gentle.
-  const camLerp = 1 - Math.exp(-dt * 10);
-  camera.position.x += (targetCamX - camera.position.x) * camLerp;
-  camera.position.z += (targetCamZ - camera.position.z) * camLerp;
-  // Camera height = floor baseline + camH (constant ride height when
-  // pitch=0) + pitched vertical offset + a small jump bob. Held at the
-  // current floor's baseline so it doesn't leak across floors.
-  const rawCamY = floorY + camH + _camSmoothDist * pitchSin
-    + Math.max(0, player.position.y - floorY) * 0.3;
-  // Ceiling clamp: the room ceilings are single-sided planes (normal
-  // points DOWN into the room), so the moment the camera rises above one
-  // it sees the invisible backface and the sky shows through. camH alone
-  // (4.2) already exceeds the 3.8 m interior ceilings, and the wall
-  // occlusion only shrinks the orbit distance, never this vertical
-  // offset — so probe straight up from the player and cap the camera
-  // just below whatever ceiling is overhead. Open exterior (no hit) and
-  // the 12 m atrium are handled automatically (their ceiling, if any,
-  // is far above), so this only bites in the low-ceilinged rooms.
-  // Clamp so extreme pitches don't push the camera below the floor or
-  // above the local ceiling.
-  camera.position.y = Math.max(floorY + 0.4, Math.min(ceilCap, rawCamY));
-  // The easing cuts the corner of the orbit: in a fast turn the camera went
-  // through a wall's end for a frame or two (floor 2, out of the elevator,
-  // playtest 2026-12-23). While it lags, look from the player to where it IS.
-  if (cameraWalls.length && Math.hypot(targetCamX - camera.position.x, targetCamZ - camera.position.z) > 0.12) {
-    _camRayOrigin.set(lookX, lookY, lookZ);
-    _camRayDir.subVectors(camera.position, _camRayOrigin);
-    const len = _camRayDir.length() || 1e-3;
-    _camRay.set(_camRayOrigin, _camRayDir.multiplyScalar(1 / len));
-    _camRay.near = 0.2;
-    _camRay.far = len + 0.25;
-    const hit = _camRay.intersectObjects(visibleCameraWalls(), false)[0];
-    if (hit) camera.position.copy(_camRayOrigin).addScaledVector(_camRayDir, Math.max(0.6, hit.distance - 0.35));
-  }
-  camera.lookAt(lookX, player.position.y + 1.0, lookZ);
+  followCamera(dt);
   dlgCam?.after(dt, true);
   fadeColumns(camera, player, currentFloor, dt);
   fadeSigns(camera, player, currentFloor, dt);
-  if (groundShade?.scene !== scene) groundShade = new ContactShadows(scene);
-  groundShade.update(dt, { boxes: colliders, stamp: _collidersVersion, floor: currentFloor, baseY: floorBaseY(currentFloor), people: [player, ...npcMeshes, ...(liveAgents?.ambient || []).map((a) => a.mesh)] });
+  tickGroundShade(dt);
 
   // Animate doors live: color tint, label, AND the hinge swing toward
   // its target rotation (0 = closed, openRot = swung open).
@@ -8225,6 +8380,7 @@ function update(dt) {
       updateNormalcyMeter(_tier);
       explainHudOnce();
       tickReadableNotes();   // hide-until-unlocked + fire unlock hints
+      tickHelp();
       checkLevelUp();
       playerDesk?.sync();
       garden?.syncExtras?.();
@@ -8396,13 +8552,7 @@ function update(dt) {
         // A pending scripted scene's label wins (TWIST1-01: "Talk — Ines
         // has been counting"), then the story override channel
         // (data/story_lines.js), then the default talk prompt.
-        const pendingScene = pendingSceneFor(npc);
-        const scenePrompt = pendingScene ? window.STORY_SCENES?.[pendingScene]?.promptLabel : null;
-        const storyPrompt = storyLinesFor(npc.id)?.promptLabel;
-        const own = (typeof scenePrompt === 'string' && scenePrompt)
-          || (typeof storyPrompt === 'string' && storyPrompt)
-          || `Talk to ${firstName(npc.name)}`;
-        showPrompt(/press E/i.test(own) ? own : `${own.replace(/^Talk — /, '')}: press E`);
+        showPrompt(npcPrompt(npc));
       } else if (nearestKind === 'object') {
         const it = nearest.userData._interactable;
         showPrompt(it.getPromptText());
@@ -8414,7 +8564,7 @@ function update(dt) {
       // Same object, new state (the bench moves on to the next lesson).
       const t = nearest.userData._interactable.getPromptText();
       if (t) showPrompt(t);
-    }
+    } else if (nearestKind === 'npc') showPrompt(npcPrompt(nearest.userData.npc));   // their scene is over, or a new one waits
   } else if (interactionTarget) {
     interactionTarget = null;
     promptEl.classList.remove('visible');
@@ -8602,9 +8752,11 @@ function startRigs() {
   const ids = [];
   try { ids.push(currentPlayerRig()); } catch {}
   const saved = readPlayPos(), at = saved || LOBBY_SPAWN, floor = saved?.floor || 1;
+  const awaited = awaitedNpcIds();
   try {
     const goal = getObjectiveRef();
-    if (goal && (floorForChapterId(goal.chapterId) || 1) === floor) ids.push(resolveAssetForCharacter(npcForStep(goal)?.id, getAssetLoader()));
+    if (goal && (floorForChapterId(goal.chapterId) || 1) === floor) ids.push(rigOf(npcForStep(goal)));
+    for (const n of NPCS) if (awaited.includes(n.id) && floorForNpcDef(n) === floor) ids.push(rigOf(n));
   } catch {}
   const near = isLowGraphics() ? 4 : 7;   // a phone starts with fewer people around
   const yaw = saved ? (saved.rot ?? Math.PI) : LOBBY_SPAWN.yaw;
@@ -8612,7 +8764,7 @@ function startRigs() {
     if (floorForNpcDef(n) !== 1 || (n.epilogueOnly && !storyEnded())) continue;
     const dx = n.pos[0] - at.x, dz = n.pos[1] - at.z;
     const ahead = dx * Math.sin(yaw) + dz * Math.cos(yaw) > -1.5;   // whoever stands behind the camera can follow
-    if (ahead && Math.hypot(dx, dz) < near) ids.push(resolveAssetForCharacter(n.id, getAssetLoader()));
+    if (ahead && Math.hypot(dx, dz) < near) ids.push(rigOf(n));
   }
   return [...new Set(ids.filter(Boolean))];
 }
@@ -8797,8 +8949,22 @@ const _prefetched = new Set();
 // The player can leave while the office is still loading: a start() whose number
 // is no longer the current one stops at its next step.
 let _startNo = 0;
-export async function start(host) {
+// One office at a time: { host, promise } from start() to stop(). The same host again
+// joins the first call; another host closes the first office completely, or its keys
+// and its loading screen would stay behind (beta W40, W41).
+let _office = null;
+export function start(host) {
+  if (_office?.host === host) return _office.promise;
+  if (_office) stop();
   const no = ++_startNo, left = () => no !== _startNo;
+  const overlay = createLoadingOverlay();
+  const office = _office = { host, promise: null };
+  office.promise = openOffice(host, left, overlay)
+    .catch((e) => { if (left()) return; stop(); throw e; })   // app.js offers "Try again"
+    .finally(() => { overlay.hide(); if (_startOverlay === overlay) _startOverlay = null; });
+  return office.promise;
+}
+async function openOffice(host, left, overlay) {
   container = host;
   promptEl = document.getElementById('play-prompt');
   dialogueEl = document.getElementById('play-dialogue');
@@ -8814,17 +8980,11 @@ export async function start(host) {
     if (why) console.info('[play] starting in low graphics mode —', why);
   } catch {}
   setupRenderer();
-  const overlay = createLoadingOverlay();
   overlay.show('Loading the reception');
   overlay.offerExit(() => window.App?.navigate('dashboard'));
   _startOverlay = overlay;
-  try { await loadStart(overlay, left); }
-  catch (e) {
-    overlay.hide();
-    if (left()) return;
-    throw e;
-  }
-  if (left()) { overlay.hide(); return; }
+  await loadStart(overlay, left);
+  if (left()) return;
   const rest = pacer(left);
   buildPlayer();
   if (!await rest()) return;
@@ -8968,7 +9128,7 @@ export async function start(host) {
     people: () => npcMeshes.filter(m => (m.userData.floor || 1) === currentFloor && m.visible),
     walls: () => _filteredCameraWalls().filter(w => w.visible),
     dialogue: () => dialogueEl, view: () => container, calm: reducedMotion,
-    clutter: () => [_objRing],   // the marker on whoever is next: a beam through their face
+    clutter: () => [_objRing, _ring2],   // the marker on whoever is next: a beam through their face
   });
   stage = createStage({
     player: () => player, camera: () => camera, agents: () => liveAgents,
@@ -8995,7 +9155,7 @@ export async function start(host) {
     startTypewriter,
     skipTypewriter,
     playUi,
-    setInputLocked: (v) => { inputLocked = !!v; if (!v) { stage?.end(); dlgCam?.release(); } },
+    setInputLocked: (v) => { inputLocked = !!v; if (!v) { stage?.end(); dlgCam?.release(viewAfterTalk()); } },
     // PORT-01: the picture of a beat's speaker, matched by NPC name ('You' is
     // the player). Without one the beat's emoji stays.
     showPortrait: (el, sp) => {
@@ -9055,16 +9215,16 @@ export async function start(host) {
     // TWIST 2 (TWIST2-01): "Mm. Open the file." — the annotated
     // client-profiles.md slides over the dialogue card. The delay lets
     // the line land first; the doc viewer never touches scene state.
-    twist2_ledger: () => {
+    // A beat's `first`: the scene waits until the page is closed.
+    twist2_ledger: () => new Promise((read) => {
       setTimeout(() => {   // the player has just pressed "Open client-profiles.md"
         const doc = window.STORY_DOCS?.client_profiles;
-        if (doc) {
-          openDocument({ title: doc.title, body: doc.body || '' });
-          Story.markCollectibleRead?.('client_profiles');
-          recordDoc('client_profiles');
-        }
+        if (!doc || !isSceneActive()) { read(); return; }
+        openDocument({ title: doc.title, body: doc.body || '', onClose: read });
+        Story.markCollectibleRead?.('client_profiles');
+        recordDoc('client_profiles');
       }, 150);
-    },
+    }),
   });
   // Re-apply floor visibility now that NPCs (incl. liveAgents extras)
   // have been added to the scene — buildWorld's initial pass ran before
@@ -9190,7 +9350,8 @@ export async function start(host) {
   overlay.hide();
   _startOverlay = null;
   // After a reload: the lesson, test or station that was open.
-  if (!inputLocked && !restoreLessonOverlay()) stations?.resume();
+  try { if (!inputLocked && !restoreLessonOverlay()) stations?.resume(); }
+  catch (e) { console.error('[play] what was open could not be reopened:', e); }   // the office itself runs
 }
 
 // While the office is open this tab remembers it, so a reload comes back to it
@@ -9214,13 +9375,17 @@ function stageMark(name) {
 function showCelebrationToast(chapterId) {
   const list = window.CURRICULUM || [], i = indexForChapterId(chapterId);
   if (!container || i < 0) return;
-  const next = list[i + 1];
-  let text = `“${list[i].title}” passed.`;
+  // The optional chapter is never "the next one": the main path goes round it.
+  const side = list[i].sideQuest ? null : list[i + 1]?.sideQuest ? list[i + 1] : null;
+  const next = list[i].sideQuest ? null : side ? list[i + 2] : list[i + 1];
+  let text = `${list[i].sideQuest ? `${sideName(chapterId)}, ` : ''}“${list[i].title}”${list[i].sideQuest ? ',' : ''} passed.`;
   if (next) {
+    const n = list.indexOf(next);
     const from = floorForChapterId(chapterId), to = floorForChapterId(next.id);
-    text += ` Chapter ${i + 2}, “${next.title}”, is open`
+    text += ` Chapter ${n + 1}${side ? '' : `, “${next.title}”,`} is open`
       + (next.id === CAPSTONE_ID ? ' at the Product Lab bench on floor 1.' : to !== from ? `: the elevator now goes to floor ${to}.`
-        : i + 1 < 4 ? ` in the ${['', 'Knowledge Library', 'File Workshop', ZONE_THEMES[3]?.title || 'next room'][i + 1]}.` : ` by the CH${String(i + 2).padStart(2, '0')} sign.`);
+        : n < 4 ? ` in the ${['', 'Knowledge Library', 'File Workshop', ZONE_THEMES[3]?.title || 'next room'][n]}.` : ` by the CH${String(n + 1).padStart(2, '0')} sign.`);
+    if (side) text += ` ${sideName(side.id)} is open too, by the CH${String(i + 2).padStart(2, '0')} sign: you can skip it.`;
   }
   showHintToast(`✅ ${text}`);
 }
@@ -9237,6 +9402,8 @@ function wireElevatorModal() {
   if (cancelBtn) cancelBtn.addEventListener('click', closeElevatorModal);
 }
 
+// Floor M: once the last chapter is passed and Marcus has had his word at the door.
+const floorMOpen = () => isTestDone('ch17-test') && Story.sceneSeen('marcusDoor');
 function openElevatorModal() {
   const modal = document.getElementById('play-elevator-modal');
   if (!modal) return;
@@ -9245,7 +9412,7 @@ function openElevatorModal() {
   const cap = document.getElementById('elev-badge-cap');
   if (cap) cap.textContent = String(badge);
   const capLine = cap?.closest('.elev-badge-line');
-  if (capLine) capLine.innerHTML = badge > 1 ? `Your badge opens floors 1 to <span id="elev-badge-cap">${badge}</span>` : 'Your badge opens floor <span id="elev-badge-cap">1</span>';
+  if (capLine) capLine.innerHTML = badge > 1 ? `Your badge opens floors 1 to <span id="elev-badge-cap">${badge}</span>${floorMOpen() ? ', and M' : ''}` : 'Your badge opens floor <span id="elev-badge-cap">1</span>';
   const list = document.getElementById('elev-floors');
   if (list) {
     list.innerHTML = '';
@@ -9269,12 +9436,11 @@ function openElevatorModal() {
       }
       list.appendChild(btn);
     }
-    // FIN-01 — the blank slot below F1. Present (unlabeled, disabled)
-    // from day one; lights up as 'M' once the capstone is passed AND
-    // Marcus has had his word at the door. Story-gated, not badge-gated.
-    const mUnlocked = isTestDone('ch17-test') && Story.sceneSeen('marcusDoor');
+    // FIN-01: the slot below F1. No row until there is something to say about it:
+    // Marcus mentions it after the optional chapter, and it lights up as 'M'
+    // (floorMOpen). Story-gated, not badge-gated.
     const mBtn = document.createElement('button');
-    if (mUnlocked) {
+    if (floorMOpen()) {
       const here = currentFloor === FLOOR_M_INDEX;
       mBtn.className = 'elev-floor-btn elev-floor-m' + (here ? ' current' : '');
       mBtn.textContent = `M${here ? '  (here)' : ''}`;
@@ -9282,11 +9448,10 @@ function openElevatorModal() {
       else mBtn.addEventListener('click', () => requestFloorChange(FLOOR_M_INDEX));
     } else {
       mBtn.className = 'elev-floor-btn elev-floor-blank';
-      mBtn.textContent = '·';
-      mBtn.setAttribute('aria-label', 'A button with nothing written on it. It does not work.');
+      mBtn.textContent = 'No name, not lit yet';
       mBtn.disabled = true;
     }
-    list.appendChild(mBtn);
+    if (floorMOpen() || Story.sceneSeen('beat16')) list.appendChild(mBtn);
   }
   modal.classList.add('visible');
   inputLocked = true;
@@ -9308,6 +9473,7 @@ async function requestFloorChange(targetFloor) {
   if (targetFloor === currentFloor) { closeElevatorModal(); return; }
   closeElevatorModal();
   inputLocked = true;
+  dropPrompt();
   // TWIST2-01: the first Floor-4 ride after the truth (T5+) gets a
   // clearance chime — the building acknowledging the new tier. One-shot
   // via a persisted Story flag, marked up front like CURTAIN-01.
@@ -9394,13 +9560,10 @@ function spawnPlayerOnFloor(f) {
   player.userData.velocityY = 0;
   player.userData.grounded = true;
   player.rotation.y = eyaw;
-  cameraYaw = eyaw;
-  if (camera) {
-    const camDist = cameraDist;
-    camera.position.x = player.position.x - Math.sin(cameraYaw) * camDist;
-    camera.position.z = player.position.z - Math.cos(cameraYaw) * camDist;
-    camera.position.y = floorBaseY(f) + 4.2;
-  }
+  // Floor M: a little from the side, so that the player's back does not hide Maya.
+  cameraYaw = eyaw + (f === FLOOR_M_INDEX ? (camera?.aspect < 0.8 ? 0.17 : 0.3) : 0);
+  if (f === FLOOR_M_INDEX) cameraPitch = 0;
+  if (camera) followCamera(Infinity);
 }
 
 function updateBadgeHud() {
@@ -9409,12 +9572,13 @@ function updateBadgeHud() {
   const top = progress.badgeFloor || 1, el = document.querySelector('#play-badge-hud .badge-label');
   if (!el) return;
   // On a small screen only the numbers show: "1–3".
-  el.innerHTML = top > 1 ? `<span class="hud-word">Floors </span>1<span class="hud-word"> to </span><span class="hud-dash">–</span>${top}` : '<span class="hud-word">Floor </span>1';
-  el.parentElement.setAttribute('aria-label', top > 1 ? `Floors 1 to ${top}` : 'Floor 1');
+  const m = floorMOpen();
+  el.innerHTML = top > 1 ? `<span class="hud-word">Floors </span>1<span class="hud-word"> to </span><span class="hud-dash">–</span>${top}${m ? '<span class="hud-word">, and M</span><span class="hud-dash">, M</span>' : ''}` : '<span class="hud-word">Floor </span>1';
+  el.parentElement.setAttribute('aria-label', top > 1 ? `Floors 1 to ${top}${m ? ', and M' : ''}` : 'Floor 1');
 }
 
 export function stop() {
-  _startNo++;
+  _startNo++; _office = null;
   _startOverlay?.hide(); _startOverlay = null;
   walker?.dispose(); walker = null;
   _settingsWatch?.disconnect(); _settingsWatch = null; _settingsHeld = false; _heldBefore = null;
@@ -9491,6 +9655,7 @@ export function stop() {
   _envTexture = null;
   renderer = null; scene = null; camera = null;
   _ring2 = null; _calls = []; _callsAt = 0; _saidCall = '';
+  _promo = null;
   _objRing = null; // disposed with the scene above; rebuilt on next start()
   clearInteractables();
   interactObjects = [];

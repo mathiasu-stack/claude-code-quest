@@ -192,6 +192,8 @@ export class CeremonyManager {
     if (this.active) return;
     this.active = true;
     this.t0 = performance.now();
+    // This IS the promotion to the last title: without the note a second, ordinary one followed it.
+    try { localStorage.setItem(LAST_TITLE_KEY, CAPSTONE_TITLE); } catch {}
     this.finale = new Finale({
       ...stage,
       fanfare: () => { try { this.api.audio.playFanfare(); setTimeout(() => this.api.audio.playCheer(8), 600); } catch {} },
@@ -219,7 +221,9 @@ export class CeremonyManager {
     window.removeEventListener('keydown', this.onSkip, true);
     window.removeEventListener('pointerdown', this.onSkip, true);
     this.api.setDanceUntil(0);
-    document.querySelector('.play-promotion-toast .prom-skip')?.remove();
+    // The banner goes with it: it used to stay over the conversation that comes next.
+    const banner = document.querySelector('.play-promotion-toast');
+    if (banner) { banner.classList.remove('visible'); setTimeout(() => banner.remove(), 260); }
     this.active = false;
     this.api.setInputLocked(false);
     if (this.spotlight) {

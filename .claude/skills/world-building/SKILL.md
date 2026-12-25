@@ -59,4 +59,7 @@ The full list and current licences: `D:\AI\tools\CHARACTER-PIPELINE.md`.
   (`scripts/audit/world.mjs --floor N --selftest`, about a minute per floor in headless Chrome). It measures the
   built scene: floating props, colliders wider than their furniture, NPCs inside furniture or out of reach.
 - Look at it in the game, desktop and low graphics.
+- Cameras (`play/ui/dialogueCamera.js`, `promotionCamera` and `followCamera` in `play/play.js`): after moving
+  furniture near people, look at a conversation, a promotion beside a wall and the ending, with Reduce motion too.
+  Every stand-in in the ending (`fin-*`) needs a row in `play/characters/npcCasting.js`, or a stranger speaks.
 - Commit only through the **release** skill.

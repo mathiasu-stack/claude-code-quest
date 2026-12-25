@@ -40,6 +40,7 @@ export const NPC_CASTING = {
   'fin-maya':  { gltfAssetId: 'maya',            fallbackAssetId: 'western_female' },
   'fin-elena': { gltfAssetId: 'elena',           fallbackAssetId: 'western_female' },
   'fin-rena':  { gltfAssetId: 'rena',            fallbackAssetId: 'western_female' },
+  'fin-engelhardt': { gltfAssetId: 'priya_engelhardt', fallbackAssetId: 'western_female' },
 };
 
 // Auto-generated chapter NPCs (ch03..ch16) — round-robin through the

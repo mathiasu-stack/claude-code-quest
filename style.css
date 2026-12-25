@@ -2474,6 +2474,7 @@ html.reduce-motion .dlg-bust.ready { animation: none; }
   word-break: break-word;
 }
 .doc-viewer-hint {
+  width: 100%; min-height: 44px; background: none; border: 0; font: inherit; cursor: pointer;   /* a button */
   padding: 8px 16px;
   font-size: 11px;
   color: #5c7894;

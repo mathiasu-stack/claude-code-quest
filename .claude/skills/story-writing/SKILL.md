@@ -16,6 +16,7 @@ description: Write or change Claude Code Quest's story, quests, NPC dialogue, am
 | Inspectable prop texts by tier | `data/story_docs.js`, shown by `play/story/docViewer.js` |
 | Story tier / flags | `play/story/storyState.js` |
 | Base NPC roster (name, role, intro, nextHint) | `NPCS` in `play/play.js` |
+| Hands-on stations: their case (`play/world/stationJobs.js`) and what the room shows of it (`stationRigs*.js`): change both. Same skill as the practice named in `from`, never its sentences | checked by `node scripts/audit/stations.mjs` |
 | Lessons and tests (teaching content, not story) | `data/curriculum*.js` — see `CLAUDE.md` |
 
 ## How to add to it

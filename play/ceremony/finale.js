@@ -81,7 +81,12 @@ export class Finale {
     };
     const front = SPEAKERS.filter((id) => api.find(id)), back = CROWD.filter((id) => api.find(id)).slice(0, api.low ? 5 : 8);
     front.forEach((id, i) => put(id, (i - (front.length - 1) / 2) * STEP, R1));
-    back.forEach((id, i) => put(id, (i - (back.length - 1) / 2) * STEP, R2));
+    // The second row a step nearer or farther where something stands in its place (the water cooler).
+    const room = (x, z) => Math.min(9, ...api.boxes().map((b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ))));
+    back.forEach((id, i) => {
+      const a = (i - (back.length - 1) / 2) * STEP;
+      put(id, a, [R2, R2 - 0.35, R2 + 0.4, R2 - 0.6, R2 + 0.8].find((r) => room(...S.pt(Math.cos(a) * r, Math.sin(a) * r)) > 0.4) || R2);
+    });
     // Anyone else standing where the scene plays steps out of it.
     for (const m of api.npcs()) if (!this.moved.some((q) => q.m === m) && m.visible && Math.hypot(m.position.x - S.x, m.position.z - S.z) < 6.5) {
       this.moved.push({ m, p: m.position.clone(), ry: m.rotation.y, vis: true }); m.visible = false;

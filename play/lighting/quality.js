@@ -82,10 +82,13 @@ export const shadowsFrozen = () => !isMobile() && autoStage() >= 2;
 
 const TOUCH_RATIOS = [2, 1.6, 1.25, 1];
 
-// Smooth edges. Desktop: with the full pipeline. Touch: unless the player or the
+// Smooth edges. Desktop: with the full pipeline, and when a player picks Low by hand:
+// drawn straight to the screen at one pixel per pixel it costs little, and without it
+// every face in a conversation had ragged hair. Not when the machine was found too
+// slow. Touch: unless the player or the
 // hardware probe chose low; the tile-based GPUs of phones do it almost for free.
 export function wantsAntialias() {
-  return !isLowGraphics() || (isMobile() && getGraphicsMode() !== 'low' && !_autoLow);
+  return !isLowGraphics() || (isMobile() ? getGraphicsMode() !== 'low' && !_autoLow : getGraphicsMode() === 'low');
 }
 
 // Pixel ratio is the single biggest lever: at DPR 2 the renderer fills four

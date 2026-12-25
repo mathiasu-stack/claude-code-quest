@@ -15,6 +15,9 @@ body[data-ccq-input="touch"] .play-view .play-jump-btn,
 body[data-ccq-input="touch"] .play-view .play-interact-btn.visible { display: block; }
 .play-view .play-help { display: block; font-family: inherit; font-size: 12.5px; line-height: 1.5; max-width: min(540px, 44vw); color: #e6ecf2; }
 body[data-ccq-input="touch"] .play-view .play-help { display: none; }
+/* The keys: for the first minute, and never beside the line that says what E does now (play.js tickHelp). */
+.play-view .play-help { transition: opacity 0.6s, visibility 0.6s; }
+.play-view .play-help.done, .play-view:has(.play-prompt.visible) .play-help { opacity: 0; visibility: hidden; }
 .play-view .play-canvas-host canvas { cursor: grab; }
 .play-view .play-canvas-host canvas.looking { cursor: grabbing; }
 .play-view .play-prompt { bottom: 72px; }
@@ -36,6 +39,8 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 .play-view .play-normalcy .normalcy-label { margin: 0; font-size: 12px; letter-spacing: 0.02em; }
 .play-view .play-normalcy .normalcy-seg { width: 9px; height: 9px; border-radius: 50%; border-color: rgba(190,205,240,0.65); }
 .play-view .play-normalcy .normalcy-seg.on { border-color: transparent; }
+/* It stuck out from behind the lesson window. */
+body:has(.lesson-overlay.visible:not(.minimized)) .play-view .play-normalcy { visibility: hidden; }
 
 .play-view .hud-goal { position: absolute; z-index: 11; top: calc(8px + var(--sa-t)); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(440px, calc(100vw - 680px)); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 5px 16px 5px 6px; border: 1px solid var(--k-line); border-radius: 27px; background: rgba(13,20,42,0.9); pointer-events: none; }
 .play-view .hud-goal:not(:has(> .visible)) { display: none; }
@@ -59,6 +64,10 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
   .play-view .hud-bar > .play-tier-badge { flex: 0 1 auto; min-width: 44px; margin-right: auto; }
   /* "Senior Consultant" takes two short lines when the row is full. */
   .play-view .play-tier-badge .hud-value { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.2; }
+  /* "Senior Consultant, Remote Ops": three small lines on a phone held upright, never cut off. */
+  html body .play-view .hud-bar > .play-tier-badge.long { padding: 0 7px; font-size: 12px; letter-spacing: 0; }
+  .play-view .hud-bar > .play-tier-badge.long .hud-value { -webkit-line-clamp: 3; line-height: 1.12; }
+  .play-view .hud-bar > .play-tier-badge.long ~ .play-normalcy { padding: 0 6px; }
   .play-view .hud-bar > .play-audio-gear { width: 44px; }
   .play-view .play-badge-hud { gap: 6px; }
   .play-view .hud-bar > .play-normalcy { position: static; height: 44px; min-width: 44px; padding: 0 9px; justify-content: center; }
@@ -72,6 +81,10 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 @media (max-width: 1000px), (max-height: 560px) {
   /* A tip hangs right under its label; the card makes way for it. */
   .play-view.hud-tip .hud-goal { visibility: hidden; }
+}
+/* On a phone a message takes the card's place for as long as it shows: one bar, not two. */
+@media (max-width: 700px), (max-height: 500px) {
+  .play-view:not(.play-busy, .st-open, .hud-tip):has(> .play-canvas-host .play-toast-hint.visible, > .play-toast-hint.visible) .hud-goal { visibility: hidden; }
 }
 
 /* The compass arrow has a head and a tail, so its tip is clear at every angle. */
@@ -100,11 +113,14 @@ body[data-ccq-input="touch"] .play-view .play-help { display: none; }
 
 /* Phone held upright. */
 @media (max-width: 700px) {
+  .play-view.play-view .play-toast.play-toast-hint { top: calc(58px + var(--sa-t)); }
+  .play-view .play-help { max-width: calc(100vw - 32px); box-sizing: border-box; }
   .play-view .play-toast:not(.play-promotion-toast), .play-view .play-toast.play-toast-hint { max-width: calc(100vw - 16px); width: max-content; border-radius: 14px; text-align: left; }
   body[data-ccq-input="touch"] .play-view .play-prompt { bottom: calc(218px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px); }
 }
 /* Phone held sideways: jump goes beside Talk, so the pills keep the right edge. */
 @media (max-height: 500px) {
+  html body[data-ccq-input="touch"] .play-view .play-toast.play-toast-hint { top: calc(8px + var(--sa-t)); max-width: calc(100vw - 420px - var(--sa-l) - var(--sa-r)); }
   body[data-ccq-input="touch"] .play-view .play-jump-btn { right: 124px; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
   body[data-ccq-input="touch"] .play-view .play-interact-btn { bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
   body[data-ccq-input="touch"] .play-view .play-prompt { bottom: 24px; max-width: 44vw; }
@@ -259,12 +275,14 @@ export function mountHud({ host, canvas, dialogueEl, reduced }) {
 function watchTop() {
   sizes?.disconnect();
   const v = view, parts = [...v.querySelectorAll('.hud-bar, .hud-goal')];
+  const badge = v.querySelector('.play-tier-badge');
   const measure = () => {
+    badge?.classList.toggle('long', (badge.querySelector('.hud-value')?.textContent.length || 0) > 18);
     const low = Math.max(0, ...parts.map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.bottom));
     v.style.setProperty('--hud-b', `${Math.round(low - parts[0].getBoundingClientRect().top) + 8}px`);
   };
   sizes = new ResizeObserver(measure);
-  for (const e of [v, ...parts]) sizes.observe(e);
+  for (const e of [v, ...parts, ...(badge ? [badge] : [])]) sizes.observe(e);
   measure();
 }
 

@@ -97,7 +97,8 @@ export class NameTagSystem {
       const hits = (y, list) => list.some((r) => t.x + t.w / 2 > r.left && t.x - t.w / 2 < r.right && y + t.h / 2 > r.top && y - t.h / 2 < r.bottom);
       let lift = 0;
       while (lift <= t.h * 2.2 && hits(t.y - lift, placed)) lift += t.h / 4;
-      const ok = lift <= t.h * 2.2 && !hits(t.y - lift, keepOut);
+      // At the bottom edge its owner is out of the picture: a label without a person.
+      const ok = lift <= t.h * 2.2 && t.y < view.top + view.height * 0.93 && !hits(t.y - lift, keepOut);
       if (ok) {
         const y = t.y - lift;
         placed.push({ left: t.x - t.w / 2 - 4, right: t.x + t.w / 2 + 4, top: y - t.h / 2 - 1, bottom: y + t.h / 2 + 1 });

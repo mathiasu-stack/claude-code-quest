@@ -35,7 +35,7 @@ export function createLoadingOverlay() {
     </div>`;
   document.body.appendChild(root);
   const $ = (k) => root.querySelector(`[data-${k}]`);
-  let shown = 0, timer = 0, counted = false, exitTimer = 0;
+  let shown = 0, timer = 0, counted = false, exitTimer = 0, track = null, gone = false;
 
   function paint() {
     const p = progress();
@@ -50,12 +50,13 @@ export function createLoadingOverlay() {
 
   return {
     show(message = 'Loading') {
+      if (gone) return;
       $('title').textContent = message;
       root.style.display = 'flex';
       if (calm) root.style.opacity = '1';
       // double-RAF so display change registers before opacity transition
       else requestAnimationFrame(() => requestAnimationFrame(() => { root.style.opacity = '1'; }));
-      beginProgress();
+      track = beginProgress();
       timer = setInterval(paint, 120);
     },
     // Every file is on the list now: before this the bar would show a share of
@@ -73,10 +74,12 @@ export function createLoadingOverlay() {
         root.firstElementChild.appendChild(box);
       }, after);
     },
-    hide() {
+    hide() {   // safe to call twice
+      if (gone) return;
+      gone = true;
       clearTimeout(exitTimer);
       clearInterval(timer);
-      endProgress();
+      endProgress(track);
       root.style.opacity = '0';
       root.style.pointerEvents = 'none';
       setTimeout(() => root.remove(), calm ? 0 : 320);

@@ -32,8 +32,10 @@ function count(job) {
 
 export function busy() { return _active.size > 0 || _waiting.length > 0; }
 
-export function beginProgress() { _track = { items: new Map() }; }
-export function endProgress() { _track = null; pump(); }
+// Returns the list, and only that list is ended: a screen that closes late must not
+// end the one that came after it.
+export function beginProgress() { return (_track = { items: new Map() }); }
+export function endProgress(track) { if (track && track === _track) _track = null; pump(); }
 // Files the loading screen counts that do not come through this queue (pictures).
 export function trackItem(key, promise) {
   const it = _track && { frac: 0, bytes: 0, done: false };

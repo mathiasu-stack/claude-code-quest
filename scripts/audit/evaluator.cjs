@@ -208,7 +208,7 @@ function main() {
   }));
 
   const chapters = loadCurriculum();
-  report('5.11', 'Pasted passes pay 60 % and are outlined, verified ones pay all, an upgrade pays the rest once', chapters.flatMap((ch) => {
+  report('5.11', 'Pasted passes pay 60 % (rounded to 5 PP) and are outlined, verified ones pay all, an upgrade pays the rest once', chapters.flatMap((ch) => {
     const P = loadProgress(chapters), id = ch.practicalTest.id, full = P.testPay(ch, true), bad = [];
     const pass = (p, verified, test = id) => {
       const paid = P.payChapterTest(p, ch, verified);
@@ -219,14 +219,14 @@ function main() {
     const is = (p, want, what) => { if (P.playbookPieceState(p, ch.id) !== want) bad.push(`${ch.id}: ${what}: piece is ${P.playbookPieceState(p, ch.id)}, not ${want}`); };
     const start = P.load();
     let p = pass(start, false);
-    xp(p, Math.round(full * 0.6), 'a pasted pass'); is(p, 'self-reported', 'a pasted pass');
+    xp(p, Math.round(full * 0.6 / 5) * 5, 'a pasted pass'); is(p, 'self-reported', 'a pasted pass');
     if (P.testProof(id, p) !== 'self-reported' || !P.isChapterTestPassed(p, ch)) bad.push(`${ch.id}: a pasted pass must count as a self-reported pass`);
     xp(pass(p, false), p.totalXP, 'pasting twice');
     p = pass(p, true);
     xp(p, full, 'the upgrade'); is(p, 'verified', 'the upgrade');
     xp(pass(pass(p, true), false), full, 'doing it again');
     xp(pass(start, true), full, 'a verified pass');
-    if (ch.theoreticalTest) xp(pass(start, false, ch.theoreticalTest.id), Math.round(full * 0.6), 'the Quiz');
+    if (ch.theoreticalTest) xp(pass(start, false, ch.theoreticalTest.id), Math.round(full * 0.6 / 5) * 5, 'the Quiz');
     const old = { ...start, totalXP: full, testResults: { [id]: { passed: true, score: 100, attempts: 1 } } };
     is(old, 'self-reported', 'an old save'); xp(pass(old, true), full, 'the upgrade of an old save (paid in full before)');
     return bad;

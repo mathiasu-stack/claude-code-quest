@@ -1312,7 +1312,7 @@ Add a step for faq.md.</code></pre>
         },
       },
       {
-        id: 'ch12-l05', title: 'Course-Correcting: Esc, Checkpoints and /rewind', xpReward: 120, videos: [],
+        id: 'ch12-l05', title: 'Course-Correcting: Esc, Checkpoints and /rewind', xpReward: 65, videos: [],
         lastVerified: '2026-12-24',
         verifiedAgainstVersion: 'v2.1.355',
         content: `<h2>When the Plan Meets Reality</h2>

@@ -96,7 +96,7 @@ try {
       for (let k = 0; k < 5; k++) for (let take = 0; take < 3; take++) {
         let g = 0;
         const beats = def.beats.filter((b) => { if (!b.when) { g = 0; return true; } return g++ === k; })
-          .map((b) => ({ ...b, action: null, paper: null, flags: null }));
+          .map((b) => ({ ...b, action: null, first: null, paper: null, flags: null }));
         playAll(() => T.runBeats({ ...def, beats }), beats.length, take);
       }
     }

@@ -110,7 +110,7 @@ export function buildReceptionCenterpiece(scene, decoTickers) {
   drawWordmark(ctx, c.width / 2, c.height * 0.40, 104);
   ctx.fillStyle = '#fff8e0';
   ctx.font = '44px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText('Empowering Engineers Since Now™', c.width / 2, c.height * 0.78);
+  ctx.fillText('Empowering Colleagues Since Now™', c.width / 2, c.height * 0.78);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;

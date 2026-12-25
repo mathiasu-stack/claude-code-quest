@@ -304,7 +304,7 @@ window.STORY_LINES = {
 
   'auto-ch07-test': {
     introAppendByTier: {
-      T3: '"Marcus wrote the hands-on test. His note says: \'I have watched one login for three years. Long sessions, all night, never cleared. Do it better.\'"',
+      T3: '"His note says: \'I have watched one login for three years. Long sessions, all night, never cleared. Do it better.\'"',
     },
   },
 
@@ -570,7 +570,8 @@ window.STORY_LINES['auto-ch15-l01'].handoff = ['Correct. I checked.', 'Now '];
 // What a generated teacher says when you are done with them (scenario §6.5):
 // [praise, lead-in]. handoffLine() in play.js finishes the sentence with the
 // next person ("go and see Hugo Volkov for ..."). Taken in play order, so a
-// teacher always says the same one and neighbours say different ones.
+// teacher always says the same one, and none comes back on the same floor: keep
+// at least as many as a floor has lessons (20 on floor 4) and tests (4).
 window.STORY_HANDOFFS = {
   lesson: [
     ['Nicely done, you\'ve got it.', 'Next, '],
@@ -584,6 +585,15 @@ window.STORY_HANDOFFS = {
     ['Keep that one. You\'ll need it sooner than you think.', 'After me, '],
     ['Good work. I have nothing to add.', 'So '],
     ['There, that wasn\'t so bad.', 'Take a breath, then '],
+    ['You had that faster than I did, back when I learned it.', 'Now '],
+    ['Good. Tell one person about it today, and it will stay with you.', 'For now, '],
+    ['That\'s how it works, and that\'s all there is to it.', 'Next, '],
+    ['I could see it click just now.', 'While it\'s fresh, '],
+    ['Well, you clearly don\'t need me any more.', 'From here, '],
+    ['You asked the right questions, even the ones you didn\'t say out loud.', 'When you\'re ready, '],
+    ['That\'s it from me, and I even finished on time.', 'Your next stop: '],
+    ['Fine work. I\'d let you near my own files.', 'After this, '],
+    ['One more thing you can do on your own now.', 'So '],
   ],
   test: [
     ['That\'s a pass. Well earned.', 'Next, '],
@@ -591,6 +601,9 @@ window.STORY_HANDOFFS = {
     ['You passed, and I don\'t give those away.', 'Now '],
     ['Passed. You may look a little pleased with yourself.', 'After that, '],
     ['That\'s the chapter done, signed and stamped.', 'When you\'re ready, '],
+    ['You passed. I looked twice, and it was still right.', 'From here, '],
+    ['Passed, and nobody helped you with it. I was watching.', 'Next, '],
+    ['That\'s a yes from me.', 'Now '],
   ],
 };
 

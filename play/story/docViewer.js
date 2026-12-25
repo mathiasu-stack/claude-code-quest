@@ -10,7 +10,7 @@
 // scripted scene is active, closing the document must NOT release the
 // input lock — the scene owns it and releases it in its own teardown.
 
-import { inputMode } from '../ui/controls.js';
+import { inputMode, isKey } from '../ui/controls.js';
 
 let ctx = null;
 let overlayEl = null;
@@ -36,11 +36,13 @@ function ensureOverlay() {
         <button class="doc-viewer-close" aria-label="Close">×</button>
       </div>
       <pre class="doc-viewer-body"></pre>
-      <div class="doc-viewer-hint">Esc or a click outside closes this</div>
+      <button type="button" class="doc-viewer-hint">Close</button>
     </div>`;
+  // Not in the first moment: the click that opened it may be a double one.
   overlayEl.addEventListener('click', (e) => {
-    if (e.target === overlayEl) closeDocument();
+    if (e.target === overlayEl && performance.now() - (current?.at || 0) > 400) closeDocument();
   });
+  overlayEl.querySelector('.doc-viewer-hint').onclick = () => closeDocument();
   overlayEl.querySelector('.doc-viewer-close').onclick = () => closeDocument();
   document.body.appendChild(overlayEl);
   return overlayEl;
@@ -50,12 +52,12 @@ export function openDocument({ title = '', body = '', onClose } = {}) {
   if (current) closeDocument();
   const el = ensureOverlay();
   el.querySelector('.doc-viewer-title').textContent = title;
-  el.querySelector('.doc-viewer-hint').textContent = inputMode() === 'touch' ? 'Tap × or outside the page to close' : 'Esc or a click outside closes this';
+  el.querySelector('.doc-viewer-hint').textContent = inputMode() === 'touch' ? 'Tap here to close' : 'Close (Enter or Esc)';
   const bodyEl = el.querySelector('.doc-viewer-body');
   bodyEl.textContent = body;
   bodyEl.scrollTop = 0;
   el.classList.add('visible');
-  current = { onClose };
+  current = { onClose, at: performance.now() };
   ctx?.setInputLocked?.(true);
   ctx?.playUi?.('confirm');
   // Capture-phase listener swallows EVERY key while reading — a scene
@@ -63,7 +65,7 @@ export function openDocument({ title = '', body = '', onClose } = {}) {
   // viewer (E would otherwise skip the beat the document belongs to).
   keyListener = (e) => {
     e.stopPropagation();
-    if (!e.repeat && (e.key === 'Escape' || e.key === 'e' || e.key === 'E')) {
+    if (!e.repeat && (e.key === 'Escape' || isKey(e, 'talk'))) {   // the talk key, or Enter
       e.preventDefault();
       closeDocument();
     }
