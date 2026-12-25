@@ -24,10 +24,15 @@ import { reducedMotion } from '../ui/motion.js';
 const SEEN = 'ccq_film_seen';                  // goes with Reset Progress, like every ccq_ key
 export const BAR = 8 / 3;                      // seconds: 4 beats at 90
 const A_END = 8 * BAR, B_END = 9 * BAR;
+const CLIP = 2.1, LINE1 = 5.85, LINE2 = 11.35;  // the call clip begins; Maya's two lines (2.5 s and 1.6 s)
 const DIR = new URL('../assets/film/', import.meta.url).href;
-// The paintings: <name>.webp (16:9) and <name>_portrait.webp in assets/film/. The other files
-// there are pictures taken in the game.
-const PAINTED = new Set(['phone', 'hero', 'heroine', 'tower', 'desk']);
+// In assets/film/: clips call_hero, call_heroine and tower (.mp4, cut to this timeline by
+// D:/AI/game/beta/cinematic/build-clips.sh), a still of each, and the desk; these also as
+// <name>_portrait for upright phones. The other files are pictures taken in the game.
+const UPRIGHT = new Set(['phone', 'phone_heroine', 'hero', 'heroine', 'tower', 'desk']);
+// The phone lies low in the picture: higher until it is picked up, or the lower bar hides it.
+const UP = ['translateY(-7%)', 'translateY(-7%)', 'none', 'none', 'none'];
+const STALL = 2000;                            // ms a clip may stand still before its picture takes over
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 let current = null;
@@ -44,7 +49,7 @@ const CSS = `
 .film { position: fixed; inset: 0; z-index: 99970; overflow: hidden; background: #05070e; color: #fff6df; font-family: var(--k-serif, Georgia, serif); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; --bar: clamp(34px, 11vh, 118px); }
 .film.live { background: none; }
 .film-l { position: absolute; inset: 0; opacity: 0; }
-.film-l > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50%) 50%; }
+.film-l > img, .film-l > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50%) 50%; }
 .film-pic::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(3, 5, 12, 0.6)); }
 .film-dark { position: absolute; inset: 0; background: #05070e; }
 .film-bar { position: absolute; left: 0; right: 0; height: var(--bar); background: #000; z-index: 5; }
@@ -120,7 +125,11 @@ class Film {
     document.addEventListener('visibilitychange', this.onHide);
     this.el.querySelector('.film-skip').focus({ preventScroll: true });
     // Everything of the first half is asked for now, the rest a little later.
-    for (const p of ['phone', this.character, 'tower', 'desk']) this.pic(p);
+    this.ringing = this.character === 'heroine' ? 'phone_heroine' : 'phone';
+    for (const p of [this.ringing, this.character, 'tower', 'desk']) this.pic(p);
+    this.clips = {}; this.net = new AbortController();
+    // Reduce motion and data saver: the stills.
+    if (!this.calm && !navigator.connection?.saveData) this.fetchClip(`call_${this.character}`).then(() => { if (!this.over) this.fetchClip('tower'); });
     this.begin();
   }
 
@@ -131,7 +140,7 @@ class Film {
   // ── Building blocks ───────────────────────────────────────────────────────
   pic(name) {
     this.pics ||= {};
-    if (!this.pics[name]) { const i = new Image(); i.decoding = 'async'; i.alt = ''; i.src = `${DIR}${name}${this.tall && PAINTED.has(name) ? '_portrait' : ''}.webp`; this.pics[name] = i; }
+    if (!this.pics[name]) { const i = new Image(); i.decoding = 'async'; i.alt = ''; i.src = `${DIR}${name}${this.tall && UPRIGHT.has(name) ? '_portrait' : ''}.webp`; this.pics[name] = i; }
     return this.pics[name];
   }
   // Something on the picture from second `at`, for `len` seconds of this half.
@@ -140,7 +149,7 @@ class Film {
     const d = document.createElement('div');
     d.className = `film-l ${cls}`;
     let mover = d;
-    if (content instanceof Image) { d.appendChild(content); mover = content; if (pos) d.style.setProperty('--at', pos); } else d.innerHTML = content;
+    if (content instanceof HTMLElement) { d.appendChild(content); mover = content; if (pos) d.style.setProperty('--at', pos); } else d.innerHTML = content;
     this.el.insertBefore(d, this.el.querySelector('.film-bar'));
     const delay = this.t0 + at * 1000 - performance.now(), duration = len * 1000, [i, o] = fade;
     const k = [{ opacity: i ? 0 : 1 }];
@@ -152,6 +161,50 @@ class Film {
     return d;
   }
   paint(name, at, len, move, more = {}) { return this.layer('film-pic', this.pic(name), at, len, { move, ...more }); }
+  // A clip is fetched whole (so the server needs no Range and no video type) while the first
+  // card is on. It lies over its still: up to 2 s late it joins where it should be by then; later,
+  // refused or frozen, and the still simply goes on.
+  newClip() {
+    const v = document.createElement('video');
+    v.muted = v.playsInline = true; v.preload = 'auto'; v.style.visibility = 'hidden'; v.disablePictureInPicture = true;
+    v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    return { v, ready: false, on: false };
+  }
+  async fetchClip(name) {
+    const c = this.clips[name] ||= this.newClip(), { v } = c;
+    try {
+      const r = await fetch(`${DIR}${name}${this.tall ? '_portrait' : ''}.mp4`, { signal: this.net.signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' }));
+      if (this.over) { URL.revokeObjectURL(url); return; }
+      c.url = url;
+      v.addEventListener('canplaythrough', () => { c.ready = true; c.at ??= this.time; if (c.due && this.time - c.due < STALL / 1000) this.roll(c, this.time - c.due); }, { once: true });
+      v.src = url; v.load();
+    } catch (e) { if (!this.over) console.warn(`[film] ${name}: the still instead.`, e); }
+  }
+  clip(name, at, len, fade, move) {
+    if (this.calm || navigator.connection?.saveData) return;
+    const c = this.clips[name] ||= this.newClip();
+    this.layer('film-pic', c.v, at, len, { fade, move });
+    this.cue(at, () => { c.due = at; if (c.ready) this.roll(c, 0); });
+    this.cue(at + len, () => { c.due = 0; c.on = false; c.v.pause(); });
+  }
+  roll(c, from) {
+    c.on = true; c.seen = -1; c.moved = performance.now();
+    if (from) c.v.currentTime = from;
+    c.v.style.visibility = 'visible';
+    if (!this.paused) c.v.play().catch(() => { if (!this.paused) this.drop(c); });
+  }
+  drop(c) { c.on = false; c.v.style.visibility = 'hidden'; }
+  watchClips() {
+    const now = performance.now();
+    for (const c of Object.values(this.clips)) {
+      if (!c.on || c.v.ended) continue;
+      if (c.v.currentTime !== c.seen) { c.seen = c.v.currentTime; c.moved = now; } else if (now - c.moved > STALL) this.drop(c);
+    }
+  }
+  dropClips() { this.net.abort(); for (const c of Object.values(this.clips)) { c.on = false; c.v.pause(); c.v.removeAttribute('src'); c.v.load(); if (c.url) URL.revokeObjectURL(c.url); } this.clips = {}; }
+
   sub(text, at, len, { cls = '', who = '' } = {}) {
     this.layer(`film-sub ${cls}`, `<span>${who ? `<small>${who}</small>` : ''}${esc(text)}</span>`, at, len, { fade: [0.15, 0.2] });
     this.cue(at, () => { this.say.textContent = who ? `${who}: ${text}` : text; });
@@ -173,16 +226,21 @@ class Film {
       this.music.pump(60);                        // the whole half at once: the page is about to be busy
     }
     const maya = { id: 'maya', gender: 'female' }, lines = window.STORY_SCENES?.openingCall?.beats || [];
-    [5.85, 11.65].forEach(async (at, i) => {
+    [LINE1, LINE2].forEach(async (at, i) => {
       try {
         const url = lines[i] && await recordingUrl(lines[i].text, maya);
         if (!url) return;                         // not recorded yet: the subtitle says it
         const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer()), when = this.zero + at;
         if (this.over || this.part !== 'A' || when < ctx.currentTime - 0.4) return;
-        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createBiquadFilter();
-        s.buffer = buf; f.type = 'highpass'; f.frequency.value = 260; g.type = 'lowpass'; g.frequency.value = 3600;   // a telephone
-        s.connect(f).connect(g).connect(audio.channels.voice.gain); s.start(Math.max(when, ctx.currentTime));
-        this.voice = s;
+        // A telephone: nothing below 400 Hz or above 3200, and a nasal bump between.
+        const s = ctx.createBufferSource(); s.buffer = buf;
+        let last = s;
+        for (const [type, f, q, gain] of [['highpass', 400, 0.8, 0], ['highpass', 300, 0.7, 0], ['peaking', 1700, 1, 7], ['lowpass', 3200, 0.8, 0]]) {
+          const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = gain; last = last.connect(b);
+        }
+        last.connect(audio.channels.voice.gain); s.start(Math.max(when, ctx.currentTime));
+        (this.voices ||= []).push(s);
+        (this.spoken ||= []).push([+(ctx.currentTime - this.zero).toFixed(2), at, +buf.duration.toFixed(2)]);
         this.cue(at, () => audio.duckForVoice(true)); this.cue(at + buf.duration, () => audio.duckForVoice(false));
       } catch { /* the subtitle says it */ }
     });
@@ -218,14 +276,16 @@ class Film {
     this.layer('film-c film-words', big('Six weeks ago'), 0.4, 2.0, { fade: [0.4, 0.4] });
     this.cue(0.4, () => { this.say.textContent = 'Six weeks ago. A phone rings.'; });
     // 1  the phone
-    this.paint('phone', 2.1, b(2) - 2.1, ['scale(1.02)', 'scale(1.13) translateX(-1.5%)'], { fade: [0.5, 0], pos: this.tall ? '50%' : '92%' });
+    this.paint(this.ringing, CLIP, b(2) - CLIP, this.tall ? ['scale(1)', 'scale(1.08)'] : ['translateY(-7%)', 'translateY(-7%)'], { fade: [0.5, 0] });
     // 2  the call
-    this.paint(this.character, b(2), b(3), ['scale(1.03)', 'scale(1.14)'], { fade: [0, 0.35], pos: '50%' });
-    this.sub(lines[0] || '', 5.85, 3.1, { who: 'The voice on the phone' });
+    this.paint(this.character, b(2), b(3), ['scale(1)', 'scale(1.1)'], { fade: [0, 0] });
+    this.clip(`call_${this.character}`, CLIP, b(5) - CLIP, [0.5, 0], !this.tall && UP);
+    this.sub(lines[0] || '', LINE1, 3.1, { who: 'The voice on the phone' });
     this.sub('“I ask someone.”', 9.25, 1.7, { cls: 'you' });
-    this.sub(lines[1] || '', 11.65, 1.7, { who: 'The voice on the phone' });
+    this.sub(lines[1] || '', LINE2, 1.9, { who: 'The voice on the phone' });
     // 3  the tower, the offer, the news
-    this.paint('tower', b(5), b(1), ['scale(1.16) translateY(-4%)', 'scale(1.04) translateY(2%)'], { fade: [0.35, 0], pos: '50%' });
+    this.paint('tower', b(5), b(1), ['scale(1)', 'scale(1.1)'], { fade: [0.35, 0] });
+    this.clip('tower', b(5), b(1), [0.35, 0]);
     const desk = (at, len) => this.paint('desk', at, len, ['scale(1.1)', 'scale(1.18)'], { fade: [0, 0], pos: '50%' });
     desk(b(6), 60);                       // stays under both papers, and while the office is not there yet
     this.layer('film-c', `<div class="film-paper" style="transform:rotate(-1.6deg)">${window.Icons?.wordmark() || 'KEDASH'}<p>Dear ${esc(this.name)},</p><p>We are pleased to offer you a place at Kedash Corp.</p><div class="film-sign">Maya Kedash</div><div>Founder and CEO</div></div>`,
@@ -241,6 +301,7 @@ class Film {
 
   frame() {
     if (this.paused) return;
+    this.watchClips();
     const t = this.time;
     while (this.cues.length && this.cues[0].at <= t) { try { this.cues.shift().fn(); } catch (e) { console.warn('[film]', e); } }
     if (this.part === 'A') {
@@ -259,6 +320,7 @@ class Film {
 
   // ── B: the first day ──────────────────────────────────────────────────────
   morning() {
+    this.dropClips();
     for (const d of this.nodes.splice(0)) d.remove();
     this.anims = []; this.cues = []; this.wait?.remove();
     this.part = 'B'; this.t0 = performance.now(); this.say.textContent = '';
@@ -303,11 +365,12 @@ class Film {
     this.stage.open();
   }
 
-  pause() { if (this.paused || this.over) return; this.paused = performance.now(); for (const a of this.anims) if (a.playState === 'running') a.pause(); try { audio.ctx?.suspend(); } catch {} }
+  pause() { if (this.paused || this.over) return; this.paused = performance.now(); for (const a of this.anims) if (a.playState === 'running') a.pause(); for (const c of Object.values(this.clips)) if (c.on) c.v.pause(); try { audio.ctx?.suspend(); } catch {} }
   resume() {
     if (!this.paused) return;
     this.t0 += performance.now() - this.paused; this.paused = 0;
     for (const a of this.anims) if (a.playState === 'paused') a.play();
+    for (const c of Object.values(this.clips)) if (c.on) { c.moved = performance.now(); c.v.play().catch(() => this.drop(c)); }
     try { audio.ctx?.resume(); } catch {}
   }
 
@@ -320,11 +383,12 @@ class Film {
     cancelAnimationFrame(this.raf);
     for (const k of ['keydown', 'keyup']) window.removeEventListener(k, this.onKey, true);
     document.removeEventListener('visibilitychange', this.onHide);
-    try { this.music?.stop(early ? 0.5 : 3); this.voice?.stop(); } catch {}
+    try { this.music?.stop(early ? 0.5 : 3); for (const v of this.voices || []) v.stop(); } catch {}
     try { const g = this._bus?.gain; if (g && early) g.setTargetAtTime(0, audio.ctx.currentTime, 0.05); audio.duckForVoice(false); } catch {}
     if (this.held) setTimeout(() => audio._musicDirector().release('film'), early ? 600 : 3200);
     try { localStorage.setItem(SEEN, '1'); } catch {}
     try { this.stage?.close(); } catch (e) { console.warn('[film] stage:', e); }
+    this.dropClips();
     this.el.remove();
     if (current === this) current = null;
     this._done();

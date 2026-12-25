@@ -161,3 +161,13 @@ Proof: `D:\AI\game\beta\cycle-08\garden\`. Tested in phone emulation only.
   stay in view, the joystick hides while it is open, and the result is shown with only a thin bar on screen.
 - **Decisions you can reverse**: the open panel stops walking on touch ("Walk around" gives the joystick back).
 - **Not fixed**: Sarah stands in front of the garden door during the chapter 1 test.
+
+## After the cycles: voices and opening film (2026-12-25)
+- **Voice pack re-recorded** with locked reference voices (Qwen3-TTS Base, Apache-2.0): 927 lines, adult Linda,
+  moods on most lines, no cut-off endings. Old pack: `D:\AI\game\beta\audio\kokoro-pack-backup-2026-12-25\`.
+  Nobody has listened to all of it; 9 lines may have a wrong word, 11 match their voice poorly.
+- **Opening film** (45 s, skippable, "Watch the intro" on the title page): Gemini video for the night phone call
+  (hero or heroine by the player's choice) and the tower, the game's own 3D for the office, Ines and the title.
+  Maya's two phone lines are recorded. Maya, not Sarah, now made the hiring calls (six lines changed).
+- **Before selling**: confirm Google's terms allow Gemini video in a paid game; `offline_server.ps1` needs
+  `.mp4` in its type list; the piano sample licence (see Sound above).

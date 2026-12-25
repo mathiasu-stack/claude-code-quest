@@ -15,12 +15,12 @@ Read `CLAUDE.md` first (it has full stack + deploy details). Key context the pre
 Owner decided: Maya is the voice on the phone, Ines appears, 45 s.
 
 - The office loads behind the paintings; the second half waits for it. Seen flag `ccq_film_seen` (Reset clears it).
-- Paintings: `play/assets/film/<phone|hero|heroine|tower|desk>.webp` and `_portrait.webp` (upright phones). Swap: put the PNGs in
-  `D:\AI\game\beta\cinematic\paintings\final\`, run `bash D:/AI/game/beta/cinematic/install-paintings.sh`.
+- Shots 1-3 are Gemini clips (owner's account): `play/assets/film/call_hero|call_heroine|tower.mp4`, `_portrait.mp4` for upright phones, each with a
+  still that takes over when the clip is late, refused, frozen, or motion is reduced. Cut from `D:\AI\game\beta\cinematic\gemini\` by
+  `build-clips.sh` beside it. `lobby_glide.mp4` is not used: strangers, a grown-up Ines, somebody appearing from nowhere.
 - `floor2-4.webp` are pictures taken in the game (live floors would mean loading three floors at the start); `garden.webp` is the
   spare for the live garden shot.
 - Canon changed: Maya made all seven phone calls herself (scenario 8.1, 8.5). She says so on floor M; before that nobody names the caller.
-  Changed lines still to be recorded: `D:\AI\game\beta\cinematic\lines-to-record.md`.
 
 ## NOOR 3D MODEL (2026-12-24)
 
