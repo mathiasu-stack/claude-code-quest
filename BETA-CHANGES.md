@@ -64,3 +64,64 @@ Review, issue list and beat map: `D:\AI\game\beta\cycle-03\`. The whole story in
 - **Not done**: reports placed in their lesson rooms with teacher reactions; new clothes for Maya (needs a model).
 - **Not tested**: one unbroken playthrough from chapter 1 to the end; how the recordings sound.
 
+## Cycle 4: performance (23 issues)
+Review, numbers and fix reports: `D:\AI\game\beta\cycle-04\`. Measured on this PC with CPU throttling as a stand-in
+for weaker machines; no real phone or laptop was used.
+
+- **Characters**: every model has a light copy (8,000 to 12,000 triangles instead of 46,000 to 158,000) and a far
+  copy; triangles per frame on High fell by about 80 %, draw calls from about 900 to about 195 per floor; only people
+  within 7 m cast sun shadows; people on other floors are not animated.
+- **Loading**: the title page paints in about 1 s on a slow phone connection (was 11 s) and no longer loads the 3D
+  engine; the office is walkable in about 2.5 s on this PC (was 7.5 s); the server compresses files and answers
+  "unchanged" for cached ones.
+- **Hitches**: arriving on a floor no longer freezes (2 to 3 s before, under 0.1 s now); opening a conversation
+  takes 5 to 20 ms (was about 0.4 s); floors unload 12 s after you leave them.
+- **Automatic downgrade** now judges real frame times, tells the player once and offers Undo.
+- **Not met**: shipped size went UP (about 121 MB, was 107); repeat visits still make hundreds of small requests;
+  Low graphics is still about 1 to 1.6 million triangles per frame; a very slow graphics card recovers only a little.
+- **Decisions you can reverse**: glass is clearer and less blurry; Low switches off small lamps; when even Low is
+  too slow the picture is drawn at 0.7 resolution.
+- **Please check once**: the room editor (it needs your passcode) after still objects were merged.
+
+## Cycle 5: controls, phone, usability, accessibility (24 issues)
+Review and fix reports: `D:\AI\game\beta\cycle-05\`. Touch emulation only; no real phone, screen reader or Safari.
+
+- **Phone**: full-screen settings with large controls; tap targets at least 44 px; no text under 14 px; the camera
+  can no longer get stuck pointing at the floor (limit, ease-back, Reset view, look-speed setting); text boxes stay
+  above the keyboard; the top of the screen went from 31 % to 13 % of a portrait phone (one row, one objective card).
+- **Desktop and everyone**: browser Back and reload work (each view has an address, open lessons and steps are
+  restored); a full or blocked browser storage shows a banner and the game keeps running; keyboard focus returns to
+  the game after closing a window; "Reduce motion" exists in the game and the dialogue camera obeys it; click to
+  walk for mouse-only play; name tags are readable; reset has a backup and undo.
+- **Decisions you can reverse**: waits after a failed test are 0, 30 s, 2 min, 5 min; phones show icons instead of
+  the words Level, Floors and Dashboard; 11 m zoom-out limit.
+
+## Cycle 6: does it teach, and is it true (28 issues, 168 facts checked)
+Review, fact check and fix reports: `D:\AI\game\beta\cycle-06\`. No real `claude` run was made: the redesigned tests
+were checked against hand-built sample outputs only. **Try two or three tests for real before any release.**
+
+- **Facts**: 17 claims corrected against the official documentation (list with sources in `fix\lessons\changes.md`).
+- **Git is optional everywhere**; copying the folder first is taught as the safety net.
+- **All 17 tests redesigned**: the learner writes their own files, Claude prints them plus one use of them, and the
+  game judges that text by rule. No more self-graded "CHECK: YES" lines. Each test shows one outcome sentence and a
+  "Stuck?" panel. A skippable warm-up in chapter 1 gives a first real run before any exam.
+- **Honest claims**: verified, pasted and quiz-only passes are counted separately on the dashboard, promotion card
+  and ending card.
+- **Practice**: 14 steps converted from multiple choice to writing; the ten weakest quiz questions rewritten.
+- **Decisions you can reverse**: the top trophy is "All the Way Through" (was "VP of AI"); chapter 17 is "Plan and
+  Try Your First Product"; every rule of a test must pass.
+- **Not done**: "on your own computer" boxes in lessons; a step-by-step desktop install route; lesson order.
+
+## Sound: music and voices (your request of 2026-12-24)
+Reports: `D:\AI\game\beta\audio\music-options.md`, `voice-options.md`. Nobody has listened to any of it.
+
+- **Music**: nine themes of 3.5 to 4 minutes (lobby, four floors, garden, secret room, story tension, finale), 34
+  minutes written, no download. Calm mode walks through the whole piece; a floor resumes where it stopped.
+  Previews: `audio\fix-music\wav\`. The piano samples are CC BY-SA 3.0: replace or switch off before selling.
+- **Voices**: the local pack rebuilt (925 files, 31 MB): own voice and right gender for every named character,
+  61-entry pronunciation list, even loudness, questions that rise, and the Windows offline copy now plays them.
+  Listen: `audio\fix-voices\listen\index.html`. Ines still needs another engine to sound like a child.
+- **Trials on this PC, for your ear**: Qwen3-TTS voices in `D:\AI\tts\qwen3-tts\out\` (voices drift between lines
+  without a further 4.5 GB model) and ACE-Step music in `D:\AI\music\ace-step\out\` (six tracks; licence file
+  missing on the publisher's page: recheck before shipping).
+
