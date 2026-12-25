@@ -1,4 +1,4 @@
-// themes.js: the score. Nine pieces, written here as text, no audio files.
+// themes.js: the score. Ten pieces, written here as text, no audio files.
 //
 // Pure data and pure functions: no Web Audio, no DOM. proceduralMusic.js plays
 // what composeBar() returns, and the paper check (rendering the whole score as
@@ -213,6 +213,24 @@ export const THEMES = {
       Q: '-:4 | -:2 1:2 | 3:4 | -:4 | -:2 4:2 | 3:4 | -:4 | 2:4',
     },
     form: [['A', 0, 0, 'p'], ['B', 2, 1, 'p'], ['A2', 1, 0, 'pc'], ['C', 0, 1, 'pc'], ['D', 2, 2, 'p'], ['Q', 1, 0, 'pq']],
+  },
+
+  // The opening film (play/cinematic/intro.js), cut to these bars: 16 and a closing one,
+  // 45 seconds. A is the phone call (bars 3-5 leave room for the voices), B the morning in
+  // the lobby's key with its rising figure; two borrowed chords for what is wrong there
+  // (bars 14, 15), and the title lands on bar 16. Never part of the office music.
+  film: {
+    title: 'Six Weeks Ago', key: 'D major', tonic: 62, bpm: 90, beats: 4, home: 'Dadd9',
+    leads: ['keys', 'strings'], comps: ['late', 'rise'], compVoice: 'keys', compAt: 60, gain: 0.95,
+    chords: {
+      A: 'Bm7 | Bm7 | Gmaj7 | Em7 | F#m7 | Bm7 | Gmaj7 | A7sus4',
+      B: 'Dadd9 | Bm7 | Gmaj7 | A7sus4 | Dadd9 | Ebmaj7 | Gm6 | Dadd9',
+    },
+    melody: {
+      A: '-:4 | -:4 | -:4 | -:4 | -:2 6,:2 | 3:1.5 5:.5 4:2 | 3:2 1:2 | 2:2 3 4',
+      B: "3:1.5 5:.5 6:2 | 5:2 3:2 | 3:1.5 5:.5 1':2 | 7:2 5 6 | 3':1.5 2':.5 1':2 | 1':4 | b6:2 4:2 | 3':1.5 2':.5 1':2",
+    },
+    form: [['A', 0, 0, 'pc'], ['B', 1, 1, 'pc']],
   },
 
   // The ending: B flat, the lobby's figure with the step it always stopped short of.

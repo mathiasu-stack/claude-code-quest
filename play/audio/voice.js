@@ -248,6 +248,14 @@ export function sha256Hex(text) {
   return h.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
 
+// The address of a line's recording, or null: the opening film plays its own sound in
+// time with the music, and has no other voice for a line that is not recorded.
+export async function recordingUrl(text, opts = {}) {
+  if (!enabled || !packPref || !audioAllowsVoice()) return null;
+  const p = await pack(), name = sha256Hex(castVoice(opts).voice + '\n' + cleanForSpeech(text));
+  return p?.files.has(name.slice(0, 16)) ? new URL(`${name}.mp3?v=${p.build}`, PACK_URL).href : null;
+}
+
 function playAudio(url, opts, token, onFail) {
   const a = new Audio(url);
   a.volume = effectiveVoiceVolume() * (opts.whisper ? 0.75 : 1.0);

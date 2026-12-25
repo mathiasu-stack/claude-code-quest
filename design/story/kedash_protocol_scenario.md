@@ -2419,9 +2419,16 @@ Ends with: …
 }
 ```
 
-### Opening card (play.js, showIntro)
+### Opening film (play/cinematic/intro.js; the two spoken lines are `openingCall` in story_scenes.js)
 
-SIX WEEKS AGO. The phone call. A woman rang about a job you never applied for. She asked you one question: "What do you do when you don't know something?" / "I ask someone," you said. The line went quiet. Then she gave you the job. / The offer was signed by Maya Kedash. You looked her up: nobody has seen her for three years. / Why you?
+Plays once, before the first day; replaces the card "The phone call". The voice is never named, Maya's face and floor M are never shown.
+1. "Six weeks ago." A phone rings in the dark.
+2. The voice on the phone: "What do you do when you don't know something?" / You: "I ask someone." / (quiet) The voice: "Then the job is yours."
+3. The tower at night, one floor lit. The offer, signed Maya Kedash, Founder and CEO. The news: "Kedash founder not seen in three years".
+4. Morning in the lobby; everybody turns, a beat late; the floors go by; applause on cue. Kedash Normalcy Index: full. "Nothing unusual to report."
+5. "Try it yourself." / "Keep what you make." / "Move up." / "Look after Sprout."
+6. An elevator button without a name. Your badge, "Last job: 1 badge, 6 weeks ago", with an empty line under the name. Ines, watching you.
+7. The doors open. Claude Code Quest. Day 1.
 <!-- scenes:end -->
 
 ---

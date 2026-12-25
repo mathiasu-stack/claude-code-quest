@@ -36,4 +36,8 @@ description: Write or change Claude Code Quest's story, quests, NPC dialogue, am
    a row in `scripts/tts/pronunciation.json`; a quiet or urgent line one in `scripts/tts/directions.json`.
 7. Check in the game at the right story tier, then commit through the **release** skill.
 
+The opening film: captions and timing in `play/cinematic/intro.js`, office shots in `play/cinematic/stage.js`, its two
+spoken lines in `openingCall` (`data/story_scenes.js`), master copy in the scenario's "Opening film". It must not show
+Maya's face or floor M, or say who Ines is. Never hide a light in a shot: every shader is compiled again (5 s).
+
 There is no audit for story data: the continuity check and reading it in the game are the only checks.

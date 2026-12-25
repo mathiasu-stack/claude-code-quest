@@ -595,6 +595,7 @@ const App = {
       params = view === 'chapter' ? { chapterId: params.chapterId } : {};
       this.notice(gate.reason);
     }
+    if (view !== 'play') this._film?.end();
     if (this._currentView === 'play' && view !== 'play' && window.Play) {
       window.Play.stop();
     }
@@ -665,6 +666,7 @@ const App = {
     Landing.render(p, returning ? this.getCurrentTierLabel() : '');
     Landing.ready({
       play: () => this._ensureName(() => this.navigate('play')),
+      film: () => this._ensureName(() => this.watchFilm()),
       dashboard: () => this._ensureName(() => this.navigate('dashboard')),
       about: () => this.showAbout(),
       undo: () => this.showUndoReset(),
@@ -696,7 +698,28 @@ const App = {
     else window.addEventListener('load', start, { once: true });
   },
 
+  // ── The opening film (play/cinematic/intro.js) ───────────────────────────
+  // Starts before the office does and hides its loading. A new player sees it once;
+  // `replay` (from the title page) ends back on the title page.
+  async _startFilm(replay = false) {
+    if (!replay && localStorage.getItem('ccq_film_seen') === '1') return;
+    try {
+      const m = await import('./play/cinematic/intro.js');
+      if (this._currentView !== 'play' || !(replay || m.filmWanted(this.progress))) return;
+      const film = this._film = m.startFilm({ name: this.progress?.playerName || 'New Hire', character: this.progress?.playerCharacter, replay });
+      film.done.then(() => {
+        if (this._film === film) this._film = null;
+        if (replay && this._currentView === 'play') this.navigate('landing', {}, 'replace');
+      });
+    } catch (err) { console.warn('[app] no opening film:', err); }   // the game starts without it
+  },
+  watchFilm() {
+    this._replayFilm = true;
+    this.navigate('play', {}, 'replace');
+  },
+
   renderPlayView() {
+    const replay = !!this._replayFilm; this._replayFilm = false;
     // Counted up here, forgotten when the office stands (play.js): see _startHistory.
     try { sessionStorage.setItem('ccq_office_tries', String((+sessionStorage.getItem('ccq_office_tries') || 0) + 1)); } catch {}
     const main = document.getElementById('main-content');
@@ -793,7 +816,7 @@ const App = {
         });
       });
     };
-    tryStart();
+    this._startFilm(replay).finally(tryStart);
   },
 
   // Single progression ladder: the level label always comes from the PP

@@ -53,6 +53,18 @@ window.STORY_BEATS = [
 
 window.STORY_SCENES = {
 
+  // The two lines of the phone call in the opening film (play/cinematic/intro.js). Nobody
+  // starts this scene: it stands here so that the voice pack records it. Heard, never
+  // named: on the picture she is "the voice on the phone".
+  openingCall: {
+    id: 'openingCall',
+    speaker: MAYA,
+    beats: [
+      { text: '"What do you do when you don\'t know something?"' },
+      { text: '"Then the job is yours."' },
+    ],
+  },
+
   // The first ten minutes. The empty elevator is explained in `reunion`.
   inesAnticipates: {
     id: 'inesAnticipates',

@@ -5,12 +5,12 @@
 //
 //   Landing.early()                  draw it now, from the saved progress
 //   Landing.render(progress, level)  draw it, or keep what is there if it is right
-//   Landing.ready({ play, dashboard, about, undo })   what the buttons do
+//   Landing.ready({ play, dashboard, about, film, undo })   what the buttons do
 //   Landing.keptSave()               is there an older save worth bringing back?
 window.Landing = (() => {
   const LEVEL_KEY = 'ccq_landing_level';   // the title needs every chapter to work out: kept from last time
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-  const IDS = { play: 'landing-play-btn', dashboard: 'landing-dashboard-btn', about: 'landing-about-btn', undo: 'landing-undo-btn' };
+  const IDS = { play: 'landing-play-btn', dashboard: 'landing-dashboard-btn', about: 'landing-about-btn', film: 'landing-film-btn', undo: 'landing-undo-btn' };
   let shown = '', actions = null, waiting = null;
 
   // The copy that a reset or an import made first (COPY_KEY in app.js). After it was
@@ -20,6 +20,11 @@ window.Landing = (() => {
       const old = JSON.parse(JSON.parse(localStorage.getItem('ccqbackup')).data.keys.ccq_progress);
       return old.totalXP > 0 || old.completedLessons?.length > 0;
     } catch { return false; }
+  }
+
+  // Seen once, or a save from before there was one: then it can be watched again.
+  function filmSeen() {
+    try { return localStorage.getItem('ccq_film_seen') === '1' || localStorage.getItem('ccq_play_intro_seen') === '1'; } catch { return false; }
   }
 
   function content(progress, level) {
@@ -43,6 +48,7 @@ window.Landing = (() => {
             <button class="landing-secondary-btn" id="landing-dashboard-btn">
               View dashboard
             </button>
+            ${filmSeen() ? '<button class="landing-secondary-btn" id="landing-film-btn">Watch the intro</button>' : ''}
           </div>
           ${keptSave() ? '<p class="landing-undo"><span>The game kept a copy of your old save. </span><button type="button" class="landing-about-btn" id="landing-undo-btn">Bring back my old save</button></p>' : ''}
           <p class="landing-unofficial">Unofficial training game. Not affiliated with or endorsed by Anthropic.

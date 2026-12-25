@@ -162,6 +162,18 @@ export class AudioManager {
 
   isUnlocked() { return this.unlocked; }
 
+  // Straight after a click or a key: sound on now, without waiting for the next one.
+  // Resolves with true when it is on; false when the browser still wants a click.
+  async unlockNow() {
+    try {
+      this._buildContext();
+      if (this.ctx && this.ctx.state !== 'running') await Promise.race([this.ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+    } catch { /* silent, like everything here */ }
+    this.unlocked = !!this.ctx && this.ctx.state === 'running';
+    if (this.unlocked) this._removeUnlockHandlers();
+    return this.unlocked;
+  }
+
   _buildContext() {
     if (this.ctx) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;

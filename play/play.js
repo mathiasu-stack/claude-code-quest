@@ -110,6 +110,8 @@ import {
 import { initDocViewer, openDocument, isDocumentOpen } from './story/docViewer.js';
 import { createStage } from './story/staging.js';
 import { reducedMotion } from './ui/motion.js';
+import { currentFilm } from './cinematic/intro.js';
+import { FilmStage } from './cinematic/stage.js';
 import {
   held, isKey, keyToken, inputMode, trackInput, typingIn, promptWords, helpWords, keyLabel, onControlsChange, closeControls, isControlsOpen,
 } from './ui/controls.js';
@@ -4266,7 +4268,7 @@ const LOBBY_SPAWN = { x: -2.7, z: -2.2, yaw: Math.PI };
 // The spot to come back to after a lesson page, a visit to the dashboard or a
 // reload (sessionStorage, this browser tab only).
 function savePlayPos() {
-  if (!player || !scene || isRoomEditorActive()) return;
+  if (!player || !scene || isRoomEditorActive() || currentFilm()?.replay) return;
   try {
     sessionStorage.setItem('ccq_play_pos', JSON.stringify({
       x: +player.position.x.toFixed(2), z: +player.position.z.toFixed(2), floor: currentFloor,
@@ -5648,8 +5650,26 @@ function showPrompt(raw = _promptRaw) {
 }
 
 // ─── Dialogue & intro ────────────────────────────────────────────────────────
-// The button of the card that shows (the phone call, then how to play).
-const introButton = () => document.querySelector('#play-intro-overlay [data-intro-story]:not([hidden]) .intro-btn, #play-intro-overlay [data-intro-play]:not([hidden]) .intro-btn');
+// The opening film (cinematic/intro.js) runs over the office while it loads, then in it.
+function filmStageApi() {
+  return {
+    ...finaleStage(),
+    station: (ch) => stations?.list.find((s) => s.ch === ch),
+    draw: () => (postfx ? postfx.render() : renderer?.render(scene, camera)),
+    // Where the game's own camera stands behind the player, and the point it looks at.
+    followPose: () => {
+      const p = camera.position.clone(), q = camera.quaternion.clone();
+      cameraYaw = player.rotation.y; cameraPitch = 0; cameraDist = _camSmoothDist = 6.5;
+      followCamera(Infinity);
+      const pose = { p: camera.position.clone(), l: new THREE.Vector3(player.position.x, player.position.y + 1.0, player.position.z) };
+      camera.position.copy(p); camera.quaternion.copy(q);
+      return pose;
+    },
+    settle: () => { if (!player) return; cameraYaw = player.rotation.y; cameraPitch = 0; followCamera(Infinity); lastZoneIdx = -1; },
+  };
+}
+// The button of the first card.
+const introButton = () => document.querySelector('#play-intro-overlay .intro-btn');
 function showIntro() {
   const seen = localStorage.getItem('ccq_play_intro_seen') === '1';
   if (seen) return;
@@ -5657,20 +5677,11 @@ function showIntro() {
   const card = overlay?.querySelector('.intro-card');
   if (!card) return;
   const playerName = getProgress()?.playerName || 'New Hire';
-  // Two cards: how it began (the question the whole story answers), then how to play.
+  // How it began is the opening film; this card is how to play.
   card.innerHTML = `
-    <div data-intro-story>
-      <div class="intro-eyebrow">SIX WEEKS AGO</div>
-      <h2 id="intro-title">The phone call</h2>
-      <p>A woman rang about a job you never applied for. She asked you one question: “What do you do when you don't know something?”</p>
-      <p>“I ask someone,” you said. The line went quiet. Then she gave you the job.</p>
-      <p>The offer was signed by Maya Kedash. You looked her up: nobody has seen her for three years.</p>
-      <p><strong>Why you?</strong></p>
-      <button class="btn-primary intro-btn intro-next">Go in</button>
-    </div>
-    <div data-intro-play hidden>
+    <div data-intro-play>
     <div class="intro-eyebrow">DAY 1 AT KEDASH CORP</div>
-    <h2>Welcome, <span class="intro-name"></span>.</h2>
+    <h2 id="intro-title">Welcome, <span class="intro-name"></span>.</h2>
     <p>The job is to learn to work with Claude Code. Each colleague teaches you one short lesson, then sends you to the next.</p>
     <p data-keys></p>
     <p><strong>Start with Linda</strong>, straight ahead of you. The arrow at the top of the screen always points to the next person.</p>
@@ -5693,14 +5704,7 @@ function showIntro() {
     inputLocked = false;
     localStorage.setItem('ccq_play_intro_seen', '1');
   };
-  const next = card.querySelector('.intro-next');
-  next.onclick = () => {
-    card.querySelector('[data-intro-story]').hidden = true;
-    card.querySelector('[data-intro-play]').hidden = false;
-    card.querySelector('[data-intro-play] h2').id = 'intro-title';
-    go.focus({ preventScroll: true });
-  };
-  next.focus({ preventScroll: true });
+  go.focus({ preventScroll: true });
 }
 
 // How to walk and talk, for the input this player is using.
@@ -7980,6 +7984,7 @@ function update(dt) {
     if (ceremony?.isActive?.() && !ceremony.inFinale()) promotionCamera(dt);
     tickGroundShade(dt);   // the picture may show somebody who has just been moved
     ceremony?.tickFinale?.(dt);
+    currentFilm()?.tick(dt);
     // The player is locked during this beat, so it never showed from below.
     if (performance.now() < curtainUntil) lookAtElevator(dt);
     return;
@@ -8709,7 +8714,7 @@ function loop(frameAt) {
     else { batcher.update(currentFloor); tickBatches(); }
   }
   const _t1 = performance.now();
-  if (!_covered && !_dark) try {
+  if (!_covered && !_dark && !(currentFilm()?.covers && !_startOverlay)) try {
     if (postfx) postfx.render();
     else renderer.render(scene, camera);
   } catch (e) {
@@ -9065,7 +9070,7 @@ async function openOffice(host, left, overlay) {
   // Restore the player's saved floor (sessionStorage.ccq_play_pos.floor)
   // so reloads keep them on the same floor they left. Lazy-builds the
   // floor first if it hasn't been built this session.
-  await _restoreSavedFloor();
+  if (!currentFilm()?.replay) await _restoreSavedFloor();   // the film is shot on floor 1
   if (left()) return;
   // Behind the player and looking the same way, from the first frame.
   cameraYaw = readPlayPos()?.yaw ?? player.rotation.y;
@@ -9082,7 +9087,7 @@ async function openOffice(host, left, overlay) {
     // Initial ambience bed. If the audio context is still locked (no
     // gesture yet) this records the pending zone; the 1 Hz tickAmbience
     // poll in update() starts the bed after the unlock.
-    if (currentFloor !== FLOOR_M_INDEX) {
+    if (currentFloor !== FLOOR_M_INDEX && !currentFilm()) {
       try { startAmbience(lastZoneIdx); } catch {}
     }
   }
@@ -9282,7 +9287,12 @@ async function openOffice(host, left, overlay) {
     if (left() || audio.isUnlocked()) return;
     showHint(inputMode() === 'touch' ? '🔊 Tap anywhere to turn the sound on.' : '🔊 Click or press a key to turn the sound on.', { until: () => audio.isUnlocked(), keep: false });
   }, 1500);
-  showIntro();
+  // The opening film, if it is still on: the first card waits for its end.
+  const film = currentFilm();
+  if (film) {
+    inputLocked = true;
+    film.done.then(() => { if (!left() && !film.replay) showIntro(); });
+  } else showIntro();
   // If the player just finished a lesson or test in another view, its NPC
   // tells them where to go next (after the ceremony check below has run).
   queueNpcHandoff(1000);
@@ -9302,7 +9312,7 @@ async function openOffice(host, left, overlay) {
   });
 
   // Trigger ceremony if the player just passed a test (`ccq_promotion_for`).
-  maybeRunPromotionCeremony();
+  if (!film) maybeRunPromotionCeremony();
 
   // ── Admin-gated room editor (Phase 2) ──────────────────────────────
   // Toolbar mounts hidden by default; it auto-shows when
@@ -9349,6 +9359,7 @@ async function openOffice(host, left, overlay) {
   if (left()) return;
   overlay.hide();
   _startOverlay = null;
+  if (film && currentFilm() === film) film.attach(new FilmStage(filmStageApi()));
   // After a reload: the lesson, test or station that was open.
   try { if (!inputLocked && !restoreLessonOverlay()) stations?.resume(); }
   catch (e) { console.error('[play] what was open could not be reopened:', e); }   // the office itself runs
