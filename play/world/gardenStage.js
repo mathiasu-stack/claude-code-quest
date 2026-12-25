@@ -251,7 +251,7 @@ export class GardenStage {
     this.setMood('open'); this.hush(); this.do_notice('');
     this.black.classList.remove('on');
   }
-  home() { const s = this.sprout; if (!s) return; s.g.position.set(HOME[0], 0, HOME[1]); s.yaw = s.yawTo = Math.PI; }
+  home(x = HOME[0], z = HOME[1]) { const s = this.sprout; if (!s) return; s.g.position.set(x, 0, z); s.yaw = s.yawTo = Math.PI; }
   hush() { this.bubble.hidden = true; this.saying = null; }
   setMood(m) { this.mood = m; this.eyes?.draw(m); }
 
@@ -446,8 +446,9 @@ export class GardenStage {
     const soft = (r) => 1 - Math.exp(-dt * r);
     for (const b of Object.values(this.beds)) {
       b.health += (b.healthTo - b.health) * soft(2.2); b.wet += (b.wetTo - b.wet) * soft(2); b.tall += (b.tallTo - b.tall) * soft(6);
-      const h = b.health; b.holder.scale.set(1, (0.62 + 0.38 * h) * b.tall * b.sq, b.sq < 1 ? 0.75 : 1);
-      b.tint.color.setRGB(SUN * (0.98 + 0.02 * h), SUN * (0.62 + 0.38 * h), SUN * (0.45 + 0.55 * h));
+      const h = b.health; b.holder.scale.set(1, (0.5 + 0.5 * h) * b.tall * b.sq, b.sq < 1 ? 0.75 : 1);
+      const dry = Math.max(0, 0.75 - h) * 2;   // 0..1: green turns straw brown, or nobody sees that the bed is dry
+      b.tint.color.setRGB(SUN * (0.98 + 0.02 * h + 1.5 * dry), SUN * (0.62 + 0.38 * h + 0.25 * dry), SUN * (0.45 + 0.55 * h - 0.2 * dry));
       const w = Math.min(1, b.wet); b.soilM.color.setRGB(SUN * (0.34 - 0.21 * w), SUN * (0.23 - 0.15 * w), SUN * (0.15 - 0.1 * w));
     }
     for (const t of this.things) if (this.time - t.born < 0.5) { const k = (this.time - t.born) / 0.4; t.mesh.scale.setScalar(Math.max(0.01, k >= 1 ? 1 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2))); } else if (t.mesh.scale.x !== 1) t.mesh.scale.setScalar(1);
@@ -492,9 +493,9 @@ export class GardenStage {
   }
   _bubbleAt() {
     const v = this._bv ||= new THREE.Vector3(), g = this.saying.g; v.set(g.position.x, 1.66 + this.saying.seat, g.position.z).project(this.env.camera());
-    const w = this.env.host.clientWidth, h = this.env.host.clientHeight, half = Math.min(150, w * 0.4);
+    const w = this.env.host.clientWidth - (this.clear || 0), h = this.env.host.clientHeight, half = Math.min(150, w * 0.4);
     const off = v.z > 1; this.bubble.style.visibility = off ? 'hidden' : '';
-    this.bubble.style.left = `${Math.max(half + 8, Math.min(w - half - 8, (v.x * 0.5 + 0.5) * w))}px`; this.bubble.style.top = `${Math.max(this.bubble.offsetHeight + 16, (-v.y * 0.5 + 0.5) * h)}px`;
+    this.bubble.style.left = `${Math.max(half + 8, Math.min(w - half - 8, (v.x * 0.5 + 0.5) * this.env.host.clientWidth))}px`; this.bubble.style.top = `${Math.max(this.bubble.offsetHeight + 16, (-v.y * 0.5 + 0.5) * h)}px`;
   }
   dispose() { this.token++; this._flush(); this.bubble.remove(); this.black.remove(); }
 }

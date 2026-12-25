@@ -16,7 +16,7 @@ export const GARDEN = {
 export const STONES = { z0: 16.7, dz: 1.75, dx: 1.95, w: 1.72, d: 1.15 };
 export const stoneAt = (row, col, cols = 3) => ({ x: ((cols - 1) / 2 - col) * STONES.dx, z: STONES.z0 + row * STONES.dz });
 // The player is "at the board" (panel open) inside this box.
-export const PLAY_AREA = { x0: -4.3, x1: 5.2, z0: 13.4, z1: 25.6 };
+export const PLAY_AREA = { x0: -4.3, x1: 5.2, z0: 12.5, z1: 25.6 };
 
 export const BOARD = { x: 3.95, z: 14.7, rotY: Math.PI + 0.55 };
 export const NOTICE = { x: -3.7, z: 24.3, rotY: Math.PI - 0.45 };

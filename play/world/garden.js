@@ -12,7 +12,13 @@
 //
 // Progress: a job done right is saved as knowledgeChecks['garden-<chapter>'] in
 // the player's save (so export, import and reset work) with 50 PP, once.
-// localStorage `ccq_garden` only remembers which "new job" message was shown.
+// localStorage `ccq_garden` only remembers which "new job" message was shown and
+// that the explanation was read (`how`).
+//
+// Modes: intro (the explanation; the ? button brings it back), build, act, result,
+// list. On a touch screen the open panel holds the player still (`held`) and the
+// camera shows the beds (_overview); × closes it (`walk`) until the player goes
+// back inside or taps the button that is left.
 //
 // Rendering: no lights, no shadow casters. Everything is made or loaded after
 // the world is up, compiled first, then shown.
@@ -58,7 +64,7 @@ const CSS = `
 .gd-row small { display: block; font: 600 12px/1.3 system-ui, sans-serif; color: var(--k-muted); }
 .gd-row[aria-current="true"] { border: 1.5px solid var(--k-gold); background: rgba(217,180,91,.18); }
 .gd-rows .gd-note { flex: 1 0 100%; min-height: 0; }
-.gd-btn { flex: none; min-height: 40px; padding: 7px 16px; border-radius: 6px; border: 1px solid var(--k-gold-lo); background: var(--k-btn); color: var(--k-ink-900); font-weight: 700 !important; }
+.gd-btn { flex: none; min-height: 44px; padding: 7px 16px; border-radius: 6px; border: 1px solid var(--k-gold-lo); background: var(--k-btn); color: var(--k-ink-900); font-weight: 700 !important; }
 .gd-btn.second { background: transparent; border-color: var(--k-line); color: var(--k-gold-hi); }
 .gd-btn[aria-disabled="true"] { background: transparent; border: 1px dashed var(--k-hair); color: #a2aeca; }
 .gd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -77,30 +83,54 @@ const CSS = `
 .play-view.gd-open .play-prompt { bottom: calc(var(--gd-h, 190px) + 26px) !important; }
 .play-view.gd-act .play-prompt, .play-view.gd-act .play-joystick, .play-view.gd-act .play-jump-btn, .play-view.gd-act .play-interact-btn { display: none !important; }
 .play-view.gd-act .play-compass, .play-view.gd-act .play-compass2, .play-view.gd-act .play-normalcy { visibility: hidden; }   /* Sprout's bubble needs the room */
+/* The parts of the instruction, by name */
+.gd-row.empty { color: var(--k-muted); font-weight: 400 !important; }
+.gd-icon { flex: none; min-width: 44px; min-height: 44px; margin: -6px 0; padding: 0 8px; background: none; border: 0; border-radius: 6px; color: var(--k-gold-hi); font-weight: 700 !important; }
+.gd-icon.q::before { content: "?"; display: inline-block; width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 50%; line-height: 23px; text-align: center; font-size: 15px; }
+.gd-icon.x { font-size: 24px !important; line-height: 1 !important; font-weight: 400 !important; }
+.gd-tools { flex: none; display: flex; align-items: center; margin-right: -8px; }
+.gd-head h3 { flex: 1; }
+.gd-panel .gd-head { align-items: center; }
+.gd-steps { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 6px; }
+.gd-steps li { counter-increment: s; position: relative; padding-left: 32px; }
+.gd-steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 22px; height: 22px; border-radius: 50%; background: var(--k-gold); color: var(--k-ink-900); font: 700 13px/22px system-ui, sans-serif; text-align: center; }
+.gd-panel small.gd-cap { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; color: var(--k-gold-hi); }
+/* On a touch screen the garden is a picture above (or beside) a sheet: play.js
+   input is held, the camera shows the beds, and × gives the joystick back. */
+.play-view.gd-hold .play-prompt, .play-view.gd-hold .play-joystick, .play-view.gd-hold .play-jump-btn, .play-view.gd-hold .play-interact-btn, .play-view.gd-hold .play-reset-view { display: none !important; }
+.play-view.gd-hold .play-compass, .play-view.gd-hold .play-compass2, .play-view.gd-hold .play-normalcy { visibility: hidden; }
+.gd-panel.mini { left: 50%; top: 62px; bottom: auto; width: auto; max-width: calc(100% - 24px); padding: 0; }
+.gd-panel.mini .gd-btn { width: 100%; }
+body[data-ccq-input="touch"] .gd-btn, body[data-ccq-input="touch"] .gd-list button { min-height: 44px; }
+body[data-ccq-input="touch"] .gd-parts { display: grid; gap: 5px; margin-top: 6px; }
+body[data-ccq-input="touch"] .gd-parts .gd-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+body[data-ccq-input="touch"] .gd-parts .gd-row small { flex: 0 0 76px; }
+body[data-ccq-input="touch"] .gd-parts .gd-row span { flex: 1; }
+body[data-ccq-input="touch"] .gd-parts .gd-row i { font: 600 12px/1 system-ui, sans-serif; color: var(--k-gold-hi); text-decoration: underline; }
+body[data-ccq-input="touch"] .gd-chips { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--k-hair); }
+body[data-ccq-input="touch"] .gd-chips .gd-row { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 2px 7px 3px; }
+body[data-ccq-input="touch"] .gd-chips .gd-row span { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-ccq-input="touch"] .gd-chips .gd-row small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-ccq-input="touch"] .gd-go { width: 100%; margin-top: 8px; }
 @media (max-width: 700px) {
+  .gd-panel { padding: 11px 13px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-height: 48%; }
+  .gd-panel h3 { font-size: 17px; }
   .gd-opts { grid-template-columns: 1fr; gap: 5px; }
-  .gd-opt { min-height: 40px; padding: 5px 9px; }
+  .gd-opt { padding: 5px 9px; }
   .gd-foot { flex-wrap: wrap; gap: 7px; margin-top: 7px; padding-top: 7px; }
-  .gd-rows { flex: 1 0 100%; flex-wrap: nowrap; }
-  .gd-row { flex: 1 1 0; min-width: 0; padding: 2px 7px 4px; font-size: 12.5px !important; }
-  .gd-rows:has(.gd-note) { flex-wrap: wrap; }
+  .gd-rows { flex: 1 0 100%; }
   .gd-foot > .gd-btn { flex: 1; }
   .gd-list { grid-template-columns: 1fr; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) { bottom: calc(212px + env(safe-area-inset-bottom, 0px)); font-size: 13.5px; padding: 9px 12px; }
-  body[data-ccq-input="touch"] .gd-panel.going .gd-job { display: none; }
-  .play-view.gd-open .play-prompt { display: none !important; }
 }
-@media (max-height: 500px) {
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) { width: calc(100% - 400px); left: 152px; transform: none; bottom: 8px; padding: 7px 10px; font-size: 13px; line-height: 1.3; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) h3 { font-size: 14px; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-job { display: none; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-opt { padding: 4px 7px; gap: 6px; min-height: 40px; line-height: 1.2; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-ask, body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-foot { margin-top: 4px !important; padding-top: 3px; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-line { font-size: 13px; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-row { flex-basis: 90px; min-height: 36px; font-size: 12.5px !important; padding: 2px 6px; }
-  body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-row small { display: none; }
-  body[data-ccq-input="touch"] .play-view.gd-open .play-prompt { display: none !important; }
-  .gd-list { max-height: 190px; }
+@media (max-height: 500px) {   /* a phone on its side: the sheet stands on the right */
+  body[data-ccq-input="touch"] .gd-panel:not(.act):not(.mini) { left: auto; right: calc(8px + env(safe-area-inset-right, 0px)); top: 8px; bottom: auto; transform: none; width: min(372px, 46%); max-height: calc(100% - 16px); padding: 9px 12px; font-size: 13.5px; line-height: 1.34; }
+  body[data-ccq-input="touch"] .gd-panel:not(.act):not(.mini) h3 { font-size: 16px; }
+  body[data-ccq-input="touch"] .gd-panel .gd-opts { grid-template-columns: 1fr; gap: 5px; }
+  body[data-ccq-input="touch"] .gd-panel .gd-opt { padding: 4px 9px; }
+  body[data-ccq-input="touch"] .gd-panel .gd-list { grid-template-columns: 1fr; max-height: none; }
+  body[data-ccq-input="touch"] .gd-panel.mini { top: 8px; }
+  body[data-ccq-input="touch"] .gd-panel.act { bottom: 8px; padding: 6px 12px; }
+  .play-view.gd-side .play-audio-gear, .play-view.gd-side .play-badge-hud { visibility: hidden; }   /* under the sheet; back with × */
 }`;
 
 // ── Canvas pictures ─────────────────────────────────────────────────────────
@@ -227,9 +257,9 @@ class Garden {
 
   // Above the back door, on the lobby side: what is outside.
   _plaque() {
-    const t = canvasTexture(768, 144, (g, w, h) => { g.fillStyle = '#2d4a2b'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d9b36a'; g.lineWidth = 6; g.strokeRect(9, 9, w - 18, h - 18); g.fillStyle = '#f7ecd0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = serif(66); g.fillText('The Prompt Garden', w / 2, h / 2 + 3); });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.356), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }));
-    m.material.color.setScalar(1.7); m.position.set(0, 3.02, 10.82); m.rotation.y = Math.PI; m.userData.noCameraWall = true; this.root.add(m);
+    const t = canvasTexture(768, 208, (g, w, h) => { g.fillStyle = '#2d4a2b'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d9b36a'; g.lineWidth = 6; g.strokeRect(9, 9, w - 18, h - 18); g.fillStyle = '#f7ecd0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = serif(66); g.fillText('The Prompt Garden', w / 2, 76); g.fillStyle = '#ffe39a'; g.font = '600 38px Georgia, "Times New Roman", serif'; g.fillText('Practise giving clear instructions', w / 2, 150); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.515), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }));
+    m.material.color.setScalar(1.7); m.position.set(0, 3.09, 10.82); m.rotation.y = Math.PI; m.userData.noCameraWall = true; this.root.add(m);
   }
 
   // Everything that grows, a slice per frame, then Sprout and the models.
@@ -346,7 +376,7 @@ class Garden {
   _opensAfter(r) { const n = this._needs(r); return `opens when you have passed ${n === 1 ? 'one more chapter' : `${n} more chapters`}`; }
   _firstJob() { return ROUNDS.find((r) => this._open(r) && !this._cleared(r)) || ROUNDS[0]; }
   setRound(r) { this.round = r; this._layout(); this._drawBoard(); this._setStage(); this.mode = 'build'; this._paint(); }
-  _setStage() { if (!this.stage || !this.loaded) return; this.stage.reset(); this.stage.home(); if (this.round.set) this.stage.run(this.round.set, { fast: true }); }
+  _setStage() { if (!this.stage || !this.loaded) return; this.stage.reset(); this._home(); if (this.round.set) this.stage.run(this.round.set, { fast: true }); }
 
   // Stones: one row per question, in a new order every time.
   _layout() {
@@ -400,11 +430,12 @@ class Garden {
   // so the walk to the bell keeps the sentence.
   pick(ri, ci, by) {
     if (this.mode !== 'build' || ci >= this.order[ri].length) return;
+    this.editing = false;
     if (by === 'foot') this.keyed.delete(ri); else { this.keyed.add(ri); this.stood = -1; }
     if (this.picks[ri] !== ci) { this.picks[ri] = ci; this._tint(); sound('pick'); const s = stoneAt(ri, ci, this.order[ri].length); this.stage?.spray(s.x, 0.15, s.z, 7, 0xffd98a, { up: 1.4, out: 1.2, size: 0.02, life: 0.5 }); }
     if (by !== 'foot') { const n = this.picks.findIndex((p) => p < 0); this.viewRow = n >= 0 ? n : Math.min(ri + 1, this.picks.length - 1); }
     this._paint();
-    announceGuide(this.complete() ? `Sprout will hear: ${this.sentence()} Ring the bell.` : this.sentence());
+    announceGuide(this.complete() ? `Sprout will hear: ${this.sentence()} Now ring the bell.` : this.sentence());
   }
   sentence() { return this.round.rows.map((_, i) => (this._picked(i) == null ? '…' : this._text(i, this._picked(i)))).join(' '); }
 
@@ -414,8 +445,8 @@ class Garden {
     if (this.mode !== 'build') { this.mode = 'build'; this._paint(); return; }
     this.swing = 1; sound('bell');
     if (!this.loaded) { this.ctx.toast('Sprout is still waking up. Try again in a moment.'); return; }
-    if (!this.complete()) { this.viewRow = this.picks.findIndex((p) => p < 0); this.note = 'Choose one stone in every row first. Then ring.'; this._paint(); this.ctx.toast('Sprout is waiting for a whole sentence. Choose one stone in every row, then ring.'); return; }
-    this.busy = true; this.mode = 'act'; this.ctx.setLocked(true); this._paint();
+    if (!this.complete()) { this.viewRow = this.picks.findIndex((p) => p < 0); this.note = 'The instruction is not complete. Choose the missing part, then ring.'; this.walk = false; this._paint(); this.ctx.toast('Sprout is waiting for the whole instruction. Choose every part, then ring the bell.'); return; }
+    this.busy = true; this.mode = 'act'; this.held = false; this.ctx.setLocked(true); this._paint();
     const R = this.round, bad = R.rows.map((_, i) => this._picked(i)).map((o, i) => (o ? i : -1)).filter((i) => i >= 0);
     const wrong = bad.length ? R.rows[bad[0]].wrong[this._picked(bad[0]) - 1] : null;
     this.camFrom = null;
@@ -443,7 +474,7 @@ class Garden {
     if (w.solid) this.ctx.addCollider(this._solid(w));
     this.stage.hush(); this.lookAt = new THREE.Vector3(w.at[0], 0.7, w.at[1]); sound('good');
     await new Promise((r) => { this.growing = { g, t: 0, done: r, at: w.at }; });
-    await new Promise((r) => setTimeout(r, 1300)); this.lookAt = null;
+    await new Promise((r) => setTimeout(r, 1300));   // the camera stays on the new plant until the result is closed
     return true;
   }
   _solid(w) { const [x, z] = w.at, [a, d] = w.solid; return { minX: x - a / 2, maxX: x + a / 2, minZ: z - d / 2, maxZ: z + d / 2, floor: 1 }; }
@@ -451,7 +482,10 @@ class Garden {
   colliders() { return [...gardenColliders(), ...(this.extras?.colliders() || []), ...ROUNDS.filter((r) => REWARDS[r.ch]?.solid && this._cleared(r)).map((r) => this._solid(REWARDS[r.ch]))]; }
 
   _leaveResult(what) {
-    const res = this.result; this.result = null; this.mode = what === 'list' ? 'list' : 'build'; this.ctx.setLocked(false); this.note = '';
+    const res = this.result; this.result = null; this.mode = what === 'list' ? 'list' : 'build'; if (what === 'stay') this.walk = true;
+    // On a touch screen the next panel holds the player too: no moment of freedom in between, the camera would jump.
+    if (inputMode() === 'touch' && !this.walk) this.held = true; else this.ctx.setLocked(false);
+    this.note = ''; this.lookAt = null; this.editing = false;
     this._setStage();
     if (what === 'next') { this.setRound(this._firstJob()); return; }
     if (what === 'again' && res?.wrong) { this.picks[res.row] = -1; this.keyed.delete(res.row); this.viewRow = res.row; this.onCell = this._cell(); this._tint(); }
@@ -468,7 +502,11 @@ class Garden {
       const b = e.target.closest('[data-a]'); if (!b) return;
       const [a, v] = b.dataset.a.split('='); if (e.detail) b.blur();
       if (a === 'pick') this.pick(this.viewRow, +v, 'tap');
-      else if (a === 'row') { this.viewRow = +v; this._paint(); }
+      else if (a === 'row') { this.viewRow = +v; this.editing = true; this._paint(); }
+      else if (a === 'how') { this.mode = 'intro'; this._paint(); }
+      else if (a === 'start') this._introDone();
+      else if (a === 'walk') { this.walk = true; this._hold(false); this._paint(); }
+      else if (a === 'open') { this.walk = false; this._paint(); }
       else if (a === 'ring') this.ring();
       else if (a === 'skip') this.stage?.skip();
       else if (a === 'list') { this.note = ''; if (this.mode === 'result') this._leaveResult('list'); else { this.mode = 'list'; this._paint(); } }
@@ -480,11 +518,13 @@ class Garden {
       if (this.panel.hidden || typingIn(e.target) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal-overlay')) return;
       if (this.mode === 'result' && !e.repeat && (e.key === 'Escape' || e.key === 'e' || e.key === 'E')) { e.preventDefault(); e.stopPropagation(); this._leaveResult(this.result.wrong ? 'again' : 'stay'); return; }
       if (this.mode === 'act' && !e.repeat && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.stage?.skip(); return; }
+      if (this.mode === 'intro' && !e.repeat && ['Escape', 'e', 'E'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); this._introDone(); return; }
       if (this.mode === 'list' && e.key === 'Escape') { e.stopPropagation(); this.mode = 'build'; this._paint(); return; }
       if (this.mode === 'build' && !this.ctx.locked() && /^[1-3]$/.test(e.key)) { e.preventDefault(); this.pick(this.viewRow, +e.key - 1, 'key'); }
     };
     window.addEventListener('keydown', this.onKey, true);
   }
+  _introDone() { this.mode = 'build'; if (!this.state.how) { this.state.how = 1; this._saveState(); } this._paint(); }
   choose(r) {
     if (!this._open(r)) { this.note = `“${r.name}” ${this._opensAfter(r)}.`; this._paint(); announceGuide(this.note); sound('pop'); return; }
     this.note = ''; this.setRound(r); this.panel.scrollTop = 0;
@@ -492,39 +532,69 @@ class Garden {
   _paint() {
     if (!this.panel) return;
     if (this._tinted !== this.viewRow) this._tint();
-    const R = this.round, P = this.panel, touch = inputMode() === 'touch'; P.classList.toggle('wide', this.mode !== 'build'); P.classList.toggle('going', this.picks.some((p) => p >= 0));
+    const R = this.round, P = this.panel, touch = inputMode() === 'touch', mini = touch && this.walk && this.mode === 'build';
+    P.className = `gd-panel ${mini ? 'mini' : this.mode}`;
     const left = ROUNDS.filter((r) => this._open(r) && !this._cleared(r) && r !== R).length;
-    if (this.mode === 'build') {
-      const ri = this.viewRow, row = R.rows[ri], full = this.complete();
-      P.innerHTML = `<div class="gd-head"><h3>${esc(R.name)}</h3><button type="button" class="gd-link" data-a="list">Other jobs</button></div>
-        <p class="gd-job">${esc(R.job)}</p>
-        <p class="gd-ask">Row ${ri + 1} of ${R.rows.length}. ${esc(row.ask)}${this.picks.every((p) => p < 0) ? ` <span class="gd-how">${touch ? 'Walk onto a stone, or tap one here.' : 'Walk onto a stone, or press 1, 2 or 3.'}</span>` : ''}</p>
-        <div class="gd-opts" style="--n:${this.order[ri].length}">${this.order[ri].map((o, ci) => `<button type="button" class="gd-opt" data-a="pick=${ci}" aria-pressed="${this.picks[ri] === ci}">${touch ? '' : `<b>${ci + 1}</b>`}<span>${esc(cap(this._text(ri, o)))}</span></button>`).join('')}</div>
-        <div class="gd-foot"><div class="gd-rows" role="group" aria-label="What Sprout will hear. ${touch ? 'Tap' : 'Click'} a row to change it.">${this.note ? `<span class="gd-note" role="status">${esc(this.note)}</span>` : ''}${R.rows.map((q, i) => `<button type="button" class="gd-row" data-a="row=${i}" title="${esc(q.ask)}" aria-current="${i === ri}"><small>Row ${i + 1}${i === ri ? ': now' : this._picked(i) == null ? '' : ': change'}</small>${this._picked(i) == null ? '?' : esc(this._text(i, this._picked(i)))}</button>`).join('')}</div>
+    const tools = `<div class="gd-tools"><button type="button" class="gd-icon q" data-a="how" aria-label="How this works" title="How this works"></button><button type="button" class="gd-icon" data-a="list">All jobs</button>${touch ? '<button type="button" class="gd-icon x" data-a="walk" aria-label="Close and walk around" title="Close and walk around">×</button>' : ''}</div>`;
+    if (mini) {
+      P.innerHTML = '<button type="button" class="gd-btn" data-a="open">Open the garden job</button>';
+    } else if (this.mode === 'intro') {
+      P.innerHTML = `<h3>What is the Prompt Garden?</h3>
+        <p>A place to practise prompts: the instructions you type to Claude. Sprout, the garden robot, does exactly what your words say. So you can see what a vague instruction does, and what a clear one does.</p>
+        <ol class="gd-steps"><li><b>Read</b> what the garden needs.</li><li><b>Build one instruction</b> from ${R.rows.length === 3 ? 'three' : 'a few'} parts. Pick the best wording for each.</li><li><b>Ring the bell.</b> That sends it to Sprout. Watch what happens. You can try again as often as you like.</li></ol>
+        <p>Do a job right and a new plant grows here for good. You also get ${PP} PP (points) the first time.</p>
+        <div class="gd-actions"><button type="button" class="gd-btn" data-a="start">${this.state.how ? 'Back to the job' : 'Start'}</button></div>`;
+      if (!touch) setTimeout(() => this.panel?.querySelector('.gd-btn')?.focus({ preventScroll: true }), 30);
+    } else if (this.mode === 'build') {
+      const ri = this.viewRow, row = R.rows[ri], full = this.complete(), n = R.rows.length;
+      const part = (i) => (this._picked(i) == null ? null : esc(this._text(i, this._picked(i))));
+      const note = this.note ? `<p class="gd-note" role="status">${esc(this.note)}</p>` : '';
+      const head = `<div class="gd-head"><h3>${esc(R.name)}</h3>${tools}</div><p class="gd-job">${esc(R.job)}</p>`;
+      const ask = `<p class="gd-ask">Part ${ri + 1} of ${n}: ${esc(row.ask)}${this.picks.every((p) => p < 0) ? ` <span class="gd-how">${touch ? 'Tap one.' : 'Press 1, 2 or 3, or walk onto a stone. Each row of stones is one part.'}</span>` : ''}</p>
+        <div class="gd-opts" style="--n:${this.order[ri].length}">${this.order[ri].map((o, ci) => `<button type="button" class="gd-opt" data-a="pick=${ci}" aria-pressed="${this.picks[ri] === ci}">${touch ? '' : `<b>${ci + 1}</b>`}<span>${esc(cap(this._text(ri, o)))}</span></button>`).join('')}</div>`;
+      if (touch && full && !this.editing) {   // everything chosen: read it once more, then ring
+        P.innerHTML = `${head}<p class="gd-ask">Your instruction to Sprout:</p>
+          <div class="gd-parts" role="group" aria-label="Tap a part to change it">${R.rows.map((q, i) => `<button type="button" class="gd-row" data-a="row=${i}"><small>${esc(q.tag)}</small><span>${part(i)}</span><i>change</i></button>`).join('')}</div>
+          <button type="button" class="gd-btn gd-go" data-a="ring">Ring the bell: send it to Sprout</button>`;
+      } else if (touch) {
+        P.innerHTML = `${head}${note}${ask}<div class="gd-chips" role="group" aria-label="Your instruction so far">${R.rows.map((q, i) => `<button type="button" class="gd-row${part(i) == null ? ' empty' : ''}" data-a="row=${i}" aria-current="${i === ri}"><small>${i + 1}. ${esc(q.tag)}</small><span>${part(i) ?? (i === ri ? 'choosing' : 'to choose')}</span></button>`).join('')}</div>`;
+      } else {
+        P.innerHTML = `${head}${ask}
+        <div class="gd-foot"><div class="gd-rows" role="group" aria-label="Your instruction to Sprout. Click a part to change it.">${note || '<small class="gd-cap" style="flex:1 0 100%">Your instruction to Sprout (click a part to change it):</small>'}${R.rows.map((q, i) => `<button type="button" class="gd-row${part(i) == null ? ' empty' : ''}" data-a="row=${i}" title="${esc(q.ask)}" aria-current="${i === ri}"><small>${i + 1}. ${esc(q.tag)}</small>${part(i) ?? 'not chosen yet'}</button>`).join('')}</div>
         <button type="button" class="gd-btn" data-a="ring" aria-disabled="${!full}">Ring the bell</button></div>`;
+      }
       this.note = '';
     } else if (this.mode === 'act') {
       P.innerHTML = `<div class="gd-bar"><div class="gd-line">“${esc(this.sentence())}”</div><button type="button" class="gd-btn second" data-a="skip">Skip</button></div>`;
     } else if (this.mode === 'result') {
       const { wrong, row, more, first } = this.result;
       P.innerHTML = wrong
-        ? `<h3>Sprout did what you said</h3><p>You said: “${esc(wrong[0].replace(/[,.]$/, ''))}”.</p><p class="gd-why">${esc(wrong[2])}</p>${more ? `<p>Another row needs a second look too. ${touch ? 'Tap' : 'Click'} a row in the list, or walk onto its stones, to change it.</p>` : ''}<div class="gd-actions"><button type="button" class="gd-btn" data-a="again">Choose again: ${esc(R.rows[row].ask)}</button><button type="button" class="gd-btn second" data-a="list">Other jobs</button></div>`
-        : `<h3>${first ? `Well said! Planted for good: ${esc(R.plant)}` : 'Well said! Sprout did just that'}</h3><p class="gd-why">${esc(R.lesson)}</p>${first ? `<p><b>+${PP} PP.</b> Playing a job again is free, and gives no more points.</p>` : ''}<div class="gd-actions">${left ? '<button type="button" class="gd-btn" data-a="next">Next job</button>' : ''}<button type="button" class="gd-btn ${left ? 'second' : ''}" data-a="stay">Stay in the garden</button><button type="button" class="gd-btn second" data-a="list">All jobs</button></div>${left ? '' : `<p>${ROUNDS.every((r) => this._cleared(r)) ? 'Every job is done. The garden is complete.' : 'The next job opens when you pass another chapter.'}</p>`}`;
+        ? `<h3>Not quite: Sprout did what you said</h3><p>You said: “${esc(wrong[0].replace(/[,.]$/, ''))}”.</p><p class="gd-why">${esc(wrong[2])}</p>${more ? `<p>Another part needs a second look too.</p>` : ''}<div class="gd-actions"><button type="button" class="gd-btn" data-a="again">Change this part and try again</button><button type="button" class="gd-btn second" data-a="list">Other jobs</button></div>`
+        : `<h3>${first ? `Well said! Planted for good: ${esc(R.plant)}` : 'Well said! Sprout did just that'}</h3><div class="gd-why"><small class="gd-cap">For your own work with Claude</small>${esc(R.lesson)}</div>${first ? `<p><b>+${PP} PP</b> (points). You can play a job again, but it only gives points once.</p>` : ''}<div class="gd-actions">${left ? '<button type="button" class="gd-btn" data-a="next">Next job</button>' : ''}<button type="button" class="gd-btn ${left ? 'second' : ''}" data-a="stay">${touch ? 'Walk around' : 'Stay in the garden'}</button><button type="button" class="gd-btn second" data-a="list">All jobs</button></div>${left ? '' : `<p>${ROUNDS.every((r) => this._cleared(r)) ? 'Every job is done. The garden is complete.' : 'The next job opens when you pass another chapter.'}</p>`}`;
       if (!touch) setTimeout(() => this.panel?.querySelector('.gd-btn')?.focus({ preventScroll: true }), 30);
     } else {
-      P.innerHTML = `<div class="gd-head"><h3>Garden jobs</h3><button type="button" class="gd-link" data-a="close">Back to the stones</button></div><p class="gd-note" role="status">${esc(this.note || '')}</p>
-        <ul class="gd-list">${ROUNDS.map((r, i) => { const open = this._open(r), done = this._cleared(r); return `<li><button type="button" class="${open ? '' : 'locked'}" data-a="job=${i}"><b>${esc(r.name)}</b><small>${done ? `Done. Planted: ${esc(r.plant)}` : open ? 'Ready' : cap(this._opensAfter(r))}</small></button></li>`; }).join('')}</ul>`;
+      P.innerHTML = `<div class="gd-head"><h3>Garden jobs</h3><button type="button" class="gd-icon" data-a="close">Back to the job</button></div>${this.note ? `<p class="gd-note" role="status">${esc(this.note)}</p>` : `<p class="gd-how">${ROUNDS.filter((r) => this._cleared(r)).length} of ${ROUNDS.length} done. Each one is a small lesson in giving instructions.</p>`}
+        <ul class="gd-list">${ROUNDS.map((r, i) => { const open = this._open(r), done = this._cleared(r); return `<li><button type="button" class="${open ? '' : 'locked'}" data-a="job=${i}"><b>${esc(r.name)}</b><small>${done ? `Done. Planted: ${esc(r.plant)}` : open ? 'Ready to play' : cap(this._opensAfter(r))}</small></button></li>`; }).join('')}</ul>`;
     }
     this._height();
   }
   _height() { const v = this.ctx.view; v.style.setProperty('--gd-h', `${this.panel.offsetHeight || 190}px`); v.classList.toggle('gd-act', this.mode === 'act' || this.mode === 'result'); }
+  _side() { const P = this.panel, v = this.ctx.view; return !!P && !P.hidden && !P.classList.contains('mini') && P.offsetTop < 20 && P.offsetLeft > v.clientWidth * 0.4; }
+  // Hold the player still while the panel is the thing to use. Only what this set is taken off again.
+  _hold(on) {
+    const was = this.held;
+    if (on) { if (!this.held) { this.held = true; this.camFrom = null; } if (!this.ctx.locked()) this.ctx.setLocked(true); }
+    else if (this.held) { this.held = false; this.ctx.setLocked(false); }
+    if (!was !== !this.held && !this.stage.running) this._home();
+    this.ctx.view.classList.toggle('gd-hold', !!this.held);
+  }
 
   // ── Things to press E on (after play.js cleared the list) ──────────────────
   registerInteractables() {
     const at = (x, z) => { const g = new THREE.Group(); g.position.set(x, 0, z); this.root.add(g); return g; };
     const on = () => this.mode === 'build' && !this.busy;
-    registerInteractable({ mesh: at(BELL.x, BELL.z), kind: 'bell', position: [BELL.x, BELL.z - 0.4], radius: 2.4, glowSize: 1.2, parent: this.root, onInteract: () => this.ring(), getPromptText: () => (on() ? (this.complete() ? 'Press E to ring the bell' : 'Press E: the bell. Choose a stone in every row first') : '') });
-    registerInteractable({ mesh: at(BOARD.x, BOARD.z), kind: 'garden-board', position: [BOARD.x, BOARD.z], radius: 1.9, glowSize: 1.6, parent: this.root, onInteract: () => { this.mode = 'list'; this._paint(); }, getPromptText: () => (on() ? 'Press E to choose a garden job' : '') });
+    registerInteractable({ mesh: at(BELL.x, BELL.z), kind: 'bell', position: [BELL.x, BELL.z - 0.4], radius: 2.4, glowSize: 1.2, parent: this.root, onInteract: () => this.ring(), getPromptText: () => (on() ? (this.complete() ? 'Press E to ring the bell' : 'Press E for the bell') : '') });
+    registerInteractable({ mesh: at(BOARD.x, BOARD.z), kind: 'garden-board', position: [BOARD.x, BOARD.z], radius: 1.9, glowSize: 1.6, parent: this.root, onInteract: () => { this.mode = 'list'; this.walk = false; this._paint(); }, getPromptText: () => (on() ? 'Press E to choose a garden job' : '') });
     const lines = ['Hello. I am Sprout. I do what the words say.', 'Not more than the words. Not less.', 'Please do not ask me to “be nice to the pond”. We had a pond.'];
     let n = 0;
     registerInteractable({ mesh: at(...HOME), kind: 'sprout', position: HOME, radius: 1.5, glowSize: 0.9, parent: this.root, onInteract: () => { if (this.loaded && !this.stage.running) this.stage.run(`eyes:happy|hop|say:${lines[n++ % lines.length]}|eyes:open`).then(() => this.stage?.hush()); }, getPromptText: () => (on() && this.loaded ? 'Press E to greet Sprout' : '') });
@@ -553,9 +623,14 @@ class Garden {
     if (acting) { this._camera(dt); return; }
     const inArea = p.x > PLAY_AREA.x0 && p.x < PLAY_AREA.x1 && p.z > PLAY_AREA.z0 && p.z < PLAY_AREA.z1;
     if (!inArea && this.mode === 'list') this.mode = 'build';
+    if (p.z < 11) this.walk = false;   // back inside: the next visit opens the job again
     if (!ctx.locked()) this._throughDoor(p);
-    this._show(inArea && !ctx.locked() && !!this.panel);
-    if (!inArea || ctx.locked()) return;
+    const other = ctx.locked() && !this.held;   // a dialogue or a page has the player
+    this._show(inArea && !other && !!this.panel);
+    const touch = inputMode() === 'touch'; if (this._wasTouch !== touch) { this._wasTouch = touch; if (this.panel && !this.panel.hidden) this._paint(); }
+    this._hold(inArea && !other && !!this.panel && this.loaded && (this.mode === 'intro' || (touch && !this.walk)));
+    if (this.held) { this._camera(dt); return; }
+    if (!inArea || other) return;
     const cell = this._cell();
     if (cell !== this.onCell) {
       this.onCell = cell;
@@ -581,30 +656,43 @@ class Garden {
   // player. Same camera, only another part of its image.
   _shift(dt) {
     const cam = this.ctx.camera(), v = this.ctx.view, w = v.clientWidth, h = v.clientHeight, P = this.panel;
-    let to = 0;
-    if (P && !P.hidden && h) { const top = P.offsetTop; to = Math.min(h * 0.34, 0.45 * (h - top)); }
+    let to = 0, tx = 0; const side = this._side();
+    if (side !== !!this._wasSide) { this._wasSide = side; v.classList.toggle('gd-side', side); }
+    if (P && !P.hidden && h && !P.classList.contains('mini')) { if (side) tx = (w - P.offsetLeft) / 2; else to = Math.min(h * 0.34, 0.45 * (h - P.offsetTop)); }
     const s = this._sh = (this._sh || 0) + (to - (this._sh || 0)) * (reducedMotion() ? 1 : 1 - Math.exp(-dt * 5));
-    if (s < 0.5 && !to) { if (cam.view?.enabled) cam.clearViewOffset(); this._sh = 0; return; }
-    if (Math.abs((this._shown ?? -9) - s) < 0.3 && cam.view?.enabled && cam.view.fullWidth === w && cam.view.fullHeight === h) return;
-    this._shown = s; cam.setViewOffset(w, h, 0, Math.round(s), w, h);
+    const sx = this._sx = (this._sx || 0) + (tx - (this._sx || 0)) * (reducedMotion() ? 1 : 1 - Math.exp(-dt * 5));
+    if (this.stage) this.stage.clear = sx * 2;   // the bubble stays beside the sheet
+    if (s < 0.5 && !to && sx < 0.5 && !tx) { if (cam.view?.enabled) cam.clearViewOffset(); this._sh = this._sx = 0; return; }
+    if (Math.abs((this._shown ?? -9) - s) < 0.3 && Math.abs((this._shownX ?? -9) - sx) < 0.3 && cam.view?.enabled && cam.view.fullWidth === w && cam.view.fullHeight === h) return;
+    this._shown = s; this._shownX = sx; cam.setViewOffset(w, h, Math.round(sx), Math.round(s), w, h);
   }
   _show(on) {
     if (!this.panel || this.panel.hidden === !on) return;
     this.panel.hidden = !on; this.ctx.view.classList.toggle('gd-open', on);
-    if (on) { if (!this.ctx.locked()) this.mode = this.mode === 'list' ? 'list' : 'build'; this._paint(); announceGuide(`Garden job: ${this.round.name}. ${this.round.job}`); }
+    if (on) { if (!this.ctx.locked()) this.mode = !this.state.how ? 'intro' : this.mode === 'list' ? 'list' : 'build'; this._paint(); announceGuide(this.mode === 'intro' ? this.panel.innerText : `Garden job: ${this.round.name}. ${this.round.job}`); }
   }
   _camera(dt) {
     const cam = this.ctx.camera(), f = this.stage.focus, narrow = cam.aspect < 0.8, mid = cam.aspect < 1.3;
     const pull = narrow ? 0.85 : mid ? 0.7 : 0.42, look = this._look ||= new THREE.Vector3(), at = this._at ||= new THREE.Vector3(), L = this.lookAt;
     const fx = L ? L.x : f.x, fz = L ? L.z : f.z, near = fz < 25;
-    at.set(fx * pull, narrow ? 5.2 : 4.9, Math.max(18.4, Math.min(21.6, fz - (narrow ? 9.2 : 7.4)))); look.set(fx * (narrow ? 0.95 : 0.72), narrow ? 0.4 : 0.75, near ? 25 : 27 + (fz - 27) * 0.6);
+    at.set(fx * pull, narrow ? 5.2 : 4.9, Math.max(18.4, Math.min(21.6, fz - (narrow ? 8 : 7.4)))); look.set(fx * (narrow ? 0.95 : 0.72), narrow ? 0.4 : 0.75, near ? 25 : 27 + (fz - 27) * 0.6);
     if (fz < 20) { at.set(fx * 0.45, 3.9, fz + 8.2); look.set(fx * 0.8, 0.8, fz); }   // plants by the house: look back at it
-    // To a plant by the house and back the view turns round: cut, don't swing over the player's head.
-    const cut = !!L && L.z < 20; if (cut !== !!this._cut) { this._cut = cut; if (this.camFrom) { cam.position.copy(at); this._lookNow.copy(look); } }
-    if (!this.camFrom) { this.camFrom = true; this._lookNow = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion).multiplyScalar(7).add(cam.position); if (reducedMotion()) { cam.position.copy(at); this._lookNow.copy(look); } }
+    if (this.held) this._overview(at, look, narrow);
+    // To the house front and back the view turns round: cut, don't swing over the player's head.
+    const cut = look.z < at.z; if (cut !== !!this._cut) { this._cut = cut; if (this.camFrom) { cam.position.copy(at); this._lookNow.copy(look); } }
+    if (!this.camFrom) { this.camFrom = true; this._lookNow = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion).multiplyScalar(7).add(cam.position); if (reducedMotion() || (this._lookNow.z < cam.position.z) !== (look.z < at.z)) { cam.position.copy(at); this._lookNow.copy(look); } }
     if (reducedMotion()) { cam.position.copy(at); this._lookNow.copy(look); } else { const k = 1 - Math.exp(-dt * 2.6); cam.position.lerp(at, k); this._lookNow.lerp(look, k); }
     cam.lookAt(this._lookNow);
   }
+  // While the instruction is being built: the beds this job is about, Sprout, the
+  // stones that light up. A tall picture is narrow, so it leans to the job's bed.
+  _overview(at, look, narrow) {
+    const id = this._bed();
+    if (narrow) { const c = id === 'roses' ? 4.2 : id === 'herbs' ? -4.2 : -0.8; at.set(c * 0.75, 7, 16.4); look.set(c, 0.2, 27); } else { at.set(0, 5.8, 16.6); look.set(0, 0.2, 26.6); }
+  }
+  _bed() { return /(?:go|water|look):(roses|tulips|herbs)/.exec(this.round.right)?.[1]; }
+  // Sprout waits by the herbs. A tall picture of the rose bed would miss it, so there it waits beside the roses.
+  _home() { if (this.held && this.ctx.camera().aspect < 0.8 && this._bed() === 'roses') this.stage.home(2.75, 27); else this.stage.home(); }
   // One line in the lobby when a job has opened since the last one.
   _newJobMessage() {
     if (this.t < (this._nextLook ?? 9)) return; this._nextLook = this.t + 3;
@@ -613,13 +701,14 @@ class Garden {
     if (n <= seen) { if (n < seen) { this.state.seen = n; this._saveState(); } return; }
     this.state.seen = n; this._saveState();
     if (ROUNDS.every((r) => !this._open(r) || this._cleared(r)) || (ctx.floor() === 1 && ctx.player().position.z > 11)) return;
-    ctx.toast(seen ? 'A new job is waiting in the Prompt Garden, through the back door of the lobby.' : 'The Prompt Garden is open, through the back door of the lobby. Sprout, the garden robot, has a job for you.');
+    ctx.toast(seen ? 'A new job is waiting in the Prompt Garden, through the back door of the lobby.' : 'The Prompt Garden is open, through the back door of the lobby. Practise giving clear instructions there: a job takes about a minute.');
   }
   _saveState() { try { localStorage.setItem(LS_KEY, JSON.stringify(this.state)); } catch {} }
 
   dispose() {
     this.gone = true; this.ctx.camera()?.clearViewOffset?.(); this.stage?.dispose(); this.panel?.remove();
-    this.ctx.view?.classList.remove('gd-open', 'gd-act');
+    this.ctx.view?.classList.remove('gd-open', 'gd-act', 'gd-hold', 'gd-side');
+    if (this.held) this.ctx.setLocked(false);
     if (this.onKey) window.removeEventListener('keydown', this.onKey, true);
   }
 }

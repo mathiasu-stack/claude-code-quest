@@ -168,7 +168,9 @@ Agent reports, scripts and screenshots: `D:\AI\game\review\fix\<agent>\`. Asset 
   procedural celebration cue; HUD (`play/ui/hud.js`); reload returns to the same spot.
 - **Prompt Garden** (front door): `play/world/garden*.js`, assets `play/assets/garden/`. 17 jobs, one per
   chapter (data in `gardenRounds.js`); Sprout does the built instruction literally. Progress in
-  `progress.knowledgeChecks['garden-<chapter>']`, 10 PP once.
+  `progress.knowledgeChecks['garden-<chapter>']`, 50 PP once. First visit: an explanation card (`ccq_garden.how`,
+  back with "?"). Touch: the open panel holds the player and the camera shows the beds (`_hold`, `_overview`);
+  × gives the joystick back. Each row has a `tag` (name of that part, 12 letters at most).
 - **Loading**: `play/loadQueue.js`. Lobby playable after 11-17 MB (was ~50). Only the current look, the first
   colleague and nearby people block; the rest streams; next unlocked floor prefetches when idle. 22 asset files
   recompressed. `ESSENTIAL_IDS` note below is out of date.

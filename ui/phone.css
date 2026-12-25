@@ -141,10 +141,7 @@
   /* station and garden */
   html body .st-panel { font-size: 15px; }
   html body .st-line textarea { font-size: 16px; }
-  html body .gd-panel .gd-row, html body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-row { font-size: 14px !important; min-height: 44px; }
-  html body[data-ccq-input="touch"] .gd-panel:not(.wide) { font-size: 14px; }
-  html body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-opt { min-height: 44px; }
-  html body[data-ccq-input="touch"] .gd-panel:not(.wide) .gd-line { font-size: 14px; }
+  html body[data-ccq-input="touch"] .gd-panel .gd-row, html body[data-ccq-input="touch"] .gd-panel .gd-chips .gd-row span { font-size: 13.5px !important; }
   html body .gd-head { align-items: center; }
   html body .gd-head .gd-link { margin: -8px 0; }
 }
@@ -162,7 +159,6 @@
   html body[data-ccq-input="touch"] .play-view .play-reset-view:not([hidden]) { right: 206px; bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
   html body[data-ccq-input="touch"] .play-view .play-prompt { max-width: 38vw; bottom: 16px; }
   /* the garden panel keeps clear of the three buttons on the right */
-  html body[data-ccq-input="touch"] .gd-panel:not(.wide) { left: 152px; width: calc(100% - 152px - 204px); }
 
   /* settings side by side */
   html body .play-audio-panel .aud-head { padding-block: 2px; }
@@ -241,7 +237,6 @@ html body:not(.in-play):not(.on-landing) { padding: env(safe-area-inset-top, 0px
 @media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
   html body .lesson-overlay:not(.minimized) { border: 0 solid transparent; border-left-width: env(safe-area-inset-left, 0px); border-right-width: env(safe-area-inset-right, 0px); }
   html body .play-view .st-panel { margin-right: env(safe-area-inset-right, 0px); }
-  html body[data-ccq-input="touch"] .gd-panel:not(.wide) { left: calc(152px + env(safe-area-inset-left, 0px)); width: calc(100% - 356px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
 }
 
 /* ── the on-screen keyboard is up ─────────────────────────────────────── */

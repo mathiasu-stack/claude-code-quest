@@ -151,3 +151,13 @@ The game finished from start to two endings with no error, failed request or mis
   promotion banner.
 - **Not checked by anyone**: chapter 16, the Prompt Garden, the third ending, a real phone, a real `claude` run of
   the tests, sound by ear, the downloaded game.
+
+## After the cycles: Prompt Garden (your phone report of 2026-12-25)
+Proof: `D:\AI\game\beta\cycle-08\garden\`. Tested in phone emulation only.
+
+- A first-visit card says what the garden is, the three steps, what the bell does and the reward; "?" reopens it.
+- The parts are named ("1. Task", "2. Leave alone", "3. Report") in all 17 jobs.
+- On phones the panel is a bottom sheet (about 40 % of the height; a side sheet in landscape); the beds and Sprout
+  stay in view, the joystick hides while it is open, and the result is shown with only a thin bar on screen.
+- **Decisions you can reverse**: the open panel stops walking on touch ("Walk around" gives the joystick back).
+- **Not fixed**: Sarah stands in front of the garden door during the chapter 1 test.
