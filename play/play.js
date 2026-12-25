@@ -20,7 +20,7 @@ import {
 } from './audio/procedural.js';
 import { mountAudioSettings, unmountAudioSettings } from './audio/settings.js';
 import { startAmbience, stopAmbience, tickAmbience, applyStoryTierAudio } from './audio/ambience.js';
-import { speakLine, setVoiceEnabled, isVoiceEnabled } from './audio/voice.js';
+import { speakLine, stopVoice, setVoiceEnabled, isVoiceEnabled } from './audio/voice.js';
 import { attachFace, updateFace, setExpression } from './characters/face.js';
 import { attachCartoonFace, updateCartoonFace, setCartoonExpression } from './characters/cartoonFace.js';
 import { attachFlatFace, updateFlatFace, setFlatExpression, talkPulse } from './characters/flatFace.js';
@@ -6062,6 +6062,9 @@ function _stepDeliverer(ref) {
 }
 
 // If `npc` is ahead of the current objective, returns redirect copy; else null.
+// "Go talk to X first" lines: 700 variants, none recorded. They stay silent rather
+// than fall back to the browser's own voice.
+const _gateLines = new Set();
 function computeAheadGate(npc) {
   if (!npc || npc.kind === 'flavor') return null;
   // The optional chapter is in order within itself, once it is open.
@@ -6091,7 +6094,9 @@ function computeAheadGate(npc) {
   let h = 0;
   const s = npc.id || '';
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return { text: variants[Math.abs(h) % variants.length], whoName };
+  const text = variants[Math.abs(h) % variants.length];
+  _gateLines.add(text);   // never spoken: no recording exists (owner, 2026-12-25)
+  return { text, whoName };
 }
 
 // ─── Story dialogue overrides (Kedash Protocol, SYS-02) ──────────────────────
@@ -7085,11 +7090,13 @@ function startTypewriter(el, text, pitch = 1.0, onDone = null) {
   _currentVoiceProfile = null;   // one-shot
   // The cues an author wrote into this line (staging.js); `text` is without them.
   const staged = window.StoryCues ? window.StoryCues.parse(window.StoryCues.cued(text)) : { text, cues: [] };
+  const silent = _gateLines.has(text) || _gateLines.has(staged.text);
   text = staged.text;
   let spoken = false;
   const speak = () => {
     if (spoken) return;
     spoken = true;
+    if (silent) { try { stopVoice(); } catch {} return; }
     try { speakLine(text, { pitch, gender: vp.gender, lang: vp.lang, id: vp.id, child: vp.child }); } catch {}
   };
   announceSpeech(el.closest('.dlg-card')?.querySelector('.dlg-name')?.textContent.trim(), text);
