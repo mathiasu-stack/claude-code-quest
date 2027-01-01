@@ -12,8 +12,8 @@ window.CURRICULUM = [
     lessons: [
       {
         id: 'ch01-l01', title: 'What is Claude Code?', xpReward: 50, videos: [{"title": "Introducing Claude Code", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=AJpK3YTTKZ4"}, {"title": "Building Claude Code with Boris Cherny", "channel": "The Pragmatic Engineer", "url": "https://www.youtube.com/watch?v=julbw1JuAz0"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Welcome to Kedash Corp</h2>
 <div class="term-shot" data-shot="ch01-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-dim">$</span> mkdir kedash-support
 <span class="ts-dim">$</span> cd kedash-support
@@ -62,8 +62,8 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
       },
       {
         id: 'ch01-l02', title: 'Installation & Setup', xpReward: 50, videos: [{"title": "Claude Code Tutorial #1 - Introduction & Setup", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=SUysp3sJHbA"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Getting Claude Code Running</h2>
 <p>You install Claude Code with one line of text. The recommended installer brings everything it needs.</p>
 <h3>1. Open a terminal</h3>
@@ -110,8 +110,8 @@ action, with the owner and the date, and save it as actions.md.</code></pre>
       },
       {
         id: 'ch01-l03', title: 'Your First Session', xpReward: 50, videos: [{"title": "Claude Code - Full Tutorial for Beginners", "channel": "Tech With Tim", "url": "https://www.youtube.com/watch?v=ntDIxaeo3Wg"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Starting Your First Session</h2>
 <p>Claude works on the folder you start it in, so first you go to that folder. The command is <code>cd</code> ("change directory"). In this course the practice folder is called <code>kedash-support</code>. These lines work in PowerShell and on a Mac or Linux. Type them one at a time:</p>
 <pre><code>mkdir kedash-support
@@ -150,8 +150,8 @@ claude --resume price-list     # open the session with this name</code></pre>
       },
       {
         id: 'ch01-l04', title: 'Understanding the Interface', xpReward: 50, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Reading the Screen</h2>
 <p>You cannot click much in a terminal, but three things tell you what is going on: the action labels, the line at the bottom, and the <code>/</code> menu.</p>
 <h3>What Claude is doing</h3>
@@ -195,8 +195,8 @@ claude --resume price-list     # open the session with this name</code></pre>
       },
       {
         id: 'ch01-l05', title: 'This training has a shelf life', xpReward: 50, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>AI Tooling Docs Age Fast</h2>
 <div class="term-shot" data-shot="ch01-l05"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-dim">$</span> claude --version
 ${FACTS.cliVersion.slice(1)} (Claude Code)
@@ -415,8 +415,8 @@ ${FACTS.cliVersion.slice(1)} (Claude Code)
     lessons: [
       {
         id: 'ch05-l01', title: 'Why Specificity Matters', xpReward: 55, videos: [{"title": "Your first Claude Code prompt", "channel": "Claude", "url": "https://www.youtube.com/watch?v=gbetp6D7J_Q"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Garbage In, Garbage Out</h2>
 <div class="term-shot" data-shot="ch05-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Fix the FAQ page
 
@@ -461,8 +461,8 @@ Point it to /account/reset. Change nothing else.
       },
       {
         id: 'ch05-l02', title: 'Providing Context', xpReward: 55, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Say What the Files Can't</h2>
 <p>Claude can read your files, but not your mind. It sees <em>what</em> is in the price list. It does not see <em>why</em> one client pays less, or who will read the result. That missing part is called <strong>context</strong>.</p>
 <h3>Three kinds of context</h3>
@@ -497,8 +497,8 @@ cause more complaints? Accuracy matters more than style.</code></pre>
       },
       {
         id: 'ch05-l03', title: 'Iterative Prompting', xpReward: 55, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Prompting is a Conversation, Not a Command</h2>
 <p>The best results often take a few rounds. You would not hand a new colleague a 500-word order and come back a day later. You talk, look at a first version, and adjust.</p>
 <h3>The loop</h3>
@@ -536,8 +536,8 @@ You:    Now count the rows in tickets.csv again and check that
       },
       {
         id: 'ch05-l04', title: 'Anatomy of a Good Prompt', xpReward: 55, videos: [{"title": "Prompting 101 | Code w/ Claude", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=ysPbXH0LpIE", "start": 237}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>The Prompt Formula</h2>
 <pre><code>[ACTION] [WHAT] in [WHERE]
 so that [WHY / OUTCOME]
@@ -764,8 +764,8 @@ Do not touch the other answers.</code></pre>
     lessons: [
       {
         id: 'ch06-l01', title: 'Reading Files with Claude Code', xpReward: 60, videos: [{"title": "How Claude Code Works", "channel": "Claude", "url": "https://www.youtube.com/watch?v=6bs5b4FltCU"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Ask Before You Change</h2>
 <p>Reading is the safest thing Claude does, and one of the most useful. It can open a file you have never seen and explain it. It can also search a whole folder and tell you how the files hang together.</p>
 <h3>One file</h3>
@@ -804,8 +804,8 @@ and by which date? Quote the sentence.</code></pre>
       },
       {
         id: 'ch06-l02', title: 'Making Targeted Edits', xpReward: 60, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Small Changes You Can Check</h2>
 <p>When you know exactly what has to change, say exactly that:</p>
 <pre><code>In faq.md, change "within 30 days" to "within 14 days" in the
@@ -839,8 +839,8 @@ refund answer. Nothing else.</code></pre>
       },
       {
         id: 'ch06-l03', title: 'A new product name in every file', xpReward: 60, videos: [{"title": "Claude Code in a 1 Million Line Codebase: What Works, What Doesn't", "channel": "Edward Donner", "url": "https://www.youtube.com/watch?v=k5JxbbwEVGo"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Working Across Files</h2>
 <p>Your product gets a new name, and 40 files mention the old one. Claude can change all of them in one job. It does more than search and replace: it can see that "the HelpDesk" in a contract is the product, and "our help desk" in an email is a team.</p>
 <p>A mistake in 40 files is also 40 times as annoying. So work in a fixed order, and keep a way back.</p>
@@ -872,8 +872,8 @@ Don't change anything yet.</code></pre></li>
       },
       {
         id: 'ch06-l04', title: 'Reviewing Changes Before Accepting', xpReward: 60, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>You're Still in Charge</h2>
 <p>Your name is on the reply, not Claude's. So you read what changed before it goes anywhere. This takes less time than it sounds, because a diff shows only the changes.</p>
 <h3>The review habit</h3>
@@ -912,8 +912,8 @@ file you will touch.</code></pre>
       },
       {
         id: 'ch06-l05', title: 'Write the checks first', xpReward: 60, videos: [{"title": "Building verification loops in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=mQZB0l-rhxE"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Write Down What "Right" Means</h2>
 <p>"Make it good" cannot be checked. "Under 120 words, with the order number and one next step" can. A <strong>test</strong> is a check with a clear answer: yes or no. Write the tests first, then ask for work that passes them.</p>
 <h3>An office example</h3>
@@ -1133,8 +1133,8 @@ file you will touch.</code></pre>
     lessons: [
       {
         id: 'ch12-l01', title: 'What is Plan Mode?', xpReward: 65, videos: [{"title": "Claude Code's Hidden Superpower: Plan Mode for Smart Developers", "channel": "Dan Vega", "url": "https://www.youtube.com/watch?v=QlWyrYuEC84"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Think Before You Act</h2>
 <p><strong>Plan Mode</strong> separates thinking from acting. Claude reads your files, thinks about the job and writes a plan. It does not edit your files until you approve.</p>
 <h3>An example</h3>
@@ -1168,8 +1168,8 @@ file you will touch.</code></pre>
       },
       {
         id: 'ch12-l02', title: 'Shift+Tab: Switching Modes', xpReward: 65, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Switching Modes</h2>
 <div class="term-shot" data-shot="ch12-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Give all invoice files in this folder the same kind of name
 
@@ -1220,8 +1220,8 @@ file you will touch.</code></pre>
       },
       {
         id: 'ch12-l03', title: 'When to Use Plan Mode', xpReward: 65, videos: [{"title": "Yup, Claude Code Plan Mode is here: The Senior Engineer's Workflow", "channel": "IndyDevDan", "url": "https://www.youtube.com/watch?v=7LWl3EbcFTc"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Choosing the Right Mode</h2>
 <p>A plan costs you two minutes of reading. Sometimes that is a bargain, sometimes it is a waste. One question decides it:</p>
 <div class="callout"><strong>The five-minute rule.</strong> "If this goes wrong, how long does it take to repair?" More than 5 minutes: ask for a plan first.</div>
@@ -1269,8 +1269,8 @@ do when the addresses differ?</code></pre>
       },
       {
         id: 'ch12-l04', title: 'Reviewing Plans Before Execution', xpReward: 65, videos: [{"title": "The Explore → Plan → Code → Commit workflow in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=xJQuF02NAK8"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Reading a Plan Critically</h2>
 <p>A plan looks convincing because it is neat and numbered. That does not make it right. Read it with five questions:</p>
 <ol>
@@ -1313,8 +1313,8 @@ Add a step for faq.md.</code></pre>
       },
       {
         id: 'ch12-l05', title: 'Course-Correcting: Esc, Checkpoints and /rewind', xpReward: 65, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>When the Plan Meets Reality</h2>
 <p>Plan Mode helps you catch a mistake <em>before</em> it happens. This lesson is the other half: stopping and undoing work that has already started.</p>
 <h3>1. Esc: interrupt, don't watch</h3>
@@ -1575,8 +1575,8 @@ Add a step for faq.md.</code></pre>
     lessons: [
       {
         id: 'ch11-l01', title: 'Essential Slash Commands', xpReward: 70, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>The Command Vocabulary</h2>
 <p>A <strong>slash command</strong> starts with <code>/</code> and goes to the program itself, not to the AI. You need five of them every week. The rest you look up when you need it.</p>
 <div class="term-shot" data-shot="ch11-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /help
@@ -1636,8 +1636,8 @@ Add a step for faq.md.</code></pre>
       },
       {
         id: 'ch11-l02', title: '/init and Project Setup', xpReward: 70, videos: [{"title": "Claude Code Tutorial #2 - CLAUDE.md Files & /init", "channel": "Net Ninja", "url": "https://www.youtube.com/watch?v=i_OHQH4-M2Y"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>A First CLAUDE.md in One Minute</h2>
 <p><code>CLAUDE.md</code> is a text file with your standing instructions. Claude reads it at the start of every session in that folder. You can write it yourself, or let <code>/init</code> write a first draft.</p>
 <h3>How it works</h3>
@@ -1678,8 +1678,8 @@ Customer reply templates and FAQ pages in Markdown.
       },
       {
         id: 'ch11-l03', title: '/help, /skills and /agents: Discoverability', xpReward: 70, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Look Before You Build</h2>
 <p>You open a colleague's folder for the first time. Somebody has probably solved your problem already. Three commands show you what is there:</p>
 <ul>
@@ -1719,8 +1719,8 @@ Customer reply templates and FAQ pages in Markdown.
       },
       {
         id: 'ch11-l04', title: 'Session Hygiene', xpReward: 70, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Keeping Sessions Healthy</h2>
 <p>Claude rereads the whole conversation each time you write. In the morning that helps. By the afternoon there are three finished jobs in it, and they get in the way of the fourth. Five habits keep a session clean:</p>
 <ol>
@@ -1757,8 +1757,8 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
       },
       {
         id: 'ch11-l05', title: 'Sharing What You Build: Plugins', xpReward: 100, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>From "On My Computer" to "On Everyone's"</h2>
 <p>A <strong>skill</strong> is a saved recipe that Claude follows for one kind of job. You will write your first one in Chapter 10. Say you have one that answers refund requests, and it works well. It lives in a folder on your computer. Now three colleagues want it too. You could tell them which files to copy, and tell them again after every change.</p>
 <p>A <strong>plugin</strong> is the packaged version: one folder that can hold several skills and other additions to Claude Code. Others install it once and get your updates.</p>
@@ -1788,8 +1788,8 @@ Summarise tickets.csv …      a new job, a clean start</code></pre>
       },
       {
         id: 'ch11-l06', title: 'Review Before You Ship: /diff and /code-review', xpReward: 90, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Delegate, Then Verify</h2>
 <p>One habit saves you more trouble than any other: <strong>never send out work that you haven't looked at</strong>. You need a list of what changed, a <strong>diff</strong>. There are two ways to get it.</p>
 <h3>Without git: compare with your copy</h3>
@@ -2042,8 +2042,8 @@ List every number that does not match.</code></pre>
     lessons: [
       {
         id: 'ch03-l01', title: 'What is CLAUDE.md?', xpReward: 75, videos: [{"title": "How to Use CLAUDE.md in Claude Code in 5 Minutes", "channel": "GritAI Studio", "url": "https://www.youtube.com/watch?v=h7QJL2_gEXA"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Standing Instructions for Your Folder</h2>
 <div class="term-shot" data-shot="ch03-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: kedash-support</span></div><div class="term-shot-body"><span class="ts-dim">$</span> claude
 
@@ -2092,8 +2092,8 @@ Replies to customers of the ticket system.
       },
       {
         id: 'ch03-l02', title: 'The Context Window and Context Rot', xpReward: 75, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Claude's Desk Has a Limited Size</h2>
 <p>Think of a desk. Everything Claude needs for this conversation lies on it: your messages, its answers, every file it opened, and your CLAUDE.md. This desk is called the <strong>context window</strong>, and its size is measured in <strong>tokens</strong>. A token is a piece of a word. One English word is ${FACTS.tokens.perWord}.</p>
 <p>The current models (${FACTS.opus.name}, ${FACTS.sonnet.name} and ${FACTS.haiku.name}) have a big desk: ${FACTS.opus.context} tokens, or 1,000,000. Claude Code normally tidies up long before that, at about 400,000. So <code>/context</code> may show the smaller number. Even so, a full desk is a messy desk.</p>
@@ -2124,8 +2124,8 @@ Replies to customers of the ticket system.
       },
       {
         id: 'ch03-l03', title: 'Writing a Lean CLAUDE.md', xpReward: 75, videos: [{"title": "The CLAUDE.md file", "channel": "Claude", "url": "https://www.youtube.com/watch?v=O0FGCxkHM-U"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Less is More</h2>
 <p>Every line in CLAUDE.md is read in every session. So each line has to earn its place. Test it with one question: would Claude do something wrong without this line? If not, cut it.</p>
 <h3>What belongs in it</h3>
@@ -2175,8 +2175,8 @@ paths:
       },
       {
         id: 'ch03-l04', title: 'CLAUDE.md as a Team Document', xpReward: 75, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>One File for the Whole Team</h2>
 <p>If CLAUDE.md is in a folder that your team shares, every colleague's Claude reads the same instructions. A customer then gets the same tone from Jordan as from you. A folder on the company drive is enough: change the file once, and every new session of your colleagues starts with the new version.</p>
 <h3>What to agree on</h3>
@@ -2403,8 +2403,8 @@ Skills: type /skills to see them</code></pre>
     lessons: [
       {
         id: 'ch02-l01', title: 'What is a Business Brain?', xpReward: 80, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>What Your Company Knows, in One Folder</h2>
 <p>Ask Claude for a newsletter, and you get a correct newsletter that could come from any company. It doesn't know that you never say "users", that Northcliff is your oldest client, or that you decided against a mobile app last year.</p>
 <p>A <strong>Business Brain</strong> is a folder of short text files that tells it. You write it once, and Claude can read it for any job.</p>
@@ -2442,8 +2442,8 @@ Skills: type /skills to see them</code></pre>
       },
       {
         id: 'ch02-l02', title: 'Structuring the Business Brain Folder', xpReward: 80, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Folder Layout and File Names</h2>
 <div class="term-shot" data-shot="ch02-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> Make a folder .business-brain with brand/voice.md in it.
 Read the ten newest replies in templates/ and describe our
@@ -2494,8 +2494,8 @@ For product questions, first read .business-brain/product/decisions.md.</code></
       },
       {
         id: 'ch02-l03', title: 'Business Brain in Practice', xpReward: 80, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Write It Once, Use It Every Day</h2>
 <p>The Business Brain (the Kedash method from the last two lessons) pays off when a whole team uses it. Look at the same job, twice.</p>
 <h3>Before</h3>
@@ -2711,8 +2711,8 @@ contradicts another file. Don't change anything.</code></pre>
     lessons: [
       {
         id: 'ch04-l01', title: 'The Five Memory Layers', xpReward: 85, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Five Places for What Claude Should Know</h2>
 <p>You know <strong>CLAUDE.md</strong> (Chapter 6) and the <strong>Business Brain</strong> (Chapter 7). Two more places are coming. Together they answer one question: where do I put this, so that Claude finds it at the right moment and it doesn't get in the way the rest of the time?</p>
 <div class="callout"><strong>The five layers are the Kedash method.</strong> The name and the numbering come from this course, not from Anthropic. Claude Code itself gives you three things: <code>CLAUDE.md</code> files, skills, and auto memory. The Business Brain and <code>learnings.md</code> are ordinary files that we recommend on top.</div>
@@ -2756,8 +2756,8 @@ contradicts another file. Don't change anything.</code></pre>
       },
       {
         id: 'ch04-l02', title: 'What Belongs Where', xpReward: 85, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>The Decision Rule</h2>
 <p>Put each thing in one place only. If the same rule stands in two files, one of them will be out of date some day. This table is the Kedash method in short:</p>
 <table>
@@ -2985,8 +2985,8 @@ contradicts another file. Don't change anything.</code></pre>
     lessons: [
       {
         id: 'ch07-l01', title: 'Understanding the Context Window Budget', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Every Word Costs</h2>
 <div class="term-shot" data-shot="ch07-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /cost
 
@@ -3010,7 +3010,7 @@ Usage by model:
 <h3>What happens when it gets full</h3>
 <p>Claude Code then shortens the older part of the conversation. Something always gets lost, and it is often a small rule from the beginning. Repeat what matters, or keep it in CLAUDE.md.</p>
 <h3>The discount: prompt caching</h3>
-<p>The part of the conversation that hasn't changed is kept ready for a while. This is the <strong>cache</strong>, and it works by itself. Text from the cache costs only <strong>${FACTS.cache.readPct.replace('–', ' to ')} of the normal price</strong>. It stays ready for <strong>${FACTS.cache.subscriptionTtl}</strong> in the main conversation if you have a Claude subscription, and for <strong>${FACTS.cache.otherTtl}</strong> if you pay by use (API key or extra credits).</p>
+<p>The part of the conversation that hasn't changed is kept ready for a while. This is the <strong>cache</strong>, and it works by itself. Text from the cache costs only <strong>${FACTS.cache.readPct.replace('–', ' to ')} of the normal price</strong>. It stays ready for <strong>${FACTS.cache.subscriptionTtl}</strong> in the main conversation if you have a Claude subscription, and for <strong>${FACTS.cache.otherTtl}</strong> if you pay by use (API key or usage credits).</p>
 <p>An example: you ask six questions about one long contract.</p>
 <ul>
   <li><strong>All in one hour:</strong> the contract is paid in full once, then five times at a big discount.</li>
@@ -3037,8 +3037,8 @@ Usage by model:
       },
       {
         id: 'ch07-l02', title: 'When to Use /clear', xpReward: 90, videos: [{"title": "Context Window Management in Claude Code | CampusX", "channel": "CampusX", "url": "https://www.youtube.com/watch?v=lN5tLx2_7HQ"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>The Fresh Start</h2>
 <p><code>/clear</code> empties the desk. Claude goes on as if you had just opened it. Your files stay as they are, CLAUDE.md is read again, and the old conversation is still saved: <code>/resume</code> brings it back.</p>
 <h3>When to use it</h3>
@@ -3075,8 +3075,8 @@ Show the total per month and compare it with last year.</code></pre>
       },
       {
         id: 'ch07-l03', title: '/compact and Summaries', xpReward: 90, videos: [{"title": "Context Management in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=eW3oTyfeWZ0"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Shorten and Go On</h2>
 <p>You are halfway through a long job, and the conversation is getting heavy. <code>/clear</code> would throw away too much. <code>/compact</code> replaces the long history with a summary: what was decided, and where the work stands. Then you simply go on.</p>
 <h3>Tell it what to keep</h3>
@@ -3093,7 +3093,7 @@ Drop the two layouts that we rejected.</code></pre>
     <tr><td>Best for</td><td>The same job, going on</td><td>A new job, or a restart</td></tr>
   </tbody>
 </table>
-<p>Claude Code also does this by itself when the window is nearly full. Doing it yourself is better, because you pick a calm moment and you say what to keep.</p>
+<p>Claude Code also does this by itself when the conversation gets long, at about 400,000 tokens. Doing it yourself is better, because you pick a calm moment and you say what to keep.</p>
 <h3>Check what is left</h3>
 <p>Ask afterwards: <code>What are we doing, and what did we decide?</code> If something is missing, say it now.</p>
 <div class="callout"><strong>Common mistake.</strong> Trusting the summary with an important detail. Any summary can lose one. Put decisions that matter in a file: <code>Write our counting rules in report-notes.md.</code> A file does not forget.</div>
@@ -3112,8 +3112,8 @@ Drop the two layouts that we rejected.</code></pre>
       },
       {
         id: 'ch07-l04', title: 'Structuring Long Sessions', xpReward: 90, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Big Jobs Over Several Days</h2>
 <p>Some jobs don't fit in one sitting: the yearly report, or a clean-up of 300 help pages. If you keep one conversation open for a week, Claude slowly loses the thread. Give the job a structure instead.</p>
 <h3>1. One session, one goal</h3>

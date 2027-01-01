@@ -14,8 +14,8 @@ window.CURRICULUM.push(
     lessons: [
       {
         id: 'ch08-l01', title: 'What Are Skills?', xpReward: 95, videos: [{"title": "Self-Improving Claude Code: Hooks, Skills, and Session Automation", "channel": "Cloud-Native Corner", "url": "https://www.youtube.com/watch?v=09dggS8KwBc"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>A Recipe You Write Once</h2>
 <p>A <strong>skill</strong> is a prompt that you saved as a file. You give it a name, and from then on you start it with one short command. It is a recipe card for Claude.</p>
 <h3>Without a skill</h3>
@@ -52,8 +52,8 @@ week. Most questions were about invoices.</div><div class="term-shot-cap">Simpli
       },
       {
         id: 'ch08-l02', title: 'Which text goes where?', xpReward: 95, videos: [{"title": "What are skills?", "channel": "Claude", "url": "https://www.youtube.com/watch?v=bjdBVZa66oU"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Only Pay for What You Use</h2>
 <p>A cookbook on the shelf takes no space on your desk. You see its title, and you open it when you cook. Skills work the same way. At the start of a session, Claude sees only the <strong>name and the description</strong> of each skill. The full text is loaded when the skill is used. This is called <strong>progressive disclosure</strong>: show a little first, and the rest when it is needed.</p>
 <h3>What it saves</h3>
@@ -94,8 +94,8 @@ week. Most questions were about invoices.</div><div class="term-shot-cap">Simpli
       },
       {
         id: 'ch08-l03', title: 'Writing Your First Skill', xpReward: 95, videos: [{"title": "Claude Skills Explained: SKILL.md Tutorial for Beginners (Claude Code 2026)", "channel": "S3CloudHub", "url": "https://www.youtube.com/watch?v=YKQEe3RR7r4"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>A Skill is a Text File</h2>
 <p>You need a folder with the name of the skill, and in it a file called <code>SKILL.md</code>. That is all. At the top, between two lines of dashes, stand the name and the description. Below that stands your prompt.</p>
 <h3>An example: the monthly report</h3>
@@ -148,8 +148,8 @@ in this folder. Show me the file.</code></pre>
       },
       {
         id: 'ch08-l04', title: 'A copy, every single time', xpReward: 95, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Things That Must Happen Every Time</h2>
 <p>A skill is a recipe. Claude follows it when it is used. A <strong>hook</strong> is a trigger: when a certain thing happens in Claude Code, a command runs by itself. Claude does not decide about it, so it cannot forget it either.</p>
 <p>Why would you want that in an office? Three examples:</p>
@@ -379,8 +379,8 @@ in this folder. Show me the file.</code></pre>
     lessons: [
       {
         id: 'ch09-l01', title: 'Walk Before You Codify', xpReward: 100, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Cook It Before You Write the Recipe</h2>
 <p>Many people write a skill for a job they have never done with Claude. They <em>imagine</em> how it should go. Then it goes wrong in ways they did not imagine, and they spend their time repairing the file.</p>
 <p>Do it the other way round: do the job with Claude first, by hand, in a normal conversation. Correct it as you go. Write the skill afterwards.</p>
@@ -419,8 +419,8 @@ in this folder. Show me the file.</code></pre>
       },
       {
         id: 'ch09-l02', title: 'Documenting a Workflow Run', xpReward: 100, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Five Minutes of Notes</h2>
 <p>You did the job by hand, and it went well. Tomorrow you will have forgotten what you corrected. So write it down straight away, in five minutes. These notes will become the skill.</p>
 <h3>What to write down</h3>
@@ -464,8 +464,8 @@ went wrong. Short.</code></pre>
       },
       {
         id: 'ch09-l03', title: 'Writing the Skill from Observation', xpReward: 100, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>From Notes to SKILL.md</h2>
 <p>You have notes from three real runs. Now the skill almost writes itself. You are not guessing any more, you are writing down what worked.</p>
 <h3>The template, filled in</h3>
@@ -513,8 +513,8 @@ Only the reply, ready to send. Save it in replies/.</code></pre>
       },
       {
         id: 'ch09-l04', title: 'Closing the Loop with learnings.md', xpReward: 100, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Skills That Get Better Over Time</h2>
 <p>You shared your skill, and five colleagues use it. Now you learn what you did not think of. A skill does not change by itself. Somebody has to collect what went wrong and put it into the file.</p>
 <h3>Four reasons why a skill fails</h3>
@@ -747,8 +747,8 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
     lessons: [
       {
         id: 'ch10-l01', title: 'Meet the Engines', xpReward: 110, videos: [{"title": "Fable 5.2 or Opus? When to use each model in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=C33hJGt-ySg"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Dr. Priya Engelhardt, AI Operations</h2>
 <div class="term-shot" data-shot="ch10-l01"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">Terminal: claude</span></div><div class="term-shot-body"><span class="ts-cy">&gt;</span> /model
 
@@ -770,7 +770,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
   <li><strong>${FACTS.sonnet.name}</strong>: the middle one, at half the price of Opus. For clear jobs: a reply, a summary, a skill that works.</li>
   <li><strong>${FACTS.haiku.name}</strong>: the quick one, and by far the cheapest. For simple work in large amounts, such as sorting 500 emails by topic.</li>
 </ul>
-<p>Above them stands <strong>${FACTS.fable.name}</strong>, for the very hardest and longest jobs. It costs twice as much as Opus, and depending on your plan you may need extra credits. You never start on it: you choose it with <code>/model fable</code>.</p>
+<p>Above them stands <strong>${FACTS.fable.name}</strong>, for the very hardest and longest jobs. It costs twice as much as Opus, and depending on your plan you may need usage credits. You never start on it: you choose it with <code>/model fable</code>.</p>
 <p>All of them have the same big desk: a context window of ${FACTS.opus.context} tokens.</p>
 <h3>Why it matters</h3>
 <ul>
@@ -778,7 +778,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
   <li><strong>Too small an engine:</strong> Haiku compares two contracts and misses a clause. That costs you much more than money.</li>
 </ul>
 <h3>Which one do you have now?</h3>
-<p>Type <code>/model</code>. The usual start is ${FACTS[FACTS.defaultModelKey].name} on the Pro, Max and Team plans. Your company can set another one, and on an Enterprise plan it is ${FACTS.enterpriseDefaultName} until the company allows the newer one.</p>
+<p>Type <code>/model</code>. The usual start is ${FACTS[FACTS.defaultModelKey].name} on the Pro, Max, Ultra and Team plans. Your company can set another one, and on an Enterprise plan it is ${FACTS.enterpriseDefaultName} until the company allows the newer one.</p>
 <div class="callout"><strong>Do you see older names?</strong> You need Claude Code ${FACTS.modelMinVersion} or newer for these models. Run <code>claude update</code> in the terminal.</div>
 <div class="callout"><strong>Common mistake.</strong> Learning the version numbers. They change every few months. Remember the order instead: Haiku, Sonnet, Opus, Fable, from cheap to strong.</div>
 <p><strong>When not to think about it:</strong> for one short question. Choosing takes longer than you save.</p>`,
@@ -796,8 +796,8 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
       },
       {
         id: 'ch10-l02', title: 'Switching Models, Fast Mode and Effort', xpReward: 110, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Two Dials and a Turbo Button</h2>
 <p>You can change three things: which model works, how long it thinks, and how fast it writes.</p>
 <h3>1. /model: which engine</h3>
@@ -818,7 +818,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
 /effort max       # the most, for this session only</code></pre>
 <p><code>${FACTS.defaultEffort}</code> is where the current models start. A level that you type is saved for new sessions too. Only <code>max</code> is not. Try this dial before you change the model. Opus on <code>low</code> can be a better choice than Sonnet on <code>high</code>. For a hard question, one step up often helps more than a longer prompt.</p>
 <h3>3. /fast: the turbo button</h3>
-<p><strong>Fast Mode</strong> gives you the same model and the same quality, up to 2.5 times faster, for <em>more</em> money. With a subscription you pay for it with extra credits. It works with ${FACTS.fastModeModels}, not with Sonnet or Haiku. At the moment ${FACTS.opus.name} usually doesn't have it, so switching it on can move you to an older Opus. It never saves money.</p>
+<p><strong>Fast Mode</strong> gives you the same model and the same quality, up to 2.5 times faster, for <em>more</em> money. With a subscription you pay for it with usage credits. It works with ${FACTS.fastModeModels}, not with Sonnet or Haiku. At the moment ${FACTS.opus.name} usually doesn't have it, so switching it on can move you to an older Opus. It never saves money.</p>
 <h3>An example</h3>
 <p>Monday, 300 customer comments. You type <code>/model haiku</code> and let it sort them by topic. Then <code>/model opus</code> and <code>/effort high</code>: "Why did complaints about invoices double in March?" The first job needs hands, the second one needs a head.</p>
 <h3>For one command only</h3>
@@ -842,8 +842,8 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
       },
       {
         id: 'ch10-l03', title: 'Cost Economics & Prompt Caching', xpReward: 110, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Where Your Money Goes</h2>
 <p><strong>On a plan such as Pro or Max you pay in limit, not in money.</strong> You don't get a bill for each question, but every plan has a limit, and the habits in this lesson make it last longer. Teams that pay by use get a real bill.</p>
 <p>Priya shows such a bill on the wall. "This team spent $4,200 on Claude Code last month. Half of it was avoidable. Let me show you why."</p>
@@ -866,7 +866,7 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
 <p>Claude goes through the whole conversation with each message. The part that hasn't changed comes from the <strong>cache</strong>, a kind of short-term memory, and costs only <strong>${FACTS.cache.readPct.replace('–', ' to ')} of the normal price</strong>. It works by itself, but it doesn't last:</p>
 <ul>
   <li><strong>Subscription:</strong> ${FACTS.cache.subscriptionTtl} for your main conversation</li>
-  <li><strong>API key or extra credits:</strong> ${FACTS.cache.otherTtl}</li>
+  <li><strong>API key or usage credits:</strong> ${FACTS.cache.otherTtl}</li>
 </ul>
 <p>Ten questions about one long report in half an hour? The report counts in full once, and nine times at a discount. One question every two hours? It counts in full each time.</p>
 <h3>So, in practice</h3>
@@ -892,8 +892,8 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
       },
       {
         id: 'ch10-l04', title: 'Matching Model to Task', xpReward: 130, videos: [{"title": "Fable 5.2 or Opus? When to use each model in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=C33hJGt-ySg"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Priya's Card</h2>
 <p>Priya hands you a laminated card. "Pin this to your monitor. Look at it for two weeks. After that, you'll know it by heart."</p>
 <h3>Haiku, when hands are enough</h3>
@@ -1151,8 +1151,8 @@ change?" Add my answer to learnings.md with today's date.</code></pre>
     lessons: [
       {
         id: 'ch13-l01', title: 'What is MCP?', xpReward: 110, videos: [{"title": "Claude Code MCP: How to Add MCP Servers (Complete Guide)", "channel": "Leon van Zyl", "url": "https://www.youtube.com/watch?v=DfWHX7kszQI"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>A Plug for Other Programs</h2>
 <p>Claude Code can read the files in your folder. But your work is also in Slack, in Notion, in a ticket system, in a calendar. Claude cannot look in there, unless you connect it.</p>
 <p><strong>MCP</strong> (Model Context Protocol) is the plug for that. It is an open standard, a bit like USB: one shape of plug, many devices. The part on the other side is called an <strong>MCP server</strong>. It is a small program that offers Claude a few tools, such as "search tickets" or "read a page".</p>
@@ -1182,8 +1182,8 @@ claude mcp add NAME -- COMMAND                   # a program on your computer</c
       },
       {
         id: 'ch13-l02', title: 'Connecting MCP Servers', xpReward: 110, videos: [{"title": "MCP in Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=kkBFmwkDzdo"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Your First Connection</h2>
 <p>Start with one that cannot do any harm: the official help pages of Claude Code. You need no account, and Claude can only read there. In the terminal, in your folder:</p>
 <pre><code>claude mcp add --transport http claude-docs https://code.claude.com/docs/mcp</code></pre>
@@ -1233,8 +1233,8 @@ claude -n and the name.</div><div class="term-shot-cap">Simplified screen. Yours
       },
       {
         id: 'ch13-l03', title: 'Common MCP Use Cases', xpReward: 110, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>What People Use It For</h2>
 <p>Once a server is connected, you don't need any commands. You ask in plain words, and Claude picks the right tool. Some examples from an office:</p>
 <table>
@@ -1270,8 +1270,8 @@ ticket, answer found or not, file. Don't change any ticket.</code></pre>
       },
       {
         id: 'ch13-l04', title: 'Building a Simple MCP Server', xpReward: 110, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>When No Plug Exists Yet</h2>
 <p>Your company has a home-made list of all its equipment, in a program that somebody wrote in 2014. No server for it exists anywhere. This is the case where a server of your own makes sense. You don't have to write it yourself, because Claude can. But you should know what to order.</p>
 <h3>What it consists of</h3>
@@ -1488,8 +1488,8 @@ show me how to test it.</code></pre>
     lessons: [
       {
         id: 'ch14-l01', title: 'Sam Okoye and the Dispatch Board', xpReward: 115, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>"I Don't Type. I Dispatch."</h2>
 <figure class="lesson-figure"><img src="https://mintcdn.com/claude-code/1B48Qz2Z9hac4SLG/images/agent-view-light.png?fit=max&auto=format&n=1B48Qz2Z9hac4SLG&q=85&s=7a186c96ed47d6700d084d77e786be65" alt="Claude Code agent view in a terminal showing many background subagent sessions grouped under 'Needs input', 'Working', and 'Completed', with a dispatch input at the bottom" loading="lazy"/><figcaption>Screenshot from the Claude Code documentation: many jobs at once, seen from above.</figcaption></figure>
 <p><em>Sam Okoye runs Engineering at Kedash. He waves you over to a board full of coloured cards. "This is the Dispatch Board," he says. "Every card is a helper. I don't type any more. I dispatch."</em></p>
@@ -1528,8 +1528,8 @@ mentions the old name HelpDesk. I only want the list of files.</code></pre>
       },
       {
         id: 'ch14-l02', title: 'Custom Subagent Types in .claude/agents/', xpReward: 115, videos: [{"title": "How to Create Sub Agents in Claude Code (2026)", "channel": "The Code City", "url": "https://www.youtube.com/watch?v=ICgTn1JMU9Y"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Helpers with a Job Description</h2>
 <p>Claude Code brings a few general helpers along. You can also create your own, for a job that comes back. Each one is a text file in <code>.claude/agents/</code> (for this folder) or <code>~/.claude/agents/</code> (for all your folders).</p>
 <h3>An example: the reply checker</h3>
@@ -1576,8 +1576,8 @@ Name the line for each problem. End with SEND or DON'T SEND.</code></pre>
       },
       {
         id: 'ch14-l03', title: 'Parallel vs Sequential Dispatch', xpReward: 115, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Does One Job Need the Other?</h2>
 <p>You have several jobs for several helpers. Can they start together? Ask one question: <strong>does job B need the result of job A?</strong></p>
 <ul>
@@ -1618,8 +1618,8 @@ Northcliff and Delta.</code></pre>
       },
       {
         id: 'ch14-l04', title: 'Three jobs are running. Who needs you?', xpReward: 135, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Several Projects at Once</h2>
 <p>A subagent does one job and is gone. But sometimes you have several <em>projects</em> running for a whole day: a report, a clean-up, a translation. Then you open several Claude <strong>sessions</strong>, each in its own terminal window and each with its own folder. Sam calls that his command center.</p>
 <pre><code>TO DO           WORKING                    WAITING FOR YOU
@@ -1662,8 +1662,8 @@ lines what you want to do, and wait for my OK.</code></pre>
       },
       {
         id: 'ch14-l05', title: 'Agent Teams (Experimental)', xpReward: 120, videos: [{"title": "Claude Code Agent Teams: Install, Build & Run Them in Parallel", "channel": "Nuno Tavares | Automated Marketer", "url": "https://www.youtube.com/watch?v=t5dpuXto-AM"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Helpers That Talk to Each Other</h2>
 <div class="callout"><strong>For the technically curious.</strong> This lesson is about an experiment. Read it to know that it exists. You can do all your work without it.</div>
 <p>A subagent reports only to you. If two of them disagree, neither of them knows. For most work that is fine. For some questions you want them to argue.</p>
@@ -1707,8 +1707,8 @@ is left in findings.md, with the evidence.</code></pre>
       },
       {
         id: 'ch14-l06', title: 'Parallel Work: Worktrees and Background Sessions', xpReward: 130, videos: [{"title": "Claude Code Worktrees: Ship 3 Features at Once (2026 Guide)", "channel": "TechWhistle", "url": "https://www.youtube.com/watch?v=FtJH3RxTuks"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Two Jobs, One Folder</h2>
 <p>Claude is rewriting all your help pages, and that takes an hour. Meanwhile a customer needs a corrected price on one of these pages. If you both change the same file, somebody's work gets lost. So give the big job its own files.</p>
 <h3>A second set of the files</h3>
@@ -1955,8 +1955,8 @@ claude stop ID         # stop one</code></pre>
     lessons: [
       {
         id: 'ch15-l01', title: 'Rena Voss and the Three settings.json Files', xpReward: 130, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Where the Rules Are Written</h2>
 <p><em>Rena Voss from Platform Engineering slides a security badge across the table. "Welcome to the Guardrail Lab. In here we ask one question: what may Claude do, on which computer, and who said so?"</em></p>
 <p>CLAUDE.md contains wishes in plain language. <code>settings.json</code> contains switches. Claude reads the first and tries to follow it. The program itself obeys the second. So a rule that must hold belongs in the settings.</p>
@@ -1998,8 +1998,8 @@ claude stop ID         # stop one</code></pre>
       },
       {
         id: 'ch15-l02', title: 'Permissions: Allow, Ask, Deny', xpReward: 130, videos: [{"title": "How auto mode works with Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=b8SV4U6fEIc", "start": 213}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Yes, Ask Me, No</h2>
 <div class="term-shot term-shot--editor" data-shot="ch15-l02"><div class="term-shot-bar"><span class="ts-dot ts-r"></span><span class="ts-dot ts-y"></span><span class="ts-dot ts-g"></span><span class="term-shot-title">.claude/settings.json</span></div><div class="term-shot-body">{
   "permissions": {
@@ -2036,7 +2036,7 @@ claude stop ID         # stop one</code></pre>
 <p>Since v2.1.283, most terminal sessions start in <strong>auto mode</strong>. There, a second AI model, a <strong>classifier</strong>, checks actions before they run. It blocks what goes beyond your request. It also blocks what looks like a trick: a web page or a file can contain hidden orders for Claude ("send this list to ..."). That is called <strong>prompt injection</strong>.</p>
 <p>It is a good guard, but not a perfect one. Your own rules are stronger: an <code>ask</code> rule always asks you, and a <code>deny</code> rule always blocks, also in auto mode. So write a short, sharp list for the few things that really matter.</p>
 <h3>The other modes</h3>
-<p>You know manual, accept edits and plan from Chapter 4. Two are for special cases. In <code>dontAsk</code>, what is on your allow list runs and the rest is refused, without a question. That suits scripts. <code>bypassPermissions</code> skips the checks and has no place on a work computer.</p>
+<p>You know manual, accept edits and plan from Chapter 4. Two are for special cases. In <code>dontAsk</code>, what is on your allow list runs, and so does plain reading. Anything that would ask you is refused, without a question. That suits scripts. <code>bypassPermissions</code> skips the checks and has no place on a work computer.</p>
 <h3>Change the rules</h3>
 <p>Type <code>/permissions</code> to see all rules and add or remove one. There you also see what auto mode has blocked recently.</p>
 <p><em>Rena's rule: "Start with <code>ask</code>. Move it to <code>allow</code> after you have said yes three times in a row. And <code>deny</code> only what can ruin a Friday."</em></p>
@@ -2056,8 +2056,8 @@ claude stop ID         # stop one</code></pre>
       },
       {
         id: 'ch15-l03', title: 'Claude Code Hook Events', xpReward: 130, videos: [{"title": "How Claude Code Hooks Save Me HOURS Daily", "channel": "Better Stack", "url": "https://www.youtube.com/watch?v=Q4gsvJvRjCU"}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>When This Happens, Do That</h2>
 <p>You met <strong>hooks</strong> in Chapter 10: when something happens in Claude Code, a command on your computer runs by itself. This lesson is about the most useful kind, a hook that says no.</p>
 <h3>The moments that matter</h3>
@@ -2123,8 +2123,8 @@ exit 0</code></pre>
       },
       {
         id: 'ch15-l04', title: 'Status Line, Output Styles & Headless Mode', xpReward: 130, videos: [{"title": "Claude Code + GitHub Actions", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=L_WFEgry87M"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>What It Shows, How It Talks, and Work Without a Chat</h2>
 <h3>1. The status line: your dashboard</h3>
 <p>The <strong>status line</strong> is a line at the bottom of the screen that you fill yourself. At first it isn't there. The easiest way is to ask for it:</p>
@@ -2363,12 +2363,12 @@ exit 0</code></pre>
           prompt: 'What does <code>dontAsk</code> mode do?',
           options: [
             'It allows everything, so that Claude does not need to ask',
-            'It refuses everything that you did not approve beforehand',
+            'It refuses everything that would otherwise ask you',
             'It hides the questions, and answers them with "yes" for you',
             'It saves the questions, and asks them all at the end',
           ],
           correctIndexes: [1],
-          explanation: 'Lesson "Permissions: Allow, Ask, Deny": Claude does not ask, because the answer is already fixed. What is on your allow list runs, and the rest is refused.',
+          explanation: 'Lesson "Permissions: Allow, Ask, Deny": Claude does not ask, because the answer is already fixed. What is on your allow list runs, and so does plain reading. What would ask you is refused.',
         },
 ],
     },
@@ -2392,8 +2392,8 @@ exit 0</code></pre>
     lessons: [
       {
         id: 'ch16-l01', title: 'Why Run Claude Code on a Remote Box?', xpReward: 125, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>A Computer That Never Goes Home</h2>
 <div class="callout"><strong>Two ways through this chapter.</strong> <strong>Lessons 7 and 8</strong> need no second computer and no server: your phone, or Anthropic's computers, do the work. Take those first. <strong>Lessons 2 to 6</strong> build a server of your own. For them you need a second computer that is always on, and a free afternoon.</div>
 <p>This is the optional chapter. It is the most technical part of the course, and you can do your job without it. But it answers a question that comes sooner or later: <strong>what happens when I close my laptop?</strong> Answer: Claude stops too.</p>
@@ -2430,8 +2430,8 @@ exit 0</code></pre>
       },
       {
         id: 'ch16-l02', title: 'SSH Access to Your Remote Box', xpReward: 125, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>A Terminal Window into Another Computer</h2>
 <p>The box has no screen. So how do you type on it? With <strong>SSH</strong>. It is a program that opens a safe, locked line to another computer. You type in your own terminal, and the commands run over there. Windows, macOS and Linux normally have it already.</p>
 <pre><code>ssh anna@192.168.1.50</code></pre>
@@ -2472,8 +2472,8 @@ cat ~/.ssh/id_ed25519.pub | ssh anna@192.168.1.50 "mkdir -p ~/.ssh &amp;&amp; ca
       },
       {
         id: 'ch16-l03', title: 'Set up Claude Code on the server', xpReward: 125, videos: [],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Claude Code Moves In</h2>
 <p>You are signed in on the box with <code>ssh remote-box</code>. Everything in this lesson is typed <em>there</em>, not on your laptop. These are Linux commands, so they also look the same if your laptop runs Windows.</p>
 <h3>The normal way</h3>
@@ -2511,8 +2511,8 @@ cat ~/.ssh/id_ed25519.pub | ssh anna@192.168.1.50 "mkdir -p ~/.ssh &amp;&amp; ca
       },
       {
         id: 'ch16-l04', title: 'Persistent Sessions with tmux', xpReward: 125, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Leave the Room, Keep the Work</h2>
 <p>You are connected to the box, Claude is working, and the train goes into a tunnel. The connection breaks. Normally, everything you started in it stops as well.</p>
 <p><strong>tmux</strong> prevents that. It is a small program on the box that holds your terminal session. You are only a visitor who looks in. If you go, the session stays.</p>
@@ -2553,8 +2553,8 @@ tmux attach -t claude-work          # back in, where it is now</code></pre>
       },
       {
         id: 'ch16-l05', title: 'Remote-Box CLAUDE.md and Final Integration', xpReward: 125, videos: [],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Tell Claude Where It Lives</h2>
 <p>Claude on the box is a new colleague in an unknown building. It doesn't know that there is no screen, and it doesn't know where your files are. Two minutes of writing spare you a lot of wrong suggestions.</p>
 <p>The right place is the <em>personal</em> CLAUDE.md <strong>on the box</strong>: <code>~/.claude/CLAUDE.md</code> there. It counts for every folder on that machine. It has nothing to do with the personal file on your laptop.</p>
@@ -2594,8 +2594,8 @@ My projects are in /home/anna/projects/.</code></pre>
       },
       {
         id: 'ch16-l06', title: 'Scheduled Automation with Human Gates', xpReward: 125, videos: [{"title": "Claude Code + GitHub Actions", "channel": "Anthropic", "url": "https://www.youtube.com/watch?v=L_WFEgry87M"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Friday, Six in the Morning, Nobody There</h2>
 <p>Now the pieces come together: <code>claude -p</code> works without a chat, and a computer can start it by the clock. One question remains: what may run alone, and what not?</p>
 <blockquote>Automate what is the same every week. Keep people for the judgement.</blockquote>
@@ -2645,8 +2645,8 @@ claude -p "Run the weekly-status skill. Save the draft as reports/draft.md." --m
       },
       {
         id: 'ch16-l07', title: 'Remote Control: Your Machine, Your Phone', xpReward: 130, videos: [{"title": "Using Claude Code Remote Control", "channel": "Claude", "url": "https://www.youtube.com/watch?v=Ko7_tC1fMMM"}],
-        lastVerified: '2026-12-22',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Maybe You Don't Need a Box at All</h2>
 <p>Many people build a server although they only want one thing: start a job at the desk, and look at it from the sofa. For that there is something much simpler, and it is built in.</p>
 <h3>Remote Control</h3>
@@ -2686,8 +2686,8 @@ claude remote-control        # only waits for connections</code></pre>
       },
       {
         id: 'ch16-l08', title: 'Recurring Work: /loop, /goal and /schedule', xpReward: 130, videos: [{"title": "How the Claude Code team uses Claude Code", "channel": "Claude", "url": "https://www.youtube.com/watch?v=S-sYlFiGFv8", "start": 401}],
-        lastVerified: '2026-12-24',
-        verifiedAgainstVersion: 'v2.1.355',
+        lastVerified: '2027-01-01',
+        verifiedAgainstVersion: 'v2.1.358',
         content: `<h2>Three Ways to Keep Work Going</h2>
 <p>The script from lesson 6 runs on your own box. Claude Code also has three commands of its own for work that goes on without you typing each step. They sound alike, but each one answers a different question.</p>
 <h3>/loop: do it again and again, while I'm here</h3>
