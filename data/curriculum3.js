@@ -25,7 +25,7 @@ window.CURRICULUM.push({
   lessons: [
     {
       id: 'ch17-l01', title: 'From Competence to Product', xpReward: 150, videos: [],
-      lastVerified: '2026-12-24', verifiedAgainstVersion: 'v2.1.355',
+      lastVerified: '2027-01-01', verifiedAgainstVersion: 'v2.1.358',
       content: `<h2>A Toolbox Is Not a House</h2>
 <p>In fifteen chapters you filled a toolbox: a CLAUDE.md, a skill, a subagent, rules, and with the optional chapter also a command that runs by itself. The course calls it your <strong>Playbook</strong>. But a toolbox that never builds anything is just heavy.</p>
 <p>Now you build <strong>one real thing</strong> with it. Something small that helps a real person: you, your mother, a colleague, the football club.</p>
@@ -59,7 +59,7 @@ window.CURRICULUM.push({
     },
     {
       id: 'ch17-l02', title: 'Four beats: start, look, think, do', xpReward: 150, videos: [],
-      lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
+      lastVerified: '2027-01-01', verifiedAgainstVersion: 'v2.1.358',
       content: `<h2>Trigger, Fetch, Reason, Act</h2>
 <p>An <strong>autonomous agent</strong> is a helper that does a whole job by itself, from the start signal to the result. That sounds big. But nearly all of them have the same four beats. (The names are the Kedash method. They describe ordinary Claude Code pieces that you know.)</p>
 <ol>
@@ -103,7 +103,7 @@ window.CURRICULUM.push({
     },
     {
       id: 'ch17-l03', title: 'Guardrails: Shipping Something That Acts For You', xpReward: 150, videos: [],
-      lastVerified: '2026-12-22', verifiedAgainstVersion: 'v2.1.355',
+      lastVerified: '2027-01-01', verifiedAgainstVersion: 'v2.1.358',
       content: `<h2>Something That Acts for You Needs Limits</h2>
 <p>A helper that reads your email or looks at your money can do damage, even with the best intentions. And nobody is watching at seven in the morning. You need three guardrails. You know all of them already.</p>
 <h3>1. Only the rights it needs</h3>

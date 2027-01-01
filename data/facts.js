@@ -15,8 +15,8 @@
 //
 // Must load BEFORE data/curriculum*.js (index.html; scripts/audit/lib/extract.cjs).
 window.FACTS = {
-  verifiedOn: '2026-12-22',
-  cliVersion: 'v2.1.355',
+  verifiedOn: '2027-01-01',
+  cliVersion: 'v2.1.358',
   nodeMinForNpm: '18',              // npm install only; the native installer needs no Node. https://code.claude.com/docs/en/setup
 
   // Current family. Prices are USD per million tokens (input / output).
